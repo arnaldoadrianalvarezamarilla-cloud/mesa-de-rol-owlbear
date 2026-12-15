@@ -4,15 +4,15 @@
 //   qué dados necesita, se piden a Dice+ y se repite la acción con esos valores.
 
 import OBRreal from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
-import { OBRdemo } from "./obr-demo.js";
+import { OBRdemo } from "./obr-demo.js?v=0.10.1";
 // ?demo abre la hoja fuera de Owlbear (para revisarla en un navegador normal).
 const OBR = new URLSearchParams(location.search).has("demo") ? OBRdemo : OBRreal;
-import { createDicePlusClient } from "./dice.js";
-import { iniciarPestanas } from "./pestanas.js";
-import { iniciarCreador } from "./creador.js";
-import { CL_EXTRA } from "./srd.js";
-import { iniciarRegistro, anotarTirada } from "./registro.js";
-import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js";
+import { createDicePlusClient } from "./dice.js?v=0.10.1";
+import { iniciarPestanas } from "./pestanas.js?v=0.10.1";
+import { iniciarCreador } from "./creador.js?v=0.10.1";
+import { CL_EXTRA } from "./srd.js?v=0.10.1";
+import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.10.1";
+import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.10.1";
 
 const ROOM_KEY = "rodeo.mesaderol.hojas/sistemas";
 const $ = (q) => document.querySelector(q);

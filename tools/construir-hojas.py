@@ -64,3 +64,7 @@ i = s.index("<body"); j = s.index(">", i) + 1
 s = s[:j] + "\n" + barra + s[j:]
 out.write_text(s, encoding="utf-8")
 print("hojas.html generado:", out, len(s), "bytes")
+
+# Versiona las URLs de los archivos propios (caché de GitHub Pages).
+import subprocess
+subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / "versionar.py")], check=True)
