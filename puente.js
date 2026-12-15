@@ -101,6 +101,30 @@ OBR.onReady(async () => {
   const comprobar = async () => { conDicePlus = conDicePlus || (await dp.check()); pintar(); return conDicePlus; };
   comprobar().then((ok) => { if (!ok) setTimeout(comprobar, 4000); });
 
+  // Tirada libre en notación (armas de la pestaña Armas): Dice+ si está, si no dado interno.
+  window.__tirarNotacion = async (notacion, etiqueta) => {
+    const terminos = notacion.replace(/\s+/g, "").match(/[+-]?[^+-]+/g) || [];
+    const dadosPedidos = [];
+    for (const t of terminos) { const m = /^[+-]?(\d*)d(\d+)$/i.exec(t); if (m) dadosPedidos.push([+(m[1] || 1), +m[2]]); }
+    const lados = dadosPedidos.flatMap(([c, n]) => Array(c).fill(n));
+    let valores = null, via = "dado interno";
+    if (lados.length && (conDicePlus || (await comprobar()))) {
+      try { valores = await dp.roll(notacion.replace(/\s+/g, ""), $("#mr-target").value); via = "Dice+"; }
+      catch (e) { OBR.notification.show(`${e.message} Tiro con el dado interno.`, "WARNING"); }
+    }
+    if (!valores || valores.length < lados.length) valores = lados.map((n) => 1 + Math.floor(Math.random() * n));
+    let total = 0, k = 0; const partes = [];
+    for (const t of terminos) {
+      const signo = t[0] === "-" ? -1 : 1, m = /^[+-]?(\d*)d(\d+)$/i.exec(t);
+      if (m) { const vs = valores.slice(k, k + (+(m[1] || 1))); k += vs.length; total += signo * vs.reduce((a, b) => a + b, 0); partes.push((partes.length || signo < 0 ? (signo < 0 ? "− " : "+ ") : "") + `[${vs.join(", ")}]`); }
+      else { const n = +t.replace("+", "") || 0; total += n; partes.push((partes.length || n < 0 ? (n < 0 ? "− " : "+ ") : "") + Math.abs(n)); }
+    }
+    const nat20 = /^1d20/i.test(notacion.replace(/\s+/g, "")) && valores[0] === 20 ? " · ¡20 natural!" : /^1d20/i.test(notacion) && valores[0] === 1 ? " · 1 natural" : "";
+    const texto = `${notacion} → ${partes.join(" ")} = ${total}${nat20} (${via})`;
+    if (via !== "Dice+") OBR.notification.show(`${etiqueta}: ${total}${nat20}`, "SUCCESS");
+    return { total, valores, texto };
+  };
+
   let ocupado = false;
   document.addEventListener("click", async (ev) => {
     const b = ev.target.closest("[data-a]");

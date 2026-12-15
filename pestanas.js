@@ -24,71 +24,166 @@ const CONF = {
     grupos: [["Movimientos", ["Movimientos"]], ["Estado", ["Daño", "Experiencia", "Adelante"]]],
     siempre: [""] },
 };
-const EXTRAS = ["Rasgos", "Trasfondo"];
+const EXTRAS = ["Armas", "Rasgos", "Inventario", "Trasfondo"];
 
 const sistema = () => document.body.dataset.sys;
 const confDe = (s) => CONF[s === "vamp" || s === "lobo" ? "got" : s];
 const tituloDe = (el) => ((el.querySelector("h2, h3") || el.querySelector(".hpt") || {}).textContent || "").trim();
 
-// ---------- Datos propios (rasgos y trasfondo), guardados con el resto ----------
+// ---------- Datos propios (rasgos, trasfondo, inventario), guardados con el resto ----------
+// Organización inspirada en Nivel20: los rasgos se agrupan por de dónde vienen
+// (especie, clase y nivel, subclase, dotes…), se leen como texto y se editan con «Editar».
 const KEY = "mr-extra";
 let datos = null;
 function D() {
   if (!datos) { try { datos = JSON.parse(window.__almacen.getItem(KEY)) || {}; } catch { datos = {}; } }
-  const s = sistema();
-  return (datos[s] ||= { trasfondo: {}, rasgos: [] });
+  const d = (datos[sistema()] ||= {});
+  d.trasfondo ||= {};
+  d.inventario ||= { equipo: [], otras: "" };
+  d.armas ||= [];
+  if (!d.grupos) {
+    // Migración desde la 0.4 (lista plana con «origen»).
+    d.grupos = [];
+    for (const r of d.rasgos || []) {
+      let g = d.grupos.find((x) => x.nombre === r.origen);
+      if (!g) d.grupos.push((g = { id: uid(), nombre: r.origen || "Otros", tipo: r.origen || "Otro", desc: "", rasgos: [] }));
+      g.rasgos.push({ id: r.id || uid(), nombre: r.nombre, sub: "", desc: r.desc, usos: r.usos, gastados: r.gastados, recarga: r.recarga });
+    }
+    delete d.rasgos;
+  }
+  return d;
 }
 const guardar = () => window.__almacen.setItem(KEY, JSON.stringify(datos));
+const editando = {}; // página -> true cuando está en modo edición
 
 const CAMPOS_TRASFONDO = [
-  ["historia", "Historia", "¿De dónde viene tu personaje? ¿Qué le pasó antes de la aventura?", 8],
   ["apariencia", "Apariencia", "Edad, altura, rasgos, ropa, marcas.", 3],
-  ["personalidad", "Personalidad", "Cómo se comporta, manías, forma de hablar.", 3],
-  ["ideales", "Ideales y motivaciones", "Qué busca, en qué cree.", 3],
+  ["historia", "Historia", "¿De dónde viene tu personaje? ¿Qué le pasó antes de la aventura?", 8],
+  ["trasfondo", "Trasfondo", "Oficio o vida anterior (soldado, acólito, criminal…) y lo que te dejó.", 4],
+  ["personalidad", "Rasgos de personalidad", "Cómo se comporta, manías, forma de hablar.", 3],
+  ["ideales", "Ideales", "Qué busca, en qué cree.", 3],
   ["vinculos", "Vínculos", "Personas, lugares u objetos que le importan.", 3],
-  ["defectos", "Defectos y miedos", "Lo que puede meterle en problemas.", 3],
+  ["defectos", "Defectos", "Lo que puede meterle en problemas.", 3],
+  ["competencias", "Competencias e idiomas", "Armaduras, armas, herramientas, idiomas.", 3],
   ["aliados", "Aliados, enemigos y organizaciones", "", 3],
   ["notas", "Notas", "", 3],
 ];
-const ORIGENES = ["Especie / linaje", "Clase / rol", "Trasfondo", "Dote / don", "Objeto", "Otro"];
+const TIPOS_GRUPO = ["Especie / linaje", "Clase", "Subclase / arquetipo", "Trasfondo", "Dotes / dones", "Objetos", "Otro"];
 const RECARGAS = ["—", "Descanso corto", "Descanso largo", "Escena", "Sesión", "Día"];
+const parrafos = (t) => esc(t).split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("");
+const cabecera = (titulo, pag) => `<div class="mr-cab"><h2>${titulo}</h2><button class="mr-editar ${editando[pag] ? "on" : ""}" data-mr-editar="${pag}">${editando[pag] ? "Listo" : "Editar"}</button></div>`;
 
 function pantallaTrasfondo() {
   const t = D().trasfondo;
-  return `<div class="mr-pag"><h2>Trasfondo</h2>${CAMPOS_TRASFONDO.map(([k, n, ph, filas]) =>
-    `<label class="mr-campo"><span>${n}</span><textarea rows="${filas}" data-mr-tf="${k}" placeholder="${esc(ph)}">${esc(t[k])}</textarea></label>`).join("")}</div>`;
+  if (editando.Trasfondo)
+    return `<div class="mr-pag">${cabecera("Trasfondo", "Trasfondo")}${CAMPOS_TRASFONDO.map(([k, n, ph, filas]) =>
+      `<label class="mr-campo"><span>${n}</span><textarea rows="${filas}" data-mr-tf="${k}" placeholder="${esc(ph)}">${esc(t[k])}</textarea></label>`).join("")}</div>`;
+  const llenos = CAMPOS_TRASFONDO.filter(([k]) => (t[k] || "").trim());
+  return `<div class="mr-pag mr-leer">${cabecera("Trasfondo", "Trasfondo")}${llenos.length
+    ? llenos.map(([k, n]) => k === "historia" || k === "trasfondo"
+      ? `<h3 class="mr-sub">${n}</h3>${parrafos(t[k])}`
+      : `<p><b>${n}.</b> ${esc(t[k]).replace(/\n/g, "<br>")}</p>`).join("")
+    : `<p class="mr-vacio">Todavía no hay trasfondo. Pulsa «Editar» para escribir la historia de tu personaje.</p>`}</div>`;
 }
 
-let filtro = "Todos";
-function pantallaRasgos() {
-  const rs = D().rasgos;
-  const visibles = rs.map((r, i) => [r, i]).filter(([r]) => filtro === "Todos" || r.origen === filtro);
-  const porOrigen = ORIGENES.map((o) => [o, visibles.filter(([r]) => r.origen === o)]).filter(([, l]) => l.length);
-  const chips = ["Todos", ...ORIGENES].map((o) => `<button class="mr-chip ${o === filtro ? "on" : ""}" data-mr-filtro="${esc(o)}">${esc(o)}${o === "Todos" ? ` (${rs.length})` : ""}</button>`).join("");
-  const tarjeta = ([r, i]) => {
-    const usos = +r.usos || 0, gast = Math.min(usos, +r.gastados || 0);
-    return `<details class="mr-rasgo" ${r.abierto ? "open" : ""} data-mr-i="${i}">
-      <summary><b>${esc(r.nombre || "Rasgo sin nombre")}</b>${usos ? `<span class="mr-usos">${Array.from({ length: usos }, (_, k) =>
-        `<button class="${k < gast ? "on" : ""}" data-mr-uso="${i}" data-n="${k + 1}" aria-label="Uso ${k + 1}"></button>`).join("")}</span>` : ""}
-        ${r.recarga && r.recarga !== "—" ? `<small>${esc(r.recarga)}</small>` : ""}</summary>
-      <div class="mr-rcuerpo">
-        <label class="mr-campo"><span>Nombre</span><input data-mr-r="${i}" data-k="nombre" value="${esc(r.nombre)}"></label>
-        <div class="mr-fila">
-          <label class="mr-campo"><span>Origen</span><select data-mr-r="${i}" data-k="origen">${ORIGENES.map((o) => `<option ${o === r.origen ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>
-          <label class="mr-campo"><span>Usos</span><input type="number" min="0" max="12" data-mr-r="${i}" data-k="usos" value="${usos}"></label>
-          <label class="mr-campo"><span>Se recupera</span><select data-mr-r="${i}" data-k="recarga">${RECARGAS.map((o) => `<option ${o === (r.recarga || "—") ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>
-        </div>
-        <label class="mr-campo"><span>Descripción</span><textarea rows="4" data-mr-r="${i}" data-k="desc">${esc(r.desc)}</textarea></label>
-        <button class="mr-quitar" data-mr-quitar="${i}">Quitar rasgo</button>
-      </div></details>`;
-  };
-  return `<div class="mr-pag"><h2>Rasgos</h2>
-    <div class="mr-chips">${chips}</div>
-    ${porOrigen.length ? porOrigen.map(([o, l]) => `<h3 class="mr-origen">${esc(o)}</h3>${l.map(tarjeta).join("")}`).join("")
-      : `<p class="mr-vacio">Aún no hay rasgos${filtro !== "Todos" ? " de este origen" : ""}. Añade los de tu especie, clase, trasfondo o dotes.</p>`}
-    <div class="mr-fila"><button class="mr-pri" data-mr-nuevo>+ Añadir rasgo</button>
-    <button data-mr-descanso="Descanso corto">Descanso corto</button><button data-mr-descanso="Descanso largo">Descanso largo</button></div></div>`;
+function usosHtml(gi, ri, r) {
+  const usos = +r.usos || 0, gast = Math.min(usos, +r.gastados || 0);
+  if (!usos) return "";
+  return `<span class="mr-usos" title="Usos${r.recarga && r.recarga !== "—" ? " · se recupera: " + esc(r.recarga) : ""}">${Array.from({ length: usos }, (_, k) =>
+    `<button class="${k < gast ? "on" : ""}" data-mr-uso="${gi}:${ri}" data-n="${k + 1}" aria-label="Uso ${k + 1} de ${esc(r.nombre)}"></button>`).join("")}</span>`;
 }
+
+function pantallaRasgos() {
+  const gs = D().grupos, ed = editando.Rasgos;
+  const lectura = (g, gi) => `<div class="mr-grupo">
+      <h3 class="mr-gtit">${esc(g.nombre || "Sin nombre")}${g.nivel ? ` <small>Nivel ${esc(g.nivel)}</small>` : ""}</h3>
+      ${g.desc ? `<div class="mr-gdesc">${parrafos(g.desc)}</div>` : ""}
+      ${g.rasgos.map((r, ri) => `<div class="mr-r"><div class="mr-rtit"><b>${esc(r.nombre || "Rasgo")}</b>${usosHtml(gi, ri, r)}</div>
+        ${r.sub ? `<div class="mr-rsub">${esc(r.sub)}</div>` : ""}${r.desc ? parrafos(r.desc) : ""}</div>`).join("")}
+    </div>`;
+  const edicion = (g, gi) => `<div class="mr-grupo mr-ed">
+      <div class="mr-fila">
+        <label class="mr-campo"><span>Grupo</span><input data-mr-g="${gi}" data-k="nombre" value="${esc(g.nombre)}" placeholder="Ej.: Hombre lagarto, Guerrero, Maestro de batalla"></label>
+        <label class="mr-campo mr-corto"><span>Nivel</span><input data-mr-g="${gi}" data-k="nivel" value="${esc(g.nivel)}"></label>
+        <label class="mr-campo"><span>Tipo</span><select data-mr-g="${gi}" data-k="tipo">${TIPOS_GRUPO.map((o) => `<option ${o === g.tipo ? "selected" : ""}>${o}</option>`).join("")}</select></label>
+      </div>
+      <label class="mr-campo"><span>Descripción del grupo</span><textarea rows="2" data-mr-g="${gi}" data-k="desc">${esc(g.desc)}</textarea></label>
+      ${g.rasgos.map((r, ri) => `<div class="mr-red">
+        <div class="mr-fila">
+          <label class="mr-campo"><span>Rasgo</span><input data-mr-r="${gi}:${ri}" data-k="nombre" value="${esc(r.nombre)}"></label>
+          <label class="mr-campo"><span>Subtítulo</span><input data-mr-r="${gi}:${ri}" data-k="sub" value="${esc(r.sub)}" placeholder="Ej.: Maniobra, Estilo de combate"></label>
+        </div>
+        <label class="mr-campo"><span>Descripción</span><textarea rows="3" data-mr-r="${gi}:${ri}" data-k="desc">${esc(r.desc)}</textarea></label>
+        <div class="mr-fila">
+          <label class="mr-campo mr-corto"><span>Usos</span><input type="number" min="0" max="12" data-mr-r="${gi}:${ri}" data-k="usos" value="${+r.usos || 0}"></label>
+          <label class="mr-campo"><span>Se recupera</span><select data-mr-r="${gi}:${ri}" data-k="recarga">${RECARGAS.map((o) => `<option ${o === (r.recarga || "—") ? "selected" : ""}>${o}</option>`).join("")}</select></label>
+          <button class="mr-quitar" data-mr-quitar-r="${gi}:${ri}">Quitar rasgo</button>
+        </div></div>`).join("")}
+      <div class="mr-fila"><button data-mr-nuevo-r="${gi}">+ Rasgo</button><button class="mr-quitar" data-mr-quitar-g="${gi}">Quitar grupo</button></div>
+    </div>`;
+  const hayUsos = gs.some((g) => g.rasgos.some((r) => +r.usos));
+  return `<div class="mr-pag ${ed ? "" : "mr-leer"}">${cabecera("Rasgos", "Rasgos")}
+    ${gs.length ? gs.map(ed ? edicion : lectura).join("") : `<p class="mr-vacio">Aún no hay rasgos. Pulsa «Editar» y crea un grupo por cada origen: tu especie, tu clase, tu subclase, tus dotes.</p>`}
+    ${ed ? `<button class="mr-pri" data-mr-nuevo-g>+ Grupo de rasgos</button>` : hayUsos ? `<div class="mr-fila mr-desc"><button data-mr-descanso="Descanso corto">Descanso corto</button><button data-mr-descanso="Descanso largo">Descanso largo</button></div>` : ""}
+  </div>`;
+}
+
+function pantallaInventario() {
+  const inv = D().inventario, ed = editando.Inventario;
+  const fila = (o, i) => ed
+    ? `<div class="mr-fila mr-item"><label class="mr-campo"><span>Objeto</span><input data-mr-o="${i}" data-k="nombre" value="${esc(o.nombre)}"></label>
+        <label class="mr-campo mr-corto"><span>Cant.</span><input type="number" min="0" data-mr-o="${i}" data-k="cant" value="${+o.cant || 1}"></label>
+        <label class="mr-campo"><span>Nota</span><input data-mr-o="${i}" data-k="nota" value="${esc(o.nota)}" placeholder="Daño, CA, propiedades…"></label>
+        <button class="mr-quitar" data-mr-quitar-o="${i}" aria-label="Quitar ${esc(o.nombre)}">✕</button></div>`
+    : `<div class="mr-obj"><button class="mr-check ${o.equipado ? "on" : ""}" data-mr-equipar="${i}" aria-label="Equipado">${o.equipado ? "✓" : ""}</button>
+        <span><b>${esc(o.nombre || "Objeto")}</b>${+o.cant > 1 ? ` ×${+o.cant}` : ""}${o.nota ? `<small>${esc(o.nota)}</small>` : ""}</span></div>`;
+  const equipados = inv.equipo.map((o, i) => [o, i]).filter(([o]) => ed || o.equipado);
+  const resto = inv.equipo.map((o, i) => [o, i]).filter(([o]) => !ed && !o.equipado);
+  return `<div class="mr-pag ${ed ? "" : "mr-leer"}">${cabecera("Inventario", "Inventario")}
+    ${ed ? inv.equipo.map(fila).join("") + `<button data-mr-nuevo-o>+ Objeto</button>`
+      : `<h3 class="mr-sub">Equipado <small>${equipados.length}</small></h3>${equipados.map(([o, i]) => fila(o, i)).join("") || `<p class="mr-vacio">Nada equipado.</p>`}
+         ${resto.length ? `<h3 class="mr-sub">En la mochila <small>${resto.length}</small></h3>${resto.map(([o, i]) => fila(o, i)).join("")}` : ""}`}
+    <h3 class="mr-sub">Otras posesiones</h3>
+    ${ed ? `<textarea class="mr-area" rows="5" data-mr-otras placeholder="Tesoros, recuerdos, monedas…">${esc(inv.otras)}</textarea>`
+      : inv.otras ? parrafos(inv.otras) : `<p class="mr-vacio">Anota aquí tesoros, recuerdos y monedas.</p>`}
+  </div>`;
+}
+
+// Notación válida para tirar: "1d20+5", "2d6-1", "1d8+1d6+3".
+const NOTACION = /^\s*(\d*d\d+|\d+)(\s*[+-]\s*(\d*d\d+|\d+))*\s*$/i;
+const ataqueDe = (a) => { const b = String(a.ataque ?? "").trim(); if (!b) return ""; if (/d/i.test(b)) return b; const n = +b || 0; return `1d20${n < 0 ? "-" : "+"}${Math.abs(n)}`; };
+const sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);
+
+function pantallaArmas() {
+  const as = D().armas, ed = editando.Armas;
+  if (ed) return `<div class="mr-pag">${cabecera("Armas", "Armas")}
+    ${as.map((a, i) => `<div class="mr-red">
+      <div class="mr-fila">
+        <label class="mr-campo"><span>Arma o ataque</span><input data-mr-a="${i}" data-k="nombre" value="${esc(a.nombre)}" placeholder="Ej.: Alabarda"></label>
+        <label class="mr-campo mr-corto"><span>Bonif. ataque</span><input data-mr-a="${i}" data-k="ataque" value="${esc(a.ataque)}" placeholder="+5"></label>
+        <label class="mr-campo mr-corto"><span>Daño</span><input data-mr-a="${i}" data-k="dano" value="${esc(a.dano)}" placeholder="1d10+3"></label>
+      </div>
+      <div class="mr-fila">
+        <label class="mr-campo"><span>Tipo de daño</span><input data-mr-a="${i}" data-k="tipo" value="${esc(a.tipo)}" placeholder="Cortante, perforante…"></label>
+        <label class="mr-campo"><span>Alcance y propiedades</span><input data-mr-a="${i}" data-k="props" value="${esc(a.props)}" placeholder="A dos manos, alcance 3 m…"></label>
+        <button class="mr-quitar" data-mr-quitar-a="${i}">Quitar</button>
+      </div></div>`).join("")}
+    <button class="mr-pri" data-mr-nueva-a>+ Arma</button>
+    <p class="mr-vacio">El bonificador puede ser un número (+5 → 1d20+5) o una tirada completa para otros sistemas (2d6+1). El daño se escribe como tirada: 1d8+3, 2d6, 1d10+1d6+2.</p></div>`;
+  return `<div class="mr-pag mr-leer">${cabecera("Armas", "Armas")}
+    ${as.length ? `<table class="mr-tabla"><thead><tr><th>Nombre</th><th>Bonif.</th><th>Daño</th><th></th></tr></thead><tbody>
+      ${as.map((a, i) => {
+        const at = ataqueDe(a), okA = NOTACION.test(at), okD = NOTACION.test(a.dano || "");
+        return `<tr><td><b>${esc(a.nombre || "Arma")}</b>${a.props ? `<small>${esc(a.props)}</small>` : ""}</td>
+          <td>${esc(/d/i.test(a.ataque || "") ? a.ataque : a.ataque !== "" && a.ataque != null ? sg(+a.ataque || 0) : "—")}</td>
+          <td>${esc(a.dano || "—")}${a.tipo ? `<small>${esc(a.tipo)}</small>` : ""}</td>
+          <td class="mr-tirar">${okA ? `<button data-mr-tirar="${esc(at)}" data-l="${esc((a.nombre || "Arma") + " · ataque")}">Atacar</button>` : ""}${okD ? `<button data-mr-tirar="${esc(a.dano)}" data-l="${esc((a.nombre || "Arma") + " · daño")}">Daño</button>` : ""}</td></tr>`;
+      }).join("")}</tbody></table>`
+      : `<p class="mr-vacio">Añade armas a tu personaje para ver aquí el resumen de tus ataques y tirarlos con Dice+.</p>`}
+    <div id="mr-ultimo" class="mr-ultimo" aria-live="polite"></div></div>`;
+}
+
+const PAGINAS = { Armas: pantallaArmas,  Rasgos: pantallaRasgos, Trasfondo: pantallaTrasfondo, Inventario: pantallaInventario };
 
 // ---------- Pestañas ----------
 const activa = {};
@@ -136,7 +231,7 @@ function aplicar() {
       panel?.remove();
       panel = document.createElement("div");
       panel.className = "mr-extra w"; panel.dataset.pag = act + s;
-      panel.innerHTML = act === "Rasgos" ? pantallaRasgos() : pantallaTrasfondo();
+      panel.innerHTML = PAGINAS[act]();
       grid.after(panel);
     }
   } else panel?.remove();
@@ -168,34 +263,48 @@ export function iniciarPestanas() {
 
   $("#mr-sis").addEventListener("click", () => { $("#mr-menu").hidden = !$("#mr-menu").hidden; });
   document.addEventListener("click", (ev) => {
-    const el = ev.target.closest("[data-mr-tab],[data-mr-filtro],[data-mr-nuevo],[data-mr-quitar],[data-mr-uso],[data-mr-descanso]");
     if (!ev.target.closest("#mr-menu, #mr-sis")) $("#mr-menu").hidden = true;
+    const el = ev.target.closest("[data-mr-tirar],[data-mr-nueva-a],[data-mr-quitar-a],[data-mr-tab],[data-mr-editar],[data-mr-nuevo-g],[data-mr-nuevo-r],[data-mr-quitar-g],[data-mr-quitar-r],[data-mr-uso],[data-mr-descanso],[data-mr-nuevo-o],[data-mr-quitar-o],[data-mr-equipar]");
     if (!el) return;
     const d = el.dataset, s = sistema();
     if (d.mrTab) { activa[s] = d.mrTab; aplicar(); scrollTo(0, 0); return; }
-    const rs = D().rasgos;
-    if (d.mrFiltro) filtro = d.mrFiltro;
-    else if (d.mrNuevo !== undefined) rs.push({ id: uid(), nombre: "", origen: filtro !== "Todos" ? filtro : ORIGENES[1], usos: 0, gastados: 0, recarga: "—", desc: "", abierto: true });
-    else if (d.mrQuitar) { if (!el.dataset.armado) { el.dataset.armado = 1; el.textContent = "¿Seguro? Pulsa otra vez"; return; } rs.splice(+d.mrQuitar, 1); }
-    else if (d.mrUso) { ev.preventDefault(); const r = rs[+d.mrUso], n = +d.n; r.gastados = (r.gastados || 0) === n ? n - 1 : n; }
-    else if (d.mrDescanso) { const cubre = d.mrDescanso === "Descanso largo" ? ["Descanso corto", "Descanso largo", "Escena", "Día"] : ["Descanso corto", "Escena"]; rs.forEach((r) => { if (cubre.includes(r.recarga)) r.gastados = 0; }); }
+    if (d.mrTirar) {
+      const caja = $("#mr-ultimo");
+      if (caja) caja.textContent = "Tirando…";
+      window.__tirarNotacion(d.mrTirar, d.l).then((r) => { const c = $("#mr-ultimo"); if (c) c.innerHTML = `<b>${esc(d.l)}</b>: ${esc(r.texto)}`; });
+      return;
+    }
+    const x = D(), gs = x.grupos, par = (v) => v.split(":").map(Number);
+    const confirmar = () => { if (el.dataset.armado) return true; el.dataset.armado = 1; el.textContent = "¿Seguro? Pulsa otra vez"; return false; };
+    if (d.mrEditar) editando[d.mrEditar] = !editando[d.mrEditar];
+    else if (d.mrNuevoG !== undefined) gs.push({ id: uid(), nombre: "", tipo: TIPOS_GRUPO[gs.length ? 1 : 0], nivel: "", desc: "", rasgos: [{ id: uid(), nombre: "", sub: "", desc: "", usos: 0, recarga: "—" }] });
+    else if (d.mrNuevoR) gs[+d.mrNuevoR].rasgos.push({ id: uid(), nombre: "", sub: "", desc: "", usos: 0, recarga: "—" });
+    else if (d.mrQuitarG) { if (!confirmar()) return; gs.splice(+d.mrQuitarG, 1); }
+    else if (d.mrQuitarR) { if (!confirmar()) return; const [g, r] = par(d.mrQuitarR); gs[g].rasgos.splice(r, 1); }
+    else if (d.mrUso) { const [g, r] = par(d.mrUso), ra = gs[g].rasgos[r], n = +d.n; ra.gastados = (ra.gastados || 0) === n ? n - 1 : n; }
+    else if (d.mrDescanso) {
+      const cubre = d.mrDescanso === "Descanso largo" ? ["Descanso corto", "Descanso largo", "Escena", "Día"] : ["Descanso corto", "Escena"];
+      gs.forEach((g) => g.rasgos.forEach((r) => { if (cubre.includes(r.recarga)) r.gastados = 0; }));
+    }
+    else if (d.mrNuevaA !== undefined) x.armas.push({ id: uid(), nombre: "", ataque: "", dano: "", tipo: "", props: "" });
+    else if (d.mrQuitarA) { if (!confirmar()) return; x.armas.splice(+d.mrQuitarA, 1); }
+    else if (d.mrNuevoO !== undefined) x.inventario.equipo.push({ id: uid(), nombre: "", cant: 1, nota: "", equipado: true });
+    else if (d.mrQuitarO) x.inventario.equipo.splice(+d.mrQuitarO, 1);
+    else if (d.mrEquipar) { const o = x.inventario.equipo[+d.mrEquipar]; o.equipado = !o.equipado; }
     guardar(); redibujarExtra();
   });
-  document.addEventListener("toggle", (ev) => {
-    const det = ev.target.closest?.("details[data-mr-i]"); if (!det) return;
-    const r = D().rasgos[+det.dataset.mrI]; if (r) { r.abierto = det.open; guardar(); }
-  }, true);
   document.addEventListener("input", (ev) => {
     const el = ev.target, d = el.dataset;
-    if (d.mrTf) { D().trasfondo[d.mrTf] = el.value; guardar(); }
-    else if (d.mrR) {
-      const r = D().rasgos[+d.mrR]; r[d.k] = el.type === "number" ? +el.value : el.value; guardar();
-      if (d.k === "nombre") el.closest("details").querySelector("summary b").textContent = el.value || "Rasgo sin nombre";
-    }
-  });
-  document.addEventListener("change", (ev) => {
-    const d = ev.target.dataset;
-    if (d.mrR && (d.k === "origen" || d.k === "usos" || d.k === "recarga")) redibujarExtra();
+    if (!d || !Object.keys(d).some((k) => k.startsWith("mr"))) return;
+    const x = D(), val = el.type === "number" ? +el.value : el.value;
+    if (d.mrTf) x.trasfondo[d.mrTf] = el.value;
+    else if (d.mrG) x.grupos[+d.mrG][d.k] = val;
+    else if (d.mrR) { const [g, r] = d.mrR.split(":").map(Number); x.grupos[g].rasgos[r][d.k] = val; }
+    else if (d.mrA) x.armas[+d.mrA][d.k] = el.value;
+    else if (d.mrO) x.inventario.equipo[+d.mrO][d.k] = val;
+    else if (d.mrOtras !== undefined) x.inventario.otras = el.value;
+    else return;
+    guardar();
   });
   programar();
 }

@@ -48,3 +48,58 @@ section[id] { background: inherit; }
 .mr-rcuerpo { padding-bottom: 10px; }
 .mr-quitar { opacity: .7; }
 .mr-vacio { opacity: .7; font-style: italic; }
+
+/* Cabeceras de hoja más compactas (nombre, especie, clase, nivel) */
+.dh, .ph, .gh, .zh { padding: 10px 0 12px !important; }
+.dh .nm input, .ph input.pn, .gname, input#g-nombre { font-size: 22px !important; }
+.zh input.zn { font-size: 26px !important; }
+.dh input, .dh select, .pmeta select, .pmeta input, .gmeta input, .gmeta select, .zh select, .ghost {
+  min-height: 32px !important; font-size: 13px !important; padding: 3px 7px !important; }
+.dh label span, .pmeta label span, .gmeta span, .zh label span { font-size: 11px !important; }
+.meta, .gmeta, .pmeta { gap: 6px !important; margin-top: 6px !important; }
+.lore, .zh .lib, .gfam { font-size: 13px !important; margin-top: 4px !important; }
+.zt { font-size: 12px !important; margin-bottom: 4px !important; }
+
+/* Números de características y estadísticas más pequeños */
+.ab { padding: 6px 4px 10px !important; }
+.ab b { font-size: 22px !important; }
+.abn { font-size: 11px !important; }
+.sc button { width: 28px !important; height: 28px !important; font-size: 15px !important; }
+.st b { font-size: 20px !important; }
+.st span { font-size: 11px !important; }
+.zst b { font-size: 26px !important; }
+.mods b, .mods strong { font-size: 18px !important; }
+
+/* Modo lectura / edición (estilo Nivel20) */
+.mr-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent); margin-bottom: 8px; }
+.mr-cab h2 { margin: 4px 0 6px; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; }
+.mr-editar { font: 12px system-ui, sans-serif; padding: 3px 10px; border-radius: 4px; border: 1px solid currentColor; background: transparent; color: inherit; opacity: .8; cursor: pointer; }
+.mr-editar.on { opacity: 1; background: color-mix(in srgb, currentColor 16%, transparent); }
+.mr-leer p { margin: 6px 0; line-height: 1.5; font-size: 14px; }
+.mr-sub { font-size: 16px; margin: 14px 0 4px; font-weight: 600; }
+.mr-sub small { opacity: .6; font-weight: 400; }
+.mr-grupo { margin: 10px 0 18px; }
+.mr-gtit { font-size: 19px; margin: 6px 0 2px; }
+.mr-gtit small { font-size: 14px; opacity: .75; font-weight: 400; }
+.mr-gdesc { opacity: .85; font-style: italic; }
+.mr-r { padding: 8px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.mr-rtit { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.mr-rsub { font-size: 12px; opacity: .65; }
+.mr-ed, .mr-red { border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; padding: 6px 10px; margin: 8px 0; }
+.mr-red { border-style: dashed; }
+.mr-corto { max-width: 110px; }
+.mr-desc { margin-top: 10px; }
+.mr-area { width: 100%; box-sizing: border-box; font: 14px/1.45 inherit; color: inherit; background: color-mix(in srgb, currentColor 6%, transparent); border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 6px; padding: 6px 8px; }
+.mr-obj { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.mr-obj small, .mr-tabla small { display: block; opacity: .65; font-size: 12px; }
+.mr-check { width: 20px; height: 20px; flex: none; padding: 0; border-radius: 4px; border: 1.5px solid currentColor; background: transparent; color: inherit; font-size: 13px; line-height: 1; cursor: pointer; }
+.mr-check.on { background: color-mix(in srgb, currentColor 18%, transparent); }
+.mr-item { align-items: end; }
+
+/* Tabla de armas */
+.mr-tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.mr-tabla th { text-align: left; font-size: 12px; opacity: .7; font-weight: 600; padding: 4px 6px; border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.mr-tabla td { padding: 7px 6px; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); vertical-align: top; }
+.mr-tirar { white-space: nowrap; text-align: right; }
+.mr-tirar button { font: 600 12px system-ui, sans-serif; padding: 4px 8px; margin-left: 4px; border-radius: 5px; border: 1px solid currentColor; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; cursor: pointer; }
+.mr-ultimo { margin-top: 10px; font-size: 14px; min-height: 1.4em; }
