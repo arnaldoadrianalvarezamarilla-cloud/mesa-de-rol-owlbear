@@ -25,7 +25,8 @@ export function notacionDe(lados) {
     const g = grupos[grupos.length - 1];
     if (g && g.n === n) g.c++; else grupos.push({ n, c: 1 });
   }
-  return grupos.map((g) => `${g.c}d${g.n}`).join(", ");
+  // Suma en vez de comas: Dice+ devuelve un grupo por término y así no se pierde ningún dado.
+  return grupos.map((g) => `${g.c}d${g.n}`).join("+");
 }
 
 // ---------- Guardado ----------
@@ -88,15 +89,20 @@ OBR.onReady(async () => {
   await prepararAlmacen(playerKey);
   arrancarHojas();
 
-  const dp = createDicePlusClient(OBR);
-  let conDicePlus = await dp.check();
-  $("#mr-estado").textContent = conDicePlus ? "Dice+ conectado" : "Dado interno";
-  $("#mr-estado").classList.toggle("on", conDicePlus);
+  const dp = createDicePlusClient(OBR, { readyTimeout: 2500 });
+  let conDicePlus = false, avisado = false;
+  const pintar = () => {
+    $("#mr-estado").textContent = conDicePlus ? "Dice+ conectado" : "Dado interno";
+    $("#mr-estado").classList.toggle("on", conDicePlus);
+  };
+  // Dice+ puede tardar en cargar: se reintenta al abrir y antes de cada tirada si aún no respondió.
+  const comprobar = async () => { conDicePlus = conDicePlus || (await dp.check()); pintar(); return conDicePlus; };
+  comprobar().then((ok) => { if (!ok) setTimeout(comprobar, 4000); });
 
   let ocupado = false;
   document.addEventListener("click", async (ev) => {
     const b = ev.target.closest("[data-a]");
-    if (!b || modo || ev.__mr || !conDicePlus) return;
+    if (!b || modo || ev.__mr) return;
     if (/^pr/.test(b.dataset.a)) return; // botones de impresión
     if (ocupado) { ev.stopImmediatePropagation(); ev.preventDefault(); return; }
     ev.stopImmediatePropagation(); ev.preventDefault();
@@ -107,6 +113,11 @@ OBR.onReady(async () => {
     modo = "ensayo"; pedidos = [];
     try { reenviar(b); } finally { modo = null; }
     if (!pedidos.length) return; // no era una tirada: la acción ya quedó hecha
+    if (!conDicePlus && !(await comprobar())) {
+      // Sin Dice+ el ensayo vale como tirada con el dado interno.
+      if (!avisado) { avisado = true; OBR.notification.show("Dice+ no respondió: activa Dice+ en esta sala. Mientras, tiro con el dado interno.", "WARNING"); }
+      return;
+    }
 
     // 2) Se deshace el ensayo, se piden los dados a Dice+ y se repite la acción con ellos.
     const lados = pedidos.slice();
@@ -119,7 +130,13 @@ OBR.onReady(async () => {
       OBR.notification.show(`${e.message} Tiro con el dado interno.`, "WARNING");
     }
     modo = "repetir";
-    try { const b2 = buscar(huella); if (b2) reenviar(b2); } finally { modo = null; cola = []; ocupado = false; document.body.classList.remove("mr-tirando"); }
+    const recibidos = cola.length;
+    try { const b2 = buscar(huella); if (b2) reenviar(b2); }
+    finally {
+      if (recibidos && cola.length) console.warn("Dice+ devolvió dados de más", cola);
+      if (recibidos && recibidos < lados.length) OBR.notification.show(`Dice+ devolvió ${recibidos} de ${lados.length} dados; el resto salió del dado interno.`, "WARNING");
+      modo = null; cola = []; ocupado = false; document.body.classList.remove("mr-tirando");
+    }
   }, true);
 
   // Tras redibujar, el botón original ya no está en la página: se busca su gemelo
