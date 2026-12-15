@@ -1,0 +1,73 @@
+{
+  "formato": "mesa-de-rol.paquete",
+  "version": 1,
+  "id": "ejemplo-bosque-de-musgo",
+  "nombre": "Bosque de Musgo (ejemplo)",
+  "autor": "Mesa de rol",
+  "descripcion": "Compendio de ejemplo con contenido inventado para probar la biblioteca: una especie, un trasfondo, una clase, una subclase, una dote, dos conjuros y dos criaturas del bosque.",
+  "edicion": "ambas",
+  "licencia": "Contenido propio, libre para copiar y modificar",
+  "especies": [
+    { "n": "Musgoso", "d": "Pequeños seres de corteza y líquen que despiertan en los bosques viejos.",
+      "m": "Visión en la oscuridad 18 m · se camufla entre plantas · resistencia al veneno",
+      "bon": { "sab": 2, "con": 1 },
+      "r": [["Visión en la oscuridad", "Ves en penumbra hasta 18 m."],
+            ["Piel de líquen", "Ventaja en Sigilo para esconderte entre vegetación."],
+            ["Savia espesa", "Resistencia al daño de veneno."]] }
+  ],
+  "trasfondos": [
+    { "n": "Guardabosques del musgo", "d": "Cuidaste los senderos ocultos y conoces a cada criatura del bosque.",
+      "ab": ["des", "sab", "con"], "sk": ["natu", "supe"], "dote": "Alerta", "doteD": "Sumas tu competencia a la iniciativa.",
+      "eq": ["Cayado", "Capa verde", "Bolsa de semillas", "Cuerda de 15 m"] }
+  ],
+  "clases": {
+    "herbolario": {
+      "n": "Herbolario", "d": "Sanador errante que prepara remedios y venenos con plantas del camino.",
+      "dg": 8, "elige": 2, "sk": ["medi", "natu", "perc", "supe", "insi"],
+      "armas": [["Hoz", "des", "1d4", "Cortante · ligera"], ["Honda", "des", "1d4", "Contundente · 9 m"]],
+      "eq": ["Armadura de cuero", "Hoz", "Honda", "Útiles de herborista"],
+      "subclaseNivel": 3,
+      "niveles": {
+        "1": [["Remedio rápido", "Acción adicional: un aliado a 1,5 m recupera 1d6 + Sabiduría PG. Usos = competencia por descanso largo."],
+              ["Ojo de herborista", "Ventaja para identificar plantas, venenos y enfermedades."]],
+        "2": [["Ungüento cortante", "Un arma untada hace 1d4 de veneno extra durante 1 minuto. 1 vez por descanso corto."]],
+        "3": [["Jardín portátil", "Llevas plantas vivas que te dan un remedio extra cada descanso largo."]]
+      },
+      "hoja": { "saves": ["con", "sab"], "ca": "11+des",
+        "acts": [
+          { "n": "Hoz", "t": "ataque", "ab": "des", "d": "1d4", "arma": 1, "desc": "Ataque cuerpo a cuerpo, ligera." },
+          { "n": "Honda", "t": "ataque", "ab": "des", "d": "1d4", "arma": 1, "desc": "Ataque a distancia, 9 m." },
+          { "n": "Remedio rápido", "t": "cura", "d": "1d6", "mod": 1, "desc": "Acción adicional: curas a un aliado cercano." }
+        ] }
+    }
+  },
+  "subclases": [
+    { "clase": "guerrero", "n": "Centinela del musgo", "d": "Guerrero que protege a los suyos como un muro de raíces.",
+      "niveles": { "3": [["Raíces firmes", "Reacción: cuando un aliado a 1,5 m recibe un ataque, impones desventaja."], ["Guardia verde", "+1 a la CA mientras no te muevas en tu turno."]] } },
+    { "clase": "herbolario", "n": "Senda del veneno", "d": "Herbolario que domina las toxinas.",
+      "niveles": { "3": [["Toxinas selectas", "Tu Ungüento cortante hace 1d8 y el objetivo queda envenenado si falla una salvación de Constitución."]] } }
+  ],
+  "dotes": [
+    { "n": "Paso entre helechos", "tipo": "General", "req": "Nivel 4+", "d": "El terreno difícil por vegetación no te frena y tienes ventaja en Sigilo en bosques." }
+  ],
+  "conjuros": [
+    { "n": "Lanza de espinas", "nivel": 1, "escuela": "Conjuración", "clases": ["Druida", "Explorador"], "tiempo": "1 acción", "alcance": "18 m", "duracion": "Instantáneo",
+      "d": "Una lanza de espinas sale del suelo bajo una criatura. Salvación de Destreza: 2d8 perforante, la mitad si la supera.", "tirada": "2d8", "salv": "des" },
+    { "n": "Brote curativo", "nivel": 0, "escuela": "Transmutación", "clases": ["Druida"], "tiempo": "1 acción", "alcance": "Toque", "duracion": "Instantáneo",
+      "d": "Una criatura con 0 PG queda estable y recupera 1 PG.", "tirada": "" }
+  ],
+  "monstruos": [
+    { "n": "Lobo de musgo", "tipo": "Planta mediana", "vd": "1/2", "ca": 13, "pg": "19 (3d8+6)", "vel": "12 m",
+      "ab": { "fue": 13, "des": 14, "con": 14, "int": 3, "sab": 12, "car": 6 },
+      "d": "Un lobo hecho de raíces y musgo que caza en manada.",
+      "rasgos": [["Táctica de manada", "Ventaja en ataques si un aliado está junto al objetivo."]],
+      "acciones": [{ "n": "Mordisco", "ataque": 4, "dano": "2d4+2", "d": "Perforante. Si falla una salvación de Fuerza CD 11, queda derribado." }] },
+    { "n": "Hongo chillón gigante", "tipo": "Planta grande", "vd": "1", "ca": 9, "pg": "30 (4d10+8)", "vel": "0 m",
+      "ab": { "fue": 16, "des": 4, "con": 14, "int": 1, "sab": 4, "car": 1 },
+      "rasgos": [["Chillido", "Si una criatura se acerca a 9 m, chilla y alerta a todo el bosque."]],
+      "acciones": [{ "n": "Esporas", "ataque": null, "dano": "2d6", "d": "Veneno a todos en 3 m; salvación de Constitución CD 12 para la mitad." }] }
+  ],
+  "objetos": [
+    { "n": "Bellota de luz", "tipo": "Maravilloso, común", "d": "Brilla como una antorcha durante 1 hora al apretarla." }
+  ]
+}
