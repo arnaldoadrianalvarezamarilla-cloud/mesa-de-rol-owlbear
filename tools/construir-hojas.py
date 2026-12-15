@@ -34,19 +34,14 @@ s = cambiar(s, "addEventListener('hashchange',()=>show(location.hash.slice(1)));
 # El prototipo arranca cuando el puente ya preparó dados y guardado.
 s = cambiar(s, "<script>\n{", '<script type="text/plain" id="proto">\n{')
 barra = '''<div id="mr-barra">
-  <a href="./index.html" title="Hojas propias simples">← Mis hojas</a>
-  <span id="mr-estado" class="mr-pill">Conectando…</span>
-  <select id="mr-target" aria-label="Quién ve la tirada"><option value="everyone">Toda la mesa</option><option value="dm">Máster y yo</option><option value="self">Solo yo</option></select>
-  <button id="mr-grande" type="button">Abrir en grande</button>
+  <button id="mr-sis" type="button" aria-haspopup="true" title="Elegir sistema">☰ <span id="mr-sis-nombre">Sistema</span> ▾</button>
+  <div id="mr-menu" hidden></div>
+  <select id="mr-target" aria-label="Quién ve la tirada" title="Quién ve la tirada"><option value="everyone">Toda la mesa</option><option value="dm">Máster y yo</option><option value="self">Solo yo</option></select>
+  <span id="mr-estado" class="mr-pill" title="Con qué se tiran los dados">…</span>
+  <button id="mr-grande" type="button" title="Abrir en una ventana grande">⤢</button>
   <span id="mr-guardado" aria-live="polite"></span>
 </div>
-<style>
-#mr-barra{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:#15161b;color:#eee;font:13px system-ui,sans-serif;border-bottom:1px solid #333}
-#mr-barra a{color:#9fb4ff}#mr-barra select,#mr-barra button{font:inherit;background:#23252d;color:#eee;border:1px solid #444;border-radius:5px;padding:3px 6px}
-.mr-pill{border:1px solid #555;border-radius:99px;padding:1px 8px}.mr-pill.on{border-color:#7d9cff;color:#9fb4ff}
-#mr-guardado{opacity:.7}#mr-guardado.err{color:#ff6b6b;opacity:1}[hidden]{display:none!important}
-body.mr-tirando{cursor:progress}body.mr-tirando::after{content:"Tirando en Dice+…";position:fixed;right:12px;bottom:12px;background:#15161b;color:#fff;padding:6px 10px;border-radius:6px;font:13px system-ui;z-index:60}
-</style>
+<link rel="stylesheet" href="./extension.css">
 <script type="module" src="./puente.js"></script>
 '''
 # La barra va al principio del body para que quede visible arriba.

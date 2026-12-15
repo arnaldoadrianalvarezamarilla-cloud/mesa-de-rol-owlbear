@@ -1,0 +1,50 @@
+/* Ajustes de la extensión sobre las hojas del prototipo. */
+header.bar, p.foot, #prbtn { display: none !important; }
+#mr-barra { position: sticky; top: 0; z-index: 50; display: flex; gap: 6px; align-items: center; padding: 5px 8px;
+  background: #15161b; color: #eee; font: 12px/1.3 system-ui, sans-serif; border-bottom: 1px solid #333; }
+#mr-barra select, #mr-barra button { font: inherit; background: #23252d; color: #eee; border: 1px solid #444; border-radius: 5px; padding: 3px 7px; cursor: pointer; }
+#mr-sis { font-weight: 600 !important; max-width: 52%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mr-menu { position: absolute; top: 100%; left: 8px; min-width: 220px; display: grid; background: #1c1e25; border: 1px solid #444; border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px #0008; }
+#mr-menu button, #mr-menu a { text-align: left; border: 0 !important; background: none !important; padding: 7px 10px !important; border-radius: 5px; color: #eee; text-decoration: none; font: 13px system-ui, sans-serif; }
+#mr-menu button:hover, #mr-menu a:hover, #mr-menu [aria-current="true"] { background: #2d3140 !important; }
+#mr-menu hr { border: 0; border-top: 1px solid #333; margin: 4px 0; }
+.mr-pill { border: 1px solid #555; border-radius: 99px; padding: 1px 7px; white-space: nowrap; }
+.mr-pill.on { border-color: #7d9cff; color: #9fb4ff; }
+#mr-guardado { opacity: .6; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30%; }
+#mr-guardado.err { color: #ff6b6b; opacity: 1; }
+[hidden] { display: none !important; }
+body.mr-tirando { cursor: progress; }
+body.mr-tirando::after { content: "Tirando en Dice+…"; position: fixed; right: 12px; bottom: 12px; background: #15161b; color: #fff; padding: 6px 10px; border-radius: 6px; font: 13px system-ui; z-index: 60; }
+
+/* Pestañas */
+.mr-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 8px 12px 0; position: sticky; top: 33px; z-index: 40; background: inherit; scrollbar-width: thin; }
+section[id] { background: inherit; }
+.mr-tabs button { flex: none; font: 600 13px system-ui, sans-serif; padding: 7px 12px; border: 1px solid currentColor; border-radius: 99px; background: transparent; color: inherit; opacity: .6; cursor: pointer; }
+.mr-tabs button[aria-selected="true"] { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
+.mr-oculto { display: none !important; }
+.mr-unacol { grid-template-columns: minmax(0, 1fr) !important; padding-top: 12px !important; }
+@media (min-width: 820px) { .mr-unacol { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)) !important; } }
+
+/* Páginas Rasgos y Trasfondo */
+.mr-extra { padding-block: 12px 40px; }
+.mr-pag h2 { margin: 4px 0 10px; }
+.mr-campo { display: grid; gap: 3px; margin: 8px 0; font-size: 13px; }
+.mr-campo span { font-weight: 600; opacity: .8; }
+.mr-campo textarea, .mr-campo input, .mr-campo select { font: 14px/1.45 inherit; color: inherit; background: color-mix(in srgb, currentColor 6%, transparent); border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 6px; padding: 6px 8px; width: 100%; box-sizing: border-box; resize: vertical; }
+.mr-fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+.mr-fila .mr-campo { flex: 1; min-width: 110px; }
+.mr-fila button, .mr-quitar { font: 13px system-ui, sans-serif; padding: 6px 10px; border-radius: 6px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.mr-pri { background: color-mix(in srgb, currentColor 16%, transparent) !important; font-weight: 600 !important; }
+.mr-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.mr-chip { font: 12px system-ui, sans-serif; padding: 3px 9px; border-radius: 99px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); background: transparent; color: inherit; cursor: pointer; }
+.mr-chip.on { background: color-mix(in srgb, currentColor 18%, transparent); border-color: currentColor; }
+.mr-origen { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin: 14px 0 4px; }
+.mr-rasgo { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 8px; margin: 6px 0; padding: 0 10px; }
+.mr-rasgo summary { display: flex; gap: 8px; align-items: center; padding: 9px 0; cursor: pointer; }
+.mr-rasgo summary small { opacity: .65; margin-left: auto; }
+.mr-usos { display: flex; gap: 3px; }
+.mr-usos button { width: 14px; height: 14px; padding: 0; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; cursor: pointer; }
+.mr-usos button.on { background: currentColor; }
+.mr-rcuerpo { padding-bottom: 10px; }
+.mr-quitar { opacity: .7; }
+.mr-vacio { opacity: .7; font-style: italic; }

@@ -5,6 +5,7 @@
 
 import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
 import { createDicePlusClient } from "./dice.js";
+import { iniciarPestanas } from "./pestanas.js";
 
 const ROOM_KEY = "rodeo.mesaderol.hojas/sistemas";
 const $ = (q) => document.querySelector(q);
@@ -88,6 +89,7 @@ OBR.onReady(async () => {
   const playerKey = await OBR.player.getId();
   await prepararAlmacen(playerKey);
   arrancarHojas();
+  iniciarPestanas();
 
   const dp = createDicePlusClient(OBR, { readyTimeout: 2500 });
   let conDicePlus = false, avisado = false;
