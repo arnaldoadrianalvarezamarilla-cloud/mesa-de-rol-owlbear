@@ -30,7 +30,10 @@ s = cambiar(s, "const MOT={d20:'d20 + valor contra dificultad',reserva:'Reserva 
 # Ganchos para ensayar y deshacer una acción (dentro del bloque del prototipo).
 s = cambiar(s, "addEventListener('hashchange',()=>show(location.hash.slice(1)));\nshow(location.hash.slice(1));\n}",
   "addEventListener('hashchange',()=>show(location.hash.slice(1)));\nshow(location.hash.slice(1));\n"
-  "window.__hojas={snap:()=>JSON.stringify({D,P,GS,A,EZ,PR}),restore:t=>{const o=JSON.parse(t);D=o.D;P=o.P;GS.vamp=o.GS.vamp;GS.lobo=o.GS.lobo;A=o.A;EZ=o.EZ;for(const k of Object.keys(PR))delete PR[k];Object.assign(PR,o.PR);save();render()}};\n}")
+  "window.__hojas={getD:()=>clone(D),setD:o=>{D=Object.assign(clone(D0),o);save();render()},snap:()=>JSON.stringify({D,P,GS,A,EZ,PR}),restore:t=>{const o=JSON.parse(t);D=o.D;P=o.P;GS.vamp=o.GS.vamp;GS.lobo=o.GS.lobo;A=o.A;EZ=o.EZ;for(const k of Object.keys(PR))delete PR[k];Object.assign(PR,o.PR);save();render()}};\n}")
+# Puntos de golpe: si el creador o la subida de nivel guardaron tiradas de dado de golpe, se usan.
+s = cambiar(s, "const pgMax=()=>{const c=cl(),m=md(D.ab.con);return Math.max(1,c.dg+m+(D.nivel-1)*(c.dg/2+1+m))};",
+  "const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[];let s=c.dg+m;for(let i=1;i<D.nivel;i++)s+=(t[i]||c.dg/2+1)+m;return Math.max(1,s)};")
 # El prototipo arranca cuando el puente ya preparó dados y guardado.
 s = cambiar(s, "<script>\n{", '<script type="text/plain" id="proto">\n{')
 barra = '''<div id="mr-barra">

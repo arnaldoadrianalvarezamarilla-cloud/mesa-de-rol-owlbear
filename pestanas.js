@@ -54,6 +54,21 @@ function D() {
   return d;
 }
 const guardar = () => window.__almacen.setItem(KEY, JSON.stringify(datos));
+
+// API para el creador de personaje y la subida de nivel.
+window.__extra = {
+  reemplazar(sis, nuevo) {
+    D(); datos[sis] = { trasfondo: {}, inventario: { equipo: [], otras: "" }, armas: [], grupos: [], ...nuevo };
+    guardar(); $(".mr-extra")?.remove(); aplicar();
+  },
+  agregarRasgosClase(sis, clase, nivel, rasgos) {
+    D(); const d = (datos[sis] ||= {}); d.grupos ||= [];
+    let g = d.grupos.find((x) => x.tipo === "Clase" && x.nombre === clase);
+    if (!g) d.grupos.push((g = { id: uid(), nombre: clase, tipo: "Clase", desc: "", rasgos: [] }));
+    g.nivel = String(nivel); g.rasgos.push(...rasgos);
+    guardar(); $(".mr-extra")?.remove(); aplicar();
+  },
+};
 const editando = {}; // página -> true cuando está en modo edición
 
 const CAMPOS_TRASFONDO = [
@@ -189,7 +204,7 @@ const PAGINAS = { Armas: pantallaArmas,  Rasgos: pantallaRasgos, Trasfondo: pant
 const activa = {};
 function aplicar() {
   const s = sistema(), conf = confDe(s);
-  document.querySelectorAll(".mr-tabs, .mr-extra").forEach((el) => { if (!conf || !el.closest(conf.sec)) el.remove(); });
+  document.querySelectorAll(".mr-tabs, .mr-extra, .mr-acc").forEach((el) => { if (!conf || !el.closest(conf.sec)) el.remove(); });
   if (!conf) return;
   const sec = $(conf.sec);
   if (!sec || sec.hidden) return;
@@ -212,6 +227,11 @@ function aplicar() {
   if (!lista.includes(activa[s])) activa[s] = lista[0];
   const act = activa[s], extra = EXTRAS.includes(act);
 
+  if (s === "d20" && !$(".mr-acc", sec)) {
+    const acc = document.createElement("div"); acc.className = "mr-acc";
+    acc.innerHTML = `<button data-mr-crear>✚ Nuevo personaje</button><button data-mr-subir>⬆ Subir de nivel</button>`;
+    grid.before(acc);
+  }
   let barra = $(".mr-tabs", sec);
   const html = lista.map((t) => `<button role="tab" aria-selected="${t === act}" data-mr-tab="${esc(t)}">${esc(t)}</button>`).join("");
   if (!barra) { barra = document.createElement("div"); barra.className = "mr-tabs"; barra.setAttribute("role", "tablist"); grid.before(barra); }
@@ -244,6 +264,7 @@ function menu() {
   const cur = nav.find((b) => b.getAttribute("aria-current") === "true");
   $("#mr-sis-nombre").textContent = cur ? cur.textContent : "Catálogo";
   $("#mr-menu").innerHTML = nav.map((b) => `<button data-go="${esc(b.dataset.go)}" ${b === cur ? 'aria-current="true"' : ""}>${esc(b.textContent)}</button>`).join("")
+    + `<hr><button data-mr-crear>✚ Crear personaje (D20 Heroico)</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button>` : ""}`
     + `<hr><button data-go="inicio">Catálogo de sistemas</button><a href="./index.html">Mis hojas simples</a>`;
 }
 

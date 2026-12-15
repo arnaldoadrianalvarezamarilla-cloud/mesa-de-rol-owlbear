@@ -621,7 +621,7 @@ const pb=()=>2+Math.floor((D.nivel-1)/4);
 const cl=()=>CL[D.clase]||CL.mago;
 const cm=()=>cl().cast?md(D.ab[cl().cast]):0;
 const slots=()=>cl().cast?SLOTS[D.nivel]:[];
-const pgMax=()=>{const c=cl(),m=md(D.ab.con);return Math.max(1,c.dg+m+(D.nivel-1)*(c.dg/2+1+m))};
+const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[];let s=c.dg+m;for(let i=1;i<D.nivel;i++)s+=(t[i]||c.dg/2+1)+m;return Math.max(1,s)};
 const cd=()=>8+pb()+cm();
 const atkMod=a=>(a.ab==='cast'?cm():md(D.ab[a.ab]))+pb();
 function detail(a){
@@ -1371,7 +1371,7 @@ document.addEventListener('input',e=>{
 });
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
-window.__hojas={snap:()=>JSON.stringify({D,P,GS,A,EZ,PR}),restore:t=>{const o=JSON.parse(t);D=o.D;P=o.P;GS.vamp=o.GS.vamp;GS.lobo=o.GS.lobo;A=o.A;EZ=o.EZ;for(const k of Object.keys(PR))delete PR[k];Object.assign(PR,o.PR);save();render()}};
+window.__hojas={getD:()=>clone(D),setD:o=>{D=Object.assign(clone(D0),o);save();render()},snap:()=>JSON.stringify({D,P,GS,A,EZ,PR}),restore:t=>{const o=JSON.parse(t);D=o.D;P=o.P;GS.vamp=o.GS.vamp;GS.lobo=o.GS.lobo;A=o.A;EZ=o.EZ;for(const k of Object.keys(PR))delete PR[k];Object.assign(PR,o.PR);save();render()}};
 }
 </script>
 </body>
