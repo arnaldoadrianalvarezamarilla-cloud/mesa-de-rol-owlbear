@@ -138,3 +138,18 @@ section[id] { background: inherit; }
 .mr-step button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #555; background: #2c2f38; color: inherit; cursor: pointer; }
 .mr-car td { padding: 5px 6px; }
 .mr-grande { font-size: 18px; margin: 10px 0; }
+
+/* Dado de Dice+ por sistema */
+#mr-dados { white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+#mr-dados.on { border-color: #7d9cff; color: #9fb4ff; }
+#mr-dados-panel { position: absolute; top: 100%; right: 8px; width: min(320px, calc(100vw - 16px)); background: #1c1e25; color: #eee;
+  border: 1px solid #444; border-radius: 8px; padding: 10px; box-shadow: 0 8px 24px #0008; font: 13px system-ui, sans-serif; display: grid; gap: 8px; }
+#mr-dados-panel[hidden] { display: none; }
+.mr-dados-activo { display: flex; gap: 6px; align-items: center; font-weight: 600; }
+.mr-dados-ayuda { margin: 0; font-size: 12px; opacity: .8; line-height: 1.35; }
+.mr-dados-lista { display: grid; gap: 4px; }
+.mr-dados-lista label { display: grid; grid-template-columns: 1fr 120px; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 5px; }
+.mr-dados-lista label.cur { background: #2d3140; }
+.mr-dados-lista input { font: inherit; background: #12141a; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 3px 6px; min-width: 0; }
+.mr-dados-pie { display: flex; gap: 6px; justify-content: flex-end; }
+#mr-dados-panel button:disabled { opacity: .5; cursor: default; }
