@@ -1,4 +1,4 @@
-# Mesa de rol: hojas (extensión para Owlbear Rodeo) · prototipo 0.6
+# Mesa de rol: hojas (extensión para Owlbear Rodeo) · prototipo 0.7
 
 Popover dentro de Owlbear con una hoja de personaje armada en el editor de Mesa de rol.
 Cada atributo, número o poder tiene botón de tirada.
@@ -24,6 +24,7 @@ se piden a Dice+ y se repite con los valores que salieron).
 - `tools/construir-hojas.py`: genera `hojas.html` desde el prototipo.
 - `creador.js`: creador de personaje paso a paso y subida de nivel para D20 Heroico (flujo inspirado en Nivel20; especies y trasfondos de las reglas abiertas SRD 5.2, CC BY 4.0, con texto propio). La hoja llega a nivel 5.
 - `pestanas.js` + `extension.css`: menú retráctil de sistemas, pestañas por sección y páginas de Armas (tirables con Dice+), Rasgos agrupados por origen, Inventario y Trasfondo, con modo lectura y botón Editar como en Nivel20 (se guardan con la hoja). Si el prototipo cambia sus títulos de sección, ajustar `CONF` en `pestanas.js`.
+- `dados-sistema.js`: botón 🎲 de la barra. Guarda un nombre de dado de Dice+ por sistema y lo añade a cada tirada (`1d20{Heroico}`), así Dice+ usa el dado con ese nombre de la bolsa de quien tira. Dice+ no permite que otra extensión cambie su bolsa: cada jugador crea en Dice+ los dados con esos nombres (si no existen, Dice+ usa sus dados activos).
 - `_headers`: permite que Owlbear lea el manifest si se publica en Netlify o Cloudflare Pages.
 
 ## Probarla (10 minutos)

@@ -7,6 +7,7 @@ import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
 import { createDicePlusClient } from "./dice.js";
 import { iniciarPestanas } from "./pestanas.js";
 import { iniciarCreador } from "./creador.js";
+import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js";
 
 const ROOM_KEY = "rodeo.mesaderol.hojas/sistemas";
 const $ = (q) => document.querySelector(q);
@@ -103,6 +104,15 @@ OBR.onReady(async () => {
   const comprobar = async () => { conDicePlus = conDicePlus || (await dp.check()); pintar(); return conDicePlus; };
   comprobar().then((ok) => { if (!ok) setTimeout(comprobar, 4000); });
 
+  // Dado de Dice+ por sistema: se añade su nombre a cada tirada ("1d20{Heroico}").
+  iniciarDadosSistema({
+    probar: async (nombre) => {
+      if (!conDicePlus && !(await comprobar())) return OBR.notification.show("Dice+ no respondió: actívalo en esta sala.", "WARNING");
+      try { await dp.roll(conDado("1d20+1d6", nombre), "self"); }
+      catch (e) { OBR.notification.show(e.message, "WARNING"); }
+    },
+  });
+
   // Tirada libre en notación (armas de la pestaña Armas): Dice+ si está, si no dado interno.
   window.__tirarNotacion = async (notacion, etiqueta) => {
     const terminos = notacion.replace(/\s+/g, "").match(/[+-]?[^+-]+/g) || [];
@@ -111,7 +121,7 @@ OBR.onReady(async () => {
     const lados = dadosPedidos.flatMap(([c, n]) => Array(c).fill(n));
     let valores = null, via = "dado interno";
     if (lados.length && (conDicePlus || (await comprobar()))) {
-      try { valores = await dp.roll(notacion.replace(/\s+/g, ""), $("#mr-target").value); via = "Dice+"; }
+      try { valores = await dp.roll(conDado(notacion.replace(/\s+/g, ""), dadoActual()), $("#mr-target").value); via = "Dice+"; }
       catch (e) { OBR.notification.show(`${e.message} Tiro con el dado interno.`, "WARNING"); }
     }
     if (!valores || valores.length < lados.length) valores = lados.map((n) => 1 + Math.floor(Math.random() * n));
@@ -152,7 +162,7 @@ OBR.onReady(async () => {
     window.__hojas.restore(antes);
     ocupado = true; document.body.classList.add("mr-tirando");
     try {
-      cola = await dp.roll(notacionDe(lados), $("#mr-target").value);
+      cola = await dp.roll(conDado(notacionDe(lados), dadoActual()), $("#mr-target").value);
     } catch (e) {
       cola = [];
       OBR.notification.show(`${e.message} Tiro con el dado interno.`, "WARNING");
