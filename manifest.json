@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "manifest_version": 1,
   "author": "Mesa de rol",
-  "description": "Hojas de personaje de cualquier sistema, armadas con el editor de Mesa de rol. Tira desde la hoja con Dice+ o con el dado interno.",
+  "description": "Hojas de personaje de cualquier sistema, armadas con tu editor. Tira los dados desde la hoja con Dice+.",
   "action": {
     "title": "Hojas de personaje",
     "icon": "/icon.svg",
