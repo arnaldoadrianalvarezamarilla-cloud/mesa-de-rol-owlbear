@@ -3,6 +3,8 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
+import { ESPECIES, TRASFONDOS, CLASES } from "./srd.js";
+
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -13,56 +15,9 @@ const AB = [["fue", "Fuerza"], ["des", "Destreza"], ["con", "Constitución"], ["
 const ABN = Object.fromEntries(AB);
 const SK = { acro: ["Acrobacias", "des"], atle: ["Atletismo", "fue"], arca: ["Arcanos", "int"], enga: ["Engaño", "car"], hist: ["Historia", "int"], insi: ["Perspicacia", "sab"], inti: ["Intimidación", "car"], inve: ["Investigación", "int"], medi: ["Medicina", "sab"], natu: ["Naturaleza", "int"], perc: ["Percepción", "sab"], pers: ["Persuasión", "car"], reli: ["Religión", "int"], mano: ["Juego de manos", "des"], sigi: ["Sigilo", "des"], supe: ["Supervivencia", "sab"] };
 
-const ESPECIES = [
-  { n: "Humano", d: "Versátiles y ambiciosos, se adaptan a cualquier tierra y oficio.", r: [["Ingenio", "Ganas competencia en una habilidad extra a tu elección."], ["Determinación", "Al terminar un descanso largo te sientes inspirado: tienes ventaja en una tirada antes de tu siguiente descanso."]] },
-  { n: "Elfo", d: "Longevos y de sentidos finos, con un lazo antiguo con la magia y los bosques.", r: [["Visión en la oscuridad", "Ves en penumbra a 18 m como si hubiera luz tenue."], ["Linaje feérico", "Ventaja en salvaciones para no quedar hechizado."], ["Trance", "Descansas meditando 4 horas en vez de dormir."]] },
-  { n: "Enano", d: "Robustos y tenaces, forjados en montañas y minas.", r: [["Visión en la oscuridad", "Ves en penumbra a 36 m."], ["Resistencia enana", "Resistencia al daño de veneno y ventaja para evitar envenenarte."], ["Dureza", "Tus puntos de golpe máximos aumentan en 1 por nivel."]] },
-  { n: "Mediano", d: "Pequeños, discretos y con una suerte que roza lo increíble.", r: [["Afortunado", "Cuando sacas un 1 en el d20 puedes volver a tirarlo."], ["Valiente", "Ventaja en salvaciones para no quedar asustado."], ["Ágil entre gigantes", "Puedes moverte a través del espacio de criaturas más grandes."]] },
-  { n: "Dracónido", d: "Herederos de los dragones, con escamas y aliento elemental.", r: [["Arma de aliento", "Exhalas energía en un cono o línea; las criaturas hacen salvación de Destreza o reciben 1d10 de daño."], ["Resistencia al daño", "Resistencia al tipo de daño de tu linaje dracónico."]] },
-  { n: "Gnomo", d: "Curiosos e inventivos, con una chispa mágica natural.", r: [["Astucia gnoma", "Ventaja en salvaciones de Inteligencia, Sabiduría y Carisma."], ["Visión en la oscuridad", "Ves en penumbra a 18 m."]] },
-  { n: "Orco", d: "Fuertes y resistentes, empujados por una energía que no se apaga.", r: [["Aguante incansable", "Una vez por descanso largo, si caes a 0 PG, quedas a 1."], ["Ráfaga de adrenalina", "Como acción adicional te mueves más rápido y ganas PG temporales."]] },
-  { n: "Tiflin", d: "Marcados por un legado de otros planos, con magia innata.", r: [["Legado de otro plano", "Conoces un truco y ganas conjuros innatos al subir de nivel."], ["Resistencia", "Resistencia a un tipo de daño según tu legado."]] },
-  { n: "Goliat", d: "Descendientes lejanos de gigantes, enormes y orgullosos.", r: [["Ascendencia gigante", "Un don de tus antepasados gigantes (fuego, escarcha, nubes…)."], ["Constitución poderosa", "Cuentas como una talla más grande para cargar, empujar y levantar."]] },
-];
-
-const TRASFONDOS = [
-  { n: "Acólito", d: "Serviste en un templo; conoces ritos, plegarias y a la gente que acude a ellos.", ab: ["int", "sab", "car"], sk: ["insi", "reli"], dote: "Iniciado en la magia (divina)", eq: ["Símbolo sagrado", "Libro de oraciones", "Túnica", "Pergamino (10 hojas)"] },
-  { n: "Criminal", d: "Viviste al margen de la ley: robos, contrabando o algo peor.", ab: ["des", "con", "int"], sk: ["mano", "sigi"], dote: "Alerta", eq: ["Herramientas de ladrón", "Dos dagas", "Ropa oscura con capucha"] },
-  { n: "Sabio", d: "Pasaste años entre libros y maestros buscando respuestas.", ab: ["con", "int", "sab"], sk: ["arca", "hist"], dote: "Iniciado en la magia (arcana)", eq: ["Bastón", "Libro de estudio", "Pluma y tinta", "Pergamino (8 hojas)"] },
-  { n: "Soldado", d: "La guerra fue tu vida: entrenamiento, disciplina y cicatrices.", ab: ["fue", "des", "con"], sk: ["atle", "inti"], dote: "Atacante salvaje", eq: ["Lanza", "Arco corto con 20 flechas", "Insignia de rango", "Juego de dados"] },
-];
-
-// Clases de la hoja D20 Heroico (las del prototipo) con lo que el creador necesita.
-const CLASES = {
-  guerrero: { n: "Guerrero", d: "Maestro de las armas y las armaduras, resiste y golpea más que nadie.", dg: 10, elige: 2,
-    sk: ["acro", "atle", "hist", "insi", "inti", "perc", "supe"], armas: [["Espada larga", "fue", "1d8", "Cortante"], ["Arco corto", "des", "1d6", "Perforante · 24 m"]],
-    eq: ["Cota de malla", "Escudo", "Espada larga", "Arco corto con 20 flechas"],
-    niveles: { 1: [["Estilo de combate", "Elige una especialidad: defensa (+1 CA), duelo (+2 al daño a una mano) o arquería (+2 a distancia)."], ["Segundo aliento", "Acción adicional: recuperas 1d10 + nivel PG. Se recupera con un descanso."]],
-      2: [["Oleada de acción", "Una vez por descanso ganas una acción extra en tu turno."]], 3: [["Arquetipo marcial", "Eliges tu camino: campeón (críticos con 19–20) u otro de tu mesa."]],
-      4: [["Mejora de característica", "+2 a una característica o +1 a dos."]], 5: [["Ataque extra", "Atacas dos veces cuando usas la acción de Atacar."]] } },
-  mago: { n: "Mago", d: "Estudioso de lo arcano: su poder está en el libro de conjuros.", dg: 6, elige: 2,
-    sk: ["arca", "hist", "insi", "inve", "medi", "reli"], armas: [["Bastón", "fue", "1d6", "Contundente"]],
-    eq: ["Libro de conjuros", "Bastón", "Bolsa de componentes", "Túnica"],
-    niveles: { 1: [["Lanzamiento de conjuros", "Preparas conjuros de tu libro; Inteligencia es tu característica mágica."], ["Recuperación arcana", "Tras un descanso corto recuperas espacios de conjuro de bajo nivel."]],
-      2: [["Tradición arcana", "Eliges una escuela de magia en la que especializarte."]], 3: [["Conjuros de nivel 2", "Accedes a conjuros de nivel 2."]],
-      4: [["Mejora de característica", "+2 a una característica o +1 a dos."]], 5: [["Conjuros de nivel 3", "Accedes a conjuros de nivel 3."]] } },
-  clerigo: { n: "Clérigo", d: "Canal de un poder divino que cura, protege y castiga.", dg: 8, elige: 2,
-    sk: ["hist", "insi", "medi", "pers", "reli"], armas: [["Maza", "fue", "1d6", "Contundente"]],
-    eq: ["Cota de escamas", "Escudo", "Maza", "Símbolo sagrado"],
-    niveles: { 1: [["Lanzamiento de conjuros", "Preparas conjuros divinos; Sabiduría es tu característica mágica."], ["Orden divina", "Eliges ser protector (armadura pesada) o taumaturgo (un truco extra)."]],
-      2: [["Canalizar divinidad", "Usas el poder de tu fe para efectos especiales, como expulsar muertos vivientes."]], 3: [["Conjuros de nivel 2", "Accedes a conjuros de nivel 2."]],
-      4: [["Mejora de característica", "+2 a una característica o +1 a dos."]], 5: [["Destruir muertos vivientes", "Tu expulsión destruye a los muertos vivientes más débiles."]] } },
-  picaro: { n: "Pícaro", d: "Rápido, sigiloso y certero; encuentra el punto débil.", dg: 8, elige: 4,
-    sk: ["acro", "atle", "enga", "insi", "inti", "inve", "perc", "pers", "mano", "sigi"], armas: [["Estoque", "des", "1d8", "Perforante · sutil"], ["Arco corto", "des", "1d6", "Perforante · 24 m"]],
-    eq: ["Armadura de cuero", "Estoque", "Arco corto con 20 flechas", "Herramientas de ladrón"],
-    niveles: { 1: [["Pericia", "Duplicas tu bonificador de competencia en dos habilidades."], ["Ataque furtivo", "Una vez por turno haces 1d6 extra si tienes ventaja o un aliado cerca del objetivo."]],
-      2: [["Acción astuta", "Corres, te retiras o te escondes como acción adicional."]], 3: [["Arquetipo de pícaro", "Eliges tu especialidad: ladrón, asesino u otra de tu mesa."]],
-      4: [["Mejora de característica", "+2 a una característica o +1 a dos."]], 5: [["Esquiva asombrosa", "Reacción: reduces a la mitad el daño de un ataque que ves venir."]] } },
-};
-
 const MATRIZ = [15, 14, 13, 12, 10, 8];
 const COSTE = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
-const NIVEL_MAX = 3; // foco actual: D&D hasta nivel 3 (partidas cortas y oneshots)
+const NIVEL_MAX = 3; // foco actual: 5.ª edición SRD hasta nivel 3 (partidas cortas y oneshots)
 
 // ---------- Estado del asistente ----------
 let W = null; // asistente abierto
@@ -109,18 +64,18 @@ function valido(b) {
 
 // ---------- Pantallas ----------
 function tarjetas(lista, actual, campo) {
-  return `<div class="mr-opciones">${lista.map(([k, n, d]) => `<button type="button" class="mr-op ${k === actual ? "on" : ""}" aria-pressed="${k === actual}" data-mr-w="${campo}" data-v="${esc(k)}"><span class="mr-opn">${esc(n)}</span><span class="mr-opd">${esc(d)}</span></button>`).join("")}</div>`;
+  return `<div class="mr-opciones">${lista.map(([k, n, d, m]) => `<button type="button" class="mr-op ${k === actual ? "on" : ""}" aria-pressed="${k === actual}" data-mr-w="${campo}" data-v="${esc(k)}"><span class="mr-opn">${esc(n)}</span><span class="mr-opd">${esc(d)}</span>${m ? `<span class="mr-opm">${esc(m)}</span>` : ""}</button>`).join("")}</div>`;
 }
 
 function pasoDetalles(b) {
   const esp = ESPECIES.find((e) => e.n === b.especie), cla = CLASES[b.clase];
   return `<p class="mr-ayuda">Introduce los datos básicos de tu personaje: nombre, especie y clase en el nivel 1.</p>
     <label class="mr-campo"><span>* Nombre</span><input data-mr-wi="nombre" value="${esc(b.nombre)}" placeholder="Nombre de tu personaje"></label>
-    <h3 class="mr-sub">Especie</h3>${tarjetas(ESPECIES.map((e) => [e.n, e.n, e.d]), b.especie, "especie")}
+    <h3 class="mr-sub">Especie</h3>${tarjetas(ESPECIES.map((e) => [e.n, e.n, e.d, e.m]), b.especie, "especie")}
     ${esp ? `<div class="mr-detalle">${esp.r.map(([n, d]) => `<p><b>${esc(n)}.</b> ${esc(d)}</p>`).join("")}
       <label class="mr-campo"><span>Legado o variante (opcional)</span><input data-mr-wi="legado" value="${esc(b.legado)}" placeholder="Ej.: alto elfo, gigante de las nubes, dragón rojo"></label></div>` : ""}
-    <h3 class="mr-sub">Clase en el nivel 1</h3>${tarjetas(Object.entries(CLASES).map(([k, c]) => [k, c.n, c.d]), b.clase, "clase")}
-    ${cla ? `<div class="mr-detalle"><p><b>Dado de golpe:</b> d${cla.dg} · <b>Habilidades:</b> elige ${cla.elige}</p>${cla.niveles[1].map(([n, d]) => `<p><b>${esc(n)}.</b> ${esc(d)}</p>`).join("")}</div>` : ""}`;
+    <h3 class="mr-sub">Clase en el nivel 1</h3>${tarjetas(Object.entries(CLASES).map(([k, c]) => [k, c.n, c.d, `Dado de golpe d${c.dg} · ${c.elige} habilidades`]), b.clase, "clase")}
+    ${cla ? `<div class="mr-detalle"><p><b>Dado de golpe:</b> d${cla.dg} · <b>Habilidades:</b> elige ${cla.elige} · <b>Rasgos de nivel 1:</b></p>${cla.niveles[1].map(([n, d]) => `<p><b>${esc(n)}.</b> ${esc(d)}</p>`).join("")}</div>` : ""}`;
 }
 
 function pasoTrasfondo(b) {
@@ -212,7 +167,7 @@ function dibujar() {
   const cuerpo = W.tipo === "crear" ? [pasoDetalles, pasoTrasfondo, pasoCaracteristicas, pasoHabilidades, pasoRevision][W.paso](W) : pasoNivel(W);
   const ultimo = W.paso === pasos.length - 1;
   const bloqueado = !valido(W) || (W.tipo === "nivel" && ((W.paso === 0 && window.__hojas.getD().nivel >= NIVEL_MAX) || (W.paso === 2 && !W.pg)));
-  el.innerHTML = `<div class="mr-wcab"><b>${W.tipo === "crear" ? "Nuevo personaje · D&D" : "Subir de nivel · D&D"}</b><button data-mr-cerrar aria-label="Cerrar">✕</button></div>
+  el.innerHTML = `<div class="mr-wcab"><b>${W.tipo === "crear" ? "Nuevo personaje · 5.ª ed." : "Subir de nivel · 5.ª ed."}</b><button data-mr-cerrar aria-label="Cerrar">✕</button></div>
     <div class="mr-progreso"><span>Paso ${W.paso + 1} de ${pasos.length}</span><div class="mr-barrap"><i style="width:${((W.paso + 1) / pasos.length) * 100}%"></i></div></div>
     <div class="mr-wcuerpo"><h2>${esc(pasos[W.paso])}</h2>${cuerpo}</div>
     <div class="mr-wpie">${W.paso ? `<button data-mr-atras>Anterior</button>` : `<button data-mr-cerrar>Cancelar</button>`}

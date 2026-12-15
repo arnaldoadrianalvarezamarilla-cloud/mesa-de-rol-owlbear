@@ -34,6 +34,18 @@ s = cambiar(s, "addEventListener('hashchange',()=>show(location.hash.slice(1)));
 # Puntos de golpe: si el creador o la subida de nivel guardaron tiradas de dado de golpe, se usan.
 s = cambiar(s, "const pgMax=()=>{const c=cl(),m=md(D.ab.con);return Math.max(1,c.dg+m+(D.nivel-1)*(c.dg/2+1+m))};",
   "const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[];let s=c.dg+m;for(let i=1;i<D.nivel;i++)s+=(t[i]||c.dg/2+1)+m;return Math.max(1,s)};")
+# Las 12 clases del SRD: el puente deja las que faltan en window.__clasesExtra.
+s = cambiar(s, "const D0={nombre:'Ilsa Ventisca'", "Object.assign(CL,window.__clasesExtra||{});\nconst D0={nombre:'Ilsa Ventisca'")
+s = cambiar(s, "const slots=()=>cl().cast?SLOTS[D.nivel]:[];", "const slots=()=>cl().cast?((cl().slots||SLOTS)[D.nivel]||[]):[];")
+# Sin marcas registradas en el catálogo.
+s = cambiar(s, "'Para D&D 5e y afines'", "'Para la 5.ª edición (SRD) y afines'")
+# Última tirada de cada sistema, para el registro público de la sala.
+s = cambiar(s, "window.__hojas={getD:", "window.__hojas={ultimo:sis=>{try{"
+  "if(sis==='d20'){const l=D.log[0];return l&&{pj:D.nombre,t:l.t,x:l.x,n:l.b}}"
+  "if(sis==='pf'){const l=P.log[0];return l&&{pj:P.nombre,t:l.t,x:l.x+(l.g!=null?' '+DEG[l.g]+'.':''),n:l.b}}"
+  "if(sis==='vamp'||sis==='lobo'){const G=GS[sis],l=G.last;return l&&{pj:G.nombre,t:l.t,x:(l.ds.length?'['+l.ds.map(d=>d.v).join(' ')+'] '+l.tot+' éxitos contra '+l.dif+': ':'')+(l.o||l.pre||''),n:l.tot}}"
+  "if(sis==='apoc'){const l=A.last;return l&&{pj:A.nombre,t:l.n,x:l.d?'2d6 ['+l.d.join(' ')+'] '+sg(l.m)+' = '+l.t:l.x,n:l.t}}"
+  "}catch(e){}return null},getD:")
 # El prototipo arranca cuando el puente ya preparó dados y guardado.
 s = cambiar(s, "<script>\n{", '<script type="text/plain" id="proto">\n{')
 barra = '''<div id="mr-barra">

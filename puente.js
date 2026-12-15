@@ -10,6 +10,8 @@ const OBR = new URLSearchParams(location.search).has("demo") ? OBRdemo : OBRreal
 import { createDicePlusClient } from "./dice.js";
 import { iniciarPestanas } from "./pestanas.js";
 import { iniciarCreador } from "./creador.js";
+import { CL_EXTRA } from "./srd.js";
+import { iniciarRegistro, anotarTirada } from "./registro.js";
 import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js";
 
 const ROOM_KEY = "rodeo.mesaderol.hojas/sistemas";
@@ -93,7 +95,11 @@ function arrancarHojas() {
 OBR.onReady(async () => {
   const playerKey = await OBR.player.getId();
   await prepararAlmacen(playerKey);
+  window.__clasesExtra = CL_EXTRA;
   arrancarHojas();
+  await iniciarRegistro(OBR);
+  const destino = () => $("#mr-target")?.value || "everyone";
+  const anotar = () => anotarTirada(window.__hojas.ultimo(document.body.dataset.sys), destino());
   iniciarPestanas();
   iniciarCreador({ tirar: (n, l) => window.__tirarNotacion(n, l), avisar: (m) => OBR.notification.show(m, "SUCCESS") });
 
@@ -137,6 +143,8 @@ OBR.onReady(async () => {
     const nat20 = /^1d20/i.test(notacion.replace(/\s+/g, "")) && valores[0] === 20 ? " · ¡20 natural!" : /^1d20/i.test(notacion) && valores[0] === 1 ? " · 1 natural" : "";
     const texto = `${notacion} → ${partes.join(" ")} = ${total}${nat20} (${via})`;
     if (via !== "Dice+") OBR.notification.show(`${etiqueta}: ${total}${nat20}`, "SUCCESS");
+    const pj = document.body.dataset.sys === "d20" ? window.__hojas.getD().nombre : "";
+    anotarTirada({ pj, t: etiqueta, x: texto, n: total }, destino());
     return { total, valores, texto };
   };
 
@@ -151,12 +159,19 @@ OBR.onReady(async () => {
     // 1) Ensayo: se ejecuta la acción y se anotan los dados que pide.
     const huella = huellaDe(b);
     const antes = window.__hojas.snap();
+    const u0 = JSON.stringify(window.__hojas.ultimo(document.body.dataset.sys));
     modo = "ensayo"; pedidos = [];
     try { reenviar(b); } finally { modo = null; }
-    if (!pedidos.length) return; // no era una tirada: la acción ya quedó hecha
+    if (!pedidos.length) {
+      // No era una tirada. Si la hoja dejó una nota (sin espacios, descanso…), se muestra como aviso.
+      const u = window.__hojas.ultimo(document.body.dataset.sys);
+      if (u && JSON.stringify(u) !== u0) OBR.notification.show(`${u.t}: ${u.x}`.slice(0, 200), "INFO");
+      return;
+    }
     if (!conDicePlus && !(await comprobar())) {
       // Sin Dice+ el ensayo vale como tirada con el dado interno.
       if (!avisado) { avisado = true; OBR.notification.show("Dice+ no respondió: activa Dice+ en esta sala. Mientras, tiro con el dado interno.", "WARNING"); }
+      anotar();
       return;
     }
 
@@ -178,6 +193,7 @@ OBR.onReady(async () => {
       if (recibidos && recibidos < lados.length) OBR.notification.show(`Dice+ devolvió ${recibidos} de ${lados.length} dados; el resto salió del dado interno.`, "WARNING");
       modo = null; cola = []; ocupado = false; document.body.classList.remove("mr-tirando");
     }
+    anotar();
   }, true);
 
   // Tras redibujar, el botón original ya no está en la página: se busca su gemelo

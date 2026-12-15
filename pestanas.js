@@ -6,6 +6,7 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 // Qué bloques tiene cada hoja y cómo se agrupan. El título de un bloque es su primer h2/h3.
@@ -13,7 +14,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const CONF = {
   d20: { sec: "#d20", bloques: ".dg > .abs, .dg > .col > *",
     grupos: [["Principal", ["", "Puntos de golpe", "Tiradas de salvación"]], ["Habilidades", ["Habilidades"]], ["Conjuros y acciones", ["Conjuros y acciones"]]],
-    siempre: ["Registro de tiradas"] },
+    siempre: [], ocultar: ["Registro de tiradas"] },
   pf: { sec: "#pf", bloques: ".pg > .col > *",
     grupos: [["Principal", ["Modificadores de atributo", "Puntos de golpe", "Salvaciones"]], ["Habilidades", ["Habilidades"]], ["Acciones", ["Acciones"]]],
     siempre: ["Resultados"] },
@@ -24,7 +25,7 @@ const CONF = {
     grupos: [["Movimientos", ["Movimientos"]], ["Estado", ["Daño", "Experiencia", "Adelante"]]],
     siempre: [""] },
 };
-const EXTRAS = ["Armas", "Rasgos", "Inventario", "Trasfondo"];
+const EXTRAS = ["Armas", "Rasgos", "Inventario", "Trasfondo", "Registro"];
 
 const sistema = () => document.body.dataset.sys;
 const confDe = (s) => CONF[s === "vamp" || s === "lobo" ? "got" : s];
@@ -198,7 +199,7 @@ function pantallaArmas() {
     <div id="mr-ultimo" class="mr-ultimo" aria-live="polite"></div></div>`;
 }
 
-const PAGINAS = { Armas: pantallaArmas,  Rasgos: pantallaRasgos, Trasfondo: pantallaTrasfondo, Inventario: pantallaInventario };
+const PAGINAS = { Armas: pantallaArmas,  Rasgos: pantallaRasgos, Trasfondo: pantallaTrasfondo, Inventario: pantallaInventario, Registro: registroHtml };
 
 // ---------- Pestañas ----------
 const activa = {};
@@ -219,6 +220,7 @@ function aplicar() {
   for (const b of bloques) {
     const t = tituloDe(b);
     if (conf.siempre.includes(t)) { deBloque.set(b, null); continue; }
+    if (conf.ocultar?.includes(t)) { deBloque.set(b, "__oculto"); continue; }
     const g = conf.grupos.find(([, ts]) => ts.includes(t));
     deBloque.set(b, g ? g[0] : t ? tab(t) : tabs[0]);
   }
@@ -236,6 +238,11 @@ function aplicar() {
   const html = lista.map((t) => `<button role="tab" aria-selected="${t === act}" data-mr-tab="${esc(t)}">${esc(t)}</button>`).join("");
   if (!barra) { barra = document.createElement("div"); barra.className = "mr-tabs"; barra.setAttribute("role", "tablist"); grid.before(barra); }
   if (barra.dataset.html !== html) { barra.innerHTML = html; barra.dataset.html = html; }
+  barra.style.background = fondoDe(sec);
+  let ult = $(".mr-ult", sec);
+  if (!ult) { ult = document.createElement("div"); ult.className = "mr-ult"; ult.setAttribute("aria-live", "polite"); barra.after(ult); }
+  ult.style.background = barra.style.background;
+  pintarUltima();
 
   for (const [b, t] of deBloque) b.classList.toggle("mr-oculto", extra || (t !== null && t !== act));
   grid.querySelectorAll(":scope > .col, :scope > div, :scope > aside").forEach((c) => {
@@ -256,21 +263,39 @@ function aplicar() {
     }
   } else panel?.remove();
 }
+// Color de fondo real (opaco) bajo la barra de pestañas, para que no se vea el texto de detrás.
+function fondoDe(el) {
+  for (let e = el; e; e = e.parentElement) {
+    const c = getComputedStyle(e).backgroundColor;
+    const m = /rgba?\(([^)]+)\)/.exec(c || "");
+    if (m) { const v = m[1].split(/[ ,/]+/).filter(Boolean); if (v.length < 4 || +v[3] > 0.9) return c; }
+  }
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "#141a17" : "#f6f3ec";
+}
+function pintarUltima() {
+  document.querySelectorAll(".mr-ult").forEach((u) => { const h = ultimaTiradaHtml(); u.innerHTML = h ? `🎲 ${h}` : ""; u.hidden = !h; });
+}
+function abrirCreditos() {
+  let c = $("#mr-creditos-capa");
+  if (!c) { c = document.createElement("div"); c.id = "mr-creditos-capa"; document.body.append(c); }
+  c.innerHTML = `<div class="mr-capa-caja"><button data-mr-cerrar-cred aria-label="Cerrar">✕</button>${creditosHtml()}</div>`;
+  c.hidden = false;
+}
 const redibujarExtra = () => { $(".mr-extra")?.remove(); aplicar(); };
 
 // ---------- Menú de sistemas ----------
-// Foco actual: D&D. El resto de sistemas sigue disponible en un apartado plegado.
+// Foco actual: 5.ª edición (SRD). El resto de sistemas sigue disponible en un apartado plegado.
 const PRINCIPALES = ["d20"];
 function menu() {
   const nav = [...document.querySelectorAll("#nav [data-go]")];
   const cur = nav.find((b) => b.getAttribute("aria-current") === "true");
-  $("#mr-sis-nombre").textContent = cur ? (cur.dataset.go === "d20" ? "D&D 5e" : cur.textContent) : "Catálogo";
-  const item = (b) => `<button data-go="${esc(b.dataset.go)}" ${b === cur ? 'aria-current="true"' : ""}>${esc(b.dataset.go === "d20" ? "D&D 5e (hoja D20 Heroico)" : b.textContent)}</button>`;
+  $("#mr-sis-nombre").textContent = cur ? (cur.dataset.go === "d20" ? "5.ª edición (SRD)" : cur.textContent) : "Catálogo";
+  const item = (b) => `<button data-go="${esc(b.dataset.go)}" ${b === cur ? 'aria-current="true"' : ""}>${esc(b.dataset.go === "d20" ? "5.ª edición · SRD (hoja D20 Heroico)" : b.textContent)}</button>`;
   const otros = nav.filter((b) => !PRINCIPALES.includes(b.dataset.go));
   const abierto = cur && !PRINCIPALES.includes(cur.dataset.go);
   $("#mr-menu").innerHTML = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button>` : ""}`
-    + `<hr><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html">Mis hojas simples</a></details>`;
+    + `<hr><button data-mr-creditos>ⓘ Créditos y licencia</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html">Mis hojas simples</a></details>`;
 }
 
 export function iniciarPestanas() {
@@ -290,6 +315,10 @@ export function iniciarPestanas() {
   $("#mr-sis").addEventListener("click", () => { $("#mr-menu").hidden = !$("#mr-menu").hidden; });
   document.addEventListener("click", (ev) => {
     if (!ev.target.closest("#mr-menu, #mr-sis")) $("#mr-menu").hidden = true;
+    if (ev.target.closest("[data-mr-creditos]")) { $("#mr-menu").hidden = true; abrirCreditos(); return; }
+    if (ev.target.closest("[data-mr-cerrar-cred]") || ev.target.id === "mr-creditos-capa") { $("#mr-creditos-capa").hidden = true; return; }
+    const vr = ev.target.closest("[data-mr-vaciar-reg]");
+    if (vr) { if (!vr.dataset.armado) { vr.dataset.armado = 1; vr.textContent = "¿Vaciar para toda la sala? Pulsa otra vez"; return; } vaciarRegistro(); return; }
     const el = ev.target.closest("[data-mr-tirar],[data-mr-nueva-a],[data-mr-quitar-a],[data-mr-tab],[data-mr-editar],[data-mr-nuevo-g],[data-mr-nuevo-r],[data-mr-quitar-g],[data-mr-quitar-r],[data-mr-uso],[data-mr-descanso],[data-mr-nuevo-o],[data-mr-quitar-o],[data-mr-equipar]");
     if (!el) return;
     const d = el.dataset, s = sistema();
@@ -331,6 +360,10 @@ export function iniciarPestanas() {
     else if (d.mrOtras !== undefined) x.inventario.otras = el.value;
     else return;
     guardar();
+  });
+  alCambiarRegistro(() => {
+    pintarUltima();
+    const p = $(".mr-extra"); if (p && p.dataset.pag?.startsWith("Registro")) redibujarExtra();
   });
   programar();
 }

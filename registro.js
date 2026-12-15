@@ -1,0 +1,76 @@
+// Registro de tiradas compartido por la sala.
+// Las tiradas para "Toda la mesa" se guardan en los datos de la sala (las ven todos los que
+// tienen la extensión); las privadas solo quedan en el registro de quien tiró.
+const CLAVE = "rodeo.mesaderol.hojas/registro";
+const MAX = 20; // los datos de la sala tienen un límite de 16 kB entre todo
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const corta = (s, n) => String(s ?? "").slice(0, n);
+
+let OBR = null, yo = { id: "", nombre: "" }, sala = [], propias = [];
+const oyentes = new Set();
+const avisar = () => oyentes.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+const leer = (m) => { sala = Array.isArray(m?.[CLAVE]) ? m[CLAVE] : []; avisar(); };
+
+export function alCambiarRegistro(f) { oyentes.add(f); return () => oyentes.delete(f); }
+
+export async function iniciarRegistro(obr) {
+  OBR = obr;
+  try { yo.id = await OBR.player.getId(); yo.nombre = await OBR.player.getName(); } catch {}
+  try { leer(await OBR.room.getMetadata()); } catch {}
+  OBR.room.onMetadataChange?.(leer);
+  OBR.player.onChange?.((p) => { if (p?.name) yo.nombre = p.name; });
+}
+
+// entrada: {pj, t, x, n}; destino: valor del selector "Quién ve la tirada".
+export async function anotarTirada(entrada, destino = "everyone") {
+  if (!entrada || !entrada.t) return;
+  const e = { id: Math.random().toString(36).slice(2, 9), q: corta(yo.nombre || "Jugador", 30), pj: corta(entrada.pj, 40),
+    t: corta(entrada.t, 60), x: corta(entrada.x, 160), n: entrada.n ?? null, h: Date.now() };
+  if (destino === "everyone" && OBR) {
+    try {
+      const m = await OBR.room.getMetadata();
+      const lista = [e, ...(Array.isArray(m[CLAVE]) ? m[CLAVE] : [])].slice(0, MAX);
+      sala = lista;
+      await OBR.room.setMetadata({ [CLAVE]: lista });
+    } catch (err) { console.warn("No se pudo publicar la tirada", err); e.priv = "local"; propias = [e, ...propias].slice(0, MAX); }
+  } else { e.priv = destino; propias = [e, ...propias].slice(0, MAX); }
+  avisar();
+}
+
+export async function vaciarRegistro() {
+  propias = [];
+  if (OBR) await OBR.room.setMetadata({ [CLAVE]: [] });
+  sala = []; avisar();
+}
+
+const todas = () => [...sala, ...propias].sort((a, b) => b.h - a.h).slice(0, MAX);
+const hora = (h) => new Date(h).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+const ETQ = { self: "solo tú", dm: "tú y el máster", local: "no se pudo compartir" };
+
+export function ultimaTiradaHtml() {
+  const e = todas()[0];
+  if (!e) return "";
+  return `<b>${esc(e.q)}</b>${e.pj ? ` (${esc(e.pj)})` : ""} · ${esc(e.t)}${e.n != null ? `: <strong>${esc(e.n)}</strong>` : ""}`;
+}
+
+export function registroHtml() {
+  const l = todas();
+  return `<div class="card mr-registro"><h3>Registro de tiradas de la sala</h3>
+    <p class="mr-vacio">Las tiradas para «Toda la mesa» las ve todo el que tenga la extensión en esta sala. Las privadas solo aparecen aquí, para ti.</p>
+    ${l.length ? `<ol class="mr-reg">${l.map((e) => `<li class="${e.pid === yo.id || e.q === yo.nombre ? "mio" : ""}">
+      <div class="mr-reg-cab"><b>${esc(e.q)}</b>${e.pj ? `<span>${esc(e.pj)}</span>` : ""}<time>${hora(e.h)}</time>${e.priv ? `<em>${esc(ETQ[e.priv] || e.priv)}</em>` : ""}</div>
+      <div class="mr-reg-t">${esc(e.t)}${e.n != null ? `<strong>${esc(e.n)}</strong>` : ""}</div>
+      ${e.x ? `<small>${esc(e.x)}</small>` : ""}</li>`).join("")}</ol>
+      <button data-mr-vaciar-reg>Vaciar registro</button>`
+    : `<p class="mr-vacio">Todavía no hay tiradas en esta sala.</p>`}</div>`;
+}
+
+export function creditosHtml() {
+  return `<div class="mr-creditos">
+    <h3>Créditos y licencia</h3>
+    <p>Esta obra incluye material del System Reference Document 5.2.1 («SRD 5.2.1») de Wizards of the Coast LLC, disponible en <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">dndbeyond.com/srd</a>. El SRD 5.2.1 se publica bajo la licencia Creative Commons Reconocimiento 4.0 Internacional, disponible en <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
+    <p lang="en"><i>This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.</i></p>
+    <p>Cambios: las reglas (especies, clases, trasfondos y rasgos hasta nivel 3) están resumidas y adaptadas con texto propio; no es el texto completo del SRD. Esta extensión no está afiliada ni respaldada por Wizards of the Coast.</p>
+    <p>Las tiradas en 3D usan la extensión Dice+ de Owlbear Rodeo, si está activa en la sala.</p>
+  </div>`;
+}

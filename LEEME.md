@@ -22,7 +22,9 @@ se piden a Dice+ y se repite con los valores que salieron).
 - `dice.js`: puente con Dice+ y dado interno.
 - `hojas.html` + `puente.js`: hojas por sistema conectadas a Dice+ y al guardado de la sala.
 - `tools/construir-hojas.py`: genera `hojas.html` desde el prototipo.
-- `creador.js`: creador de personaje paso a paso y subida de nivel para D20 Heroico (flujo inspirado en Nivel20; especies y trasfondos de las reglas abiertas SRD 5.2, CC BY 4.0, con texto propio). Foco actual: D&D hasta nivel 3.
+- `creador.js`: creador de personaje paso a paso y subida de nivel para D20 Heroico (flujo inspirado en Nivel20). Foco actual: 5.ª edición (SRD) hasta nivel 3.
+- `srd.js`: especies, trasfondos y las 12 clases (niveles 1–3) de las reglas abiertas SRD 5.2.1 (CC BY 4.0), resumidas con texto propio. `CL_EXTRA` añade a la hoja las 8 clases que el prototipo no traía.
+- `registro.js`: registro de tiradas compartido por la sala (datos de la sala, últimas 20; las privadas solo las ve quien tira) y pantalla de Créditos y licencia.
 - `pestanas.js` + `extension.css`: menú retráctil de sistemas, pestañas por sección y páginas de Armas (tirables con Dice+), Rasgos agrupados por origen, Inventario y Trasfondo, con modo lectura y botón Editar como en Nivel20 (se guardan con la hoja). Si el prototipo cambia sus títulos de sección, ajustar `CONF` en `pestanas.js`.
 - `dados-sistema.js`: botón 🎲 de la barra. Guarda un nombre de dado de Dice+ por sistema y lo añade a cada tirada (`1d20{Heroico}`), así Dice+ usa el dado con ese nombre de la bolsa de quien tira. Dice+ no permite que otra extensión cambie su bolsa: cada jugador crea en Dice+ los dados con esos nombres (si no existen, Dice+ usa sus dados activos).
 - `_headers`: permite que Owlbear lea el manifest si se publica en Netlify o Cloudflare Pages.
@@ -41,3 +43,7 @@ se piden a Dice+ y se repite con los valores que salieron).
 
 ## Vista previa fuera de Owlbear
 Abrir `hojas.html?demo` en un navegador: usa un Owlbear simulado (sin Dice+, guarda en el navegador).
+
+## Créditos y licencia
+
+Esta obra incluye material del System Reference Document 5.2.1 («SRD 5.2.1») de Wizards of the Coast LLC, disponible en https://www.dndbeyond.com/srd. El SRD 5.2.1 se publica bajo la licencia Creative Commons Reconocimiento 4.0 Internacional, https://creativecommons.org/licenses/by/4.0/legalcode. Texto resumido y adaptado; sin afiliación con Wizards of the Coast. La misma nota aparece en la extensión (menú ☰ → Créditos y licencia).

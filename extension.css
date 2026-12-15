@@ -17,7 +17,7 @@ body.mr-tirando { cursor: progress; }
 body.mr-tirando::after { content: "Tirando en Dice+…"; position: fixed; right: 12px; bottom: 12px; background: #15161b; color: #fff; padding: 6px 10px; border-radius: 6px; font: 13px system-ui; z-index: 60; }
 
 /* Pestañas */
-.mr-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 8px 12px 0; position: sticky; top: 33px; z-index: 40; background: inherit; scrollbar-width: thin; }
+.mr-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 8px 12px 6px; position: sticky; top: 33px; z-index: 40; background: Canvas; scrollbar-width: thin; box-shadow: 0 6px 8px -6px rgb(0 0 0 / .35); }
 section[id] { background: inherit; }
 .mr-tabs button { flex: none; font: 600 13px system-ui, sans-serif; padding: 7px 12px; border: 1px solid currentColor; border-radius: 99px; background: transparent; color: inherit; opacity: .6; cursor: pointer; }
 .mr-tabs button[aria-selected="true"] { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
@@ -158,3 +158,25 @@ section[id] { background: inherit; }
 #mr-menu details > button, #mr-menu details > a { display: block; width: 100%; box-sizing: border-box; }
 #mr-asistente { overflow-x: hidden; }
 #mr-asistente * { max-width: 100%; }
+.mr-op .mr-opm { display: block; font-size: 11.5px; margin-top: 5px; padding-top: 5px; border-top: 1px dashed #3c3f4a; color: #e8c983; opacity: .95; }
+
+/* Última tirada bajo las pestañas */
+.mr-ult { position: sticky; top: 75px; z-index: 39; padding: 4px 12px 6px; font: 12px/1.35 system-ui, sans-serif; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mr-ult strong { font-size: 14px; }
+/* Registro de tiradas de la sala */
+.mr-reg { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mr-reg li { border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 8px; padding: 6px 10px; }
+.mr-reg li.mio { border-left: 3px solid #a8432f; }
+.mr-reg-cab { display: flex; gap: 8px; align-items: baseline; font-size: 12px; }
+.mr-reg-cab span { opacity: .75; }
+.mr-reg-cab time { margin-left: auto; opacity: .6; }
+.mr-reg-cab em { font-size: 11px; opacity: .7; }
+.mr-reg-t { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 14px; }
+.mr-reg-t strong { font-size: 18px; }
+.mr-reg small { display: block; opacity: .75; font-size: 12px; }
+/* Créditos */
+#mr-creditos-capa { position: fixed; inset: 0; z-index: 120; background: rgb(0 0 0 / .55); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; }
+#mr-creditos-capa[hidden] { display: none; }
+.mr-capa-caja { position: relative; max-width: 520px; background: #16171c; color: #ecebe6; border-radius: 10px; padding: 16px 20px; font: 13px/1.5 system-ui, sans-serif; }
+.mr-capa-caja a { color: #e5a48f; }
+.mr-capa-caja [data-mr-cerrar-cred] { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: inherit; font-size: 16px; cursor: pointer; }
