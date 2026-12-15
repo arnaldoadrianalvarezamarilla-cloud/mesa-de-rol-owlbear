@@ -62,7 +62,7 @@ const CLASES = {
 
 const MATRIZ = [15, 14, 13, 12, 10, 8];
 const COSTE = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
-const NIVEL_MAX = 5; // la hoja D20 Heroico del prototipo llega a nivel 5
+const NIVEL_MAX = 3; // foco actual: D&D hasta nivel 3 (partidas cortas y oneshots)
 
 // ---------- Estado del asistente ----------
 let W = null; // asistente abierto
@@ -109,7 +109,7 @@ function valido(b) {
 
 // ---------- Pantallas ----------
 function tarjetas(lista, actual, campo) {
-  return `<div class="mr-opciones">${lista.map(([k, n, d]) => `<button class="mr-op ${k === actual ? "on" : ""}" data-mr-w="${campo}" data-v="${esc(k)}"><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join("")}</div>`;
+  return `<div class="mr-opciones">${lista.map(([k, n, d]) => `<button type="button" class="mr-op ${k === actual ? "on" : ""}" aria-pressed="${k === actual}" data-mr-w="${campo}" data-v="${esc(k)}"><span class="mr-opn">${esc(n)}</span><span class="mr-opd">${esc(d)}</span></button>`).join("")}</div>`;
 }
 
 function pasoDetalles(b) {
@@ -159,7 +159,7 @@ function pasoCaracteristicas(b) {
 function pasoHabilidades(b) {
   const c = CLASES[b.clase], t = TRASFONDOS.find((x) => x.n === b.trasfondo);
   return `<p class="mr-ayuda">${esc(c.n)}: elige ${c.elige} habilidades. Ya tienes ${t.sk.map((k) => SK[k][0]).join(" y ")} por tu trasfondo.</p>
-    <div class="mr-opciones mr-chips2">${c.sk.filter((k) => !t.sk.includes(k)).map((k) => `<button class="mr-op mini ${b.sk.includes(k) ? "on" : ""}" data-mr-sk="${k}"><b>${SK[k][0]}</b><span>${ABN[SK[k][1]]}</span></button>`).join("")}</div>
+    <div class="mr-opciones mr-chips2">${c.sk.filter((k) => !t.sk.includes(k)).map((k) => `<button type="button" class="mr-op mini ${b.sk.includes(k) ? "on" : ""}" aria-pressed="${b.sk.includes(k)}" data-mr-sk="${k}"><span class="mr-opn">${SK[k][0]}</span><span class="mr-opd">${ABN[SK[k][1]]}</span></button>`).join("")}</div>
     <p class="mr-ayuda">Elegidas: ${b.sk.length} de ${c.elige}</p>
     <h3 class="mr-sub">Para terminar (opcional)</h3>
     <label class="mr-campo"><span>Apariencia</span><textarea rows="2" data-mr-wi="apariencia">${esc(b.apariencia)}</textarea></label>
@@ -212,8 +212,8 @@ function dibujar() {
   const cuerpo = W.tipo === "crear" ? [pasoDetalles, pasoTrasfondo, pasoCaracteristicas, pasoHabilidades, pasoRevision][W.paso](W) : pasoNivel(W);
   const ultimo = W.paso === pasos.length - 1;
   const bloqueado = !valido(W) || (W.tipo === "nivel" && ((W.paso === 0 && window.__hojas.getD().nivel >= NIVEL_MAX) || (W.paso === 2 && !W.pg)));
-  el.innerHTML = `<div class="mr-wcab"><b>${W.tipo === "crear" ? "Nuevo personaje · D20 Heroico" : "Subir de nivel"}</b><button data-mr-cerrar aria-label="Cerrar">✕</button></div>
-    <ol class="mr-pasos">${pasos.map((p, i) => `<li class="${i === W.paso ? "on" : i < W.paso ? "hecho" : ""}">${esc(p)}</li>`).join("")}</ol>
+  el.innerHTML = `<div class="mr-wcab"><b>${W.tipo === "crear" ? "Nuevo personaje · D&D" : "Subir de nivel · D&D"}</b><button data-mr-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="mr-progreso"><span>Paso ${W.paso + 1} de ${pasos.length}</span><div class="mr-barrap"><i style="width:${((W.paso + 1) / pasos.length) * 100}%"></i></div></div>
     <div class="mr-wcuerpo"><h2>${esc(pasos[W.paso])}</h2>${cuerpo}</div>
     <div class="mr-wpie">${W.paso ? `<button data-mr-atras>Anterior</button>` : `<button data-mr-cerrar>Cancelar</button>`}
       <button class="mr-pri" data-mr-sig ${bloqueado ? "disabled" : ""}>${ultimo ? (W.tipo === "crear" ? "Crear personaje" : "Confirmar") : "Siguiente"}</button></div>`;

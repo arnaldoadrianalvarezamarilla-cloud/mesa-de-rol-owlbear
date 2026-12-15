@@ -22,7 +22,7 @@ se piden a Dice+ y se repite con los valores que salieron).
 - `dice.js`: puente con Dice+ y dado interno.
 - `hojas.html` + `puente.js`: hojas por sistema conectadas a Dice+ y al guardado de la sala.
 - `tools/construir-hojas.py`: genera `hojas.html` desde el prototipo.
-- `creador.js`: creador de personaje paso a paso y subida de nivel para D20 Heroico (flujo inspirado en Nivel20; especies y trasfondos de las reglas abiertas SRD 5.2, CC BY 4.0, con texto propio). La hoja llega a nivel 5.
+- `creador.js`: creador de personaje paso a paso y subida de nivel para D20 Heroico (flujo inspirado en Nivel20; especies y trasfondos de las reglas abiertas SRD 5.2, CC BY 4.0, con texto propio). Foco actual: D&D hasta nivel 3.
 - `pestanas.js` + `extension.css`: menú retráctil de sistemas, pestañas por sección y páginas de Armas (tirables con Dice+), Rasgos agrupados por origen, Inventario y Trasfondo, con modo lectura y botón Editar como en Nivel20 (se guardan con la hoja). Si el prototipo cambia sus títulos de sección, ajustar `CONF` en `pestanas.js`.
 - `dados-sistema.js`: botón 🎲 de la barra. Guarda un nombre de dado de Dice+ por sistema y lo añade a cada tirada (`1d20{Heroico}`), así Dice+ usa el dado con ese nombre de la bolsa de quien tira. Dice+ no permite que otra extensión cambie su bolsa: cada jugador crea en Dice+ los dados con esos nombres (si no existen, Dice+ usa sus dados activos).
 - `_headers`: permite que Owlbear lea el manifest si se publica en Netlify o Cloudflare Pages.
@@ -38,3 +38,6 @@ se piden a Dice+ y se repite con los valores que salieron).
 - Las hojas se guardan en el navegador; si el navegador lo bloquea (Brave, Safari), en los datos de la sala (máx. ~15 kB).
 - No vincula la hoja a una ficha del mapa todavía.
 - Probado con un simulador de Owlbear y de Dice+, no dentro de una sala real.
+
+## Vista previa fuera de Owlbear
+Abrir `hojas.html?demo` en un navegador: usa un Owlbear simulado (sin Dice+, guarda en el navegador).

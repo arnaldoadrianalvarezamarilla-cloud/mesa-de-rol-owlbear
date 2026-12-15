@@ -3,7 +3,10 @@
 // - Dados: las hojas tiran con window.__dado(n). Al pulsar un botón se ensaya la acción para saber
 //   qué dados necesita, se piden a Dice+ y se repite la acción con esos valores.
 
-import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
+import OBRreal from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
+import { OBRdemo } from "./obr-demo.js";
+// ?demo abre la hoja fuera de Owlbear (para revisarla en un navegador normal).
+const OBR = new URLSearchParams(location.search).has("demo") ? OBRdemo : OBRreal;
 import { createDicePlusClient } from "./dice.js";
 import { iniciarPestanas } from "./pestanas.js";
 import { iniciarCreador } from "./creador.js";

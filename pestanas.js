@@ -259,13 +259,18 @@ function aplicar() {
 const redibujarExtra = () => { $(".mr-extra")?.remove(); aplicar(); };
 
 // ---------- Menú de sistemas ----------
+// Foco actual: D&D. El resto de sistemas sigue disponible en un apartado plegado.
+const PRINCIPALES = ["d20"];
 function menu() {
   const nav = [...document.querySelectorAll("#nav [data-go]")];
   const cur = nav.find((b) => b.getAttribute("aria-current") === "true");
-  $("#mr-sis-nombre").textContent = cur ? cur.textContent : "Catálogo";
-  $("#mr-menu").innerHTML = nav.map((b) => `<button data-go="${esc(b.dataset.go)}" ${b === cur ? 'aria-current="true"' : ""}>${esc(b.textContent)}</button>`).join("")
-    + `<hr><button data-mr-crear>✚ Crear personaje (D20 Heroico)</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button>` : ""}`
-    + `<hr><button data-go="inicio">Catálogo de sistemas</button><a href="./index.html">Mis hojas simples</a>`;
+  $("#mr-sis-nombre").textContent = cur ? (cur.dataset.go === "d20" ? "D&D 5e" : cur.textContent) : "Catálogo";
+  const item = (b) => `<button data-go="${esc(b.dataset.go)}" ${b === cur ? 'aria-current="true"' : ""}>${esc(b.dataset.go === "d20" ? "D&D 5e (hoja D20 Heroico)" : b.textContent)}</button>`;
+  const otros = nav.filter((b) => !PRINCIPALES.includes(b.dataset.go));
+  const abierto = cur && !PRINCIPALES.includes(cur.dataset.go);
+  $("#mr-menu").innerHTML = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
+    + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button>` : ""}`
+    + `<hr><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html">Mis hojas simples</a></details>`;
 }
 
 export function iniciarPestanas() {

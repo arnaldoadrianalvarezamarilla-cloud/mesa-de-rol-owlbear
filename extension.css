@@ -112,10 +112,9 @@ section[id] { background: inherit; }
 #mr-asistente { position: fixed; inset: 0; z-index: 100; background: #16171c; color: #ecebe6; overflow-y: auto; font: 14px/1.45 system-ui, sans-serif; display: flex; flex-direction: column; }
 .mr-wcab { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #23252d; position: sticky; top: 0; z-index: 2; }
 .mr-wcab button { background: none; border: 0; color: inherit; font-size: 18px; cursor: pointer; }
-.mr-pasos { display: flex; gap: 4px; list-style: none; margin: 0; padding: 8px 14px; overflow-x: auto; font-size: 12px; }
-.mr-pasos li { flex: none; padding: 3px 9px; border-radius: 99px; border: 1px solid #444; opacity: .6; }
-.mr-pasos li.on { opacity: 1; border-color: #c9a45c; color: #e8c983; }
-.mr-pasos li.hecho { opacity: .9; }
+.mr-progreso { display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 12px; opacity: .85; }
+.mr-barrap { flex: 1; height: 4px; background: #33353d; border-radius: 2px; overflow: hidden; }
+.mr-barrap i { display: block; height: 100%; background: #c9a45c; }
 .mr-wcuerpo { padding: 4px 14px 90px; flex: 1; }
 .mr-wcuerpo h2 { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; margin: 8px 0; color: #e8c983; }
 .mr-wpie { position: sticky; bottom: 0; display: flex; justify-content: space-between; gap: 8px; padding: 10px 14px; background: #23252d; }
@@ -125,9 +124,10 @@ section[id] { background: inherit; }
 #mr-asistente .mr-pri:disabled { opacity: .4; cursor: not-allowed; }
 .mr-ayuda { opacity: .75; font-size: 13px; margin: 6px 0; }
 .mr-aviso { color: #ffb4a2; font-size: 13px; }
-.mr-opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin: 6px 0; }
-.mr-op { text-align: left; display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; border: 1px solid #3c3f4a; background: #1f2128; color: inherit; cursor: pointer; }
-.mr-op span { font-size: 12px; opacity: .7; }
+.mr-opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 6px; margin: 6px 0; }
+.mr-op { display: block; width: 100%; min-width: 0; text-align: left; padding: 9px 11px; margin: 0; border-radius: 8px; border: 1px solid #3c3f4a; background: #1f2128; color: inherit; cursor: pointer; white-space: normal; overflow: visible; height: auto; line-height: 1.35; }
+.mr-op .mr-opn { display: block; font-weight: 700; font-size: 14px; }
+.mr-op .mr-opd { display: block; font-size: 12px; opacity: .72; margin-top: 2px; }
 .mr-op.on { border-color: #c9a45c; background: #2b2a22; }
 .mr-op.mini { padding: 6px 8px; }
 .mr-detalle { border-left: 3px solid #c9a45c; padding: 4px 10px; margin: 8px 0; background: #1d1e24; border-radius: 0 6px 6px 0; }
@@ -153,3 +153,8 @@ section[id] { background: inherit; }
 .mr-dados-lista input { font: inherit; background: #12141a; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 3px 6px; min-width: 0; }
 .mr-dados-pie { display: flex; gap: 6px; justify-content: flex-end; }
 #mr-dados-panel button:disabled { opacity: .5; cursor: default; }
+
+#mr-menu details summary { padding: 7px 10px; cursor: pointer; opacity: .75; font: 13px system-ui, sans-serif; }
+#mr-menu details > button, #mr-menu details > a { display: block; width: 100%; box-sizing: border-box; }
+#mr-asistente { overflow-x: hidden; }
+#mr-asistente * { max-width: 100%; }
