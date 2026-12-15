@@ -40,6 +40,13 @@
   .dice span.miss { opacity:.45; }
   details textarea { width:100%; height:110px; margin:6px 0; }
   .hint { font-size:12px; opacity:.75; margin:4px 0; }
+  .hint.err { color:#ff6b6b; opacity:1; }
+  .grow { flex:1; min-width:0; }
+  section .row { margin:4px 0; }
+  .dact { border-top:1px solid var(--line); padding:6px 0; }
+  .dact textarea, section > textarea { width:100%; min-height:44px; margin:4px 0; }
+  #exp { height:80px; font-size:11px; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
@@ -49,6 +56,11 @@
     <span id="estado" class="pill" title="Con quién se tiran los dados">Conectando…</span>
   </div>
   <div class="row">
+    <button data-modo="jugar">Jugar</button>
+    <button data-modo="disenar">Diseñar hoja</button>
+    <span id="guardado" class="hint" aria-live="polite"></span>
+  </div>
+  <div class="row" id="tirada">
     <label class="hint" for="target">Quién ve la tirada</label>
     <select id="target">
       <option value="everyone">Toda la mesa</option>

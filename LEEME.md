@@ -7,7 +7,7 @@ Cada atributo, número o poder tiene botón de tirada.
   añade la lectura según el motor (éxito/fallo, éxitos de la reserva, 10+/7–9/6−, grados del d100).
 - Si no hay Dice+, tira con el dado interno y avisa a los demás jugadores que tengan la extensión.
 - Motores: d20 contra dificultad, reserva de d10, 2d6 estilo Apocalipsis, d100.
-- Importa cualquier hoja exportada desde el editor (mismo JSON).
+- Importa cualquier hoja exportada desde el editor (mismo JSON) o diséñala dentro de Owlbear con «Diseñar hoja».
 
 ## Archivos
 - `manifest.json`: lo que Owlbear lee al instalar.
@@ -24,6 +24,6 @@ Cada atributo, número o poder tiene botón de tirada.
 4. Abrir el icono de la hoja arriba a la izquierda y pulsar «Tirar» en un poder.
 
 ## Límites del prototipo
-- Las hojas se guardan en el navegador de cada jugador (no se comparten aún con la máster).
+- Las hojas se guardan en el navegador; si el navegador lo bloquea (Brave, Safari), en los datos de la sala (máx. ~15 kB).
 - No vincula la hoja a una ficha del mapa todavía.
 - Probado con un simulador de Owlbear y de Dice+, no dentro de una sala real.
