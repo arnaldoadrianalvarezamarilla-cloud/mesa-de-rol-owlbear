@@ -181,3 +181,42 @@ section[id] { background: inherit; }
 .mr-capa-caja a { color: #e5a48f; }
 .mr-capa-caja [data-mr-cerrar-cred] { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: inherit; font-size: 16px; cursor: pointer; }
 .mr-acc .mr-ed { margin-left: auto; align-self: center; font: 600 11px system-ui, sans-serif; opacity: .7; border: 1px solid currentColor; border-radius: 99px; padding: 2px 8px; }
+
+/* ---------- Biblioteca de compendios ---------- */
+#mr-bib-capa { position: fixed; inset: 0; z-index: 110; background: rgb(0 0 0 / .55); display: flex; align-items: flex-start; justify-content: center; padding: 16px 10px; overflow-y: auto; }
+#mr-bib-capa[hidden] { display: none; }
+.mr-bib { max-width: 640px; width: 100%; }
+.mr-bib h3 { margin: 0 0 8px; }
+.mr-bib [data-mr-bib-cerrar] { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: inherit; font-size: 16px; cursor: pointer; }
+.mr-bib .mr-tabs { background: transparent !important; position: static; display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 10px; }
+.mr-bib .mr-tabs button { padding: 6px 12px; border-radius: 99px; border: 1px solid #444; background: #1f2128; color: inherit; cursor: pointer; font: 13px system-ui, sans-serif; }
+.mr-bib .mr-tabs button[aria-selected="true"] { border-color: #c9a45c; color: #c9a45c; }
+.mr-bib input, .mr-bib select, .mr-bib textarea { font: 13px system-ui, sans-serif; color: inherit; background: #1f2128; border: 1px solid #444; border-radius: 6px; padding: 6px 8px; width: 100%; box-sizing: border-box; }
+.mr-bib input[type="checkbox"] { width: auto; }
+.mr-bib button { font: 13px system-ui, sans-serif; padding: 6px 10px; border-radius: 6px; border: 1px solid #555; background: #2c2f38; color: inherit; cursor: pointer; }
+.mr-bib .mr-pri { background: #a8432f !important; border-color: #a8432f !important; color: #fff; }
+.mr-bib-tarjeta { border: 1px solid #3c3f4a; border-radius: 8px; padding: 10px 12px; margin: 8px 0; background: #1d1e24; }
+.mr-bib-tarjeta.off { opacity: .6; }
+.mr-bib-tarjeta header { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.mr-bib-tarjeta h4 { margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: .03em; }
+.mr-bib-tarjeta h4 span { color: #6fa8ff; }
+.mr-bib-tarjeta p { margin: 4px 0; }
+.mr-bib-ed { font-size: 11px; border: 1px solid #555; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+.mr-bib-autor { font-size: 12px; opacity: .75; }
+.mr-bib-cont { margin: 4px 0; padding-left: 18px; font-size: 12.5px; }
+.mr-bib-bot { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-top: 6px; }
+.mr-bib-ok { font-size: 12px; color: #8fd18f; }
+.mr-bib-sw { display: inline-flex; gap: 4px; align-items: center; margin-right: auto; font-size: 13px; }
+.mr-bib-items { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 3px; }
+.mr-bib-items li { display: flex; gap: 6px; align-items: center; background: #1f2128; border-radius: 6px; padding: 4px 8px; }
+.mr-bib-items li > span { font-size: 11px; opacity: .65; min-width: 70px; }
+.mr-bib-items li button { margin-left: auto; padding: 1px 7px; }
+.mr-bib-nuevo { border-top: 1px solid #333; margin-top: 10px; }
+.mr-bib-tipos { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)) !important; }
+.mr-bib-json textarea { font: 12px ui-monospace, monospace; }
+.mr-bib-ent { border-bottom: 1px solid #2c2f38; padding: 6px 0; }
+.mr-bib-ent summary { cursor: pointer; }
+.mr-bib-ent small { opacity: .65; }
+.mr-bib-ent button { padding: 2px 8px; margin: 2px 2px 2px 0; }
+.mr-bib-abs { display: flex; flex-wrap: wrap; gap: 4px; }
+.mr-vacio { opacity: .7; font-style: italic; }
