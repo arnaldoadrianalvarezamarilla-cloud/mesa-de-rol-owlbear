@@ -1,14 +1,14 @@
 {
   "name": "Mesa de rol: hojas",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "manifest_version": 1,
   "author": "Mesa de rol",
   "description": "Hojas de personaje de cualquier sistema, armadas con tu editor. Tira los dados desde la hoja con Dice+.",
   "action": {
     "title": "Hojas de personaje",
     "icon": "/mesa-de-rol-owlbear/icon.svg",
-    "popover": "/mesa-de-rol-owlbear/index.html",
-    "height": 640,
-    "width": 420
+    "popover": "/mesa-de-rol-owlbear/hojas.html",
+    "height": 720,
+    "width": 480
   }
 }

@@ -1,0 +1,149 @@
+// Puente entre las hojas por sistema (hojas.html, copia del prototipo) y Owlbear Rodeo.
+// - Guardado: localStorage si el navegador lo permite; si no, datos de la sala (comprimidos, por jugador).
+// - Dados: las hojas tiran con window.__dado(n). Al pulsar un botón se ensaya la acción para saber
+//   qué dados necesita, se piden a Dice+ y se repite la acción con esos valores.
+
+import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
+import { createDicePlusClient } from "./dice.js";
+
+const ROOM_KEY = "rodeo.mesaderol.hojas/sistemas";
+const $ = (q) => document.querySelector(q);
+const aviso = (t, err = false) => { const el = $("#mr-guardado"); el.textContent = t; el.classList.toggle("err", err); };
+
+// ---------- Dados ----------
+let modo = null, pedidos = [], cola = [];
+window.__dado = (n) => {
+  if (modo === "ensayo") pedidos.push(n);
+  if (modo === "repetir" && cola.length) return cola.shift();
+  return 1 + Math.floor(Math.random() * n);
+};
+
+// "1d20, 2d6": agrupa dados seguidos del mismo tipo para conservar el orden.
+export function notacionDe(lados) {
+  const grupos = [];
+  for (const n of lados) {
+    const g = grupos[grupos.length - 1];
+    if (g && g.n === n) g.c++; else grupos.push({ n, c: 1 });
+  }
+  return grupos.map((g) => `${g.c}d${g.n}`).join(", ");
+}
+
+// ---------- Guardado ----------
+function localOk() {
+  try { localStorage.setItem("mr-test", "1"); localStorage.removeItem("mr-test"); return true; } catch { return false; }
+}
+async function gz(txt) {
+  const s = new Blob([txt]).stream().pipeThrough(new CompressionStream("gzip"));
+  const buf = new Uint8Array(await new Response(s).arrayBuffer());
+  let b = ""; for (const x of buf) b += String.fromCharCode(x);
+  return btoa(b);
+}
+async function gunz(b64) {
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return await new Response(s).text();
+}
+
+let enSala = false;
+async function prepararAlmacen(playerKey) {
+  if (localOk()) { window.__almacen = localStorage; aviso("Se guarda en este navegador"); return; }
+  enSala = true;
+  const mem = {};
+  try {
+    const meta = await OBR.room.getMetadata();
+    const mio = (meta[ROOM_KEY] || {})[playerKey];
+    if (mio) Object.assign(mem, JSON.parse(await gunz(mio)));
+  } catch (e) { console.warn("No se pudieron leer las hojas de la sala", e); }
+  let t;
+  window.__almacen = {
+    getItem: (k) => (k in mem ? mem[k] : null),
+    setItem: (k, v) => {
+      if (mem[k] === v) return;
+      mem[k] = String(v);
+      clearTimeout(t);
+      t = setTimeout(async () => {
+        try {
+          const comp = await gz(JSON.stringify(mem));
+          const meta = await OBR.room.getMetadata();
+          const todo = { ...(meta[ROOM_KEY] || {}), [playerKey]: comp };
+          if (new Blob([JSON.stringify(todo)]).size > 14000) return aviso("Sin espacio en la sala: copia tus hojas", true);
+          await OBR.room.setMetadata({ [ROOM_KEY]: todo });
+          aviso("Guardado en la sala");
+        } catch (e) { aviso("No se pudo guardar: " + e.message, true); }
+      }, 500);
+    },
+    removeItem: (k) => { delete mem[k]; },
+  };
+  aviso("Se guarda en la sala");
+}
+
+function arrancarHojas() {
+  const s = document.createElement("script");
+  s.textContent = $("#proto").textContent;
+  document.body.appendChild(s);
+}
+
+OBR.onReady(async () => {
+  const playerKey = await OBR.player.getId();
+  await prepararAlmacen(playerKey);
+  arrancarHojas();
+
+  const dp = createDicePlusClient(OBR);
+  let conDicePlus = await dp.check();
+  $("#mr-estado").textContent = conDicePlus ? "Dice+ conectado" : "Dado interno";
+  $("#mr-estado").classList.toggle("on", conDicePlus);
+
+  let ocupado = false;
+  document.addEventListener("click", async (ev) => {
+    const b = ev.target.closest("[data-a]");
+    if (!b || modo || ev.__mr || !conDicePlus) return;
+    if (/^pr/.test(b.dataset.a)) return; // botones de impresión
+    if (ocupado) { ev.stopImmediatePropagation(); ev.preventDefault(); return; }
+    ev.stopImmediatePropagation(); ev.preventDefault();
+
+    // 1) Ensayo: se ejecuta la acción y se anotan los dados que pide.
+    const huella = huellaDe(b);
+    const antes = window.__hojas.snap();
+    modo = "ensayo"; pedidos = [];
+    try { reenviar(b); } finally { modo = null; }
+    if (!pedidos.length) return; // no era una tirada: la acción ya quedó hecha
+
+    // 2) Se deshace el ensayo, se piden los dados a Dice+ y se repite la acción con ellos.
+    const lados = pedidos.slice();
+    window.__hojas.restore(antes);
+    ocupado = true; document.body.classList.add("mr-tirando");
+    try {
+      cola = await dp.roll(notacionDe(lados), $("#mr-target").value);
+    } catch (e) {
+      cola = [];
+      OBR.notification.show(`${e.message} Tiro con el dado interno.`, "WARNING");
+    }
+    modo = "repetir";
+    try { const b2 = buscar(huella); if (b2) reenviar(b2); } finally { modo = null; cola = []; ocupado = false; document.body.classList.remove("mr-tirando"); }
+  }, true);
+
+  // Tras redibujar, el botón original ya no está en la página: se busca su gemelo
+  // por sus atributos data-* y su posición entre botones iguales.
+  function huellaDe(b) {
+    const sel = Object.entries(b.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase())}="${CSS.escape(v)}"]`).join("");
+    const iguales = [...document.querySelectorAll(sel)];
+    return { sel, i: iguales.indexOf(b) };
+  }
+  function buscar({ sel, i }) {
+    const iguales = [...document.querySelectorAll(sel)];
+    return iguales[i] || iguales[0];
+  }
+
+  function reenviar(b) {
+    const e = new MouseEvent("click", { bubbles: true, cancelable: true });
+    e.__mr = true;
+    b.dispatchEvent(e);
+  }
+
+  // Ventana grande: solo si se guarda en el navegador (con guardado en sala, dos ventanas se pisarían).
+  const grande = $("#mr-grande");
+  if (enSala || new URLSearchParams(location.search).has("grande")) grande.hidden = true;
+  grande.addEventListener("click", () => {
+    OBR.modal.open({ id: "rodeo.mesaderol.hojas/grande", url: "/mesa-de-rol-owlbear/hojas.html?grande=1" + location.hash, width: 1100, height: 820 });
+  });
+});

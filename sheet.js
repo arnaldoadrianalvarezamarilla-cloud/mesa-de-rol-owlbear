@@ -4,10 +4,10 @@
 export const uid = () => Math.random().toString(36).slice(2, 9);
 
 export const MOTORES = {
-  d20: "d20 + valor contra dificultad",
-  reserva: "Reserva de d10: cuenta éxitos",
-  m2d6: "2d6 + valor (10+, 7–9, 6−)",
-  d100: "d100 igual o menor que el valor",
+  d20: "D20 · 1d20 + mod contra dificultad",
+  reserva: "Pool d10 · cuenta éxitos (Nd10>=6)",
+  m2d6: "PbtA · 2d6 + mod (10+, 7–9, 6−)",
+  d100: "Percentil · 1d100 bajo el valor",
 };
 
 export const TEMAS = {

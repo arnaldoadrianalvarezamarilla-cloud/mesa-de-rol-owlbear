@@ -8,6 +8,47 @@ import { notation, interpret, localDice, diceFromDicePlus, uid } from "./sheet.j
 export const SOURCE = "rodeo.mesaderol.hojas";
 const CH_LOG = `${SOURCE}/tirada`;
 
+// Cliente mínimo de Dice+: comprobar si está y pedir una tirada en notación estándar.
+// Devuelve los valores de los dados en el orden de los grupos de la notación.
+export function createDicePlusClient(OBR, { readyTimeout = 1000, rollTimeout = 20000 } = {}) {
+  const pending = new Map();
+  OBR.broadcast.onMessage(`${SOURCE}/roll-result`, ({ data }) => {
+    const p = data && pending.get(data.rollId);
+    if (!p) return;
+    pending.delete(data.rollId); clearTimeout(p.timer);
+    p.resolve(diceFromDicePlus(data.result));
+  });
+  OBR.broadcast.onMessage(`${SOURCE}/roll-error`, ({ data }) => {
+    const p = data && pending.get(data.rollId);
+    if (!p) return;
+    pending.delete(data.rollId); clearTimeout(p.timer);
+    p.reject(new Error(data.error || "Dice+ no pudo tirar."));
+  });
+  function check() {
+    const requestId = uid();
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => { off(); resolve(false); }, readyTimeout);
+      const off = OBR.broadcast.onMessage("dice-plus/isReady", ({ data }) => {
+        if (data && data.requestId === requestId && data.ready) { clearTimeout(timer); off(); resolve(true); }
+      });
+      OBR.broadcast.sendMessage("dice-plus/isReady", { requestId, timestamp: Date.now() }, { destination: "ALL" });
+    });
+  }
+  async function roll(diceNotation, target = "everyone") {
+    const player = { id: await OBR.player.getId(), name: await OBR.player.getName() };
+    const rollId = uid() + uid();
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { pending.delete(rollId); reject(new Error("Dice+ no respondió a tiempo.")); }, rollTimeout);
+      pending.set(rollId, { resolve, reject, timer });
+      OBR.broadcast.sendMessage("dice-plus/roll-request", {
+        rollId, playerId: player.id, playerName: player.name, rollTarget: target,
+        diceNotation, showResults: true, timestamp: Date.now(), source: SOURCE,
+      }, { destination: "ALL" });
+    });
+  }
+  return { check, roll };
+}
+
 export function createDiceBridge(OBR, { onLog, readyTimeout = 1000, rollTimeout = 15000 } = {}) {
   const pending = new Map();
   let dicePlus = false;
