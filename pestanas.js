@@ -234,6 +234,11 @@ function aplicar() {
     acc.innerHTML = `<button data-mr-crear>✚ Nuevo personaje</button><button data-mr-subir>⬆ Subir de nivel</button>`;
     grid.before(acc);
   }
+  if (s === "d20") {
+    const acc = $(".mr-acc", sec), ed = window.__hojas.getD().edicion === "2014" ? "Reglas 2014" : "Reglas 2024";
+    let e = $(".mr-ed", acc); if (!e) { e = document.createElement("span"); e.className = "mr-ed"; acc.append(e); }
+    if (e.textContent !== ed) e.textContent = ed;
+  }
   let barra = $(".mr-tabs", sec);
   const html = lista.map((t) => `<button role="tab" aria-selected="${t === act}" data-mr-tab="${esc(t)}">${esc(t)}</button>`).join("");
   if (!barra) { barra = document.createElement("div"); barra.className = "mr-tabs"; barra.setAttribute("role", "tablist"); grid.before(barra); }

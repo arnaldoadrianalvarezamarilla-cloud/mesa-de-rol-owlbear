@@ -124,6 +124,7 @@ export const CLASES = {
 // ca(modDes) devuelve la clase de armadura con el equipo inicial. slots: espacios por nivel (índice = nivel).
 const MEDIO = [[], [2], [2], [3]];
 const PACTO = [[], [1], [2], [0, 2]];
+const MEDIO_2014 = [[], [], [2], [3]]; // reglas de 2014: paladín y explorador empiezan a lanzar en nivel 2
 export const CL_EXTRA = {
   barbaro: { n: "Bárbaro", dg: 12, saves: ["fue", "con"], ca: (d) => 12 + d, acts: [
     { n: "Gran hacha", t: "ataque", ab: "fue", d: "1d12", arma: 1, desc: "Ataque cuerpo a cuerpo a dos manos, daño cortante." },
@@ -147,13 +148,13 @@ export const CL_EXTRA = {
     { n: "Bastón", t: "ataque", ab: "des", d: "1d8", arma: 1, desc: "Arma de monje a dos manos." },
     { n: "Ráfaga de golpes", t: "efecto", desc: "1 punto de concentración: dos golpes desarmados como acción adicional." },
     { n: "Defensa paciente", t: "efecto", desc: "Acción adicional: Retirarse (o Esquivar gastando concentración)." }] },
-  paladin: { n: "Paladín", dg: 10, saves: ["sab", "car"], cast: "car", slots: MEDIO, ca: () => 18, acts: [
+  paladin: { n: "Paladín", dg: 10, saves: ["sab", "car"], cast: "car", slots: MEDIO, slots2014: MEDIO_2014, ca: () => 18, acts: [
     { n: "Espada larga", t: "ataque", ab: "fue", d: "1d8", arma: 1, desc: "Ataque cuerpo a cuerpo, daño cortante." },
     { n: "Jabalina", t: "ataque", ab: "fue", d: "1d6", arma: 1, desc: "Arrojadiza a 9 m." },
     { n: "Castigo divino", lv: 1, t: "efecto", desc: "Al impactar: +2d8 de daño radiante." },
     { n: "Bendición", lv: 1, t: "efecto", desc: "Hasta tres aliados suman 1d4 a ataques y salvaciones." },
     { n: "Imposición de manos", t: "efecto", desc: "Curas PG de tu reserva (5 × nivel) al tocar." }] },
-  explorador: { n: "Explorador", dg: 10, saves: ["fue", "des"], cast: "sab", slots: MEDIO, ca: (d) => 12 + d, acts: [
+  explorador: { n: "Explorador", dg: 10, saves: ["fue", "des"], cast: "sab", slots: MEDIO, slots2014: MEDIO_2014, ca: (d) => 12 + d, acts: [
     { n: "Arco largo", t: "ataque", ab: "des", d: "1d8", arma: 1, desc: "Ataque a distancia, 45 m." },
     { n: "Espada corta", t: "ataque", ab: "des", d: "1d6", arma: 1, desc: "Ataque cuerpo a cuerpo, ligera." },
     { n: "Marca del cazador", lv: 1, t: "efecto", desc: "Marcas a una presa: +1d6 de daño cuando la golpeas." },

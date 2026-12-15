@@ -3,7 +3,32 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
-import { ESPECIES, TRASFONDOS, CLASES } from "./srd.js";
+import * as R24 from "./srd.js";
+import * as R14 from "./srd2014.js";
+
+// Dos versiones de reglas: 2024 (SRD 5.2.1) y 2014 (SRD 5.1). Se elige al crear el personaje.
+const REGLAS = {
+  "2024": { ESPECIES: R24.ESPECIES, TRASFONDOS: R24.TRASFONDOS, CLASES: R24.CLASES, raza: "Especie", n: "Reglas 2024", srd: "SRD 5.2.1" },
+  "2014": { ESPECIES: R14.RAZAS, TRASFONDOS: R14.TRASFONDOS, CLASES: R14.CLASES, raza: "Raza", n: "Reglas 2014", srd: "SRD 5.1" },
+};
+let ESPECIES, TRASFONDOS, CLASES, RAZA;
+function usarReglas(ed) { const g = REGLAS[ed] || REGLAS["2024"]; ({ ESPECIES, TRASFONDOS, CLASES } = g); RAZA = g.raza; }
+usarReglas("2024");
+const es14 = (b) => b.edicion === "2014";
+const especieDe = (b) => ESPECIES.find((e) => e.n === b.especie);
+const trasfondoDe = (b) => TRASFONDOS.find((x) => x.n === b.trasfondo);
+// Bonus de característica: en 2014 vienen de la raza; en 2024, del trasfondo (+2/+1).
+function bonus(b, k) {
+  if (!es14(b)) return (b.masDos === k ? 2 : 0) + (b.masUno === k ? 1 : 0);
+  const e = especieDe(b);
+  return e ? (e.bon[k] || 0) + (b.e1 === k || b.e2 === k ? 1 : 0) : 0;
+}
+// Habilidades que ya vienen dadas (trasfondo y raza) y cuántas elige el jugador.
+function skFijas(b) {
+  const t = trasfondoDe(b), e = especieDe(b);
+  return [...new Set([...(t ? (t.libre ? [b.tsk1, b.tsk2].filter(Boolean) : t.sk) : []), ...((e && e.sk) || [])])];
+}
+const skElige = (b) => CLASES[b.clase].elige + ((especieDe(b) || {}).skExtra || 0);
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -22,7 +47,7 @@ const NIVEL_MAX = 3; // foco actual: 5.ª edición SRD hasta nivel 3 (partidas c
 // ---------- Estado del asistente ----------
 let W = null; // asistente abierto
 const nuevoBorrador = () => ({
-  tipo: "crear", paso: 0, nombre: "", especie: "", legado: "", clase: "", trasfondo: "", masDos: "", masUno: "",
+  tipo: "crear", paso: 0, edicion: "2024", e1: "", e2: "", tsk1: "", tsk2: "", nombre: "", especie: "", legado: "", clase: "", trasfondo: "", masDos: "", masUno: "",
   metodo: "matriz", base: { fue: 8, des: 8, con: 8, int: 8, sab: 8, car: 8 }, asign: {}, tiradas: null, sk: [], apariencia: "", historia: "",
 });
 
@@ -33,7 +58,7 @@ function totales(b) {
   const t = {};
   for (const [k] of AB) {
     const base = b.metodo === "matriz" || b.metodo === "tirar" ? (b.asign[k] ?? 8) : b.base[k];
-    t[k] = base + (b.masDos === k ? 2 : 0) + (b.masUno === k ? 1 : 0);
+    t[k] = base + bonus(b, k);
   }
   return t;
 }
@@ -48,8 +73,15 @@ function valido(b) {
     return b.mejora === "dos" ? b.m1 && b.m2 && b.m1 !== b.m2 : b.mejora === "uno" && b.m1;
   }
   switch (b.paso) {
-    case 0: return b.nombre.trim() && b.especie && b.clase;
-    case 1: return b.trasfondo && b.masDos && b.masUno && b.masDos !== b.masUno;
+    case 0: {
+      const e = especieDe(b);
+      if (!(b.nombre.trim() && e && b.clase)) return false;
+      return !e.libres || (b.e1 && b.e2 && b.e1 !== b.e2 && !e.bon[b.e1] && !e.bon[b.e2]);
+    }
+    case 1: {
+      if (es14(b)) { const t = trasfondoDe(b); return t && (!t.libre || (b.tsk1 && b.tsk2 && b.tsk1 !== b.tsk2)); }
+      return b.trasfondo && b.masDos && b.masUno && b.masDos !== b.masUno;
+    }
     case 2: {
       if (b.metodo === "compra") return puntosGastados(b) <= 27;
       if (b.metodo === "manual") return true;
@@ -57,7 +89,7 @@ function valido(b) {
       const usados = AB.map(([k]) => b.asign[k]).filter((v) => v != null);
       return pool.length === 6 && usados.length === 6 && [...usados].sort((x, y) => x - y).join() === [...pool].sort((x, y) => x - y).join();
     }
-    case 3: { const c = CLASES[b.clase]; return b.sk.length === c.elige; }
+    case 3: return b.sk.length === skElige(b);
     default: return true;
   }
 }
@@ -68,18 +100,31 @@ function tarjetas(lista, actual, campo) {
 }
 
 function pasoDetalles(b) {
-  const esp = ESPECIES.find((e) => e.n === b.especie), cla = CLASES[b.clase];
-  return `<p class="mr-ayuda">Introduce los datos básicos de tu personaje: nombre, especie y clase en el nivel 1.</p>
+  const esp = especieDe(b), cla = CLASES[b.clase];
+  const libres = esp && esp.libres ? AB.filter(([k]) => !esp.bon[k]) : [];
+  const selLibre = (campo) => `<select data-mr-wi="${campo}"><option value="">—</option>${libres.map(([k, n]) => `<option value="${k}" ${b[campo] === k ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+  return `<h3 class="mr-sub">Versión de las reglas</h3>${tarjetas([["2024", "Reglas 2024", "La revisión más reciente (SRD 5.2.1): especies, y los bonus de característica vienen del trasfondo."], ["2014", "Reglas 2014", "La versión clásica (SRD 5.1): razas con sus bonus de característica y subclases desde nivel 1, 2 o 3 según la clase."]], b.edicion, "edicion")}
+    <p class="mr-ayuda">Introduce los datos básicos de tu personaje: nombre, ${RAZA.toLowerCase()} y clase en el nivel 1.</p>
     <label class="mr-campo"><span>* Nombre</span><input data-mr-wi="nombre" value="${esc(b.nombre)}" placeholder="Nombre de tu personaje"></label>
-    <h3 class="mr-sub">Especie</h3>${tarjetas(ESPECIES.map((e) => [e.n, e.n, e.d, e.m]), b.especie, "especie")}
+    <h3 class="mr-sub">${RAZA}</h3>${tarjetas(ESPECIES.map((e) => [e.n, e.n, e.d, e.m]), b.especie, "especie")}
     ${esp ? `<div class="mr-detalle">${esp.r.map(([n, d]) => `<p><b>${esc(n)}.</b> ${esc(d)}</p>`).join("")}
-      <label class="mr-campo"><span>Legado o variante (opcional)</span><input data-mr-wi="legado" value="${esc(b.legado)}" placeholder="Ej.: alto elfo, gigante de las nubes, dragón rojo"></label></div>` : ""}
+      ${esp.libres ? `<div class="mr-fila"><label class="mr-campo"><span>+1 a</span>${selLibre("e1")}</label><label class="mr-campo"><span>+1 a</span>${selLibre("e2")}</label></div>${b.e1 && b.e1 === b.e2 ? `<p class="mr-aviso">Elige dos características distintas.</p>` : ""}` : ""}
+      ${es14(b) ? "" : `<label class="mr-campo"><span>Legado o variante (opcional)</span><input data-mr-wi="legado" value="${esc(b.legado)}" placeholder="Ej.: alto elfo, gigante de las nubes, dragón rojo"></label>`}</div>` : ""}
     <h3 class="mr-sub">Clase en el nivel 1</h3>${tarjetas(Object.entries(CLASES).map(([k, c]) => [k, c.n, c.d, `Dado de golpe d${c.dg} · ${c.elige} habilidades`]), b.clase, "clase")}
     ${cla ? `<div class="mr-detalle"><p><b>Dado de golpe:</b> d${cla.dg} · <b>Habilidades:</b> elige ${cla.elige} · <b>Rasgos de nivel 1:</b></p>${cla.niveles[1].map(([n, d]) => `<p><b>${esc(n)}.</b> ${esc(d)}</p>`).join("")}</div>` : ""}`;
 }
 
 function pasoTrasfondo(b) {
-  const t = TRASFONDOS.find((x) => x.n === b.trasfondo);
+  const t = trasfondoDe(b);
+  if (es14(b)) {
+    const opts = (campo) => `<select data-mr-wi="${campo}"><option value="">—</option>${Object.keys(SK).map((k) => `<option value="${k}" ${b[campo] === k ? "selected" : ""}>${SK[k][0]}</option>`).join("")}</select>`;
+    return `<p class="mr-ayuda">El trasfondo es lo que hacía tu personaje antes de la aventura. En las reglas de 2014 da habilidades, un rasgo y equipo (los bonus de característica vienen de tu raza).</p>
+      ${tarjetas(TRASFONDOS.map((x) => [x.n, x.n, x.d]), b.trasfondo, "trasfondo")}
+      ${t ? `<div class="mr-detalle"><p><b>${esc(t.doteTipo)}:</b> ${esc(t.dote)}. ${esc(t.doteD)}</p>
+        ${t.libre ? `<div class="mr-fila"><label class="mr-campo"><span>Habilidad</span>${opts("tsk1")}</label><label class="mr-campo"><span>Habilidad</span>${opts("tsk2")}</label></div>${b.tsk1 && b.tsk1 === b.tsk2 ? `<p class="mr-aviso">Elige dos habilidades distintas.</p>` : ""}`
+          : `<p><b>Competencia en habilidades:</b> ${t.sk.map((k) => SK[k][0]).join(" y ")}</p>`}
+        <p><b>Equipo:</b> ${t.eq.map(esc).join(", ")}</p></div>` : ""}`;
+  }
   return `<p class="mr-ayuda">El trasfondo es lo que hacía tu personaje antes de la aventura. Da competencias, una dote y equipo.</p>
     ${tarjetas(TRASFONDOS.map((x) => [x.n, x.n, x.d]), b.trasfondo, "trasfondo")}
     ${t ? `<div class="mr-detalle">
@@ -100,10 +145,10 @@ function pasoCaracteristicas(b) {
     if (b.metodo === "compra") ctrl = `<span class="mr-step"><button data-mr-pb="${k}" data-d="-1" aria-label="Bajar ${n}">−</button><b>${b.base[k]}</b><button data-mr-pb="${k}" data-d="1" aria-label="Subir ${n}">+</button></span>`;
     else if (b.metodo === "manual") ctrl = `<input class="mr-num" type="number" min="1" max="30" data-mr-base="${k}" value="${b.base[k]}">`;
     else ctrl = `<select data-mr-asign="${k}"><option value="">—</option>${(pool || []).map((v, i) => `<option value="${v}" ${b.asign[k] === v ? "selected" : ""}>${v}</option>`).join("")}</select>`;
-    const bon = (b.masDos === k ? 2 : 0) + (b.masUno === k ? 1 : 0);
+    const bon = bonus(b, k);
     return `<tr><td>${n}</td><td>${ctrl}</td><td>${bon ? "+" + bon : "—"}</td><td><b>${t[k]}</b></td><td>${sg(md(t[k]))}</td></tr>`;
   };
-  return `<p class="mr-ayuda">Elige cómo generar tus características. Los bonus del trasfondo se suman solos.</p>
+  return `<p class="mr-ayuda">Elige cómo generar tus características. Los bonus ${es14(b) ? "de tu raza" : "del trasfondo"} se suman solos.</p>
     ${tarjetas(metodos, b.metodo, "metodo")}
     ${b.metodo === "tirar" ? `<div class="mr-fila"><button class="mr-pri" data-mr-tirar4d6>${b.tiradas ? "Volver a tirar" : "Tirar 6 × 4d6"}</button>${b.tiradas ? `<span>Resultados: <b>${b.tiradas.join(", ")}</b></span>` : ""}</div>` : ""}
     ${b.metodo === "compra" ? `<p class="${puntosGastados(b) > 27 ? "mr-aviso" : "mr-ayuda"}">Puntos gastados: <b>${puntosGastados(b)}</b> de 27</p>` : ""}
@@ -112,22 +157,23 @@ function pasoCaracteristicas(b) {
 }
 
 function pasoHabilidades(b) {
-  const c = CLASES[b.clase], t = TRASFONDOS.find((x) => x.n === b.trasfondo);
-  return `<p class="mr-ayuda">${esc(c.n)}: elige ${c.elige} habilidades. Ya tienes ${t.sk.map((k) => SK[k][0]).join(" y ")} por tu trasfondo.</p>
-    <div class="mr-opciones mr-chips2">${c.sk.filter((k) => !t.sk.includes(k)).map((k) => `<button type="button" class="mr-op mini ${b.sk.includes(k) ? "on" : ""}" aria-pressed="${b.sk.includes(k)}" data-mr-sk="${k}"><span class="mr-opn">${SK[k][0]}</span><span class="mr-opd">${ABN[SK[k][1]]}</span></button>`).join("")}</div>
-    <p class="mr-ayuda">Elegidas: ${b.sk.length} de ${c.elige}</p>
+  const c = CLASES[b.clase], fijas = skFijas(b), extra = (especieDe(b) || {}).skExtra || 0;
+  const lista = extra ? Object.keys(SK) : c.sk;
+  return `<p class="mr-ayuda">${esc(c.n)}: elige ${skElige(b)} habilidades${extra ? ` (${c.elige} de clase y ${extra} de tu raza; puedes elegir cualquiera)` : ""}. Ya tienes ${fijas.map((k) => SK[k][0]).join(", ") || "ninguna"} por tu trasfondo${es14(b) ? " y raza" : ""}.</p>
+    <div class="mr-opciones mr-chips2">${lista.filter((k) => !fijas.includes(k)).map((k) => `<button type="button" class="mr-op mini ${b.sk.includes(k) ? "on" : ""}" aria-pressed="${b.sk.includes(k)}" data-mr-sk="${k}"><span class="mr-opn">${SK[k][0]}</span><span class="mr-opd">${ABN[SK[k][1]]}</span></button>`).join("")}</div>
+    <p class="mr-ayuda">Elegidas: ${b.sk.length} de ${skElige(b)}</p>
     <h3 class="mr-sub">Para terminar (opcional)</h3>
     <label class="mr-campo"><span>Apariencia</span><textarea rows="2" data-mr-wi="apariencia">${esc(b.apariencia)}</textarea></label>
     <label class="mr-campo"><span>Historia</span><textarea rows="4" data-mr-wi="historia">${esc(b.historia)}</textarea></label>`;
 }
 
 function pasoRevision(b) {
-  const t = totales(b), c = CLASES[b.clase], tr = TRASFONDOS.find((x) => x.n === b.trasfondo), pg = c.dg + md(t.con) + (b.especie === "Enano" ? 1 : 0);
+  const t = totales(b), c = CLASES[b.clase], tr = trasfondoDe(b), esp = especieDe(b), pg = c.dg + md(t.con) + (esp.pgExtra || b.especie === "Enano" ? 1 : 0);
   return `<div class="mr-detalle"><h3 class="mr-gtit">${esc(b.nombre)}</h3>
-    <p>${esc(b.especie)}${b.legado ? ` (${esc(b.legado)})` : ""} · ${esc(c.n)} 1 · ${esc(tr.n)}</p>
+    <p>${esc(b.especie)}${b.legado ? ` (${esc(b.legado)})` : ""} · ${esc(c.n)} 1 · ${esc(tr.n)} · ${REGLAS[b.edicion].n}</p>
     <p><b>Características:</b> ${AB.map(([k, n]) => `${n.slice(0, 3)} ${t[k]} (${sg(md(t[k]))})`).join(" · ")}</p>
-    <p><b>Puntos de golpe:</b> ${pg} · <b>Habilidades:</b> ${[...tr.sk, ...b.sk].map((k) => SK[k][0]).join(", ")}</p>
-    <p><b>Rasgos:</b> ${[...ESPECIES.find((e) => e.n === b.especie).r.map((r) => r[0]), ...c.niveles[1].map((r) => r[0]), tr.dote].map(esc).join(", ")}</p>
+    <p><b>Puntos de golpe:</b> ${pg} · <b>Habilidades:</b> ${[...skFijas(b), ...b.sk].map((k) => SK[k][0]).join(", ")}</p>
+    <p><b>Rasgos:</b> ${[...esp.r.map((r) => r[0]), ...c.niveles[1].map((r) => r[0]), tr.dote].map(esc).join(", ")}</p>
     <p><b>Equipo:</b> ${[...c.eq, ...tr.eq].map(esc).join(", ")}</p></div>
     <p class="mr-aviso">Al crear, este personaje reemplaza al de la hoja D20 Heroico actual.</p>`;
 }
@@ -176,15 +222,15 @@ function dibujar() {
 
 // ---------- Aplicar a la hoja ----------
 function crearPersonaje(b) {
-  const t = totales(b), c = CLASES[b.clase], tr = TRASFONDOS.find((x) => x.n === b.trasfondo), esp = ESPECIES.find((e) => e.n === b.especie);
-  window.__hojas.setD({ nombre: b.nombre.trim(), especie: b.especie + (b.legado ? ` (${b.legado})` : ""), clase: b.clase, nivel: 1, ab: t, sk: [...tr.sk, ...b.sk], dano: 0, usados: [0, 0, 0], rec: [], log: [], dgTiradas: [] });
+  const t = totales(b), c = CLASES[b.clase], tr = trasfondoDe(b), esp = especieDe(b), skT = [...new Set([...skFijas(b), ...b.sk])];
+  window.__hojas.setD({ edicion: b.edicion, nombre: b.nombre.trim(), especie: b.especie + (b.legado ? ` (${b.legado})` : ""), clase: b.clase, nivel: 1, ab: t, sk: skT, dano: 0, usados: [0, 0, 0], rec: [], log: [], dgTiradas: [] });
   const pb = 2;
   window.__extra.reemplazar("d20", {
-    trasfondo: { apariencia: b.apariencia, historia: b.historia, trasfondo: `${tr.n}. ${tr.d}`, competencias: `Habilidades: ${[...tr.sk, ...b.sk].map((k) => SK[k][0]).join(", ")}.` },
+    trasfondo: { apariencia: b.apariencia, historia: b.historia, trasfondo: `${tr.n}. ${tr.d}`, competencias: `${REGLAS[b.edicion].n}. Habilidades: ${skT.map((k) => SK[k][0]).join(", ")}.` },
     grupos: [
-      { id: uid(), nombre: b.especie + (b.legado ? ` (${b.legado})` : ""), tipo: "Especie / linaje", desc: esp.d, rasgos: esp.r.map(([n, d]) => ({ id: uid(), nombre: n, sub: "", desc: d, usos: /una vez/i.test(d) ? 1 : 0, recarga: /una vez/i.test(d) ? "Descanso largo" : "—" })) },
+      { id: uid(), nombre: b.especie + (b.legado ? ` (${b.legado})` : ""), tipo: es14(b) ? "Raza" : "Especie / linaje", desc: esp.d, rasgos: esp.r.map(([n, d]) => ({ id: uid(), nombre: n, sub: "", desc: d, usos: /una vez/i.test(d) ? 1 : 0, recarga: /una vez/i.test(d) ? "Descanso largo" : "—" })) },
       { id: uid(), nombre: c.n, nivel: "1", tipo: "Clase", desc: c.d, rasgos: c.niveles[1].map(([n, d]) => ({ id: uid(), nombre: n, sub: "Nivel 1", desc: d, usos: /descanso/i.test(d) ? 1 : 0, recarga: /descanso/i.test(d) ? "Descanso corto" : "—" })) },
-      { id: uid(), nombre: tr.n, tipo: "Trasfondo", desc: tr.d, rasgos: [{ id: uid(), nombre: tr.dote, sub: "Dote de origen", desc: "", usos: 0, recarga: "—" }] },
+      { id: uid(), nombre: tr.n, tipo: "Trasfondo", desc: tr.d, rasgos: [{ id: uid(), nombre: tr.dote, sub: tr.doteTipo || "Dote de origen", desc: tr.doteD || "", usos: 0, recarga: "—" }] },
     ],
     armas: c.armas.map(([n, ab, dado, tipo]) => { const m = md(t[ab]); return { id: uid(), nombre: n, ataque: String(m + pb), dano: m ? `${dado}${m < 0 ? "-" : "+"}${Math.abs(m)}` : dado, tipo, props: "" }; }),
     inventario: { equipo: [...c.eq, ...tr.eq].map((n, i) => ({ id: uid(), nombre: n, cant: 1, nota: "", equipado: i < c.eq.length })), otras: "" },
@@ -202,8 +248,8 @@ function subirNivel(b) {
 }
 
 // ---------- Eventos ----------
-export function abrirCreador() { W = nuevoBorrador(); $("#mr-menu")?.setAttribute("hidden", ""); dibujar(); }
-export function abrirSubirNivel() { $("#mr-menu")?.setAttribute("hidden", ""); W = { tipo: "nivel", paso: 0, mejora: "", m1: "", m2: "", pg: 0 }; dibujar(); }
+export function abrirCreador() { W = nuevoBorrador(); usarReglas(W.edicion); $("#mr-menu")?.setAttribute("hidden", ""); dibujar(); }
+export function abrirSubirNivel() { usarReglas(window.__hojas.getD().edicion); $("#mr-menu")?.setAttribute("hidden", ""); W = { tipo: "nivel", paso: 0, mejora: "", m1: "", m2: "", pg: 0 }; dibujar(); }
 
 export function iniciarCreador({ tirar, avisar }) {
   document.addEventListener("click", async (ev) => {
@@ -224,13 +270,15 @@ export function iniciarCreador({ tirar, avisar }) {
     }
     else if (d.mrW) {
       W[d.mrW] = d.v;
-      if (d.mrW === "trasfondo") { W.masDos = ""; W.masUno = ""; }
+      if (d.mrW === "edicion") { usarReglas(d.v); Object.assign(W, { especie: "", clase: "", trasfondo: "", masDos: "", masUno: "", e1: "", e2: "", tsk1: "", tsk2: "", sk: [], legado: "" }); }
+      if (d.mrW === "especie") { W.e1 = ""; W.e2 = ""; W.sk = []; }
+      if (d.mrW === "trasfondo") { W.masDos = ""; W.masUno = ""; W.tsk1 = ""; W.tsk2 = ""; W.sk = []; }
       if (d.mrW === "clase") W.sk = [];
       if (d.mrW === "metodo") { W.asign = {}; if (d.v === "compra") W.base = { fue: 8, des: 8, con: 8, int: 8, sab: 8, car: 8 }; if (d.v === "manual") W.base = { fue: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }; }
       if (d.mrW === "mejora") { W.m1 = ""; W.m2 = ""; }
     }
     else if (d.mrPb) { const v = W.base[d.mrPb] + +d.d; if (v >= 8 && v <= 15) W.base[d.mrPb] = v; }
-    else if (d.mrSk) { const k = d.mrSk; W.sk = W.sk.includes(k) ? W.sk.filter((x) => x !== k) : W.sk.length < CLASES[W.clase].elige ? [...W.sk, k] : W.sk; }
+    else if (d.mrSk) { const k = d.mrSk; W.sk = W.sk.includes(k) ? W.sk.filter((x) => x !== k) : W.sk.length < skElige(W) ? [...W.sk, k] : W.sk; }
     else if (d.mrTirar4d6 !== undefined) {
       el.disabled = true; el.textContent = "Tirando…";
       const r = await tirar(Array(6).fill("4d6").join("+"), "Características (6 × 4d6)");

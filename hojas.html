@@ -621,7 +621,7 @@ const md=s=>Math.floor((s-10)/2);
 const pb=()=>2+Math.floor((D.nivel-1)/4);
 const cl=()=>CL[D.clase]||CL.mago;
 const cm=()=>cl().cast?md(D.ab[cl().cast]):0;
-const slots=()=>cl().cast?((cl().slots||SLOTS)[D.nivel]||[]):[];
+const slots=()=>cl().cast?(((D.edicion==='2014'&&cl().slots2014)||cl().slots||SLOTS)[D.nivel]||[]):[];
 const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[];let s=c.dg+m;for(let i=1;i<D.nivel;i++)s+=(t[i]||c.dg/2+1)+m;return Math.max(1,s)};
 const cd=()=>8+pb()+cm();
 const atkMod=a=>(a.ab==='cast'?cm():md(D.ab[a.ab]))+pb();

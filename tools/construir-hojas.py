@@ -36,7 +36,7 @@ s = cambiar(s, "const pgMax=()=>{const c=cl(),m=md(D.ab.con);return Math.max(1,c
   "const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[];let s=c.dg+m;for(let i=1;i<D.nivel;i++)s+=(t[i]||c.dg/2+1)+m;return Math.max(1,s)};")
 # Las 12 clases del SRD: el puente deja las que faltan en window.__clasesExtra.
 s = cambiar(s, "const D0={nombre:'Ilsa Ventisca'", "Object.assign(CL,window.__clasesExtra||{});\nconst D0={nombre:'Ilsa Ventisca'")
-s = cambiar(s, "const slots=()=>cl().cast?SLOTS[D.nivel]:[];", "const slots=()=>cl().cast?((cl().slots||SLOTS)[D.nivel]||[]):[];")
+s = cambiar(s, "const slots=()=>cl().cast?SLOTS[D.nivel]:[];", "const slots=()=>cl().cast?(((D.edicion==='2014'&&cl().slots2014)||cl().slots||SLOTS)[D.nivel]||[]):[];")
 # Sin marcas registradas en el catálogo.
 s = cambiar(s, "'Para D&D 5e y afines'", "'Para la 5.ª edición (SRD) y afines'")
 # Última tirada de cada sistema, para el registro público de la sala.
