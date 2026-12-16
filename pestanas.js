@@ -6,7 +6,7 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.14.0";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.14.1";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -317,9 +317,11 @@ function cabeceraD20(sec) {
     const html = `<span>Clases · nivel ${D.nivel}</span><b>${esc(txt)}</b>`;
     if (lab.innerHTML !== html) lab.innerHTML = html;
   } else lab?.remove();
+  // El nivel solo cambia con «Subir de nivel» o «Quitar nivel»; la clase tampoco se toca si hay multiclase.
+  const fijo = { "d-nivel": true, "d-clase": multi };
   for (const id of ["d-nombre", "d-clase", "d-nivel", "d-especie"]) {
-    const el = $("#" + id, sec);
-    if (el && el.disabled === editandoHoja) el.disabled = !editandoHoja;
+    const el = $("#" + id, sec), off = !editandoHoja || !!fijo[id];
+    if (el && el.disabled !== off) el.disabled = off;
   }
 }
 
@@ -355,7 +357,7 @@ function menu() {
   const abierto = cur && !PRINCIPALES.includes(cur.dataset.go);
   $("#mr-menu").innerHTML = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button><button data-mr-quitar-nivel>⬇ Quitar último nivel</button>` : ""}`
-    + `<button data-mr-biblioteca>📚 Biblioteca de compendios</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.14.0">Mis hojas simples</a></details>`;
+    + `<button data-mr-biblioteca>📚 Biblioteca de compendios</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.14.1">Mis hojas simples</a></details>`;
 }
 
 export function iniciarPestanas() {

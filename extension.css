@@ -264,3 +264,5 @@ section[id] { background: inherit; }
 .mr-qn-bot { display: flex; gap: 6px; flex-shrink: 0; }
 .mr-qn-bot button { font: 600 12px system-ui, sans-serif; padding: 4px 10px; border-radius: 6px; border: 1px solid #8a7440; background: transparent; color: inherit; cursor: pointer; }
 .mr-qn-bot .mr-pri { background: #a8432f !important; border-color: #a8432f !important; color: #fff; }
+/* En «Editar hoja» el nivel (y la clase con multiclase) siguen fijos: se ven como texto */
+#d20 .dh select:disabled { border-color: transparent !important; background: transparent !important; opacity: 1 !important; color: #fff !important; -webkit-text-fill-color: #fff; appearance: none; -webkit-appearance: none; padding-left: 0 !important; cursor: default; }
