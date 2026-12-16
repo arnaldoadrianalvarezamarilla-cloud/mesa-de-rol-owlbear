@@ -81,6 +81,8 @@ s = cambiar(s, "case 'descanso':D.dano=0;", "case 'descanso':D.dano=0;D.tmp=0;")
 s = cambiar(s, "case 'tirar':{const d=r(20),m=+b.dataset.m;logD(b.dataset.l,`d20 ${d} ${sg(m)}", "case 'tirar':{const d=r(20),m=+b.dataset.m,nv=window.__notaV?window.__notaV():'';logD(b.dataset.l,`d20 ${d}${nv} ${sg(m)}")
 s = cambiar(s, "const m=atkMod(a),d=r(20),crit=d===20,", "const m=atkMod(a),d=r(20),nv=window.__notaV?window.__notaV():'',crit=d===20,")
 s = cambiar(s, "b=d+m;x=`d20 ${d} ${sg(m)} = ${d+m} para impactar", "b=d+m;x=`d20 ${d}${nv} ${sg(m)} = ${d+m} para impactar")
+# 0.19: la iniciativa se tira desde la hoja y va al orden de turnos de Owlbear.
+s = cambiar(s, '<div class="st"><span>Iniciativa</span><b>${sg(dm)}</b></div>', '<button type="button" class="st mr-ini" data-a="tirar" data-l="Iniciativa" data-m="${dm}" data-ini="1" title="Tirar iniciativa y ponerla en el orden de turnos"><span>Iniciativa 🎲</span><b>${sg(dm)}</b></button>')
 # El prototipo arranca cuando el puente ya preparó dados y guardado.
 s = cambiar(s, "<script>\n{", '<script type="text/plain" id="proto">\n{')
 barra = '''<div id="mr-barra">

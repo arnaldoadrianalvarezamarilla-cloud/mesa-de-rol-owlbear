@@ -525,8 +525,8 @@ body[data-sys=print]{background:#d9d6d0;color:#111;--barbg:#1b1a1f}
   <button id="mr-grande" type="button" title="Abrir en una ventana grande">⤢</button>
   <span id="mr-guardado" aria-live="polite"></span>
 </div>
-<link rel="stylesheet" href="./extension.css?v=0.18.0">
-<script type="module" src="./puente.js?v=0.18.0"></script>
+<link rel="stylesheet" href="./extension.css?v=0.19.0">
+<script type="module" src="./puente.js?v=0.19.0"></script>
 
 <header class="bar"><div class="w">
   <button class="brand" data-go="inicio">Mesa de rol · Catálogo de hojas</button>
@@ -659,7 +659,7 @@ function rD(){
   <div class="col">
    <div class="stats">
     <div class="st shield"><span>Clase de armadura</span><b>${c.ca(dm)}</b></div>
-    <div class="st"><span>Iniciativa</span><b>${sg(dm)}</b></div>
+    <button type="button" class="st mr-ini" data-a="tirar" data-l="Iniciativa" data-m="${dm}" data-ini="1" title="Tirar iniciativa y ponerla en el orden de turnos"><span>Iniciativa 🎲</span><b>${sg(dm)}</b></button>
     <div class="st"><span>Competencia</span><b>${sg(p)}</b></div>
     <div class="st"><span>Dado de golpe</span><b>d${c.dg}</b></div>
    </div>

@@ -11,11 +11,20 @@ export const OBRdemo = {
   isAvailable: false,
   onReady: (cb) => setTimeout(cb, 0),
   // ?demo&rol=jugador simula a un jugador; por defecto, máster.
-  player: { getId: async () => (rol === "GM" ? "demo" : "demo-jugador"), getName: async () => (rol === "GM" ? "Demo (máster)" : "Demo (jugador)"), getRole: async () => rol },
+  player: { getId: async () => (rol === "GM" ? "demo" : "demo-jugador"), getName: async () => (rol === "GM" ? "Demo (máster)" : "Demo (jugador)"), getRole: async () => rol, getSelection: async () => ["ficha-demo"] },
   room: {
     getMetadata: async () => meta,
     setMetadata: async (u) => { meta = { ...meta, ...u }; try { localStorage.setItem(CL, JSON.stringify(meta)); } catch {} avisarMeta(); },
     onMetadataChange: (cb) => { (subs["__meta"] ||= []).push(cb); return () => {}; },
+  },
+  // Escena mínima con una ficha seleccionada, para probar la iniciativa.
+  scene: {
+    isReady: async () => true,
+    items: {
+      _f: [{ id: "ficha-demo", name: "Ficha demo", layer: "CHARACTER", metadata: {} }],
+      async getItems(ids) { return this._f.filter((i) => !ids || ids.includes(i.id)); },
+      async updateItems(ids, fn) { const xs = this._f.filter((i) => ids.includes(i.id)); fn(xs); },
+    },
   },
   notification: { show: async (m) => { console.info("[aviso]", m); } },
   modal: { open: async ({ url }) => { window.open(url, "_blank"); } },

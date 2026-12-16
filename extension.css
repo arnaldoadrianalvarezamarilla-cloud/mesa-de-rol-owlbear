@@ -382,3 +382,7 @@ body[data-sys=d20] .mr-ventana{background:#faf8f3;color:#1b1a1f}
 .mr-pj-json{width:100%;font:11px monospace;flex-basis:100%}
 .mr-pj details textarea{width:100%;font:12px monospace;margin:6px 0}
 .mr-pj .mr-vacio{opacity:.65;font-size:13px}
+
+/* 0.19: iniciativa */
+button.st.mr-ini{font:inherit;color:inherit;cursor:pointer;width:100%;display:block}
+button.st.mr-ini:hover{border-color:var(--g,#2e8b57);box-shadow:0 0 0 2px rgba(46,139,87,.2)}
