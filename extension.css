@@ -220,3 +220,27 @@ section[id] { background: inherit; }
 .mr-bib-ent button { padding: 2px 8px; margin: 2px 2px 2px 0; }
 .mr-bib-abs { display: flex; flex-wrap: wrap; gap: 4px; }
 .mr-vacio { opacity: .7; font-style: italic; }
+
+/* Cabecera D20 compacta: nombre, clase, nivel y especie a la izquierda; características a la derecha */
+#d20 .dh { padding: 8px 0 10px !important; }
+#d20 .dh .w { grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) !important; align-items: center !important; gap: 4px 10px !important; }
+#d20 .dh .nm { grid-column: 1; }
+#d20 .dh .nm input { font-size: 18px !important; min-height: 0 !important; padding: 2px 0 !important; }
+#d20 .dh .meta { grid-column: 1; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 4px !important; margin-top: 2px !important; }
+#d20 .dh .meta input, #d20 .dh .meta select { min-height: 26px !important; font-size: 12px !important; padding: 2px 6px !important; }
+#d20 .dh label span { font-size: 10px !important; }
+#d20 .mr-abs-cab { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 4px !important; }
+#d20 .mr-abs-cab .ab { padding: 3px 2px 6px !important; border-width: 1px !important; color: var(--ink, inherit); }
+#d20 .mr-abs-cab .abn { font-size: 10px !important; letter-spacing: .04em; }
+#d20 .mr-abs-cab .ab b { font-size: 18px !important; line-height: 1.1 !important; }
+#d20 .mr-abs-cab .sc { justify-content: center; gap: 2px; }
+#d20 .mr-abs-cab .sc span { font-size: 11px; opacity: .75; }
+#d20 .mr-abs-cab .sc button { width: 18px !important; height: 18px !important; font-size: 12px !important; padding: 0 !important; }
+/* Al editar, las características pasan a 3 columnas para que quepan los botones */
+#d20:not(.mr-bloq) .mr-abs-cab { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+/* Hoja bloqueada: los datos fijos se ven como texto, sin controles */
+#d20.mr-bloq .mr-abs-cab .sc button, #d20.mr-bloq .dh [data-a="reset"] { display: none !important; }
+#d20.mr-bloq .dh input:disabled, #d20.mr-bloq .dh select:disabled { border-color: transparent !important; background: transparent !important; opacity: 1 !important; color: #fff !important; -webkit-text-fill-color: #fff; appearance: none; -webkit-appearance: none; padding-left: 0 !important; cursor: default; }
+.mr-acc [data-mr-editar-hoja] { font-size: 12px; }
+.mr-acc .mr-activo { font-weight: 700; }
+#d20 .dh .meta [data-a="reset"] { grid-column: 1 / -1; justify-self: start; min-height: 0 !important; font-size: 11px !important; padding: 3px 10px !important; }
