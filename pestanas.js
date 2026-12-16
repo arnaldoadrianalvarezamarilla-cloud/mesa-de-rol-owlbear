@@ -6,10 +6,11 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { pantallaConjuros, lanzar, descansoLargoConjuros } from "./conjuros.js?v=0.22.0";
-import { novatoActivo } from "./novato.js?v=0.22.0";
-import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS } from "./equipo.js?v=0.22.0";
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.22.0";
+import { pantallaConjuros, lanzar, descansoLargoConjuros } from "./conjuros.js?v=0.23.0";
+import { pantallaNotas, iniciarNotas } from "./notas.js?v=0.23.0";
+import { novatoActivo } from "./novato.js?v=0.23.0";
+import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS, pesoSRD } from "./equipo.js?v=0.23.0";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.23.0";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -29,7 +30,7 @@ const CONF = {
     grupos: [["Movimientos", ["Movimientos"]], ["Estado", ["Daño", "Experiencia", "Adelante"]]],
     siempre: [""] },
 };
-const EXTRAS = ["Conjuros", "Armas", "Rasgos", "Inventario", "Trasfondo", "Registro"];
+const EXTRAS = ["Conjuros", "Armas", "Rasgos", "Inventario", "Trasfondo", "Notas", "Registro"];
 
 const sistema = () => document.body.dataset.sys;
 const confDe = (s) => CONF[s === "vamp" || s === "lobo" ? "got" : s];
@@ -209,15 +210,37 @@ function pantallaRasgos() {
   </div>`;
 }
 
+// Monedas del SRD: cobre, plata, electro, oro y platino. 50 monedas pesan 0,5 kg.
+const MONEDAS = [["pc", "Cobre"], ["pp", "Plata"], ["pe", "Electro"], ["po", "Oro"], ["ppt", "Platino"]];
+const pesoDe = (o) => (o.peso !== undefined && o.peso !== "" ? +o.peso || 0 : pesoSRD(o.nombre) ?? 0) * (+o.cant || 1);
+const kg = (n) => (Math.round(n * 10) / 10).toLocaleString("es");
+function bloqueMonedas(inv) {
+  const m = inv.monedas || {};
+  return `<h3 class="mr-sub">Monedas</h3><div class="mr-monedas">${MONEDAS.map(([k, n]) =>
+    `<label><span>${n}</span><input type="number" min="0" data-mr-moneda="${k}" value="${+m[k] || 0}" aria-label="${n}"><small>${k}</small></label>`).join("")}</div>`;
+}
+function bloquePeso(inv) {
+  const on = !!inv.conPeso;
+  let txt = "";
+  if (on) {
+    const m = inv.monedas || {}, monedas = MONEDAS.reduce((t, [k]) => t + (+m[k] || 0), 0) / 100;
+    const total = inv.equipo.reduce((t, o) => t + pesoDe(o), 0) + monedas;
+    const fue = window.__hojas?.getD?.().ab?.fue || 10, cap = fue * 7.5;
+    txt = `<p class="mr-peso ${total > cap ? "exceso" : ""}">Carga: <b>${kg(total)} kg</b> de ${kg(cap)} kg (Fuerza ${fue} × 7,5)${total > cap ? " · ¡sobrecargado! tu velocidad baja" : ""}${monedas ? ` · monedas ${kg(monedas)} kg` : ""}</p>`;
+  }
+  return `<label class="mr-check-l"><input type="checkbox" data-mr-peso-on ${on ? "checked" : ""}> Llevar la cuenta del peso</label>${txt}`;
+}
+
 function pantallaInventario() {
-  const inv = D().inventario, ed = editando.Inventario;
+  const inv = D().inventario, ed = editando.Inventario, conPeso = sistema() === "d20" && inv.conPeso;
   const fila = (o, i) => ed
     ? `<div class="mr-fila mr-item"><label class="mr-campo"><span>Objeto</span><input data-mr-o="${i}" data-k="nombre" value="${esc(o.nombre)}"></label>
         <label class="mr-campo mr-corto"><span>Cant.</span><input type="number" min="0" data-mr-o="${i}" data-k="cant" value="${+o.cant || 1}"></label>
         <label class="mr-campo"><span>Nota</span><input data-mr-o="${i}" data-k="nota" value="${esc(o.nota)}" placeholder="Daño, CA, propiedades…"></label>
+        ${conPeso ? `<label class="mr-campo mr-corto"><span>Peso (kg)</span><input type="number" min="0" step="0.1" data-mr-o="${i}" data-k="peso" value="${o.peso ?? ""}" placeholder="${pesoSRD(o.nombre) ?? 0}"></label>` : ""}
         <button class="mr-quitar" data-mr-quitar-o="${i}" aria-label="Quitar ${esc(o.nombre)}">✕</button></div>`
     : `<div class="mr-obj"><button class="mr-check ${o.equipado ? "on" : ""}" data-mr-equipar="${i}" aria-label="Equipado">${o.equipado ? "✓" : ""}</button>
-        <span><b>${esc(o.nombre || "Objeto")}</b>${+o.cant > 1 ? ` ×${+o.cant}` : ""}${datoSRD(o.nombre)}${o.nota ? `<small>${esc(o.nota)}</small>` : ""}</span></div>`;
+        <span><b>${esc(o.nombre || "Objeto")}</b>${+o.cant > 1 ? ` ×${+o.cant}` : ""}${conPeso && pesoDe(o) ? ` <small class="mr-kg">${kg(pesoDe(o))} kg</small>` : ""}${datoSRD(o.nombre)}${o.nota ? `<small>${esc(o.nota)}</small>` : ""}</span></div>`;
   const equipados = inv.equipo.map((o, i) => [o, i]).filter(([o]) => ed || o.equipado);
   const resto = inv.equipo.map((o, i) => [o, i]).filter(([o]) => !ed && !o.equipado);
   return `<div class="mr-pag ${ed ? "" : "mr-leer"}">${cabecera("Inventario", "Inventario")}
@@ -225,6 +248,7 @@ function pantallaInventario() {
     ${ed ? inv.equipo.map(fila).join("") + `<button data-mr-nuevo-o>+ Objeto</button>`
       : `<h3 class="mr-sub">Equipado <small>${equipados.length}</small></h3>${equipados.map(([o, i]) => fila(o, i)).join("") || `<p class="mr-vacio">Nada equipado.</p>`}
          ${resto.length ? `<h3 class="mr-sub">En la mochila <small>${resto.length}</small></h3>${resto.map(([o, i]) => fila(o, i)).join("")}` : ""}`}
+    ${sistema() === "d20" ? bloqueMonedas(inv) + bloquePeso(inv) : ""}
     <h3 class="mr-sub">Otras posesiones</h3>
     ${ed ? `<textarea class="mr-area" rows="5" data-mr-otras placeholder="Tesoros, recuerdos, monedas…">${esc(inv.otras)}</textarea>`
       : inv.otras ? parrafos(inv.otras) : `<p class="mr-vacio">Anota aquí tesoros, recuerdos y monedas.</p>`}
@@ -289,7 +313,7 @@ function pantallaArmas() {
     <div id="mr-ultimo" class="mr-ultimo" aria-live="polite"></div></div>`;
 }
 
-const PAGINAS = { Armas: pantallaArmas,  Rasgos: pantallaRasgos, Trasfondo: pantallaTrasfondo, Inventario: pantallaInventario, Registro: registroHtml, Conjuros: () => pantallaConjuros(D()) };
+const PAGINAS = { Armas: pantallaArmas,  Rasgos: pantallaRasgos, Trasfondo: pantallaTrasfondo, Inventario: pantallaInventario, Registro: registroHtml, Notas: pantallaNotas, Conjuros: () => pantallaConjuros(D()) };
 
 // ---------- Pestañas ----------
 const activa = {};
@@ -440,12 +464,13 @@ function menu() {
   const menuHtml = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button><button data-mr-quitar-nivel>⬇ Quitar último nivel</button>` : ""}`
     + (document.body.dataset.sys === "d20" ? `<button data-mr-imprimir>🖨 Hoja imprimible (PDF)</button><button data-mr-novato>🎓 Modo novato: ${novatoActivo() ? "activado" : "desactivado"}</button>` : "")
-    + `<button data-mr-pj>👥 Mis personajes y PNJ</button><button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.22.0">Mis hojas simples</a></details>`;
+    + `<button data-mr-pj>👥 Mis personajes y PNJ</button><button data-mr-mesa>👁 Hojas de la mesa (compartir)</button><button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.23.0">Mis hojas simples</a></details>`;
   const mn = $("#mr-menu");
   if (mn.dataset.html !== menuHtml) { mn.innerHTML = menuHtml; mn.dataset.html = menuHtml; }
 }
 
 export function iniciarPestanas() {
+  iniciarNotas({ redibujar: () => redibujarExtra() });
   if (!location.hash || location.hash === "#inicio") {
     let ultimo = null; try { ultimo = window.__almacen.getItem("mr-ultimo"); } catch {}
     location.hash = ultimo || "d20";
@@ -530,6 +555,8 @@ export function iniciarPestanas() {
     const el = ev.target;
     if (el.matches?.("[data-mr-solo-prep]")) { D().soloPrep = el.checked; guardar(); redibujarExtra(); }
     else if (el.matches?.("[data-mr-truco-elfo]")) { D().trucoElfo = el.value; guardar(); redibujarExtra(); }
+    else if (el.matches?.("[data-mr-peso-on]")) { D().inventario.conPeso = el.checked; guardar(); redibujarExtra(); }
+    else if (el.matches?.("[data-mr-moneda]") && D().inventario.conPeso) redibujarExtra(); // recalcula la carga
     else if (el.matches?.("[data-mr-a-auto]")) { D().armas[+el.dataset.mrAAuto].manual = !el.checked; guardar(); }
   });
   document.addEventListener("input", (ev) => {
@@ -540,8 +567,9 @@ export function iniciarPestanas() {
     else if (d.mrG) x.grupos[+d.mrG][d.k] = val;
     else if (d.mrR) { const [g, r] = d.mrR.split(":").map(Number); x.grupos[g].rasgos[r][d.k] = val; }
     else if (d.mrA) x.armas[+d.mrA][d.k] = el.value;
-    else if (d.mrO) x.inventario.equipo[+d.mrO][d.k] = val;
+    else if (d.mrO) { const o = x.inventario.equipo[+d.mrO]; if (d.k === "peso" && el.value === "") delete o.peso; else o[d.k] = val; }
     else if (d.mrOtras !== undefined) x.inventario.otras = el.value;
+    else if (d.mrMoneda) { x.inventario.monedas ||= {}; x.inventario.monedas[d.mrMoneda] = Math.max(0, Math.floor(+el.value || 0)); }
     else return;
     guardar();
   });

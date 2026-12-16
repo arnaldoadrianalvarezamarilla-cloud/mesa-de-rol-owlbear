@@ -103,3 +103,20 @@ export function ataqueSRD(w, D, info) {
   const at = m + (comp ? info.pb || 2 : 0);
   return { ataque: `1d20${sg(at)}`, bonif: at, dano: m ? `${w[1]}${sg(m)}` : w[1], tipo: w[2], props: w[5], comp };
 }
+
+// Peso en kg (SRD: libras / 2). Solo se usa si el jugador activa el control de peso.
+const PESO_LB = {
+  "Armadura acolchada": 8, "Armadura de cuero": 10, "Armadura de cuero tachonado": 13, "Armadura de pieles": 12, "Camisa de malla": 20,
+  "Cota de escamas": 45, "Coraza": 20, "Media armadura": 40, "Cota de anillas": 40, "Cota de malla": 55, "Armadura de bandas": 60, "Armadura de placas": 65, "Escudo": 6,
+  "Bastón": 4, "Clava": 2, "Daga": 1, "Gran clava": 10, "Hacha de mano": 2, "Jabalina": 2, "Martillo ligero": 2, "Maza": 4, "Hoz": 2, "Lanza": 3,
+  "Ballesta ligera": 5, "Dardo": 0.25, "Arco corto": 2, "Honda": 0, "Hacha de batalla": 4, "Mangual": 2, "Guja": 6, "Gran hacha": 7, "Gran espada": 6,
+  "Alabarda": 6, "Espada larga": 3, "Mazo": 10, "Lucero del alba": 4, "Pica": 18, "Estoque": 2, "Cimitarra": 3, "Espada corta": 2, "Martillo de guerra": 2,
+  "Pico de guerra": 2, "Látigo": 3, "Ballesta de mano": 3, "Ballesta pesada": 18, "Arco largo": 2,
+};
+// "Dos dagas", "4 jabalinas": cuántas unidades dice el nombre.
+const NUM = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, diez: 10, veinte: 20 };
+function unidades(nombre) { const w = String(nombre || "").trim().split(/\s+/)[0].toLowerCase(); return /^\d+$/.test(w) ? +w : NUM[w] || 1; }
+export function pesoSRD(nombre) {
+  const a = armaduraDe(nombre) || armaDe(nombre);
+  return a && PESO_LB[a[0]] != null ? (PESO_LB[a[0]] / 2) * unidades(nombre) : null;
+}
