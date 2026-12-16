@@ -248,3 +248,19 @@ section[id] { background: inherit; }
 #d20 .dh .mr-mc b { display: block; font-size: 13px; padding: 4px 0; }
 #d20.mr-bloq.mr-multi .meta label:has(#d-clase), #d20.mr-bloq.mr-multi .meta label:has(#d-nivel) { display: none; }
 #d20:not(.mr-bloq) .dh .mr-mc { display: none; }
+
+/* ---------- Quitar nivel (con aprobación del máster) ---------- */
+#mr-qn-capa { position: fixed; inset: 0; z-index: 130; background: rgb(0 0 0 / .55); display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px; overflow-y: auto; }
+.mr-qn { max-width: 440px; width: 100%; background: #16171c; color: #ecebe6; border-radius: 10px; padding: 14px 18px 0; font: 13px/1.5 system-ui, sans-serif; box-shadow: 0 10px 30px rgb(0 0 0 / .5); }
+.mr-qn h2 { margin: 0 0 8px; font: 700 16px system-ui, sans-serif; }
+.mr-qn p { margin: 6px 0; }
+.mr-qn .mr-qn-res { font-size: 14px; }
+.mr-qn .mr-ayuda { opacity: .75; font-size: 12px; }
+.mr-qn .mr-wpie { margin: 12px -18px 0; border-radius: 0 0 10px 10px; background: #1e2027; }
+.mr-qn .mr-pri { background: #a8432f !important; border-color: #a8432f !important; color: #fff; }
+.mr-qn .mr-pri:disabled { opacity: .5; }
+#mr-qn-panel { position: relative; background: #2a2418; color: #f3e6c8; border-bottom: 1px solid #6b5a2e; padding: 6px 12px; font: 12px/1.4 system-ui, sans-serif; display: grid; gap: 4px; }
+.mr-qn-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mr-qn-bot { display: flex; gap: 6px; flex-shrink: 0; }
+.mr-qn-bot button { font: 600 12px system-ui, sans-serif; padding: 4px 10px; border-radius: 6px; border: 1px solid #8a7440; background: transparent; color: inherit; cursor: pointer; }
+.mr-qn-bot .mr-pri { background: #a8432f !important; border-color: #a8432f !important; color: #fff; }

@@ -1,12 +1,22 @@
 // Sustituto mínimo de Owlbear para abrir hojas.html?demo en un navegador normal.
 // No hay Dice+ ni sala: las tiradas usan el dado interno y todo se guarda en el navegador.
 const subs = {};
-let meta = {};
+// Los datos de la sala se comparten entre pestañas de demo (localStorage), para probar
+// máster y jugador a la vez: hojas.html?demo (máster) y hojas.html?demo&rol=jugador.
+const CL = "mr-demo-sala", rol = new URLSearchParams(location.search).get("rol") === "jugador" ? "PLAYER" : "GM";
+let meta = {}; try { meta = JSON.parse(localStorage.getItem(CL)) || {}; } catch {}
+const avisarMeta = () => (subs["__meta"] || []).forEach((f) => f(meta));
+addEventListener("storage", (e) => { if (e.key === CL) { try { meta = JSON.parse(e.newValue) || {}; } catch { meta = {}; } avisarMeta(); } });
 export const OBRdemo = {
   isAvailable: false,
   onReady: (cb) => setTimeout(cb, 0),
-  player: { getId: async () => "demo", getName: async () => "Demo" },
-  room: { getMetadata: async () => meta, setMetadata: async (u) => { meta = { ...meta, ...u }; } },
+  // ?demo&rol=jugador simula a un jugador; por defecto, máster.
+  player: { getId: async () => (rol === "GM" ? "demo" : "demo-jugador"), getName: async () => (rol === "GM" ? "Demo (máster)" : "Demo (jugador)"), getRole: async () => rol },
+  room: {
+    getMetadata: async () => meta,
+    setMetadata: async (u) => { meta = { ...meta, ...u }; try { localStorage.setItem(CL, JSON.stringify(meta)); } catch {} avisarMeta(); },
+    onMetadataChange: (cb) => { (subs["__meta"] ||= []).push(cb); return () => {}; },
+  },
   notification: { show: async (m) => { console.info("[aviso]", m); } },
   modal: { open: async ({ url }) => { window.open(url, "_blank"); } },
   broadcast: {

@@ -18,6 +18,6 @@ for f in [*raiz.glob("*.js"), *raiz.glob("*.html")]:
 
 m = raiz / "manifest.json"
 s = m.read_text(encoding="utf-8")
-s = re.sub(r'("popover": "/mesa-de-rol-owlbear/hojas\.html)(?:\?v=[^"]*)?"', rf'\1?v={v}"', s)
+s = re.sub(r'("(?:popover|background_url)": "/mesa-de-rol-owlbear/(?:hojas|fondo)\.html)(?:\?v=[^"]*)?"', rf'\1?v={v}"', s)
 m.write_text(s, encoding="utf-8")
 print("Versión en URLs:", v)

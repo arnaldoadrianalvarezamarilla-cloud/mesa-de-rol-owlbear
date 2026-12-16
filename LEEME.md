@@ -23,6 +23,8 @@ se piden a Dice+ y se repite con los valores que salieron).
 - `hojas.html` + `puente.js`: hojas por sistema conectadas a Dice+ y al guardado de la sala.
 - `tools/construir-hojas.py`: genera `hojas.html` desde el prototipo.
 - `creador.js`: creador de personaje paso a paso y subida de nivel para D20 Heroico (flujo inspirado en Nivel20). Foco actual: 5.ª edición (SRD) hasta nivel 3.
+- `deshacer-nivel.js`: «⬇ Quitar nivel» deshace la última subida (multiclase incluida). Un jugador lo pide y queda una solicitud en los datos de la sala (`rodeo.mesaderol.hojas/solicitudes`); el máster (rol GM de Owlbear) la aprueba o rechaza desde su panel y la hoja del jugador aplica el cambio. El máster quita niveles de su hoja sin pedir permiso.
+- `fondo.html` / `fondo.js`: segundo plano (`background_url`): avisa al máster de solicitudes nuevas y pone el número de pendientes en el icono, aunque la hoja esté cerrada.
 - `srd.js`: especies, trasfondos y las 12 clases (niveles 1–3) de las reglas abiertas SRD 5.2.1 (CC BY 4.0), resumidas con texto propio. `CL_EXTRA` añade a la hoja las 8 clases que el prototipo no traía.
 - `srd2014.js`: reglas de 2014 (SRD 5.1, CC BY 4.0): 9 razas con sus bonus, Acólito + trasfondo personalizado y rasgos de clase de nivel 1 a 3. El creador pregunta primero qué versión usar.
 - `registro.js`: registro de tiradas compartido por la sala (datos de la sala, últimas 20; las privadas solo las ve quien tira) y pantalla de Créditos y licencia.
@@ -43,7 +45,7 @@ se piden a Dice+ y se repite con los valores que salieron).
 - Probado con un simulador de Owlbear y de Dice+, no dentro de una sala real.
 
 ## Vista previa fuera de Owlbear
-Abrir `hojas.html?demo` en un navegador: usa un Owlbear simulado (sin Dice+, guarda en el navegador).
+Abrir `hojas.html?demo` en un navegador: usa un Owlbear simulado (sin Dice+, guarda en el navegador). Por defecto eres máster; `hojas.html?demo&rol=jugador` en otra pestaña simula a un jugador (los datos de sala se comparten entre pestañas).
 
 ## Créditos y licencia
 

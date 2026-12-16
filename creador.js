@@ -3,9 +3,9 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
-import * as R24 from "./srd.js?v=0.13.0";
-import * as R14 from "./srd2014.js?v=0.13.0";
-import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.13.0";
+import * as R24 from "./srd.js?v=0.14.0";
+import * as R14 from "./srd2014.js?v=0.14.0";
+import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.14.0";
 
 // Dos versiones de reglas: 2024 (SRD 5.2.1) y 2014 (SRD 5.1). Se elige al crear el personaje.
 const REGLAS = {
@@ -287,12 +287,40 @@ function subirNivel(b) {
   if (b.mejora === "uno" && b.m1) ab[b.m1] = Math.min(20, ab[b.m1] + 2);
   if (b.mejora === "dos" && b.m1 && b.m2) { ab[b.m1] = Math.min(20, ab[b.m1] + 1); ab[b.m2] = Math.min(20, ab[b.m2] + 1); }
   const dgTiradas = [...(D.dgTiradas || [])]; dgTiradas[n - 1] = b.pg;
-  const cambios = { nivel: n, ab, dgTiradas, mcNiv: [...x.mc, k], usados: [0, 0, 0] };
-  if (k === D.clase) cambios.subclase = x.sub; else cambios.subclases = { ...(D.subclases || {}), [k]: x.sub };
-  window.__hojas.setD({ ...D, ...cambios });
   const rasgos = x.nuevos.map(([nom, d]) => ({ id: uid(), nombre: nom, sub: `Nivel ${nc}`, desc: d, usos: 0, recarga: "—" }));
   if (x.nueva) rasgos.unshift({ id: uid(), nombre: "Multiclase", sub: `Desde el nivel ${n} de personaje`, desc: "Al entrar en esta clase por multiclase solo ganas parte de sus competencias iniciales (consulta las reglas de multiclase).", usos: 0, recarga: "—" });
+  // Historial para poder quitar este nivel después (con aprobación del máster).
+  const historialNiveles = [...(D.historialNiveles || []), { nivel: D.nivel, ab: { ...D.ab }, clase: k, ids: rasgos.map((r) => r.id) }].slice(-10);
+  const cambios = { nivel: n, ab, dgTiradas, mcNiv: [...x.mc, k], usados: [0, 0, 0], historialNiveles };
+  if (k === D.clase) cambios.subclase = x.sub; else cambios.subclases = { ...(D.subclases || {}), [k]: x.sub };
+  window.__hojas.setD({ ...D, ...cambios });
   window.__extra.agregarRasgosClase("d20", c.n, nc, rasgos);
+}
+
+// ---------- Quitar el último nivel (deshacer la subida, como en Nivel20) ----------
+// Qué pasaría al quitar el último nivel; null si la hoja ya está en nivel 1.
+export function infoQuitarNivel() {
+  const D = window.__hojas.getD();
+  if (!(D.nivel > 1)) return null;
+  usarReglas(D.edicion);
+  const mc = mcDe(D), k = mc[mc.length - 1], nc = mc.filter((y) => y === k).length;
+  return { nombre: D.nombre || "Personaje", nivel: D.nivel, clase: k, claseN: (CLASES[k] || { n: k }).n, nc, antes: resumenClases(mc), despues: resumenClases(mc.slice(0, -1)) };
+}
+// Deshace la última subida: nivel, clase de ese nivel (multiclase incluida), dado de golpe,
+// subclase elegida en ese nivel, mejora de característica y los rasgos que dio.
+export function quitarUltimoNivel() {
+  const info = infoQuitarNivel(); if (!info) return null;
+  const D = window.__hojas.getD(), mc = mcDe(D), { clase: k, nc } = info, resto = mc.slice(0, -1);
+  const hist = [...(D.historialNiveles || [])];
+  const h = hist.length && hist[hist.length - 1].nivel === D.nivel - 1 && hist[hist.length - 1].clase === k ? hist.pop() : null;
+  const cambios = { nivel: D.nivel - 1, mcNiv: resto, dgTiradas: (D.dgTiradas || []).slice(0, D.nivel - 1), historialNiveles: hist, usados: [0, 0, 0] };
+  if (h) cambios.ab = h.ab;
+  const sinClase = !resto.includes(k);
+  if (k === D.clase) { if (nivelSubclase(CLASES[k] || {}) === nc && nc > 1) cambios.subclase = ""; }
+  else if (sinClase || nivelSubclase(CLASES[k] || {}) === nc) { const s = { ...(D.subclases || {}) }; delete s[k]; cambios.subclases = s; }
+  window.__hojas.setD({ ...D, ...cambios });
+  window.__extra.quitarRasgosClase("d20", info.claseN, nc, h ? h.ids : null, sinClase);
+  return info;
 }
 
 // ---------- Eventos ----------
