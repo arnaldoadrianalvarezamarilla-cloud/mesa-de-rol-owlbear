@@ -525,8 +525,8 @@ body[data-sys=print]{background:#d9d6d0;color:#111;--barbg:#1b1a1f}
   <button id="mr-grande" type="button" title="Abrir en una ventana grande">⤢</button>
   <span id="mr-guardado" aria-live="polite"></span>
 </div>
-<link rel="stylesheet" href="./extension.css?v=0.19.0">
-<script type="module" src="./puente.js?v=0.19.0"></script>
+<link rel="stylesheet" href="./extension.css?v=0.20.0">
+<script type="module" src="./puente.js?v=0.20.0"></script>
 
 <header class="bar"><div class="w">
   <button class="brand" data-go="inicio">Mesa de rol · Catálogo de hojas</button>
@@ -621,6 +621,7 @@ let D=load('hoja-d20',D0);
 const md=s=>Math.floor((s-10)/2);
 const pb=()=>2+Math.floor((D.nivel-1)/4);
 const cl=()=>CL[D.clase]||CL.mago;
+const caF=(c,dm)=>{const v=window.__caEquipo?window.__caEquipo(D):null;return v??c.ca(dm)};
 const mcNiv=()=>Array.isArray(D.mcNiv)&&D.mcNiv.length===D.nivel&&D.mcNiv[0]===D.clase?D.mcNiv:Array(D.nivel).fill(D.clase);
 const mcKs=()=>[...new Set(mcNiv())].filter(k=>CL[k]);
 const acts=()=>mcKs().flatMap(k=>CL[k].acts).filter(a=>a.lv==null);
@@ -658,7 +659,7 @@ function rD(){
   <div class="abs">${AB.map(([k,n])=>`<div class="ab"><span class="abn">${n}</span><b>${sg(md(D.ab[k]))}</b>${stepper('ab',k,D.ab[k],n)}</div>`).join('')}</div>
   <div class="col">
    <div class="stats">
-    <div class="st shield"><span>Clase de armadura</span><b>${c.ca(dm)}</b></div>
+    <div class="st shield"><span>Clase de armadura</span><b>${caF(c,dm)}</b></div>
     <button type="button" class="st mr-ini" data-a="tirar" data-l="Iniciativa" data-m="${dm}" data-ini="1" title="Tirar iniciativa y ponerla en el orden de turnos"><span>Iniciativa 🎲</span><b>${sg(dm)}</b></button>
     <div class="st"><span>Competencia</span><b>${sg(p)}</b></div>
     <div class="st"><span>Dado de golpe</span><b>d${c.dg}</b></div>
@@ -1101,7 +1102,7 @@ function mD20(){const c=cl(),p=pb(),sv=new Set(c.saves),hp=pgMax(),dm=md(D.ab.de
  g:[
   {t:'Características',k:'big',pg:1,col:1,items:AB.map(([k,n])=>({l:n,v:sg(md(D.ab[k])),s:D.ab[k]}))},
   {t:'Tiradas de salvación',k:'rows',pg:1,col:1,rows:AB.map(([k,n])=>({m:sv.has(k)?'●':'○',l:n,v:sg(md(D.ab[k])+(sv.has(k)?p:0))}))},
-  {t:'Combate',k:'big',pg:1,col:2,items:[{l:'Clase de armadura',v:c.ca(dm)},{l:'Iniciativa',v:sg(dm)},{l:'Velocidad',v:'9 m'},{l:'Competencia',v:sg(p)},{l:'PG máximos',v:hp},{l:'PG actuales',v:''},{l:'Dados de golpe',v:`${D.nivel}d${c.dg}`},{l:'PG temporales',v:''}]},
+  {t:'Combate',k:'big',pg:1,col:2,items:[{l:'Clase de armadura',v:caF(c,dm)},{l:'Iniciativa',v:sg(dm)},{l:'Velocidad',v:'9 m'},{l:'Competencia',v:sg(p)},{l:'PG máximos',v:hp},{l:'PG actuales',v:''},{l:'Dados de golpe',v:`${D.nivel}d${c.dg}`},{l:'PG temporales',v:''}]},
   {t:'Salvaciones contra la muerte',k:'track',pg:1,col:2,rows:[{l:'Éxitos',n:3,shape:'dot'},{l:'Fallos',n:3,shape:'dot'},{l:'Inspiración',n:1,shape:'box'}]},
   {t:'Habilidades',k:'rows',pg:1,col:2,rows:SK.map(([k,n,a])=>{const on=D.sk.includes(k);return{m:on?'●':'○',l:n,sub:ABBR[a],v:sg(md(D.ab[a])+(on?p:0))}}),foot:`Percepción pasiva ${10+md(D.ab.sab)+(D.sk.includes('perc')?p:0)}`},
   ...(sl.length?[{t:'Espacios de conjuro',k:'track',pg:1,col:3,rows:sl.map((n,i)=>({l:`Nivel ${i+1}`,n,shape:'diamond'})),foot:`CD de conjuros ${cd()} · ataque ${sg(p+cm())}`}]:[]),
@@ -1196,7 +1197,7 @@ function pD20Full(M,port,foot){
   <div class="ddc">
    <div class="pill"><b>☐</b><span>Inspiración</span></div>
    <div class="pill"><b>${sg(p)}</b><span>Bonificador de competencia</span></div>
-   <section class="tri"><div><b>${c.ca(dm)}</b><span>CA</span></div><div><b>${sg(dm)}</b><span>Iniciativa</span></div><div><b>9 m</b><span>Velocidad</span></div></section>
+   <section class="tri"><div><b>${caF(c,dm)}</b><span>CA</span></div><div><b>${sg(dm)}</b><span>Iniciativa</span></div><div><b>9 m</b><span>Velocidad</span></div></section>
    <section class="hpbox"><div class="top">Puntos de golpe máximos: <b>${hp}</b></div><div class="sp"></div><h3 class="lab">Puntos de golpe actuales</h3></section>
    <section class="hpbox" style="min-height:44px"><div class="sp"></div><h3 class="lab">Puntos de golpe temporales</h3></section>
    <div class="row2"><section class="hpbox" style="min-height:54px"><div class="top">Total ${D.nivel}d${c.dg}</div><div class="sp"></div><h3 class="lab">Dados de golpe</h3></section>
@@ -1230,7 +1231,7 @@ function pD20Compact(M,foot){
   <div class="kh">Ataques</div>
   <div class="katk">${atk.map(a=>`<p><b>${esc(a.n)}</b> ${esc(a.b)}${a.b.startsWith('CD')?'':' a impactar'}. <b>${esc(a.d)}</b> de daño.</p>`).join('')}${'<p></p>'.repeat(Math.max(1,4-atk.length))}</div>
   <div class="kh">Defensas</div>
-  <div class="kdef"><div><b>${hp}</b><span>Puntos de golpe máximos</span></div><div><b>${c.ca(dm)}</b><span>Clase de armadura</span></div><div><b>${D.nivel}d${c.dg}</b><span>Dados de golpe</span></div></div>
+  <div class="kdef"><div><b>${hp}</b><span>Puntos de golpe máximos</span></div><div><b>${caF(c,dm)}</b><span>Clase de armadura</span></div><div><b>${D.nivel}d${c.dg}</b><span>Dados de golpe</span></div></div>
   <div class="ksub">Tiradas de salvación</div>
   <div class="kab">${AB.map(([k,n])=>`<div><small>${n}</small><span class="chip">${ABBR[k]}</span><span>${sv.has(k)?'✓':''}</span><b>${sg(md(D.ab[k])+(sv.has(k)?p:0))}</b></div>`).join('')}</div>
   <div class="kh">Competencias e idiomas</div>${txt('compet',3)}
@@ -1382,7 +1383,7 @@ document.addEventListener('input',e=>{
 });
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
-window.__hojas={info:()=>({slots:slots(),pb:pb(),mc:mcKs(),mcNiv:mcNiv(),pgMax:pgMax(),ca:cl().ca(md(D.ab.des)),skN:Object.fromEntries(SK.map(x=>[x[0],x[1]]))}),ultimo:sis=>{try{if(sis==='d20'){const l=D.log[0];return l&&{pj:D.nombre,t:l.t,x:l.x,n:l.b}}if(sis==='pf'){const l=P.log[0];return l&&{pj:P.nombre,t:l.t,x:l.x+(l.g!=null?' '+DEG[l.g]+'.':''),n:l.b}}if(sis==='vamp'||sis==='lobo'){const G=GS[sis],l=G.last;return l&&{pj:G.nombre,t:l.t,x:(l.ds.length?'['+l.ds.map(d=>d.v).join(' ')+'] '+l.tot+' éxitos contra '+l.dif+': ':'')+(l.o||l.pre||''),n:l.tot}}if(sis==='apoc'){const l=A.last;return l&&{pj:A.nombre,t:l.n,x:l.d?'2d6 ['+l.d.join(' ')+'] '+sg(l.m)+' = '+l.t:l.x,n:l.t}}}catch(e){}return null},getD:()=>clone(D),setD:o=>{D=Object.assign(clone(D0),o);save();render()},snap:()=>JSON.stringify({D,P,GS,A,EZ,PR}),restore:t=>{const o=JSON.parse(t);D=o.D;P=o.P;GS.vamp=o.GS.vamp;GS.lobo=o.GS.lobo;A=o.A;EZ=o.EZ;for(const k of Object.keys(PR))delete PR[k];Object.assign(PR,o.PR);save();render()}};
+window.__hojas={info:()=>({slots:slots(),pb:pb(),mc:mcKs(),mcNiv:mcNiv(),pgMax:pgMax(),ca:caF(cl(),md(D.ab.des)),skN:Object.fromEntries(SK.map(x=>[x[0],x[1]]))}),ultimo:sis=>{try{if(sis==='d20'){const l=D.log[0];return l&&{pj:D.nombre,t:l.t,x:l.x,n:l.b}}if(sis==='pf'){const l=P.log[0];return l&&{pj:P.nombre,t:l.t,x:l.x+(l.g!=null?' '+DEG[l.g]+'.':''),n:l.b}}if(sis==='vamp'||sis==='lobo'){const G=GS[sis],l=G.last;return l&&{pj:G.nombre,t:l.t,x:(l.ds.length?'['+l.ds.map(d=>d.v).join(' ')+'] '+l.tot+' éxitos contra '+l.dif+': ':'')+(l.o||l.pre||''),n:l.tot}}if(sis==='apoc'){const l=A.last;return l&&{pj:A.nombre,t:l.n,x:l.d?'2d6 ['+l.d.join(' ')+'] '+sg(l.m)+' = '+l.t:l.x,n:l.t}}}catch(e){}return null},getD:()=>clone(D),setD:o=>{D=Object.assign(clone(D0),o);save();render()},snap:()=>JSON.stringify({D,P,GS,A,EZ,PR}),restore:t=>{const o=JSON.parse(t);D=o.D;P=o.P;GS.vamp=o.GS.vamp;GS.lobo=o.GS.lobo;A=o.A;EZ=o.EZ;for(const k of Object.keys(PR))delete PR[k];Object.assign(PR,o.PR);save();render()}};
 }
 </script>
 </body>

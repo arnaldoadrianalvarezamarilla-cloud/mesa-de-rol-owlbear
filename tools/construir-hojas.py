@@ -55,7 +55,7 @@ s = cambiar(s, "<h3>${c.cast?'Conjuros y acciones':'Acciones y rasgos'}</h3>", "
 # Sin marcas registradas en el catálogo.
 s = cambiar(s, "'Para D&D 5e y afines'", "'Para la 5.ª edición (SRD) y afines'")
 # Última tirada de cada sistema, para el registro público de la sala.
-s = cambiar(s, "window.__hojas={getD:", "window.__hojas={info:()=>({slots:slots(),pb:pb(),mc:mcKs(),mcNiv:mcNiv(),pgMax:pgMax(),ca:cl().ca(md(D.ab.des)),skN:Object.fromEntries(SK.map(x=>[x[0],x[1]]))}),ultimo:sis=>{try{"
+s = cambiar(s, "window.__hojas={getD:", "window.__hojas={info:()=>({slots:slots(),pb:pb(),mc:mcKs(),mcNiv:mcNiv(),pgMax:pgMax(),ca:caF(cl(),md(D.ab.des)),skN:Object.fromEntries(SK.map(x=>[x[0],x[1]]))}),ultimo:sis=>{try{"
   "if(sis==='d20'){const l=D.log[0];return l&&{pj:D.nombre,t:l.t,x:l.x,n:l.b}}"
   "if(sis==='pf'){const l=P.log[0];return l&&{pj:P.nombre,t:l.t,x:l.x+(l.g!=null?' '+DEG[l.g]+'.':''),n:l.b}}"
   "if(sis==='vamp'||sis==='lobo'){const G=GS[sis],l=G.last;return l&&{pj:G.nombre,t:l.t,x:(l.ds.length?'['+l.ds.map(d=>d.v).join(' ')+'] '+l.tot+' éxitos contra '+l.dif+': ':'')+(l.o||l.pre||''),n:l.tot}}"
@@ -83,6 +83,9 @@ s = cambiar(s, "const m=atkMod(a),d=r(20),crit=d===20,", "const m=atkMod(a),d=r(
 s = cambiar(s, "b=d+m;x=`d20 ${d} ${sg(m)} = ${d+m} para impactar", "b=d+m;x=`d20 ${d}${nv} ${sg(m)} = ${d+m} para impactar")
 # 0.19: la iniciativa se tira desde la hoja y va al orden de turnos de Owlbear.
 s = cambiar(s, '<div class="st"><span>Iniciativa</span><b>${sg(dm)}</b></div>', '<button type="button" class="st mr-ini" data-a="tirar" data-l="Iniciativa" data-m="${dm}" data-ini="1" title="Tirar iniciativa y ponerla en el orden de turnos"><span>Iniciativa 🎲</span><b>${sg(dm)}</b></button>')
+# 0.20: la CA sale del equipo del inventario (armadura, escudo) si lo hay; si no, de la clase.
+s = cambiar(s, "c.ca(dm)", "caF(c,dm)", 4)
+s = cambiar(s, "const cl=()=>CL[D.clase]||CL.mago;", "const cl=()=>CL[D.clase]||CL.mago;\nconst caF=(c,dm)=>{const v=window.__caEquipo?window.__caEquipo(D):null;return v??c.ca(dm)};")
 # El prototipo arranca cuando el puente ya preparó dados y guardado.
 s = cambiar(s, "<script>\n{", '<script type="text/plain" id="proto">\n{')
 barra = '''<div id="mr-barra">

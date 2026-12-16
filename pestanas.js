@@ -6,8 +6,9 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { pantallaConjuros, lanzar, descansoLargoConjuros } from "./conjuros.js?v=0.19.0";
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.19.0";
+import { pantallaConjuros, lanzar, descansoLargoConjuros } from "./conjuros.js?v=0.20.0";
+import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS } from "./equipo.js?v=0.20.0";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.20.0";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -57,12 +58,15 @@ function D() {
   return d;
 }
 const guardar = () => window.__almacen.setItem(KEY, JSON.stringify(datos));
+// CA con el equipo del inventario (la pide la hoja al dibujarse). null = usa la CA de la clase.
+window.__caEquipo = (Dh) => { try { D(); return caDe(Dh, datos.d20?.inventario, Array.isArray(Dh.mcNiv) && Dh.mcNiv.length ? Dh.mcNiv : [Dh.clase]); } catch { return null; } };
+const refrescarHoja = () => { const H = window.__hojas; if (H && sistema() === "d20") H.setD(H.getD()); };
 
 // API para el creador de personaje y la subida de nivel.
 window.__extra = {
   reemplazar(sis, nuevo) {
     D(); datos[sis] = { trasfondo: {}, inventario: { equipo: [], otras: "" }, armas: [], grupos: [], ...nuevo };
-    guardar(); $(".mr-extra")?.remove(); aplicar();
+    guardar(); $(".mr-extra")?.remove(); aplicar(); refrescarHoja(); // la CA depende del inventario
   },
   agregarRasgosClase(sis, clase, nivel, rasgos) {
     D(); const d = (datos[sis] ||= {}); d.grupos ||= [];
@@ -212,10 +216,11 @@ function pantallaInventario() {
         <label class="mr-campo"><span>Nota</span><input data-mr-o="${i}" data-k="nota" value="${esc(o.nota)}" placeholder="Daño, CA, propiedades…"></label>
         <button class="mr-quitar" data-mr-quitar-o="${i}" aria-label="Quitar ${esc(o.nombre)}">✕</button></div>`
     : `<div class="mr-obj"><button class="mr-check ${o.equipado ? "on" : ""}" data-mr-equipar="${i}" aria-label="Equipado">${o.equipado ? "✓" : ""}</button>
-        <span><b>${esc(o.nombre || "Objeto")}</b>${+o.cant > 1 ? ` ×${+o.cant}` : ""}${o.nota ? `<small>${esc(o.nota)}</small>` : ""}</span></div>`;
+        <span><b>${esc(o.nombre || "Objeto")}</b>${+o.cant > 1 ? ` ×${+o.cant}` : ""}${datoSRD(o.nombre)}${o.nota ? `<small>${esc(o.nota)}</small>` : ""}</span></div>`;
   const equipados = inv.equipo.map((o, i) => [o, i]).filter(([o]) => ed || o.equipado);
   const resto = inv.equipo.map((o, i) => [o, i]).filter(([o]) => !ed && !o.equipado);
   return `<div class="mr-pag ${ed ? "" : "mr-leer"}">${cabecera("Inventario", "Inventario")}
+    ${sistema() === "d20" ? selectorSRD() : ""}
     ${ed ? inv.equipo.map(fila).join("") + `<button data-mr-nuevo-o>+ Objeto</button>`
       : `<h3 class="mr-sub">Equipado <small>${equipados.length}</small></h3>${equipados.map(([o, i]) => fila(o, i)).join("") || `<p class="mr-vacio">Nada equipado.</p>`}
          ${resto.length ? `<h3 class="mr-sub">En la mochila <small>${resto.length}</small></h3>${resto.map(([o, i]) => fila(o, i)).join("")}` : ""}`}
@@ -223,6 +228,22 @@ function pantallaInventario() {
     ${ed ? `<textarea class="mr-area" rows="5" data-mr-otras placeholder="Tesoros, recuerdos, monedas…">${esc(inv.otras)}</textarea>`
       : inv.otras ? parrafos(inv.otras) : `<p class="mr-vacio">Anota aquí tesoros, recuerdos y monedas.</p>`}
   </div>`;
+}
+
+// Equipo del SRD: datos que se muestran junto al objeto y selector para añadirlo.
+function datoSRD(nombre) {
+  if (sistema() !== "d20") return "";
+  const a = armaduraDe(nombre);
+  if (a) return `<small class="mr-srd">${a[2] === "escudo" ? "Escudo · +2 a la CA" : `CA ${a[1]}${a[2] === "ligera" ? " + Des" : a[2] === "media" ? " + Des (máx. 2)" : ""} · armadura ${a[2]}`}${a[3] && a[2] !== "escudo" ? " · " + esc(a[3]) : ""}</small>`;
+  const w = armaDe(nombre);
+  if (w) return `<small class="mr-srd">${w[1]} ${w[2].toLowerCase()}${w[5] ? " · " + esc(w[5]) : ""} · arma ${w[3] === "s" ? "sencilla" : "marcial"}</small>`;
+  return "";
+}
+function selectorSRD() {
+  const op = (xs) => xs.map((x) => `<option>${esc(x[0])}</option>`).join("");
+  return `<div class="mr-fila mr-srd-sel"><select data-mr-srd-sel aria-label="Equipo del SRD"><option value="">Añadir equipo del SRD…</option>
+    <optgroup label="Armaduras y escudo">${op(ARMADURAS)}</optgroup><optgroup label="Armas sencillas">${op(ARMAS.filter((w) => w[3] === "s"))}</optgroup><optgroup label="Armas marciales">${op(ARMAS.filter((w) => w[3] === "m"))}</optgroup></select>
+    <button data-mr-srd-add>Añadir</button></div><p class="mr-nota">Marca ✓ lo que llevas puesto: la armadura y el escudo equipados calculan tu CA, y las armas equipadas aparecen en «Armas» con su ataque y daño.</p>`;
 }
 
 // Notación válida para tirar: "1d20+5", "2d6-1", "1d8+1d6+3".
@@ -243,15 +264,23 @@ function pantallaArmas() {
         <label class="mr-campo"><span>Tipo de daño</span><input data-mr-a="${i}" data-k="tipo" value="${esc(a.tipo)}" placeholder="Cortante, perforante…"></label>
         <label class="mr-campo"><span>Alcance y propiedades</span><input data-mr-a="${i}" data-k="props" value="${esc(a.props)}" placeholder="A dos manos, alcance 3 m…"></label>
         <button class="mr-quitar" data-mr-quitar-a="${i}">Quitar</button>
-      </div></div>`).join("")}
+      </div>${armaDe(a.nombre) ? `<label class="mr-check-l"><input type="checkbox" data-mr-a-auto="${i}" ${a.manual ? "" : "checked"}> Calcular ataque y daño con las reglas (${esc(armaDe(a.nombre)[0])})</label>` : ""}</div>`).join("")}
     <button class="mr-pri" data-mr-nueva-a>+ Arma</button>
     <p class="mr-vacio">El bonificador puede ser un número (+5 → 1d20+5) o una tirada completa para otros sistemas (2d6+1). El daño se escribe como tirada: 1d8+3, 2d6, 1d10+1d6+2.</p></div>`;
+  // Armas del SRD: ataque y daño calculados con la hoja (salvo que se marquen como manuales);
+  // las armas equipadas en el inventario que no están en la lista se añaden solas.
+  const info = sistema() === "d20" ? window.__hojas?.info?.() : null, Dh = info ? window.__hojas.getD() : null;
+  const calc = (a) => { const w = info && !a.manual && armaDe(a.nombre); if (!w) return a; const r = ataqueSRD(w, Dh, info); return { ...a, ataque: r.ataque, dano: r.dano, tipo: a.tipo || r.tipo, props: a.props || r.props, auto: true, comp: r.comp }; };
+  const ya = new Set(as.map((a) => armaDe(a.nombre)?.[0]).filter(Boolean));
+  const delInv = info ? D().inventario.equipo.filter((o) => { const k = o.equipado && armaDe(o.nombre)?.[0]; if (!k || ya.has(k)) return false; ya.add(k); return true; }).map((o) => ({ nombre: armaDe(o.nombre)[0], inv: true })) : [];
+  const vista = [...as, ...delInv].map(calc);
   return `<div class="mr-pag mr-leer">${cabecera("Armas", "Armas")}
-    ${as.length ? `<table class="mr-tabla"><thead><tr><th>Nombre</th><th>Bonif.</th><th>Daño</th><th></th></tr></thead><tbody>
-      ${as.map((a, i) => {
+    ${vista.length ? `<table class="mr-tabla"><thead><tr><th>Nombre</th><th>Bonif.</th><th>Daño</th><th></th></tr></thead><tbody>
+      ${vista.map((a, i) => {
         const at = ataqueDe(a), okA = NOTACION.test(at), okD = NOTACION.test(a.dano || "");
-        return `<tr><td><b>${esc(a.nombre || "Arma")}</b>${a.props ? `<small>${esc(a.props)}</small>` : ""}</td>
-          <td>${esc(/d/i.test(a.ataque || "") ? a.ataque : a.ataque !== "" && a.ataque != null ? sg(+a.ataque || 0) : "—")}</td>
+        const bon = a.auto ? sg(+at.replace(/^1d20/i, "") || 0) : /d/i.test(a.ataque || "") ? a.ataque : a.ataque !== "" && a.ataque != null ? sg(+a.ataque || 0) : "—";
+        return `<tr><td><b>${esc(a.nombre || "Arma")}</b>${a.props ? `<small>${esc(a.props)}</small>` : ""}${a.auto ? `<small class="mr-srd">${a.inv ? "Del inventario · " : ""}calculado${a.comp === false ? " · sin competencia" : ""}</small>` : ""}</td>
+          <td>${esc(bon)}</td>
           <td>${esc(a.dano || "—")}${a.tipo ? `<small>${esc(a.tipo)}</small>` : ""}</td>
           <td class="mr-tirar">${okA ? `<button data-mr-tirar="${esc(at)}" data-l="${esc((a.nombre || "Arma") + " · ataque")}">Atacar</button>` : ""}${okD ? `<button data-mr-tirar="${esc(a.dano)}" data-l="${esc((a.nombre || "Arma") + " · daño")}">Daño</button>` : ""}</td></tr>`;
       }).join("")}</tbody></table>`
@@ -408,7 +437,7 @@ function menu() {
   const abierto = cur && !PRINCIPALES.includes(cur.dataset.go);
   const menuHtml = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button><button data-mr-quitar-nivel>⬇ Quitar último nivel</button>` : ""}`
-    + `<button data-mr-pj>👥 Mis personajes y PNJ</button><button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.19.0">Mis hojas simples</a></details>`;
+    + `<button data-mr-pj>👥 Mis personajes y PNJ</button><button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.20.0">Mis hojas simples</a></details>`;
   const mn = $("#mr-menu");
   if (mn.dataset.html !== menuHtml) { mn.innerHTML = menuHtml; mn.dataset.html = menuHtml; }
 }
@@ -460,7 +489,7 @@ export function iniciarPestanas() {
     if (ev.target.closest("[data-mr-cerrar-cred]") || ev.target.id === "mr-creditos-capa") { $("#mr-creditos-capa").hidden = true; return; }
     const vr = ev.target.closest("[data-mr-vaciar-reg]");
     if (vr) { if (!vr.dataset.armado) { vr.dataset.armado = 1; vr.textContent = "¿Vaciar para toda la sala? Pulsa otra vez"; return; } vaciarRegistro(); return; }
-    const el = ev.target.closest("[data-mr-tirar],[data-mr-nueva-a],[data-mr-quitar-a],[data-mr-tab],[data-mr-editar],[data-mr-nuevo-g],[data-mr-nuevo-r],[data-mr-quitar-g],[data-mr-quitar-r],[data-mr-uso],[data-mr-descanso],[data-mr-nuevo-o],[data-mr-quitar-o],[data-mr-equipar]");
+    const el = ev.target.closest("[data-mr-tirar],[data-mr-nueva-a],[data-mr-quitar-a],[data-mr-tab],[data-mr-editar],[data-mr-nuevo-g],[data-mr-nuevo-r],[data-mr-quitar-g],[data-mr-quitar-r],[data-mr-uso],[data-mr-descanso],[data-mr-nuevo-o],[data-mr-quitar-o],[data-mr-equipar],[data-mr-srd-add]");
     if (!el) return;
     const d = el.dataset, s = sistema();
     if (d.mrTab) { activa[s] = d.mrTab; aplicar(); scrollTo(0, 0); return; }
@@ -486,13 +515,19 @@ export function iniciarPestanas() {
     else if (d.mrQuitarA) { if (!confirmar()) return; x.armas.splice(+d.mrQuitarA, 1); }
     else if (d.mrNuevoO !== undefined) x.inventario.equipo.push({ id: uid(), nombre: "", cant: 1, nota: "", equipado: true });
     else if (d.mrQuitarO) x.inventario.equipo.splice(+d.mrQuitarO, 1);
-    else if (d.mrEquipar) { const o = x.inventario.equipo[+d.mrEquipar]; o.equipado = !o.equipado; }
+    else if (d.mrEquipar) { const o = x.inventario.equipo[+d.mrEquipar]; o.equipado = !o.equipado; guardar(); redibujarExtra(); refrescarHoja(); return; }
+    else if (d.mrSrdAdd !== undefined) {
+      const n = $("[data-mr-srd-sel]")?.value; if (!n) return;
+      x.inventario.equipo.push({ id: uid(), nombre: n, cant: 1, nota: "", equipado: false });
+      guardar(); redibujarExtra(); refrescarHoja(); return;
+    }
     guardar(); redibujarExtra();
   });
   document.addEventListener("change", (ev) => {
     const el = ev.target;
     if (el.matches?.("[data-mr-solo-prep]")) { D().soloPrep = el.checked; guardar(); redibujarExtra(); }
     else if (el.matches?.("[data-mr-truco-elfo]")) { D().trucoElfo = el.value; guardar(); redibujarExtra(); }
+    else if (el.matches?.("[data-mr-a-auto]")) { D().armas[+el.dataset.mrAAuto].manual = !el.checked; guardar(); }
   });
   document.addEventListener("input", (ev) => {
     const el = ev.target, d = el.dataset;
