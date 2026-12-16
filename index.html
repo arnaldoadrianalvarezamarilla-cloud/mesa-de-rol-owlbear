@@ -3,81 +3,145 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mesa de rol: hojas</title>
+<title>Mesa de rol · Hojas de personaje para Owlbear Rodeo</title>
+<meta name="description" content="Hojas de personaje en español para Owlbear Rodeo: creador paso a paso, tiradas con Dice+, conjuros, equipo, compañeros y herramientas para el máster. Compatible con la 5.ª edición (SRD).">
+<link rel="icon" href="./icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Special+Elite&display=swap">
 <style>
-  :root { --bg:#12141a; --ink:#ece9e1; --ac:#7d9cff; --card:#1c1f28; --line:color-mix(in srgb, var(--ink) 18%, transparent); }
-  * { box-sizing: border-box; }
-  body { margin:0; font:14px/1.4 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
-  header { position:sticky; top:0; z-index:2; background:var(--bg); padding:10px 12px 8px; border-bottom:1px solid var(--line); display:grid; gap:6px; }
-  .row { display:flex; gap:6px; align-items:center; }
-  select, input, textarea, button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:5px 7px; }
-  select { flex:1; min-width:0; }
-  button { cursor:pointer; }
-  button.pri { background:var(--ac); border-color:var(--ac); color:#fff; font-weight:600; }
-  .pill { font-size:12px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); white-space:nowrap; }
-  .pill.on { border-color:var(--ac); color:var(--ac); }
-  main { padding:10px 12px 90px; display:grid; gap:10px; }
-  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
-  h2 { margin:0 0 6px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--ac); }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-  label.tx { display:grid; gap:2px; font-size:12px; opacity:.9; }
-  .stat { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:3px 0; }
-  .stat button.nm { background:none; border:none; padding:0; text-align:left; text-decoration:underline dotted; }
-  .dots { display:flex; gap:3px; }
-  .dots button { width:14px; height:14px; padding:0; border-radius:50%; }
-  .dots button.on, .boxes button.on { background:var(--ac); border-color:var(--ac); }
-  .num { width:64px; text-align:right; }
-  .boxes { display:flex; flex-wrap:wrap; gap:4px; }
-  .boxes button { width:20px; height:20px; padding:0; border-radius:3px; }
-  .act { display:flex; gap:8px; align-items:center; justify-content:space-between; padding:6px 0; border-top:1px solid var(--line); }
-  .act:first-of-type { border-top:none; }
-  .act h3 { margin:0; font-size:14px; }
-  .act p, .act small { margin:2px 0 0; font-size:12px; opacity:.8; }
-  #log { position:fixed; left:0; right:0; bottom:0; max-height:38%; overflow:auto; background:var(--bg); border-top:1px solid var(--line); padding:6px 12px; }
-  .ent { padding:4px 0; border-bottom:1px solid var(--line); font-size:12px; }
-  .ent b { color:var(--ac); }
-  .dice span { display:inline-block; min-width:20px; text-align:center; border:1px solid var(--line); border-radius:4px; margin-right:3px; }
-  .dice span.miss { opacity:.45; }
-  details textarea { width:100%; height:110px; margin:6px 0; }
-  .hint { font-size:12px; opacity:.75; margin:4px 0; }
-  .hint.err { color:#ff6b6b; opacity:1; }
-  .grow { flex:1; min-width:0; }
-  section .row { margin:4px 0; }
-  .dact { border-top:1px solid var(--line); padding:6px 0; }
-  .dact textarea, section > textarea { width:100%; min-height:44px; margin:4px 0; }
-  #exp { height:80px; font-size:11px; }
-  [hidden] { display:none !important; }
+:root{--papel:#f1ebda;--tarjeta:#fbf8ef;--tinta:#1e2433;--neon:#c8282f;--mostaza:#e0a91f;--linea:#d3c9ae;--mut:#6d6656}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--tinta);font:16px/1.6 "Courier Prime","Courier New",monospace;
+ background:linear-gradient(90deg,transparent 26px,rgba(200,40,47,.25) 26px 28px,transparent 28px),repeating-linear-gradient(180deg,transparent 0 31px,rgba(66,108,170,.11) 31px 32px) var(--papel)}
+a{color:var(--neon)}
+.w{max-width:1040px;margin:0 auto;padding:0 22px 0 44px}
+header{background:#14151c radial-gradient(120% 160% at 10% 0%,#272b3c 0,#14151c 60%);color:var(--papel);border-bottom:4px solid var(--neon)}
+nav{display:flex;gap:18px;align-items:center;padding:14px 0;font-family:"Special Elite",monospace;font-size:14px}
+nav b{margin-right:auto;letter-spacing:.06em}
+nav a{color:var(--papel);text-decoration:none;opacity:.85}nav a:hover{opacity:1;text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:40px 0 56px}
+h1{font:700 clamp(32px,5vw,54px)/1.08 "Libre Baskerville",Georgia,serif;margin:0 0 16px;color:#ff5a55;text-shadow:0 0 8px rgba(255,60,60,.45),0 0 26px rgba(200,40,47,.3)}
+.hero p{font-size:18px;margin:0 0 22px;color:#e4ddc9}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 18px;border-radius:3px;font:700 15px "Courier Prime",monospace;text-decoration:none;cursor:pointer;border:1px solid var(--tinta)}
+.btn.pri{background:var(--neon);color:#fff;border-color:var(--neon);box-shadow:3px 3px 0 #000}
+.btn.sec{background:transparent;color:var(--papel);border-color:#e4ddc9}
+.hero .fotos{position:relative;min-height:420px}
+.hero .fotos img{position:absolute;width:62%;border:1px solid #000;box-shadow:6px 6px 0 rgba(0,0,0,.5);background:#fff}
+.hero .fotos img:nth-child(1){left:0;top:0;transform:rotate(-3deg)}
+.hero .fotos img:nth-child(2){right:0;top:60px;transform:rotate(3deg)}
+.cinta{position:absolute;width:70px;height:20px;background:rgba(240,220,150,.85);z-index:2;box-shadow:0 1px 2px #0003}
+section{padding:54px 0 10px}
+h2{font:400 26px "Special Elite",monospace;text-transform:uppercase;letter-spacing:.06em;margin:0 0 18px;display:inline-block;padding:0 6px;background:linear-gradient(transparent 52%,rgba(255,206,64,.55) 52% 92%,transparent 92%)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.ficha{background:var(--tarjeta);border:1px solid var(--linea);border-radius:3px;padding:16px 16px 14px;box-shadow:3px 3px 0 rgba(30,36,51,.13);position:relative}
+.ficha h3{margin:0 0 6px;font:700 17px "Libre Baskerville",Georgia,serif}
+.ficha p{margin:0;font-size:14.5px;color:#3a3d48}
+.ficha .ico{font-size:24px;display:block;margin-bottom:4px}
+.pasos{counter-reset:p;list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.pasos li{counter-increment:p;background:var(--tarjeta);border:1px solid var(--linea);border-radius:3px;padding:14px 16px 14px 62px;position:relative;box-shadow:3px 3px 0 rgba(30,36,51,.1)}
+.pasos li::before{content:counter(p);position:absolute;left:16px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--tinta);color:var(--papel);display:grid;place-items:center;font:700 16px "Libre Baskerville",serif}
+.copiar{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.copiar code{flex:1;min-width:0;overflow-wrap:anywhere;background:#fff;border:1px dashed var(--tinta);padding:8px 10px;font:14px "Courier Prime",monospace}
+.copiar button{min-height:40px;padding:6px 14px;border:1px solid var(--tinta);background:var(--tinta);color:var(--papel);font:700 14px "Courier Prime",monospace;cursor:pointer;border-radius:3px;box-shadow:2px 2px 0 var(--neon)}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.galeria figure{margin:0;background:#fff;padding:8px 8px 4px;border:1px solid var(--linea);box-shadow:3px 3px 0 rgba(30,36,51,.15)}
+.galeria img{width:100%;display:block}
+.galeria figcaption{font:13px "Special Elite",monospace;text-align:center;padding:6px 0 2px}
+.planes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.plan{background:var(--tarjeta);border:1px solid var(--linea);border-radius:3px;padding:18px;box-shadow:3px 3px 0 rgba(30,36,51,.13)}
+.plan.dest{border:2px solid var(--tinta);box-shadow:4px 4px 0 var(--neon)}
+.plan h3{margin:0;font:700 20px "Libre Baskerville",serif}
+.plan .precio{font:700 30px "Libre Baskerville",serif;margin:6px 0 2px}
+.plan .precio small{font:14px "Courier Prime",monospace;color:var(--mut)}
+.plan ul{padding-left:18px;margin:10px 0 0;font-size:14.5px}
+.nota{font-size:14px;color:var(--mut)}
+footer{margin-top:60px;background:#14151c;color:#cfc8b4;padding:28px 0 40px;font-size:13.5px}
+footer a{color:#ff8a85}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.hero .fotos{min-height:360px}.w{padding:0 16px 0 38px}nav a:not(.btn){display:none}}
 </style>
 </head>
 <body>
 <header>
-  <div class="row">
-    <select id="tpl" aria-label="Hoja"></select>
-    <span id="estado" class="pill" title="Con quién se tiran los dados">Conectando…</span>
+  <div class="w">
+    <nav><b>MESA DE ROL</b><a href="#funciones">Funciones</a><a href="#instalar">Instalar</a><a href="#planes">Apoyar</a></nav>
+    <div class="hero">
+      <div>
+        <h1>Tu hoja de personaje, dentro de la mesa.</h1>
+        <p>Una extensión en español para Owlbear Rodeo. Creas tu personaje paso a paso, tiras desde la hoja con Dice+ y el máster tiene sus herramientas a mano. Compatible con la 5.ª edición (SRD), del nivel 1 al 3.</p>
+        <a class="btn pri" href="#instalar">Instalar gratis</a>
+        <a class="btn sec" href="https://www.patreon.com/c/Mesaderol" target="_blank" rel="noopener">Apoyar en Patreon</a>
+      </div>
+      <div class="fotos" aria-hidden="true">
+        <img src="./img/hoja-cuaderno.jpg" alt="">
+        <img src="./img/hoja-forja.jpg" alt="">
+      </div>
+    </div>
   </div>
-  <div class="row">
-    <button data-modo="jugar">Jugar</button>
-    <button data-modo="disenar">Diseñar hoja</button>
-    <span id="guardado" class="hint" aria-live="polite"></span>
-    <a href="./hojas.html?v=0.29.0" style="color:var(--ac);margin-left:auto">Hojas por sistema →</a>
-  </div>
-  <div class="row" id="tirada">
-    <label class="hint" for="target">Quién ve la tirada</label>
-    <select id="target">
-      <option value="everyone">Toda la mesa</option>
-      <option value="dm">Máster y yo</option>
-      <option value="self">Solo yo</option>
-    </select>
-  </div>
-  <details>
-    <summary class="hint">Importar hoja del editor</summary>
-    <p class="hint">En el editor de hojas, abre «Exportar o importar una hoja», copia el texto y pégalo aquí.</p>
-    <textarea id="json" placeholder='{"nombre":"…","motor":"d20","secs":[…]}'></textarea>
-    <div class="row"><button id="importar" class="pri">Importar</button><button id="borrar">Quitar hoja actual</button></div>
-  </details>
 </header>
-<main id="hoja"></main>
-<div id="log" aria-live="polite"><p class="hint">Las tiradas de la mesa aparecen aquí.</p></div>
-<script type="module" src="./app.js?v=0.29.0"></script>
+
+<main class="w">
+  <section id="funciones">
+    <h2>Qué hace</h2>
+    <div class="grid">
+      <div class="ficha"><span class="ico">✚</span><h3>Creador paso a paso</h3><p>Especie, clase, trasfondo y características, con reglas 2014 o 2024. O elige un personaje prearmado y juega en un minuto.</p></div>
+      <div class="ficha"><span class="ico">🎲</span><h3>Tiradas desde la hoja</h3><p>Pulsa una habilidad, un arma o un conjuro y los dados ruedan en Dice+, a la vista de toda la mesa. Ventaja, desventaja y críticos incluidos.</p></div>
+      <div class="ficha"><span class="ico">⚔</span><h3>Ataque y daño de un toque</h3><p>Con un 20 natural aplica el crítico que elija tu mesa: doble de dados, doble de daño o máximo más tirada.</p></div>
+      <div class="ficha"><span class="ico">✨</span><h3>Conjuros y recursos</h3><p>Espacios, conjuros preparados, concentración, descansos, dados de golpe y recursos de clase que se gastan y se recuperan solos.</p></div>
+      <div class="ficha"><span class="ico">🎒</span><h3>Equipo que calcula</h3><p>La armadura y el escudo dan tu CA, las armas su ataque y daño. Las flechas y las pociones se descuentan al usarlas.</p></div>
+      <div class="ficha"><span class="ico">🐾</span><h3>Compañeros</h3><p>Familiares, monturas y animales con su mini hoja, sus puntos de golpe y sus ataques.</p></div>
+      <div class="ficha"><span class="ico">📜</span><h3>Para el máster</h3><p>Reglas de la casa, recompensas (inspiración, XP o hitos), botín del grupo, tablas rápidas y códigos para que cada jugador entre con su personaje.</p></div>
+      <div class="ficha"><span class="ico">💾</span><h3>Nada se pierde</h3><p>Guardado continuo con hora, descarga en .json para la próxima sesión y, con cuenta, personajes en la nube.</p></div>
+      <div class="ficha"><span class="ico">🏅</span><h3>Y un poco de humor</h3><p>Logros con medallas, resumen de la sesión para compartir en Discord y un modo novato que explica cada número.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cómo se ve</h2>
+    <div class="galeria">
+      <figure><img src="./img/hoja-cuaderno.jpg" alt="Hoja con el estilo cuaderno de campaña" loading="lazy"><figcaption>Estilo «cuaderno de campaña»</figcaption></figure>
+      <figure><img src="./img/hoja-forja.jpg" alt="Hoja con el estilo forja de guerra" loading="lazy"><figcaption>Estilo «forja de guerra»</figcaption></figure>
+      <figure><img src="./img/companeros.jpg" alt="Mini hoja de un lobo compañero" loading="lazy"><figcaption>Compañeros</figcaption></figure>
+      <figure><img src="./img/logros.jpg" alt="Ventana de logros" loading="lazy"><figcaption>Logros</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="instalar">
+    <h2>Instalar</h2>
+    <ol class="pasos">
+      <li>Entra a <a href="https://www.owlbear.rodeo" target="_blank" rel="noopener">owlbear.rodeo</a> con tu cuenta y abre una sala (o créala).</li>
+      <li>Abre el menú de tu perfil → <b>Extensiones</b> → <b>Añadir extensión</b> y pega esta dirección:
+        <div class="copiar"><code id="url">https://arnaldoadrianalvarezamarilla-cloud.github.io/mesa-de-rol-owlbear/manifest.json</code><button type="button" id="copiar">Copiar</button></div></li>
+      <li>Activa la extensión en la sala. Aparece un botón «Hojas de personaje» arriba a la izquierda.</li>
+      <li>Recomendado: instala también <b>Dice+</b> desde la tienda de Owlbear para que los dados rueden en 3D para todos. Sin Dice+ se usa un dado interno.</li>
+    </ol>
+    <p class="nota">Cada jugador instala la extensión una vez en su cuenta. Los personajes se guardan en su navegador; para llevarlos a otro dispositivo, descarga el .json o usa la cuenta en la nube.</p>
+  </section>
+
+  <section id="planes">
+    <h2>Apoyar el proyecto</h2>
+    <div class="planes">
+      <div class="plan"><h3>Aventurero</h3><div class="precio">Gratis</div><ul><li>Toda la hoja, el creador y las tiradas</li><li>Herramientas del máster</li><li>3 personajes en la nube</li></ul></div>
+      <div class="plan dest"><h3>Héroe</h3><div class="precio">3 USD <small>/ mes</small></div><ul><li>Todo lo anterior</li><li>25 personajes en la nube</li><li>Funciones premium: plantillas de área en el mapa, paquetes de oneshot y estilos de hoja como «forja de guerra»</li></ul></div>
+      <div class="plan"><h3>Leyenda</h3><div class="precio">6 USD <small>/ mes</small></div><ul><li>Todo lo anterior</li><li>200 personajes en la nube</li><li>Para quien juega muchas campañas o dirige varias mesas</li></ul></div>
+    </div>
+    <p><a class="btn pri" href="https://www.patreon.com/c/Mesaderol" target="_blank" rel="noopener">Ir a Patreon</a></p>
+    <p class="nota">Después de suscribirte, entra en la extensión: menú ☰ → «Cuenta y personajes en la nube» → iniciar sesión con Patreon.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="w">
+    <p>Mesa de rol es un proyecto independiente, sin relación con Owlbear Rodeo ni con Wizards of the Coast.</p>
+    <p>Esta obra incluye material del System Reference Document 5.1 y 5.2.1 («SRD 5.1» y «SRD 5.2.1») de Wizards of the Coast LLC, disponible en <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">dndbeyond.com/srd</a>. El SRD se publica con la licencia <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">Creative Commons Attribution 4.0 International</a>. Los textos están resumidos y traducidos con palabras propias.</p>
+  </div>
+</footer>
+<script>
+document.getElementById("copiar").addEventListener("click", async (e) => {
+  const t = document.getElementById("url").textContent;
+  try { await navigator.clipboard.writeText(t); e.target.textContent = "¡Copiado!"; } catch { getSelection().selectAllChildren(document.getElementById("url")); e.target.textContent = "Selecciónalo y copia"; }
+  setTimeout(() => (e.target.textContent = "Copiar"), 2000);
+});
+</script>
 </body>
 </html>

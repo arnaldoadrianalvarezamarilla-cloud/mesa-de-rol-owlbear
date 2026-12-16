@@ -516,3 +516,14 @@ body.mr-mi-turno .mr-turno{outline:3px solid #c8282f;outline-offset:3px;border-r
 .mr-logro span{font-size:26px}.mr-logro small{font-size:11.5px;line-height:1.3}.mr-logro i{font-size:10.5px;opacity:.6;font-style:normal}
 .mr-sug textarea{border:1px solid #bbb;border-radius:8px;padding:6px 8px;font:inherit}
 .mr-sug input{border:1px solid #bbb;border-radius:8px;padding:4px 8px}
+/* ---------- 0.30: premium, plantillas, oneshot ---------- */
+.mr-premium{display:inline-block;margin:0 0 8px;padding:2px 9px;border-radius:99px;background:#e0a91f;color:#2b2100;font:700 11.5px system-ui,sans-serif}
+.mr-premium-bloq{padding:10px 12px;border:1px dashed #e0a91f;border-radius:8px}
+.mr-ventana.mr-plant,.mr-ventana.mr-one{max-width:560px;max-height:88vh;overflow:auto}
+.mr-plant-formas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.mr-plant-formas button.on{outline:2px solid #c8282f;font-weight:700}
+.mr-plant input,.mr-plant select{min-height:30px;border:1px solid #bbb;border-radius:6px;padding:2px 6px}
+.mr-one .mr-campo{display:grid;gap:2px;margin-bottom:8px}.mr-one .mr-campo span{font-size:12px;opacity:.75}
+.mr-one input,.mr-one textarea{width:100%;border:1px solid #bbb;border-radius:6px;padding:5px 8px;font:inherit}
+.mr-one-l{list-style:none;padding:0;margin:4px 0 8px}.mr-one-l li{padding:3px 0}.mr-one-l small{opacity:.65}
+.mr-one-res{margin-top:10px;padding:10px;border:1px solid #0002;border-radius:8px}

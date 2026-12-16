@@ -4,3 +4,6 @@
 // (ver servidor/LEEME.md, paso 5). No pongas aquí claves secretas: este archivo es público.
 export const SERVIDOR = "https://svbylcsvyosfirxunoys.supabase.co/functions/v1/api";
 export const PATREON = "https://www.patreon.com/c/Mesaderol";
+// Funciones premium (Héroe y Leyenda). Mientras esto esté en true, cualquiera puede usarlas
+// (período de prueba). Al lanzarlas, cámbialo a false y solo las tendrán quienes apoyen en Patreon.
+export const PREMIUM_ABIERTO = true;

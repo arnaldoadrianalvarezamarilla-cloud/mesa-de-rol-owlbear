@@ -2,8 +2,8 @@
 // con cambio rápido entre ellos y exportación/importación en .json.
 // Un personaje = la hoja del prototipo (D) + los datos de la extensión para d20 (rasgos, armas, conjuros…).
 
-import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.29.0";
-import { retratoDe, ponerRetrato } from "./retrato.js?v=0.29.0";
+import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.30.0";
+import { retratoDe, ponerRetrato } from "./retrato.js?v=0.30.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const LISTA = "mr-personajes", ACTIVO = "mr-activo";
@@ -191,7 +191,19 @@ export function abrirPersonajes() { guardarActual(); msg = ""; jsonVisible = nul
 
 export function iniciarPersonajes(o = {}) {
   opts = { ...opts, ...o };
-  window.__personajes = { antesDeCrear, trasCrear, guardarActual, abrir: abrirPersonajes, lineaHtml };
+  window.__personajes = { antesDeCrear, trasCrear, guardarActual, abrir: abrirPersonajes, lineaHtml,
+    // Para paquetes de oneshot: listar, exportar, importar sin perder el personaje activo, y códigos.
+    lista: () => lista().map((p) => ({ id: p.id, nombre: p.nombre, tipo: p.tipo || "pj", resumen: p.resumen })),
+    exportar: (id) => { guardarActual(); const p = lista().find((x) => x.id === id); return p ? aJson(p) : null; },
+    importarVarios: (objs) => {
+      guardarActual(); const antes = window.__almacen.getItem(ACTIVO), nombres = [];
+      for (const o of objs) { try { nombres.push(importar(JSON.stringify(o))); } catch (e) { console.warn(e); } }
+      const nuevos = lista().slice(-nombres.length).map((p) => p.id);
+      if (antes) cargar(antes);
+      return { nombres, ids: nuevos };
+    },
+    invitar: async (id) => { const p = lista().find((x) => x.id === id); return p ? crearInvitacion(p) : null; },
+  };
   // Autoguardado de la hoja en pantalla en su ficha (solo escribe si cambió).
   setInterval(guardarActual, 3000);
   // Recordatorio: el navegador solo guarda en este dispositivo.

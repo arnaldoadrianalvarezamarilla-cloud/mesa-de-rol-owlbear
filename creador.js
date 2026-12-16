@@ -3,10 +3,10 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
-import * as R24 from "./srd.js?v=0.29.0";
-import * as R14 from "./srd2014.js?v=0.29.0";
-import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.29.0";
-import { nombreAlAzar, ideasAlAzar, ideasIA, TEXTO_TRASFONDO } from "./generador.js?v=0.29.0";
+import * as R24 from "./srd.js?v=0.30.0";
+import * as R14 from "./srd2014.js?v=0.30.0";
+import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.30.0";
+import { nombreAlAzar, ideasAlAzar, ideasIA, TEXTO_TRASFONDO } from "./generador.js?v=0.30.0";
 
 // Dos versiones de reglas: 2024 (SRD 5.2.1) y 2014 (SRD 5.1). Se elige al crear el personaje.
 const REGLAS = {

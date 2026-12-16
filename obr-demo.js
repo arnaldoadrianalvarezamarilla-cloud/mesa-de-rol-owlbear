@@ -14,6 +14,7 @@ export const OBRdemo = window.__OBRdemo = {
   onReady: (cb) => setTimeout(cb, 0),
   // ?demo&rol=jugador simula a un jugador; por defecto, máster.
   player: { getId: async () => (rol === "GM" ? "demo" : "demo-jugador"), getName: async () => (rol === "GM" ? "Demo (máster)" : "Demo (jugador)"), getRole: async () => rol, getSelection: async () => ["ficha-demo"] },
+  viewport: { getWidth: async () => 1000, getHeight: async () => 800, inverseTransformPoint: async (p) => p },
   party: {
     getPlayers: async () => [rol === "GM" ? { id: "demo-jugador", name: "Demo (jugador)", role: "PLAYER" } : { id: "demo", name: "Demo (máster)", role: "GM" }],
     onChange: () => () => {},
@@ -26,11 +27,14 @@ export const OBRdemo = window.__OBRdemo = {
   // Escena mínima con una ficha seleccionada, para probar la iniciativa.
   scene: {
     isReady: async () => true,
+    grid: { getDpi: async () => 150, getScale: async () => ({ raw: "1.5m", parsed: { multiplier: 1.5, unit: "m", digits: 1 } }) },
     items: {
-      _f: [{ id: "ficha-demo", name: "Ficha demo", layer: "CHARACTER", metadata: {} }],
+      _f: [{ id: "ficha-demo", name: "Ficha demo", layer: "CHARACTER", position: { x: 500, y: 400 }, metadata: {} }, { id: "goblin-1", name: "Goblin", layer: "CHARACTER", position: { x: 800, y: 400 }, metadata: {} }, { id: "goblin-2", name: "Goblin arquero", layer: "CHARACTER", position: { x: 500, y: 1400 }, metadata: {} }],
       async getItems(ids) { return this._f.filter((i) => !ids || ids.includes(i.id)); },
       async updateItems(ids, fn) { const xs = this._f.filter((i) => ids.includes(i.id)); fn(xs); (this._s || []).forEach((f) => f(this._f)); },
       onChange(cb) { (this._s ||= []).push(cb); return () => {}; },
+      async addItems(xs) { this._f.push(...xs); (this._s || []).forEach((f) => f(this._f)); },
+      async deleteItems(ids) { this._f = this._f.filter((i) => !ids.includes(i.id)); (this._s || []).forEach((f) => f(this._f)); },
     },
   },
   notification: { show: async (m) => { console.info("[aviso]", m); } },

@@ -17,7 +17,8 @@ se piden a Dice+ y se repite con los valores que salieron).
 
 ## Archivos
 - `manifest.json`: lo que Owlbear lee al instalar.
-- `index.html` + `app.js`: la hoja (interfaz).
+- `index.html`: página pública de presentación (instalación, funciones, Patreon).
+- `simples.html` + `app.js`: hojas simples (antigua interfaz).
 - `sheet.js`: reglas puras (fórmulas, notación, interpretación).
 - `dice.js`: puente con Dice+ y dado interno.
 - `hojas.html` + `puente.js`: hojas por sistema conectadas a Dice+ y al guardado de la sala.
