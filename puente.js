@@ -4,21 +4,22 @@
 //   qué dados necesita, se piden a Dice+ y se repite la acción con esos valores.
 
 import OBRreal from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
-import { OBRdemo } from "./obr-demo.js?v=0.20.0";
+import { OBRdemo } from "./obr-demo.js?v=0.21.0";
 // ?demo abre la hoja fuera de Owlbear (para revisarla en un navegador normal).
 const OBR = new URLSearchParams(location.search).has("demo") ? OBRdemo : OBRreal;
-import { createDicePlusClient } from "./dice.js?v=0.20.0";
-import { iniciarPestanas } from "./pestanas.js?v=0.20.0";
-import { iniciarCreador } from "./creador.js?v=0.20.0";
-import { CL_EXTRA } from "./srd.js?v=0.20.0";
-import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.20.0";
-import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.20.0";
-import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.20.0";
-import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.20.0";
-import { iniciarCuenta } from "./cuenta.js?v=0.20.0";
-import { iniciarRecursos } from "./recursos.js?v=0.20.0";
-import { iniciarPersonajes } from "./personajes.js?v=0.20.0";
-import { ponerIniciativa } from "./iniciativa.js?v=0.20.0";
+import { createDicePlusClient } from "./dice.js?v=0.21.0";
+import { iniciarPestanas } from "./pestanas.js?v=0.21.0";
+import { iniciarCreador } from "./creador.js?v=0.21.0";
+import { CL_EXTRA } from "./srd.js?v=0.21.0";
+import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.21.0";
+import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.21.0";
+import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.21.0";
+import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.21.0";
+import { iniciarCuenta } from "./cuenta.js?v=0.21.0";
+import { iniciarRecursos } from "./recursos.js?v=0.21.0";
+import { iniciarPersonajes } from "./personajes.js?v=0.21.0";
+import { ponerIniciativa } from "./iniciativa.js?v=0.21.0";
+import { iniciarNovato } from "./novato.js?v=0.21.0";
 
 const ROOM_KEY = "rodeo.mesaderol.hojas/sistemas";
 const $ = (q) => document.querySelector(q);
@@ -76,7 +77,15 @@ async function gunz(b64) {
 }
 
 let enSala = false;
+// Hoja imprimible abierta en otra pestaña: llega con la hoja en la URL (?p=) y no guarda nada.
+const PARA_IMPRIMIR = new URLSearchParams(location.search).get("p");
 async function prepararAlmacen(playerKey) {
+  if (PARA_IMPRIMIR) {
+    const mem = {};
+    try { const o = JSON.parse(await gunz(PARA_IMPRIMIR)); for (const [k, v] of Object.entries(o)) if (typeof v === "string") mem[k] = v; } catch (e) { console.warn("Hoja para imprimir ilegible", e); }
+    window.__almacen = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
+    aviso("Vista para imprimir"); return;
+  }
   if (localOk()) { window.__almacen = localStorage; aviso("Se guarda en este navegador"); return; }
   enSala = true;
   const mem = {};
@@ -129,6 +138,18 @@ OBR.onReady(async () => {
   const selV = $("#mr-ventaja");
   if (selV) selV.addEventListener("change", () => { selV.dataset.v = selV.value; });
   iniciarPestanas();
+  iniciarNovato();
+  // Hoja imprimible: se abre en una pestaña nueva del navegador (dentro de Owlbear no siempre se puede imprimir).
+  document.addEventListener("click", async (ev) => {
+    if (!ev.target.closest("[data-mr-imprimir]")) return;
+    $("#mr-menu").hidden = true;
+    const datos = { "hoja-d20": JSON.stringify(window.__hojas.getD()) };
+    try { const inv = JSON.parse(window.__almacen.getItem("mr-extra") || "{}").d20?.inventario; if (inv) datos["mr-extra"] = JSON.stringify({ d20: { inventario: inv } }); } catch {} // la CA sale del equipo
+    const imp = window.__almacen.getItem("impresion"); if (imp && imp.length < 4000) datos.impresion = imp; // sin retratos grandes
+    const url = new URL(`hojas.html?demo&p=${encodeURIComponent(await gz(JSON.stringify(datos)))}#imprimir-d20`, location.href).href;
+    const w = window.open(url, "_blank");
+    if (!w) { location.hash = "imprimir-d20"; OBR.notification.show("El navegador bloqueó la pestaña nueva: abrí la vista para imprimir aquí.", "WARNING"); }
+  });
   iniciarCreador({ tirar: (n, l) => window.__tirarNotacion(n, l), avisar: (m) => OBR.notification.show(m, "SUCCESS") });
   iniciarDeshacerNivel(OBR, { avisar: (m, tipo = "SUCCESS") => OBR.notification.show(m.slice(0, 200), tipo) });
   iniciarCuenta({ avisar: (m) => OBR.notification.show(m.slice(0, 200), "SUCCESS") });

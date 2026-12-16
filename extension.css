@@ -393,3 +393,8 @@ button.st.mr-ini:hover{border-color:var(--g,#2e8b57);box-shadow:0 0 0 2px rgba(4
 .mr-srd-sel select{flex:1;min-width:0;min-height:32px;border-radius:8px;border:1px solid var(--line,#ccc);padding:4px 6px;background:transparent;color:inherit}
 .mr-srd-sel button{min-height:32px;padding:4px 12px;border-radius:8px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer}
 .mr-check-l{display:flex;gap:6px;align-items:center;font-size:12.5px;margin-top:4px}
+
+/* 0.21: modo novato e impresión */
+.mr-ayuda{display:block;font-size:11.5px;line-height:1.35;color:#5a4a1a;background:#fff6d6;border:1px solid #ecd98c;border-radius:8px;padding:5px 8px;margin:6px 0;text-align:left;font-weight:400}
+.st .mr-ayuda{font-size:10.5px;padding:3px 6px;margin:4px 4px 0}
+@media print{#mr-barra,.mr-ayuda,.mr-capa{display:none!important}}

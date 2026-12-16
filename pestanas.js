@@ -6,9 +6,10 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { pantallaConjuros, lanzar, descansoLargoConjuros } from "./conjuros.js?v=0.20.0";
-import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS } from "./equipo.js?v=0.20.0";
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.20.0";
+import { pantallaConjuros, lanzar, descansoLargoConjuros } from "./conjuros.js?v=0.21.0";
+import { novatoActivo } from "./novato.js?v=0.21.0";
+import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS } from "./equipo.js?v=0.21.0";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.21.0";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -428,6 +429,7 @@ const redibujarExtra = () => { $(".mr-extra")?.remove(); aplicar(); };
 // ---------- Menú de sistemas ----------
 // Foco actual: 5.ª edición (SRD). El resto de sistemas sigue disponible en un apartado plegado.
 const PRINCIPALES = ["d20"];
+window.__menuNovato = () => { $("#mr-menu").hidden = true; menu(); };
 function menu() {
   const nav = [...document.querySelectorAll("#nav [data-go]")];
   const cur = nav.find((b) => b.getAttribute("aria-current") === "true");
@@ -437,7 +439,8 @@ function menu() {
   const abierto = cur && !PRINCIPALES.includes(cur.dataset.go);
   const menuHtml = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button><button data-mr-quitar-nivel>⬇ Quitar último nivel</button>` : ""}`
-    + `<button data-mr-pj>👥 Mis personajes y PNJ</button><button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.20.0">Mis hojas simples</a></details>`;
+    + (document.body.dataset.sys === "d20" ? `<button data-mr-imprimir>🖨 Hoja imprimible (PDF)</button><button data-mr-novato>🎓 Modo novato: ${novatoActivo() ? "activado" : "desactivado"}</button>` : "")
+    + `<button data-mr-pj>👥 Mis personajes y PNJ</button><button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.21.0">Mis hojas simples</a></details>`;
   const mn = $("#mr-menu");
   if (mn.dataset.html !== menuHtml) { mn.innerHTML = menuHtml; mn.dataset.html = menuHtml; }
 }
