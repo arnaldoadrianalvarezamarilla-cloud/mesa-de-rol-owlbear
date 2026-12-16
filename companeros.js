@@ -1,6 +1,6 @@
 // Compañeros: familiares, monturas y animales con mini hoja (bloques de estadísticas del SRD 5.1,
 // CC-BY-4.0; descripciones con palabras propias). PG propios, ataque y daño con un toque.
-import { ataqueCompleto } from "./combate.js?v=0.28.0";
+import { ataqueCompleto } from "./combate.js?v=0.29.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor((v - 10) / 2), sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);
 // [id, nombre, grupo, CA, PG, dado PG, velocidad, [FUE,DES,CON,INT,SAB,CAR], habilidades/sentidos, rasgos, ataques [[nombre, bonif, daño, tipo, nota]]]
@@ -51,7 +51,7 @@ export function iniciarCompaneros() {
   });
   document.addEventListener("click", async (ev) => {
     const t = ev.target;
-    if (t.closest("[data-mr-comp-add]")) { const id = document.querySelector("[data-mr-comp-sel]").value, b = base(id); if (!b) return; poner([...lista(), { id: Math.random().toString(36).slice(2, 8), base: id, nombre: b[1], dano: 0 }]); return; }
+    if (t.closest("[data-mr-comp-add]")) { const id = document.querySelector("[data-mr-comp-sel]").value, b = base(id); if (!b) return; poner([...lista(), { id: Math.random().toString(36).slice(2, 8), base: id, nombre: b[1], dano: 0 }]); window.__logros?.evento?.("companero"); return; }
     const q = t.closest("[data-mr-comp-quitar]");
     if (q) { if (!q.dataset.armado) { q.dataset.armado = 1; q.textContent = "¿Quitar?"; return; } poner(lista().filter((c) => c.id !== q.dataset.mrCompQuitar)); return; }
     const p = t.closest("[data-mr-comp-pg]");

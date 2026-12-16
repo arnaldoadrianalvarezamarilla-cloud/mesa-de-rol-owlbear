@@ -50,12 +50,12 @@ export function iniciarBotin(obr, o = {}) {
     const tomarMon = async (m) => {
       let ok = {};
       await cambiar((b) => { ok = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Math.min(v, +b.mon[k] || 0)])); if (!Object.values(ok).some(Boolean)) return false; for (const [k, v] of Object.entries(ok)) b.mon[k] = (+b.mon[k] || 0) - v; });
-      if (Object.values(ok).some(Boolean)) { window.__extra.sumarMonedas(ok); avisar(`Tomas ${Object.entries(ok).filter(([, v]) => v).map(([k, v]) => `${v} ${k}`).join(", ")}.`); }
+      if (Object.values(ok).some(Boolean)) { window.__extra.sumarMonedas(ok); window.__logros?.evento?.("botin"); avisar(`Tomas ${Object.entries(ok).filter(([, v]) => v).map(([k, v]) => `${v} ${k}`).join(", ")}.`); }
     };
     if (t.closest("[data-mr-bm-tomar]")) return tomarMon(leidas());
     if (t.closest("[data-mr-bm-parte]")) return tomarMon(Object.fromEntries(MON.map(([k]) => [k, parte(k)])));
     const bt = t.closest("[data-mr-bo-tomar]");
-    if (bt) { let o2 = null; await cambiar((b) => { const i = b.obj.findIndex((x) => x.id === bt.dataset.mrBoTomar); if (i < 0) return false; [o2] = b.obj.splice(i, 1); }); if (o2) { window.__extra.agregarObjeto(o2.n, o2.c); avisar(`${o2.n} pasa a tu inventario.`); } return; }
+    if (bt) { let o2 = null; await cambiar((b) => { const i = b.obj.findIndex((x) => x.id === bt.dataset.mrBoTomar); if (i < 0) return false; [o2] = b.obj.splice(i, 1); }); if (o2) { window.__extra.agregarObjeto(o2.n, o2.c); window.__logros?.evento?.("botin"); avisar(`${o2.n} pasa a tu inventario.`); } return; }
     const bq = t.closest("[data-mr-bo-quitar]");
     if (bq) await cambiar((b) => { b.obj = b.obj.filter((x) => x.id !== bq.dataset.mrBoQuitar); });
   });

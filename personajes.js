@@ -2,8 +2,8 @@
 // con cambio rápido entre ellos y exportación/importación en .json.
 // Un personaje = la hoja del prototipo (D) + los datos de la extensión para d20 (rasgos, armas, conjuros…).
 
-import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.28.0";
-import { retratoDe, ponerRetrato } from "./retrato.js?v=0.28.0";
+import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.29.0";
+import { retratoDe, ponerRetrato } from "./retrato.js?v=0.29.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const LISTA = "mr-personajes", ACTIVO = "mr-activo";
@@ -128,6 +128,34 @@ function importar(txt) {
   return o.hoja.nombre || "Sin nombre";
 }
 
+// ---------- Códigos de invitación (0.29) ----------
+// El máster elige un personaje y genera un código corto; queda en la sala (comprimido, sin retrato).
+// El jugador escribe el código y el personaje se carga en su navegador. Máximo 4 a la vez.
+const INV = "rodeo.mesaderol.hojas/invitaciones";
+async function gz(txt) { const s = new Blob([txt]).stream().pipeThrough(new CompressionStream("gzip")); const buf = new Uint8Array(await new Response(s).arrayBuffer()); let b = ""; for (const x of buf) b += String.fromCharCode(x); return btoa(b); }
+async function gunz(b64) { const s = new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip")); return await new Response(s).text(); }
+const codigoNuevo = () => Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
+async function invitaciones() { try { return (await opts.obr.room.getMetadata())[INV] || {}; } catch { return {}; } }
+async function crearInvitacion(p) {
+  const o = aJson(p); delete o.retrato; o.tipo = "pj";
+  const z = await gz(JSON.stringify(o));
+  if (z.length > 6000) throw new Error("Este personaje es demasiado grande para un código: usa su .json.");
+  const inv = await invitaciones(), ks = Object.keys(inv).sort((a, b) => inv[a].t - inv[b].t);
+  while (ks.length >= 4) delete inv[ks.shift()];
+  const c = codigoNuevo(); inv[c] = { n: p.nombre.slice(0, 40), z, t: Date.now() };
+  await opts.obr.room.setMetadata({ [INV]: inv });
+  return c;
+}
+async function usarInvitacion(c) {
+  c = c.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const inv = await invitaciones(), e = inv[c];
+  if (!e) throw new Error("No encuentro ese código en esta sala. Revisa que estés en la misma sala que el máster.");
+  const nombre = importar(await gunz(e.z));
+  delete inv[c]; try { await opts.obr.room.setMetadata({ [INV]: inv }); } catch {}
+  return nombre;
+}
+let invMsg = "";
+
 // ---------- Ventana ----------
 function capa() {
   let c = document.getElementById("mr-pj-capa");
@@ -137,7 +165,7 @@ function capa() {
 function fila(p, activo) {
   const fecha = p.actualizado ? new Date(p.actualizado).toLocaleString("es", { dateStyle: "short", timeStyle: "short" }) : "";
   return `<li class="${p.id === activo ? "activo" : ""}"><div><b>${esc(p.nombre)}</b>${p.id === activo ? ` <span class="mr-pj-uso">en uso</span>` : ""}<small>${esc(p.resumen || "")} · ${esc(fecha)}</small></div>
-    <div class="mr-pj-bot">${p.id === activo ? "" : `<button type="button" data-mr-pj-abrir="${p.id}">Abrir</button>`}<button type="button" data-mr-pj-exp="${p.id}" title="Descargar .json">⬇ .json</button><button type="button" data-mr-pj-tipo="${p.id}" title="Cambiar entre personaje y PNJ">${p.tipo === "pnj" ? "→ PJ" : "→ PNJ"}</button>${p.id === activo ? "" : `<button type="button" class="mr-pj-borrar" data-mr-pj-borrar="${p.id}">Borrar</button>`}</div>
+    <div class="mr-pj-bot">${p.id === activo ? "" : `<button type="button" data-mr-pj-abrir="${p.id}">Abrir</button>`}<button type="button" data-mr-pj-exp="${p.id}" title="Descargar .json">⬇ .json</button>${opts.rol === "GM" && opts.obr ? `<button type="button" data-mr-pj-invitar="${p.id}" title="Crear un código para que un jugador entre con este personaje">🎟 Código</button>` : ""}<button type="button" data-mr-pj-tipo="${p.id}" title="Cambiar entre personaje y PNJ">${p.tipo === "pnj" ? "→ PJ" : "→ PNJ"}</button>${p.id === activo ? "" : `<button type="button" class="mr-pj-borrar" data-mr-pj-borrar="${p.id}">Borrar</button>`}</div>
     ${jsonVisible && jsonVisible.id === p.id ? `<textarea class="mr-pj-json" readonly rows="5">${esc(jsonVisible.txt)}</textarea><small>Si no se descargó, copia este texto y guárdalo como <b>${esc(nombreArchivo(p))}</b>.</small>` : ""}</li>`;
 }
 function pintar() {
@@ -150,6 +178,9 @@ function pintar() {
     ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}
     <h3>Personajes</h3><ul class="mr-pj-lista">${pjs.map((p) => fila(p, act)).join("") || `<li class="mr-vacio">Aún no hay personajes guardados.</li>`}</ul>
     ${pnjs.length || gm ? `<h3>PNJ${gm ? " del máster" : ""}</h3><ul class="mr-pj-lista">${pnjs.map((p) => fila(p, act)).join("") || `<li class="mr-vacio">Crea PNJ con «Nuevo PNJ»: usan la misma hoja y el mismo creador.</li>`}</ul>` : ""}
+    <h3>🎟 Código de invitación</h3>${invMsg ? `<p class="mr-cta-msg">${esc(invMsg)}</p>` : ""}
+    <div class="mr-fila"><input data-mr-inv-cod placeholder="Código (ej.: K7P2Q)" maxlength="8" autocomplete="off" style="flex:1;min-height:32px;text-transform:uppercase"><button type="button" data-mr-inv-usar>Entrar con mi personaje</button></div>
+    <p class="mr-nota">${opts.rol === "GM" ? "Pulsa «🎟 Código» en un personaje para que un jugador lo cargue en esta sala." : "Si tu máster te preparó un personaje, escribe aquí su código."}</p>
     <h3>⭐ Personajes prearmados</h3><div class="mr-fila mr-pre"><select data-mr-pre-id aria-label="Personaje prearmado">${PREARMADOS.map((p) => `<option value="${p.id}">${esc(p.n)} · ${esc(p.r)}</option>`).join("")}</select>
       <select data-mr-pre-nv aria-label="Nivel"><option value="1">Nivel 1</option><option value="2">Nivel 2</option><option value="3" selected>Nivel 3</option></select><button type="button" data-mr-pre-crear>Crear</button></div>
     <p class="mr-nota">Listos para jugar (reglas 2024). Después puedes cambiarlo todo con «Editar hoja», Rasgos y Trasfondo.</p>
@@ -182,6 +213,10 @@ export function iniciarPersonajes(o = {}) {
     if (t.id === "mr-pj-capa" || t.closest("[data-mr-pj-cerrar]")) { capa().hidden = true; return; }
     const b = t.closest("button"); if (!b) return;
     const d = b.dataset, ls = lista();
+    if (d.mrPjInvitar) { guardarActual(); const p = lista().find((x) => x.id === d.mrPjInvitar); if (!p) return;
+      crearInvitacion(p).then((c) => { invMsg = `Código para «${p.nombre}»: ${c}. Dáselo al jugador; sirve una vez y solo en esta sala.`; pintar(); try { navigator.clipboard.writeText(c); } catch {} }).catch((e) => { invMsg = e.message; pintar(); }); return; }
+    if (d.mrInvUsar !== undefined) { const c = capa().querySelector("[data-mr-inv-cod]").value;
+      usarInvitacion(c).then((n) => { invMsg = ""; msg = `Entraste con «${n}». Ya está guardado en tu navegador.`; pintar(); window.__logros?.evento?.("invitado"); }).catch((e) => { invMsg = e.message; pintar(); }); return; }
     if (d.mrPjAbrir) { cargar(d.mrPjAbrir); capa().hidden = true; return; }
     if (d.mrPjExp) { guardarActual(); const p = lista().find((x) => x.id === d.mrPjExp); if (p) descargar(p); pintar(); return; }
     if (d.mrPjTipo) { const p = ls.find((x) => x.id === d.mrPjTipo); if (p) { p.tipo = p.tipo === "pnj" ? "pj" : "pnj"; escribir(LISTA, ls); } pintar(); return; }

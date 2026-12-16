@@ -20,8 +20,13 @@ function anotar(c = {}) {
   for (const [x, v] of Object.entries(c)) if (typeof v === "number") s[x] = (s[x] || 0) + v;
   if (c.mejor && (!s.mejor || c.mejor.n > s.mejor.n)) s.mejor = c.mejor;
   s.ultimo = Date.now();
-  const all = todas(); all[k] = { ...(all[k] || {}), actual: s }; guardarTodas(all);
+  const all = todas(), tot = { ...(all[k]?.total || {}) };
+  for (const [x, v] of Object.entries(c)) if (typeof v === "number") tot[x] = (tot[x] || 0) + v;
+  all[k] = { ...(all[k] || {}), actual: s, total: tot }; guardarTodas(all);
+  if (Object.keys(c).length) setTimeout(() => window.__logros?.revisar?.(), 0);
 }
+export const totales = () => todas()[activo()]?.total || {};
+export const sesionActual = () => todas()[activo()]?.actual || {};
 
 let prev = null;
 function vigilar() {
@@ -34,6 +39,9 @@ function vigilar() {
     if (ahora.dano < prev.dano) c.curado = prev.dano - ahora.dano;
     if (ahora.usados > prev.usados) c.espacios = ahora.usados - prev.usados;
     if (ahora.nivel > prev.nivel) c.niveles = ahora.nivel - prev.nivel;
+    const mx = H().info?.().pgMax || 1;
+    if (ahora.dano >= mx && prev.dano < mx) setTimeout(() => window.__logros?.evento?.("cero"), 0);
+    if (prev.dano >= mx && ahora.dano < mx) setTimeout(() => window.__logros?.evento?.("vuelta"), 0);
     if (Object.keys(c).length) anotar(c);
   }
   prev = ahora;

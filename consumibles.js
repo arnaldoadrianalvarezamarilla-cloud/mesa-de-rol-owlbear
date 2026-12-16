@@ -25,6 +25,7 @@ export function gastarMunicion(arma, avisar) {
   const n = +inv.equipo[i].cant || 0;
   if (n <= 0) { avisar?.(`¡No te quedan ${m[2]}!`, "WARNING"); return false; }
   window.__extra.ponerCantidad(i, n - 1);
+  if (n - 1 === 0) window.__logros?.evento?.("sinflechas");
   if (n - 1 <= 3) avisar?.(`Te quedan ${n - 1} ${m[2]}.`, n - 1 ? "INFO" : "WARNING");
   return true;
 }
@@ -37,5 +38,6 @@ export async function beber(i, avisar) {
   H.setD({ ...D, dano: Math.max(0, antes - r.total), ...(antes > 0 && r.total > 0 && D.muerte ? { muerte: { e: 0, f: 0 } } : {}) });
   const n = (+o.cant || 1) - 1;
   if (n <= 0) window.__extra.quitarObjeto(i); else window.__extra.ponerCantidad(i, n);
+  window.__sesion?.anotar?.({ pociones: 1 });
   avisar?.(`🧪 ${o.nombre}: recuperas ${r.total} PG.`);
 }

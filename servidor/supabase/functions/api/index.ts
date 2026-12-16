@@ -11,6 +11,7 @@
 //   PUT    /personajes/:id               → actualiza uno
 //   DELETE /personajes/:id               → lo borra
 //   POST   /webhook                      → avisos de Patreon (altas, cambios y bajas)
+//   POST   /sugerencias                  → errores y sugerencias desde la extensión (sin sesión)
 //
 // Inicio de sesión sin cookies (la extensión vive en un iframe de Owlbear):
 // la extensión inventa un secreto S, abre /login con estado = sha256(S) y espera.
@@ -205,6 +206,15 @@ Deno.serve(async (req) => {
     if (req.method === "GET" && ruta === "login") return login(url);
     if (req.method === "GET" && ruta === "callback") return await callback(url);
     if (req.method === "POST" && ruta === "webhook") return await webhook(req);
+    if (req.method === "POST" && ruta === "sugerencias") {
+      const b = await req.json().catch(() => null);
+      const corta = (v: unknown, n: number) => String(v ?? "").slice(0, n);
+      const tipo = ["error", "sugerencia", "otro"].includes(b?.tipo) ? b.tipo : "otro", texto = corta(b?.texto, 3000).trim();
+      if (texto.length < 5) return error("Escribe un poco más", 400);
+      const { error: e } = await db.from("sugerencias").insert({ tipo, texto, contacto: corta(b?.contacto, 120) || null, version: corta(b?.version, 20), detalles: corta(b?.detalles, 500) });
+      if (e) { console.error(e); return error("No se pudo guardar", 500); }
+      return json({ ok: true });
+    }
 
     const u = await usuarioDeSesion(req);
     if (!u) return error("Sin sesión", 401);
