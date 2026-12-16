@@ -49,3 +49,9 @@ alter table public.eventos_patreon enable row level security;
 
 -- Quitar acceso a las claves públicas (anon/authenticated): solo el servidor entra.
 revoke all on public.usuarios, public.sesiones, public.personajes, public.eventos_patreon from anon, authenticated;
+
+-- El servidor (service_role) sí necesita permisos. En proyectos nuevos Supabase puede no
+-- darlos solo (opción «Grant API access to new tables automatically» desmarcada).
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.usuarios, public.sesiones, public.personajes, public.eventos_patreon to service_role;
+grant usage, select on all sequences in schema public to service_role;
