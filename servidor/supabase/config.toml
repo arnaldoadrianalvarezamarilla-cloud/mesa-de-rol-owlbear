@@ -1,0 +1,6 @@
+# Configuración mínima para desplegar con la CLI de Supabase (supabase functions deploy).
+# La función «api» usa sus propias sesiones (no las de Supabase Auth), así que no exige el JWT de Supabase.
+project_id = "mesa-de-rol"
+
+[functions.api]
+verify_jwt = false

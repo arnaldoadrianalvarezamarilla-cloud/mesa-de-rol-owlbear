@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de rol · Cuenta</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #16171c; color: #ecebe6; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 420px; padding: 24px; text-align: center; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  .err h1 { color: #e5a48f; }
+</style>
+</head>
+<body>
+<main id="m"><h1>Mesa de rol</h1><p>Un momento…</p></main>
+<script>
+  // Página a la que vuelve el servidor tras iniciar sesión con Patreon.
+  const q = new URLSearchParams(location.search);
+  const m = document.getElementById("m");
+  const t = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  if (q.get("ok") === "1") {
+    m.innerHTML = `<h1>¡Listo${q.get("nombre") ? ", " + t(q.get("nombre")) : ""}!</h1>
+      <p>Tu cuenta quedó vinculada. Nivel: <b>${t(q.get("nivel") || "Aventurero")}</b>.</p>
+      <p>Ya puedes cerrar esta pestaña y volver a Owlbear Rodeo: la extensión se actualiza sola en unos segundos.</p>`;
+  } else {
+    m.className = "err";
+    m.innerHTML = `<h1>No se pudo iniciar sesión</h1><p>${t(q.get("motivo") || "Error desconocido.")}</p>
+      <p>Cierra esta pestaña y vuelve a intentarlo desde la extensión (menú ☰ → Cuenta).</p>`;
+  }
+</script>
+</body>
+</html>

@@ -4,17 +4,18 @@
 //   qué dados necesita, se piden a Dice+ y se repite la acción con esos valores.
 
 import OBRreal from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
-import { OBRdemo } from "./obr-demo.js?v=0.14.2";
+import { OBRdemo } from "./obr-demo.js?v=0.15.0";
 // ?demo abre la hoja fuera de Owlbear (para revisarla en un navegador normal).
 const OBR = new URLSearchParams(location.search).has("demo") ? OBRdemo : OBRreal;
-import { createDicePlusClient } from "./dice.js?v=0.14.2";
-import { iniciarPestanas } from "./pestanas.js?v=0.14.2";
-import { iniciarCreador } from "./creador.js?v=0.14.2";
-import { CL_EXTRA } from "./srd.js?v=0.14.2";
-import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.14.2";
-import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.14.2";
-import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.14.2";
-import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.14.2";
+import { createDicePlusClient } from "./dice.js?v=0.15.0";
+import { iniciarPestanas } from "./pestanas.js?v=0.15.0";
+import { iniciarCreador } from "./creador.js?v=0.15.0";
+import { CL_EXTRA } from "./srd.js?v=0.15.0";
+import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.15.0";
+import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.15.0";
+import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.15.0";
+import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.15.0";
+import { iniciarCuenta } from "./cuenta.js?v=0.15.0";
 
 const ROOM_KEY = "rodeo.mesaderol.hojas/sistemas";
 const $ = (q) => document.querySelector(q);
@@ -105,6 +106,7 @@ OBR.onReady(async () => {
   iniciarPestanas();
   iniciarCreador({ tirar: (n, l) => window.__tirarNotacion(n, l), avisar: (m) => OBR.notification.show(m, "SUCCESS") });
   iniciarDeshacerNivel(OBR, { avisar: (m, tipo = "SUCCESS") => OBR.notification.show(m.slice(0, 200), tipo) });
+  iniciarCuenta({ avisar: (m) => OBR.notification.show(m.slice(0, 200), "SUCCESS") });
   iniciarBiblioteca({ tirar: (n, l) => window.__tirarNotacion(n, l), avisar: (m) => OBR.notification.show(m.slice(0, 200), "INFO"), recargar: () => location.reload() });
 
   const dp = createDicePlusClient(OBR, { readyTimeout: 2500 });
