@@ -55,18 +55,39 @@ s = cambiar(s, "<h3>${c.cast?'Conjuros y acciones':'Acciones y rasgos'}</h3>", "
 # Sin marcas registradas en el catálogo.
 s = cambiar(s, "'Para D&D 5e y afines'", "'Para la 5.ª edición (SRD) y afines'")
 # Última tirada de cada sistema, para el registro público de la sala.
-s = cambiar(s, "window.__hojas={getD:", "window.__hojas={info:()=>({slots:slots(),pb:pb(),mc:mcKs()}),ultimo:sis=>{try{"
+s = cambiar(s, "window.__hojas={getD:", "window.__hojas={info:()=>({slots:slots(),pb:pb(),mc:mcKs(),mcNiv:mcNiv(),pgMax:pgMax()}),ultimo:sis=>{try{"
   "if(sis==='d20'){const l=D.log[0];return l&&{pj:D.nombre,t:l.t,x:l.x,n:l.b}}"
   "if(sis==='pf'){const l=P.log[0];return l&&{pj:P.nombre,t:l.t,x:l.x+(l.g!=null?' '+DEG[l.g]+'.':''),n:l.b}}"
   "if(sis==='vamp'||sis==='lobo'){const G=GS[sis],l=G.last;return l&&{pj:G.nombre,t:l.t,x:(l.ds.length?'['+l.ds.map(d=>d.v).join(' ')+'] '+l.tot+' éxitos contra '+l.dif+': ':'')+(l.o||l.pre||''),n:l.tot}}"
   "if(sis==='apoc'){const l=A.last;return l&&{pj:A.nombre,t:l.n,x:l.d?'2d6 ['+l.d.join(' ')+'] '+sg(l.m)+' = '+l.t:l.x,n:l.t}}"
   "}catch(e){}return null},getD:")
+# 0.17: anillo de vida, PG temporales, daño/curación rápidos, descansos, recursos de clase y ventaja.
+s = cambiar(s, """   <div class="card"><div class="hpt"><h3>Puntos de golpe</h3><b>${cur}<small> / ${hp}</small></b></div>
+    <div class="bar2${cur<=hp/4?' low':''}"><i style="width:${cur/hp*100}%"></i></div>
+    <div class="hpc"><input id="d-hpn" type="number" min="1" value="5" aria-label="Cantidad"><button data-a="dano">Daño</button><button data-a="cura">Curar</button><button class="ghost" data-a="descanso">Descanso largo</button></div>
+   </div>""", """   <div class="card mr-vida"><div class="hpt"><h3>Puntos de golpe</h3></div>
+    <div class="mr-vida-c">${window.__anillo?window.__anillo(cur,hp,D.tmp||0):`<b>${cur} / ${hp}</b>`}
+    <div class="mr-vida-ctl">
+     <div class="hpc"><input id="d-hpn" type="number" min="1" value="5" aria-label="Cantidad"><button data-a="dano">Daño</button><button data-a="cura">Curar</button><button class="ghost" data-a="tmp" title="Puntos de golpe temporales: se pierden primero y no se suman entre sí">PG temp.</button></div>
+     <div class="mr-rapidos"><button class="ghost" data-a="dano" data-n="1">−1</button><button class="ghost" data-a="dano" data-n="5">−5</button><button class="ghost" data-a="cura" data-n="1">+1</button><button class="ghost" data-a="cura" data-n="5">+5</button></div>
+     <div class="mr-descansos"><button class="ghost" type="button" data-mr-dcorto>☕ Descanso corto</button><button class="ghost" type="button" data-mr-dlargo>🌙 Descanso largo</button></div>
+    </div></div>
+   </div>
+   ${window.__recursosHtml?window.__recursosHtml(D,mcNiv()):''}""")
+s = cambiar(s, "case 'dano':case 'cura':{const n=Math.max(0,+$('#d-hpn').value||0);D.dano=a==='dano'?Math.min(pgMax(),D.dano+n):Math.max(0,D.dano-n);logD(a==='dano'?'Recibes daño':'Te curas',`${n} PG.`,null);break}",
+  "case 'dano':case 'cura':{const n=Math.max(0,+(b.dataset.n||$('#d-hpn').value)||0);let tx=`${n} PG.`;if(a==='dano'){const t=Math.min(D.tmp||0,n);D.tmp=(D.tmp||0)-t;D.dano=Math.min(pgMax(),D.dano+n-t);if(t)tx+=` ${t} los absorben tus PG temporales.`}else D.dano=Math.max(0,D.dano-n);logD(a==='dano'?'Recibes daño':'Te curas',tx,null);break}\n"
+  "  case 'tmp':{const n=Math.max(0,+$('#d-hpn').value||0);D.tmp=Math.max(D.tmp||0,n);logD('PG temporales',`Tienes ${D.tmp} PG temporales (no se suman: queda el mayor).`,null);break}")
+s = cambiar(s, "case 'descanso':D.dano=0;", "case 'descanso':D.dano=0;D.tmp=0;")
+s = cambiar(s, "case 'tirar':{const d=r(20),m=+b.dataset.m;logD(b.dataset.l,`d20 ${d} ${sg(m)}", "case 'tirar':{const d=r(20),m=+b.dataset.m,nv=window.__notaV?window.__notaV():'';logD(b.dataset.l,`d20 ${d}${nv} ${sg(m)}")
+s = cambiar(s, "const m=atkMod(a),d=r(20),crit=d===20,", "const m=atkMod(a),d=r(20),nv=window.__notaV?window.__notaV():'',crit=d===20,")
+s = cambiar(s, "b=d+m;x=`d20 ${d} ${sg(m)} = ${d+m} para impactar", "b=d+m;x=`d20 ${d}${nv} ${sg(m)} = ${d+m} para impactar")
 # El prototipo arranca cuando el puente ya preparó dados y guardado.
 s = cambiar(s, "<script>\n{", '<script type="text/plain" id="proto">\n{')
 barra = '''<div id="mr-barra">
   <button id="mr-sis" type="button" aria-haspopup="true" title="Elegir sistema">☰ <span id="mr-sis-nombre">Sistema</span> ▾</button>
   <div id="mr-menu" hidden></div>
   <select id="mr-target" aria-label="Quién ve la tirada" title="Quién ve la tirada"><option value="everyone">Toda la mesa</option><option value="dm">Máster y yo</option><option value="self">Solo yo</option></select>
+  <select id="mr-ventaja" aria-label="Ventaja o desventaja" title="Ventaja o desventaja en la próxima tirada de d20 (vuelve a normal después)"><option value="0">Normal</option><option value="1">Ventaja</option><option value="-1">Desventaja</option></select>
   <span id="mr-estado" class="mr-pill" title="Con qué se tiran los dados">…</span>
   <button id="mr-grande" type="button" title="Abrir en una ventana grande">⤢</button>
   <span id="mr-guardado" aria-live="polite"></span>

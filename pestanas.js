@@ -6,8 +6,8 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { pantallaConjuros, lanzar, descansoLargoConjuros } from "./conjuros.js?v=0.16.1";
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.16.1";
+import { pantallaConjuros, lanzar, descansoLargoConjuros } from "./conjuros.js?v=0.17.0";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.17.0";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -15,7 +15,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 // Bloques sin grupo y con título forman su propia pestaña; "siempre" se ve en todas.
 const CONF = {
   d20: { sec: "#d20", bloques: ".dg > .abs, .dg > .col > *",
-    grupos: [["Principal", ["", "Puntos de golpe", "Tiradas de salvación"]], ["Habilidades", ["Habilidades"]], ["Acciones", ["Conjuros y acciones", "Acciones y rasgos"]]],
+    grupos: [["Principal", ["", "Puntos de golpe", "Recursos de clase", "Tiradas de salvación"]], ["Habilidades", ["Habilidades"]], ["Acciones", ["Conjuros y acciones", "Acciones y rasgos"]]],
     siempre: [], ocultar: ["Registro de tiradas"] },
   pf: { sec: "#pf", bloques: ".pg > .col > *",
     grupos: [["Principal", ["Modificadores de atributo", "Puntos de golpe", "Salvaciones"]], ["Habilidades", ["Habilidades"]], ["Acciones", ["Acciones"]]],
@@ -73,6 +73,13 @@ window.__extra = {
   },
   // Deshace agregarRasgosClase: quita los rasgos de ese nivel (por id si se conocen; si no, los
   // marcados "Nivel N") y, si la clase se va del todo (multiclase), su grupo entero.
+  // Descansos (los llama recursos.js): rasgos con usos y poderes de especie.
+  descanso(tipo) {
+    const x = D(), cubre = tipo === "Descanso largo" ? ["Descanso corto", "Descanso largo", "Escena", "Día"] : ["Descanso corto", "Escena"];
+    x.grupos.forEach((g) => g.rasgos.forEach((r) => { if (cubre.includes(r.recarga)) r.gastados = 0; }));
+    if (tipo === "Descanso largo") x.usosEsp = {};
+    guardar(); redibujarExtra();
+  },
   quitarRasgosClase(sis, clase, nivel, ids, quitarGrupo) {
     D(); const d = datos[sis]; if (!d || !d.grupos) return;
     const g = d.grupos.find((x) => x.tipo === "Clase" && x.nombre === clase);
@@ -193,7 +200,7 @@ function pantallaRasgos() {
   return `<div class="mr-pag ${ed ? "" : "mr-leer"}">${cabecera("Rasgos", "Rasgos")}
     ${!ed && gs.length ? panelTurno(gs) : ""}
     ${gs.length ? gs.map(ed ? edicion : lectura).join("") : `<p class="mr-vacio">Aún no hay rasgos. Pulsa «Editar» y crea un grupo por cada origen: tu especie, tu clase, tu subclase, tus dotes.</p>`}
-    ${ed ? `<button class="mr-pri" data-mr-nuevo-g>+ Grupo de rasgos</button>` : hayUsos ? `<div class="mr-fila mr-desc"><button data-mr-descanso="Descanso corto">Descanso corto</button><button data-mr-descanso="Descanso largo">Descanso largo</button></div>` : ""}
+    ${ed ? `<button class="mr-pri" data-mr-nuevo-g>+ Grupo de rasgos</button>` : hayUsos ? `<div class="mr-fila mr-desc"><button type="button" data-mr-dcorto>☕ Descanso corto</button><button type="button" data-mr-dlargo>🌙 Descanso largo</button></div>` : ""}
   </div>`;
 }
 
@@ -401,7 +408,7 @@ function menu() {
   const abierto = cur && !PRINCIPALES.includes(cur.dataset.go);
   const menuHtml = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button><button data-mr-quitar-nivel>⬇ Quitar último nivel</button>` : ""}`
-    + `<button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.16.1">Mis hojas simples</a></details>`;
+    + `<button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.17.0">Mis hojas simples</a></details>`;
   const mn = $("#mr-menu");
   if (mn.dataset.html !== menuHtml) { mn.innerHTML = menuHtml; mn.dataset.html = menuHtml; }
 }

@@ -4,18 +4,19 @@
 //   qué dados necesita, se piden a Dice+ y se repite la acción con esos valores.
 
 import OBRreal from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
-import { OBRdemo } from "./obr-demo.js?v=0.16.1";
+import { OBRdemo } from "./obr-demo.js?v=0.17.0";
 // ?demo abre la hoja fuera de Owlbear (para revisarla en un navegador normal).
 const OBR = new URLSearchParams(location.search).has("demo") ? OBRdemo : OBRreal;
-import { createDicePlusClient } from "./dice.js?v=0.16.1";
-import { iniciarPestanas } from "./pestanas.js?v=0.16.1";
-import { iniciarCreador } from "./creador.js?v=0.16.1";
-import { CL_EXTRA } from "./srd.js?v=0.16.1";
-import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.16.1";
-import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.16.1";
-import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.16.1";
-import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.16.1";
-import { iniciarCuenta } from "./cuenta.js?v=0.16.1";
+import { createDicePlusClient } from "./dice.js?v=0.17.0";
+import { iniciarPestanas } from "./pestanas.js?v=0.17.0";
+import { iniciarCreador } from "./creador.js?v=0.17.0";
+import { CL_EXTRA } from "./srd.js?v=0.17.0";
+import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.17.0";
+import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.17.0";
+import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.17.0";
+import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.17.0";
+import { iniciarCuenta } from "./cuenta.js?v=0.17.0";
+import { iniciarRecursos } from "./recursos.js?v=0.17.0";
 
 const ROOM_KEY = "rodeo.mesaderol.hojas/sistemas";
 const $ = (q) => document.querySelector(q);
@@ -23,10 +24,26 @@ const aviso = (t, err = false) => { const el = $("#mr-guardado"); el.textContent
 
 // ---------- Dados ----------
 let modo = null, pedidos = [], cola = [];
+// Ventaja/desventaja (selector de la barra): afecta al primer d20 de la próxima tirada y vuelve a normal.
+const ventaja = () => +(document.getElementById("mr-ventaja")?.value || 0);
+let v20 = false, notaV = "", usoVentaja = false;
+const nombreV = (v) => (v > 0 ? "ventaja" : "desventaja");
+function gastarVentaja() {
+  const s = document.getElementById("mr-ventaja");
+  if (s && usoVentaja) { s.value = "0"; s.dataset.v = "0"; }
+  usoVentaja = false;
+}
+window.__notaV = () => { const t = notaV; notaV = ""; return t; };
 window.__dado = (n) => {
   if (modo === "ensayo") pedidos.push(n);
-  if (modo === "repetir" && cola.length) return cola.shift();
-  return 1 + Math.floor(Math.random() * n);
+  const v = n === 20 && !v20 ? ventaja() : 0;
+  if (v) { v20 = true; usoVentaja = true; }
+  if (modo === "repetir" && cola.length) { const x = cola.shift(); if (v) notaV = ` (con ${nombreV(v)})`; return x; }
+  const a = 1 + Math.floor(Math.random() * n);
+  if (!v) return a;
+  const b = 1 + Math.floor(Math.random() * n), k = v > 0 ? Math.max(a, b) : Math.min(a, b);
+  notaV = ` (${nombreV(v)}: ${a} y ${b})`;
+  return k;
 };
 
 // "1d20, 2d6": agrupa dados seguidos del mismo tipo para conservar el orden.
@@ -104,6 +121,9 @@ OBR.onReady(async () => {
   const destino = () => $("#mr-target")?.value || "everyone";
   const anotar = () => anotarTirada(window.__hojas.ultimo(document.body.dataset.sys), destino());
   window.__avisar = (m, tipo = "INFO") => OBR.notification.show(String(m).slice(0, 200), tipo);
+  iniciarRecursos({ avisar: (m) => OBR.notification.show(m.slice(0, 200), "SUCCESS") });
+  const selV = $("#mr-ventaja");
+  if (selV) selV.addEventListener("change", () => { selV.dataset.v = selV.value; });
   iniciarPestanas();
   iniciarCreador({ tirar: (n, l) => window.__tirarNotacion(n, l), avisar: (m) => OBR.notification.show(m, "SUCCESS") });
   iniciarDeshacerNivel(OBR, { avisar: (m, tipo = "SUCCESS") => OBR.notification.show(m.slice(0, 200), tipo) });
@@ -135,12 +155,19 @@ OBR.onReady(async () => {
     const dadosPedidos = [];
     for (const t of terminos) { const m = /^[+-]?(\d*)d(\d+)$/i.exec(t); if (m) dadosPedidos.push([+(m[1] || 1), +m[2]]); }
     const lados = dadosPedidos.flatMap(([c, n]) => Array(c).fill(n));
-    let valores = null, via = "dado interno";
+    const limpia = notacion.replace(/\s+/g, ""), v = /^1d20(?![0-9])/i.test(limpia) ? ventaja() : 0;
+    if (v) usoVentaja = true;
+    let valores = null, via = "dado interno", nv = "";
     if (lados.length && (conDicePlus || (await comprobar()))) {
-      try { valores = await dp.roll(conDado(notacion.replace(/\s+/g, ""), dadoActual()), $("#mr-target").value); via = "Dice+"; }
+      const paraDP = v ? limpia.replace(/^1d20/i, v > 0 ? "2d20kh1" : "2d20kl1") : limpia; // Dice+ devuelve solo el dado que queda
+      try { valores = await dp.roll(conDado(paraDP, dadoActual()), $("#mr-target").value); via = "Dice+"; if (v) nv = ` (con ${nombreV(v)})`; }
       catch (e) { OBR.notification.show(`${e.message} Tiro con el dado interno.`, "WARNING"); }
     }
-    if (!valores || valores.length < lados.length) valores = lados.map((n) => 1 + Math.floor(Math.random() * n));
+    if (!valores || valores.length < lados.length) {
+      valores = lados.map((n) => 1 + Math.floor(Math.random() * n));
+      if (v) { const a = valores[0], b = 1 + Math.floor(Math.random() * 20); valores[0] = v > 0 ? Math.max(a, b) : Math.min(a, b); nv = ` (${nombreV(v)}: ${a} y ${b})`; }
+    }
+    gastarVentaja();
     let total = 0, k = 0; const partes = [];
     for (const t of terminos) {
       const signo = t[0] === "-" ? -1 : 1, m = /^[+-]?(\d*)d(\d+)$/i.exec(t);
@@ -148,7 +175,7 @@ OBR.onReady(async () => {
       else { const n = +t.replace("+", "") || 0; total += n; partes.push((partes.length || n < 0 ? (n < 0 ? "− " : "+ ") : "") + Math.abs(n)); }
     }
     const nat20 = /^1d20/i.test(notacion.replace(/\s+/g, "")) && valores[0] === 20 ? " · ¡20 natural!" : /^1d20/i.test(notacion) && valores[0] === 1 ? " · 1 natural" : "";
-    const texto = `${notacion} → ${partes.join(" ")} = ${total}${nat20} (${via})`;
+    const texto = `${notacion} → ${partes.join(" ")} = ${total}${nat20}${nv} (${via})`;
     if (via !== "Dice+") OBR.notification.show(`${etiqueta}: ${total}${nat20}`, "SUCCESS");
     const pj = document.body.dataset.sys === "d20" ? window.__hojas.getD().nombre : "";
     anotarTirada({ pj, t: etiqueta, x: texto, n: total }, destino());
@@ -167,7 +194,7 @@ OBR.onReady(async () => {
     const huella = huellaDe(b);
     const antes = window.__hojas.snap();
     const u0 = JSON.stringify(window.__hojas.ultimo(document.body.dataset.sys));
-    modo = "ensayo"; pedidos = [];
+    modo = "ensayo"; pedidos = []; v20 = false; notaV = ""; usoVentaja = false;
     try { reenviar(b); } finally { modo = null; }
     if (!pedidos.length) {
       // No era una tirada. Si la hoja dejó una nota (sin espacios, descanso…), se muestra como aviso.
@@ -178,7 +205,7 @@ OBR.onReady(async () => {
     if (!conDicePlus && !(await comprobar())) {
       // Sin Dice+ el ensayo vale como tirada con el dado interno.
       if (!avisado) { avisado = true; OBR.notification.show("Dice+ no respondió: activa Dice+ en esta sala. Mientras, tiro con el dado interno.", "WARNING"); }
-      anotar();
+      anotar(); gastarVentaja();
       return;
     }
 
@@ -189,13 +216,14 @@ OBR.onReady(async () => {
     try {
       // Salvaciones y habilidades traen su modificador (data-m): se suma en Dice+ para que el total se vea allí.
       const m = lados.length === 1 && b.dataset.m != null && b.dataset.m !== "" ? Math.trunc(+b.dataset.m) || 0 : 0;
-      const nota = notacionDe(lados) + (m ? (m > 0 ? `+${m}` : `${m}`) : "");
+      const v = lados[0] === 20 && lados[1] !== 20 ? ventaja() : 0; // Dice+ tira 2d20 y se queda con uno
+      const nota = notacionDe(lados).replace(/^1d20/, v ? (v > 0 ? "2d20kh1" : "2d20kl1") : "1d20") + (m ? (m > 0 ? `+${m}` : `${m}`) : "");
       cola = await dp.roll(conDado(nota, dadoActual()), $("#mr-target").value);
     } catch (e) {
       cola = [];
       OBR.notification.show(`${e.message} Tiro con el dado interno.`, "WARNING");
     }
-    modo = "repetir";
+    modo = "repetir"; v20 = false; notaV = "";
     const recibidos = cola.length;
     try { const b2 = buscar(huella); if (b2) reenviar(b2); }
     finally {
@@ -203,7 +231,7 @@ OBR.onReady(async () => {
       if (recibidos && recibidos < lados.length) OBR.notification.show(`Dice+ devolvió ${recibidos} de ${lados.length} dados; el resto salió del dado interno.`, "WARNING");
       modo = null; cola = []; ocupado = false; document.body.classList.remove("mr-tirando");
     }
-    anotar();
+    anotar(); gastarVentaja();
   }, true);
 
   // Tras redibujar, el botón original ya no está en la página: se busca su gemelo
