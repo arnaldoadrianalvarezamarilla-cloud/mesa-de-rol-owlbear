@@ -262,6 +262,11 @@ export async function lanzar(id, k, x, { tirar, avisar }) {
     if (!nv) return avisar(`${c.n}: no te quedan espacios de nivel ${c.lv} o superior. Haz un descanso largo.`, "WARNING");
     if (nv > c.lv) avisar(`${c.n}: usas un espacio de nivel ${nv}.`);
   }
+  if (c.c) { // conjuro de concentración: sustituye al anterior
+    const D2 = H.getD();
+    if (D2.conc && D2.conc !== titulo) avisar(`Dejas de concentrarte en ${D2.conc}.`);
+    H.setD({ ...D2, conc: titulo });
+  }
   const mod = md(D.ab[ab]), atk = pb + mod, cdv = 8 + pb + mod, ti = tipoDe(c, D);
   let d = dadosDe(c, D);
   // Lanzado con un espacio mayor: suma los dados «+XdY por nivel».

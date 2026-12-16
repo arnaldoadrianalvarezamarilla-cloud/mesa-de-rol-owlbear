@@ -4,22 +4,22 @@
 //   qué dados necesita, se piden a Dice+ y se repite la acción con esos valores.
 
 import OBRreal from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
-import { OBRdemo } from "./obr-demo.js?v=0.21.0";
+import { OBRdemo } from "./obr-demo.js?v=0.22.0";
 // ?demo abre la hoja fuera de Owlbear (para revisarla en un navegador normal).
 const OBR = new URLSearchParams(location.search).has("demo") ? OBRdemo : OBRreal;
-import { createDicePlusClient } from "./dice.js?v=0.21.0";
-import { iniciarPestanas } from "./pestanas.js?v=0.21.0";
-import { iniciarCreador } from "./creador.js?v=0.21.0";
-import { CL_EXTRA } from "./srd.js?v=0.21.0";
-import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.21.0";
-import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.21.0";
-import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.21.0";
-import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.21.0";
-import { iniciarCuenta } from "./cuenta.js?v=0.21.0";
-import { iniciarRecursos } from "./recursos.js?v=0.21.0";
-import { iniciarPersonajes } from "./personajes.js?v=0.21.0";
-import { ponerIniciativa } from "./iniciativa.js?v=0.21.0";
-import { iniciarNovato } from "./novato.js?v=0.21.0";
+import { createDicePlusClient } from "./dice.js?v=0.22.0";
+import { iniciarPestanas } from "./pestanas.js?v=0.22.0";
+import { iniciarCreador } from "./creador.js?v=0.22.0";
+import { CL_EXTRA } from "./srd.js?v=0.22.0";
+import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.22.0";
+import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.22.0";
+import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.22.0";
+import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.22.0";
+import { iniciarCuenta } from "./cuenta.js?v=0.22.0";
+import { iniciarRecursos } from "./recursos.js?v=0.22.0";
+import { iniciarPersonajes } from "./personajes.js?v=0.22.0";
+import { ponerIniciativa } from "./iniciativa.js?v=0.22.0";
+import { iniciarNovato } from "./novato.js?v=0.22.0";
 
 const ROOM_KEY = "rodeo.mesaderol.hojas/sistemas";
 const $ = (q) => document.querySelector(q);
@@ -134,7 +134,7 @@ OBR.onReady(async () => {
   window.__avisar = (m, tipo = "INFO") => OBR.notification.show(String(m).slice(0, 200), tipo);
   let rol = "PLAYER"; try { rol = await OBR.player.getRole(); } catch {}
   iniciarPersonajes({ rol, avisar: (m) => OBR.notification.show(m.slice(0, 200), "SUCCESS") });
-  iniciarRecursos({ avisar: (m) => OBR.notification.show(m.slice(0, 200), "SUCCESS") });
+  iniciarRecursos({ avisar: (m, t = "SUCCESS") => OBR.notification.show(m.slice(0, 200), t) });
   const selV = $("#mr-ventaja");
   if (selV) selV.addEventListener("change", () => { selV.dataset.v = selV.value; });
   iniciarPestanas();
@@ -225,6 +225,7 @@ OBR.onReady(async () => {
       // No era una tirada. Si la hoja dejó una nota (sin espacios, descanso…), se muestra como aviso.
       const u = window.__hojas.ultimo(document.body.dataset.sys);
       if (u && JSON.stringify(u) !== u0) OBR.notification.show(`${u.t}: ${u.x}`.slice(0, 200), "INFO");
+      window.__trasAccion?.(); // p. ej. salvación de concentración tras recibir daño
       return;
     }
     if (!conDicePlus && !(await comprobar())) {

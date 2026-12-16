@@ -64,7 +64,7 @@ export function anilloHtml(cur, max, tmp) {
   const f = max ? Math.max(0, Math.min(1, cur / max)) : 0, ft = max ? Math.min(1, tmp / max) : 0;
   const col = f <= 0.25 ? "#c0392b" : f <= 0.5 ? "#d68910" : "#2e8b57";
   return `<div class="mr-anillo" role="img" aria-label="${cur} de ${max} PG${tmp ? `, ${tmp} temporales` : ""}">
-    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R1}" class="fondo"/><circle cx="50" cy="50" r="${R1}" stroke="${col}" stroke-dasharray="${(f * C1).toFixed(1)} ${C1.toFixed(1)}" class="pg"/>
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R1}" class="fondo"/>${f > 0 ? `<circle cx="50" cy="50" r="${R1}" stroke="${col}" stroke-dasharray="${(f * C1).toFixed(1)} ${C1.toFixed(1)}" class="pg"/>` : ""}
     ${tmp ? `<circle cx="50" cy="50" r="${R2}" class="tmp" stroke-dasharray="${(ft * C2).toFixed(1)} ${C2.toFixed(1)}"/>` : ""}</svg>
     <div class="mr-anillo-t"><b>${cur}</b><small>/ ${max}</small>${tmp ? `<em>+${tmp} temp.</em>` : ""}</div></div>`;
 }
@@ -83,6 +83,20 @@ export function recursosHtml(D, mcNiv) {
         + (r.cura ? `<button type="button" class="mr-rec-usar" data-mr-rec-cura="${r.id}" ${quedan ? "" : "disabled"}>Usar (${r.cura(r.nv)})</button>` : "");
     return `<div class="mr-rec"><div class="mr-rec-n"><b>${esc(r.n)}</b><small>${r.tipo === "reserva" ? "" : `${quedan} de ${r.max} · `}${REC_TXT[r.rec]}${r.ayuda ? ` · ${esc(r.ayuda)}` : ""}</small></div><div class="mr-rec-v">${v}</div></div>`;
   }).join("")}${filaDG}</div>`;
+}
+
+// ---------- A 0 PG: salvaciones de muerte ----------
+export function muerteHtml(D) {
+  const m = D.muerte || { e: 0, f: 0 }, e = Math.min(3, m.e || 0), f = Math.min(3, m.f || 0);
+  const est = f >= 3 ? "💀 Tres fallos: tu personaje ha muerto (salvo magia o reglas especiales)." : e >= 3 ? "Estable: sigues inconsciente a 0 PG, pero ya no tiras. Recuperas 1 PG en 1d4 horas." : "Inconsciente a 0 PG. Al inicio de cada turno tira 1d20: 10 o más es un éxito; 1 cuenta como dos fallos; 20 te devuelve 1 PG.";
+  const pips = (n, cls) => Array.from({ length: 3 }, (_, i) => `<i class="${cls}${i < n ? " on" : ""}"></i>`).join("");
+  return `<div class="mr-muerte"><div class="mr-muerte-cab"><b>Salvaciones de muerte</b>
+    <span class="mr-muerte-p">Éxitos ${pips(e, "ok")}</span><span class="mr-muerte-p">Fallos ${pips(f, "ko")}</span></div>
+    <p>${est}</p>${e < 3 && f < 3 ? `<button type="button" data-mr-muerte>🎲 Tirar salvación de muerte</button>` : `<button type="button" data-mr-muerte-reset>Reiniciar</button>`}</div>`;
+}
+export function concHtml(D) {
+  return `<div class="mr-conc"><span>🔮 Concentrado en <b>${esc(D.conc)}</b></span><button type="button" data-mr-conc-fin>Terminar</button>
+    <small>Si recibes daño, se tira solo una salvación de Constitución (CD 10 o la mitad del daño, la mayor).</small></div>`;
 }
 
 // ---------- Descansos ----------
@@ -105,7 +119,7 @@ function descansoLargo(D, mcNiv) {
     dgG = { ...(D.dgGastados || {}) };
     for (const c of Object.keys(dgG).sort((a, b) => b - a)) { const q = Math.min(k, dgG[c]); dgG[c] -= q; k -= q; }
   }
-  return { dano: 0, tmp: 0, usados: (D.usados || []).map(() => 0), rec: [], recursos: {}, dgGastados: dgG };
+  return { dano: 0, tmp: 0, usados: (D.usados || []).map(() => 0), rec: [], recursos: {}, dgGastados: dgG, muerte: { e: 0, f: 0 }, conc: "", concPend: 0 };
 }
 
 // ---------- Ventana de descanso corto (fuera de <main>, para no despertar el redibujo) ----------
@@ -132,12 +146,49 @@ function pintarCorto(info) {
 export function iniciarRecursos({ avisar = () => {} } = {}) {
   window.__recursosHtml = recursosHtml;
   window.__anillo = anilloHtml;
+  window.__muerteHtml = muerteHtml;
+  window.__concHtml = concHtml;
+  // Tras recibir daño concentrado: salvación de Constitución automática.
+  window.__trasAccion = async () => {
+    const D = H().getD(), q = D.concPend || 0;
+    if (!q) return;
+    H().setD({ ...D, concPend: 0 });
+    if (!D.conc) return;
+    const cd = D.edicion === "2014" ? Math.max(10, Math.floor(q / 2)) : Math.min(30, Math.max(10, Math.floor(q / 2)));
+    const m = H().info().sv?.con ?? md(D.ab?.con);
+    const t = await window.__tirarNotacion(`1d20${m ? (m > 0 ? "+" : "") + m : ""}`, `Concentración (CD ${cd})`);
+    if (t.total >= cd) avisar(`Concentración: ${t.total} contra CD ${cd}. Mantienes ${D.conc}.`);
+    else { H().setD({ ...H().getD(), conc: "" }); avisar(`Concentración: ${t.total} contra CD ${cd}. Pierdes ${D.conc}.`); }
+  };
+  // Tirada libre desde la barra.
+  const libre = document.getElementById("mr-libre"), btnL = document.getElementById("mr-libre-btn");
+  btnL?.addEventListener("click", () => { libre.hidden = !libre.hidden; if (!libre.hidden) document.getElementById("mr-libre-n").focus(); });
+  libre?.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const inp = document.getElementById("mr-libre-n"), n = inp.value.replace(/\s+/g, "").toLowerCase();
+    if (!/^(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(n) || !/d/.test(n)) { avisar("Escribe una tirada como 1d20+5, 2d6+3 o 1d8+1d6.", "WARNING"); return; }
+    libre.hidden = true;
+    await window.__tirarNotacion(n, "Tirada libre");
+  });
   const H = () => window.__hojas;
   const mc = () => H().info().mcNiv;
   document.addEventListener("click", async (ev) => {
-    const b = ev.target.closest("[data-mr-rec],[data-mr-rec-menos],[data-mr-rec-cura],[data-mr-dcorto],[data-mr-dlargo],[data-mr-dg],[data-mr-dc-fin],[data-mr-dc-cancelar]");
+    const b = ev.target.closest("[data-mr-rec],[data-mr-rec-menos],[data-mr-rec-cura],[data-mr-dcorto],[data-mr-dlargo],[data-mr-dg],[data-mr-dc-fin],[data-mr-dc-cancelar],[data-mr-muerte],[data-mr-muerte-reset],[data-mr-conc-fin]");
     if (!b) { if (ev.target.id === "mr-descanso-capa") capa().hidden = true; return; }
     const d = b.dataset, D = H().getD(), g = { ...(D.recursos || {}) };
+    if (d.mrConcFin !== undefined) { H().setD({ ...D, conc: "" }); avisar(`Terminas la concentración en ${D.conc}.`); return; }
+    if (d.mrMuerteReset !== undefined) { H().setD({ ...D, muerte: { e: 0, f: 0 } }); return; }
+    if (d.mrMuerte !== undefined) {
+      b.disabled = true;
+      const t = await window.__tirarNotacion("1d20", "Salvación de muerte"), v = t.valores?.[0] ?? t.total;
+      const D2 = H().getD(), m = { e: 0, f: 0, ...(D2.muerte || {}) };
+      if (v === 20) { H().setD({ ...D2, dano: Math.max(0, H().info().pgMax - 1), muerte: { e: 0, f: 0 } }); avisar("¡20 natural! Recuperas 1 PG y despiertas."); return; }
+      if (v === 1) m.f += 2; else if (t.total >= 10) m.e += 1; else m.f += 1;
+      m.e = Math.min(3, m.e); m.f = Math.min(3, m.f);
+      H().setD({ ...D2, muerte: m });
+      avisar(m.f >= 3 ? "Tercer fallo: tu personaje muere." : m.e >= 3 ? "Tercer éxito: quedas estable." : `Salvación de muerte: ${v} (${m.e} éxitos, ${m.f} fallos).`);
+      return;
+    }
     if (d.mrRec) { const n = +d.n; g[d.mrRec] = (g[d.mrRec] || 0) === n ? n - 1 : n; H().setD({ ...D, recursos: g }); return; }
     if (d.mrRecMenos) {
       const r = recursosDe(D, mc()).find((x) => x.id === d.mrRecMenos); if (!r) return;

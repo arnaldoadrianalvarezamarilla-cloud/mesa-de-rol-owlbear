@@ -55,7 +55,7 @@ s = cambiar(s, "<h3>${c.cast?'Conjuros y acciones':'Acciones y rasgos'}</h3>", "
 # Sin marcas registradas en el catálogo.
 s = cambiar(s, "'Para D&D 5e y afines'", "'Para la 5.ª edición (SRD) y afines'")
 # Última tirada de cada sistema, para el registro público de la sala.
-s = cambiar(s, "window.__hojas={getD:", "window.__hojas={info:()=>({slots:slots(),pb:pb(),mc:mcKs(),mcNiv:mcNiv(),pgMax:pgMax(),ca:caF(cl(),md(D.ab.des)),skN:Object.fromEntries(SK.map(x=>[x[0],x[1]]))}),ultimo:sis=>{try{"
+s = cambiar(s, "window.__hojas={getD:", "window.__hojas={info:()=>({slots:slots(),pb:pb(),mc:mcKs(),mcNiv:mcNiv(),pgMax:pgMax(),ca:caF(cl(),md(D.ab.des)),skN:Object.fromEntries(SK.map(x=>[x[0],x[1]])),sv:Object.fromEntries(AB.map(([k])=>[k,md(D.ab[k])+(cl().saves.includes(k)?pb():0)]))}),ultimo:sis=>{try{"
   "if(sis==='d20'){const l=D.log[0];return l&&{pj:D.nombre,t:l.t,x:l.x,n:l.b}}"
   "if(sis==='pf'){const l=P.log[0];return l&&{pj:P.nombre,t:l.t,x:l.x+(l.g!=null?' '+DEG[l.g]+'.':''),n:l.b}}"
   "if(sis==='vamp'||sis==='lobo'){const G=GS[sis],l=G.last;return l&&{pj:G.nombre,t:l.t,x:(l.ds.length?'['+l.ds.map(d=>d.v).join(' ')+'] '+l.tot+' éxitos contra '+l.dif+': ':'')+(l.o||l.pre||''),n:l.tot}}"
@@ -72,10 +72,16 @@ s = cambiar(s, """   <div class="card"><div class="hpt"><h3>Puntos de golpe</h3>
      <div class="mr-rapidos"><button class="ghost" data-a="dano" data-n="1">−1</button><button class="ghost" data-a="dano" data-n="5">−5</button><button class="ghost" data-a="cura" data-n="1">+1</button><button class="ghost" data-a="cura" data-n="5">+5</button></div>
      <div class="mr-descansos"><button class="ghost" type="button" data-mr-dcorto>☕ Descanso corto</button><button class="ghost" type="button" data-mr-dlargo>🌙 Descanso largo</button></div>
     </div></div>
+    ${cur<=0&&window.__muerteHtml?window.__muerteHtml(D):''}${D.conc&&window.__concHtml?window.__concHtml(D):''}
    </div>
    ${window.__recursosHtml?window.__recursosHtml(D,mcNiv()):''}""")
 s = cambiar(s, "case 'dano':case 'cura':{const n=Math.max(0,+$('#d-hpn').value||0);D.dano=a==='dano'?Math.min(pgMax(),D.dano+n):Math.max(0,D.dano-n);logD(a==='dano'?'Recibes daño':'Te curas',`${n} PG.`,null);break}",
-  "case 'dano':case 'cura':{const n=Math.max(0,+(b.dataset.n||$('#d-hpn').value)||0);let tx=`${n} PG.`;if(a==='dano'){const t=Math.min(D.tmp||0,n);D.tmp=(D.tmp||0)-t;D.dano=Math.min(pgMax(),D.dano+n-t);if(t)tx+=` ${t} los absorben tus PG temporales.`}else D.dano=Math.max(0,D.dano-n);logD(a==='dano'?'Recibes daño':'Te curas',tx,null);break}\n"
+  "case 'dano':case 'cura':{const n=Math.max(0,+(b.dataset.n||$('#d-hpn').value)||0);let tx=`${n} PG.`;"
+  "if(a==='dano'){const a0=D.dano>=pgMax(),t=Math.min(D.tmp||0,n),q=n-t;D.tmp=(D.tmp||0)-t;D.dano=Math.min(pgMax(),D.dano+q);if(t)tx+=` ${t} los absorben tus PG temporales.`;"
+  "if(q>0){if(a0){D.muerte=D.muerte||{e:0,f:0};D.muerte.f=Math.min(3,(D.muerte.f||0)+1);tx+=' Estás a 0 PG: cuenta como un fallo de salvación de muerte.'}else if(D.dano>=pgMax()){D.muerte={e:0,f:0};tx+=' ¡Caes a 0 PG!'}"
+  "if(D.conc){if(D.dano>=pgMax()){tx+=` Pierdes la concentración en ${D.conc}.`;D.conc=''}else D.concPend=q}}}"
+  "else{if(n>0&&D.dano>=pgMax())D.muerte={e:0,f:0};D.dano=Math.max(0,D.dano-n)}"
+  "logD(a==='dano'?'Recibes daño':'Te curas',tx,null);break}\n"
   "  case 'tmp':{const n=Math.max(0,+$('#d-hpn').value||0);D.tmp=Math.max(D.tmp||0,n);logD('PG temporales',`Tienes ${D.tmp} PG temporales (no se suman: queda el mayor).`,null);break}")
 s = cambiar(s, "case 'descanso':D.dano=0;", "case 'descanso':D.dano=0;D.tmp=0;")
 s = cambiar(s, "case 'tirar':{const d=r(20),m=+b.dataset.m;logD(b.dataset.l,`d20 ${d} ${sg(m)}", "case 'tirar':{const d=r(20),m=+b.dataset.m,nv=window.__notaV?window.__notaV():'';logD(b.dataset.l,`d20 ${d}${nv} ${sg(m)}")
@@ -93,6 +99,8 @@ barra = '''<div id="mr-barra">
   <div id="mr-menu" hidden></div>
   <select id="mr-target" aria-label="Quién ve la tirada" title="Quién ve la tirada"><option value="everyone">Toda la mesa</option><option value="dm">Máster y yo</option><option value="self">Solo yo</option></select>
   <select id="mr-ventaja" aria-label="Ventaja o desventaja" title="Ventaja o desventaja en la próxima tirada de d20 (vuelve a normal después)"><option value="0">Normal</option><option value="1">Ventaja</option><option value="-1">Desventaja</option></select>
+  <button id="mr-libre-btn" type="button" title="Tirada libre (por ejemplo 2d6+3)">🎲+</button>
+  <form id="mr-libre" hidden><input id="mr-libre-n" placeholder="Tirada libre: 2d6+3" autocomplete="off" aria-label="Tirada libre"><button type="submit">Tirar</button></form>
   <span id="mr-estado" class="mr-pill" title="Con qué se tiran los dados">…</span>
   <button id="mr-grande" type="button" title="Abrir en una ventana grande">⤢</button>
   <span id="mr-guardado" aria-live="polite"></span>
