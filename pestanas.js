@@ -6,7 +6,7 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.14.1";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.14.2";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -253,9 +253,12 @@ function aplicar() {
     const acc = $(".mr-acc", sec);
     let eb = $("[data-mr-editar-hoja]", acc);
     if (!eb) { eb = document.createElement("button"); eb.dataset.mrEditarHoja = ""; acc.append(eb); }
-    const et = editandoHoja ? "✓ Listo" : "✎ Editar hoja";
+    const et = editandoHoja ? "✓ Guardar" : "✎ Editar hoja";
     if (eb.textContent !== et) eb.textContent = et;
     eb.classList.toggle("mr-activo", editandoHoja);
+    let cb = $("[data-mr-cancelar-hoja]", acc);
+    if (editandoHoja && !cb) { cb = document.createElement("button"); cb.dataset.mrCancelarHoja = ""; cb.textContent = "✕ Cancelar"; eb.after(cb); }
+    if (!editandoHoja) cb?.remove();
   }
   if (s === "d20") {
     const acc = $(".mr-acc", sec), ed = window.__hojas.getD().edicion === "2014" ? "Reglas 2014" : "Reglas 2024";
@@ -293,7 +296,7 @@ function aplicar() {
 }
 // ---------- Cabecera de la hoja D20: compacta, con características al lado y datos fijos ----------
 // Nombre, especie, clase y nivel solo cambian con el creador, al subir de nivel o con «Editar hoja».
-let editandoHoja = false;
+let editandoHoja = false, copiaHoja = null; // copia para «Cancelar»
 function cabeceraD20(sec) {
   const w = $(".dh .w", sec), abs = $(".abs", sec);
   if (!w) return;
@@ -317,8 +320,8 @@ function cabeceraD20(sec) {
     const html = `<span>Clases · nivel ${D.nivel}</span><b>${esc(txt)}</b>`;
     if (lab.innerHTML !== html) lab.innerHTML = html;
   } else lab?.remove();
-  // El nivel solo cambia con «Subir de nivel» o «Quitar nivel»; la clase tampoco se toca si hay multiclase.
-  const fijo = { "d-nivel": true, "d-clase": multi };
+  // Clase y nivel solo cambian con «Nuevo personaje», «Subir de nivel» o «Quitar nivel».
+  const fijo = { "d-nivel": true, "d-clase": true };
   for (const id of ["d-nombre", "d-clase", "d-nivel", "d-especie"]) {
     const el = $("#" + id, sec), off = !editandoHoja || !!fijo[id];
     if (el && el.disabled !== off) el.disabled = off;
@@ -357,7 +360,7 @@ function menu() {
   const abierto = cur && !PRINCIPALES.includes(cur.dataset.go);
   $("#mr-menu").innerHTML = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button><button data-mr-quitar-nivel>⬇ Quitar último nivel</button>` : ""}`
-    + `<button data-mr-biblioteca>📚 Biblioteca de compendios</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.14.1">Mis hojas simples</a></details>`;
+    + `<button data-mr-biblioteca>📚 Biblioteca de compendios</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.14.2">Mis hojas simples</a></details>`;
 }
 
 export function iniciarPestanas() {
@@ -377,7 +380,16 @@ export function iniciarPestanas() {
   $("#mr-sis").addEventListener("click", () => { $("#mr-menu").hidden = !$("#mr-menu").hidden; });
   document.addEventListener("click", (ev) => {
     if (!ev.target.closest("#mr-menu, #mr-sis")) $("#mr-menu").hidden = true;
-    if (ev.target.closest("[data-mr-editar-hoja]")) { editandoHoja = !editandoHoja; aplicar(); return; }
+    if (ev.target.closest("[data-mr-editar-hoja]")) {
+      editandoHoja = !editandoHoja;
+      copiaHoja = editandoHoja ? window.__hojas.snap() : null;
+      aplicar(); return;
+    }
+    if (ev.target.closest("[data-mr-cancelar-hoja]")) {
+      editandoHoja = false;
+      if (copiaHoja) window.__hojas.restore(copiaHoja);
+      copiaHoja = null; aplicar(); return;
+    }
     if (ev.target.closest("[data-mr-creditos]")) { $("#mr-menu").hidden = true; abrirCreditos(); return; }
     if (ev.target.closest("[data-mr-cerrar-cred]") || ev.target.id === "mr-creditos-capa") { $("#mr-creditos-capa").hidden = true; return; }
     const vr = ev.target.closest("[data-mr-vaciar-reg]");

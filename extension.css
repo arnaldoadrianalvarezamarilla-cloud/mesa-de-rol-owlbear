@@ -239,7 +239,9 @@ section[id] { background: inherit; }
 /* Al editar, las características pasan a 3 columnas para que quepan los botones */
 #d20:not(.mr-bloq) .mr-abs-cab { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 /* Hoja bloqueada: los datos fijos se ven como texto, sin controles */
-#d20.mr-bloq .mr-abs-cab .sc button, #d20.mr-bloq .dh [data-a="reset"] { display: none !important; }
+#d20.mr-bloq .mr-abs-cab .sc button { display: none !important; }
+/* «Restablecer» volvía al personaje de ejemplo: se quita */
+#d20 .dh [data-a="reset"] { display: none !important; }
 #d20.mr-bloq .dh input:disabled, #d20.mr-bloq .dh select:disabled { border-color: transparent !important; background: transparent !important; opacity: 1 !important; color: #fff !important; -webkit-text-fill-color: #fff; appearance: none; -webkit-appearance: none; padding-left: 0 !important; cursor: default; }
 .mr-acc [data-mr-editar-hoja] { font-size: 12px; }
 .mr-acc .mr-activo { font-weight: 700; }
