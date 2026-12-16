@@ -1,0 +1,175 @@
+// «Mis personajes»: varios personajes (y PNJ del máster) guardados en este navegador o en la sala,
+// con cambio rápido entre ellos y exportación/importación en .json.
+// Un personaje = la hoja del prototipo (D) + los datos de la extensión para d20 (rasgos, armas, conjuros…).
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const LISTA = "mr-personajes", ACTIVO = "mr-activo";
+const FORMATO = "mesa-de-rol.personaje";
+const NOMBRE_CLASE = { barbaro: "Bárbaro", bardo: "Bardo", clerigo: "Clérigo", druida: "Druida", guerrero: "Guerrero", monje: "Monje", paladin: "Paladín", explorador: "Explorador", picaro: "Pícaro", hechicero: "Hechicero", brujo: "Brujo", mago: "Mago" };
+const AB = { fue: "fuerza", des: "destreza", con: "constitucion", int: "inteligencia", sab: "sabiduria", car: "carisma" };
+
+let opts = { avisar: () => {}, rol: "PLAYER" };
+let pendiente = null; // tipo ("pj"/"pnj") del próximo personaje creado
+let msg = "", jsonVisible = null;
+
+const leer = (k, def) => { try { return JSON.parse(window.__almacen.getItem(k)) ?? def; } catch { return def; } };
+const escribir = (k, v) => window.__almacen.setItem(k, JSON.stringify(v));
+const lista = () => leer(LISTA, []);
+
+function extraD20() { try { return (JSON.parse(window.__almacen.getItem("mr-extra")) || {}).d20 || {}; } catch { return {}; } }
+
+function fotoActual() {
+  const H = window.__hojas; if (!H) return null;
+  const D = H.getD();
+  return { hoja: D, extra: extraD20() };
+}
+function etiqueta(D) {
+  const n = {}; for (const k of (Array.isArray(D.mcNiv) && D.mcNiv.length ? D.mcNiv : Array(D.nivel || 1).fill(D.clase))) n[k] = (n[k] || 0) + 1;
+  return Object.entries(n).map(([k, v]) => `${NOMBRE_CLASE[k] || k} ${v}`).join(" / ");
+}
+
+// Guarda la hoja en pantalla en su ficha de la lista (crea la ficha si aún no tiene).
+export function guardarActual() {
+  const f = fotoActual(); if (!f) return;
+  const ls = lista(); let id = window.__almacen.getItem(ACTIVO);
+  let p = id && ls.find((x) => x.id === id);
+  const txt = JSON.stringify(f);
+  if (p && p.txt === txt) return;
+  if (!p) { id = uid(); p = { id, tipo: pendiente || "pj" }; ls.push(p); window.__almacen.setItem(ACTIVO, id); pendiente = null; }
+  Object.assign(p, { nombre: f.hoja.nombre || "Sin nombre", resumen: `${etiqueta(f.hoja)} · ${f.hoja.especie || ""}`, actualizado: Date.now(), txt });
+  escribir(LISTA, ls);
+}
+
+function cargar(id) {
+  guardarActual();
+  const p = lista().find((x) => x.id === id); if (!p) return;
+  const f = JSON.parse(p.txt);
+  window.__almacen.setItem(ACTIVO, id);
+  window.__hojas.setD(f.hoja);
+  window.__extra.reemplazar("d20", f.extra || {});
+  opts.avisar(`Personaje cargado: ${p.nombre}`);
+}
+
+// Antes de crear un personaje nuevo (creador, importación): el actual queda guardado en su ficha.
+// Si se cancela el creador no se pierde nada: la ficha activa sigue siendo la misma.
+export function antesDeCrear(tipo) {
+  guardarActual();
+  if (tipo) pendiente = tipo;
+}
+// Después de crearlo: el personaje en pantalla pasa a tener su propia ficha.
+export function trasCrear(tipo) {
+  window.__almacen.setItem(ACTIVO, "");
+  pendiente = tipo || pendiente || "pj";
+  guardarActual();
+}
+
+// ---------- .json ----------
+function aJson(p) {
+  const f = JSON.parse(p.txt), D = f.hoja, info = window.__hojas.info?.() || {};
+  const esActual = window.__almacen.getItem(ACTIVO) === p.id;
+  const n = {}; for (const k of (Array.isArray(D.mcNiv) && D.mcNiv.length ? D.mcNiv : Array(D.nivel || 1).fill(D.clase))) n[k] = (n[k] || 0) + 1;
+  return {
+    formato: FORMATO, version: 1, sistema: "5e-srd", edicion: D.edicion || "2024", tipo: p.tipo || "pj",
+    exportado: new Date().toISOString(),
+    // Resumen legible para otras aplicaciones.
+    resumen: {
+      nombre: D.nombre, especie: D.especie, nivel: D.nivel,
+      clases: Object.entries(n).map(([k, v]) => ({ clase: NOMBRE_CLASE[k] || k, nivel: v })),
+      caracteristicas: Object.fromEntries(Object.entries(AB).map(([k, nom]) => [nom, D.ab?.[k] ?? 10])),
+      habilidadesConCompetencia: (D.sk || []).map((k) => info.skN?.[k] || k),
+      ...(esActual && info.pgMax ? { puntosDeGolpe: { maximo: info.pgMax, actuales: Math.max(0, info.pgMax - (D.dano || 0)), temporales: D.tmp || 0 } } : {}),
+      ...(esActual && info.ca != null ? { claseDeArmadura: info.ca } : {}),
+      ...(esActual && info.pb ? { bonificadorDeCompetencia: info.pb } : {}),
+      armas: (f.extra?.armas || []).map((a) => ({ nombre: a.nombre, ataque: a.ataque, dano: a.dano, tipo: a.tipo })),
+      equipo: (f.extra?.inventario?.equipo || []).map((o) => ({ nombre: o.nombre, cantidad: o.cant })),
+    },
+    // Datos completos para volver a importarlo aquí.
+    hoja: D, extra: f.extra || {},
+  };
+}
+function nombreArchivo(p) { return `${(p.nombre || "personaje").normalize("NFD").replace(/[^\w -]/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "personaje"}.json`; }
+function descargar(p) {
+  const txt = JSON.stringify(aJson(p), null, 2);
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" }));
+    a.download = nombreArchivo(p); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch {}
+  // Owlbear puede bloquear descargas dentro de la extensión: también se muestra el texto para copiarlo.
+  jsonVisible = { id: p.id, txt };
+}
+function importar(txt) {
+  let o; try { o = JSON.parse(txt); } catch { throw new Error("El archivo no es un .json válido."); }
+  if (o.formato !== FORMATO || !o.hoja || typeof o.hoja !== "object") throw new Error("Ese .json no es un personaje de esta extensión.");
+  antesDeCrear();
+  window.__hojas.setD(o.hoja);
+  window.__extra.reemplazar("d20", o.extra && typeof o.extra === "object" ? o.extra : {});
+  trasCrear(o.tipo === "pnj" ? "pnj" : "pj");
+  return o.hoja.nombre || "Sin nombre";
+}
+
+// ---------- Ventana ----------
+function capa() {
+  let c = document.getElementById("mr-pj-capa");
+  if (!c) { c = document.createElement("div"); c.id = "mr-pj-capa"; c.className = "mr-capa"; c.hidden = true; document.body.appendChild(c); }
+  return c;
+}
+function fila(p, activo) {
+  const fecha = p.actualizado ? new Date(p.actualizado).toLocaleString("es", { dateStyle: "short", timeStyle: "short" }) : "";
+  return `<li class="${p.id === activo ? "activo" : ""}"><div><b>${esc(p.nombre)}</b>${p.id === activo ? ` <span class="mr-pj-uso">en uso</span>` : ""}<small>${esc(p.resumen || "")} · ${esc(fecha)}</small></div>
+    <div class="mr-pj-bot">${p.id === activo ? "" : `<button type="button" data-mr-pj-abrir="${p.id}">Abrir</button>`}<button type="button" data-mr-pj-exp="${p.id}" title="Descargar .json">⬇ .json</button><button type="button" data-mr-pj-tipo="${p.id}" title="Cambiar entre personaje y PNJ">${p.tipo === "pnj" ? "→ PJ" : "→ PNJ"}</button>${p.id === activo ? "" : `<button type="button" class="mr-pj-borrar" data-mr-pj-borrar="${p.id}">Borrar</button>`}</div>
+    ${jsonVisible && jsonVisible.id === p.id ? `<textarea class="mr-pj-json" readonly rows="5">${esc(jsonVisible.txt)}</textarea><small>Si no se descargó, copia este texto y guárdalo como <b>${esc(nombreArchivo(p))}</b>.</small>` : ""}</li>`;
+}
+function pintar() {
+  const c = capa(); if (c.hidden) return;
+  const ls = lista(), act = window.__almacen.getItem(ACTIVO);
+  const pjs = ls.filter((p) => p.tipo !== "pnj"), pnjs = ls.filter((p) => p.tipo === "pnj");
+  const gm = opts.rol === "GM";
+  c.innerHTML = `<div class="mr-ventana mr-pj" role="dialog" aria-label="Mis personajes"><div class="mr-pj-cab"><h2>👥 Mis personajes</h2><button type="button" data-mr-pj-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="mr-fila mr-pj-acc"><button type="button" class="mr-dc-ok" data-mr-pj-nuevo="pj">✚ Nuevo personaje</button><button type="button" data-mr-pj-nuevo="pnj">✚ Nuevo PNJ</button><label class="mr-pj-imp">⬆ Importar .json<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label></div>
+    ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}
+    <h3>Personajes</h3><ul class="mr-pj-lista">${pjs.map((p) => fila(p, act)).join("") || `<li class="mr-vacio">Aún no hay personajes guardados.</li>`}</ul>
+    ${pnjs.length || gm ? `<h3>PNJ${gm ? " del máster" : ""}</h3><ul class="mr-pj-lista">${pnjs.map((p) => fila(p, act)).join("") || `<li class="mr-vacio">Crea PNJ con «Nuevo PNJ»: usan la misma hoja y el mismo creador.</li>`}</ul>` : ""}
+    <details><summary>Pegar un .json</summary><textarea data-mr-pj-pegar rows="4" placeholder="Pega aquí el contenido de un personaje exportado"></textarea><button type="button" data-mr-pj-pegar-ok>Importar texto</button></details>
+    <p class="mr-nota">Se guardan en este navegador${window.__almacen === localStorage ? "" : " (en la sala: hay poco espacio, exporta tus personajes en .json)"}. Para usarlos en otro dispositivo, expórtalos o guárdalos en la nube desde «Cuenta».</p></div>`;
+}
+export function abrirPersonajes() { guardarActual(); msg = ""; jsonVisible = null; capa().hidden = false; pintar(); }
+
+export function iniciarPersonajes(o = {}) {
+  opts = { ...opts, ...o };
+  window.__personajes = { antesDeCrear, trasCrear, guardarActual, abrir: abrirPersonajes };
+  // Autoguardado de la hoja en pantalla en su ficha (solo escribe si cambió).
+  setInterval(guardarActual, 15000);
+  addEventListener("pagehide", guardarActual);
+  document.addEventListener("click", (ev) => {
+    const t = ev.target;
+    if (t.closest("[data-mr-pj]")) { const m = document.getElementById("mr-menu"); if (m) m.hidden = true; abrirPersonajes(); return; }
+    if (!t.closest("#mr-pj-capa")) return;
+    if (t.id === "mr-pj-capa" || t.closest("[data-mr-pj-cerrar]")) { capa().hidden = true; return; }
+    const b = t.closest("button"); if (!b) return;
+    const d = b.dataset, ls = lista();
+    if (d.mrPjAbrir) { cargar(d.mrPjAbrir); capa().hidden = true; return; }
+    if (d.mrPjExp) { guardarActual(); const p = lista().find((x) => x.id === d.mrPjExp); if (p) descargar(p); pintar(); return; }
+    if (d.mrPjTipo) { const p = ls.find((x) => x.id === d.mrPjTipo); if (p) { p.tipo = p.tipo === "pnj" ? "pj" : "pnj"; escribir(LISTA, ls); } pintar(); return; }
+    if (d.mrPjBorrar) {
+      if (!d.armado) { d.armado = 1; b.textContent = "¿Borrar? Pulsa otra vez"; return; }
+      escribir(LISTA, ls.filter((x) => x.id !== d.mrPjBorrar)); msg = "Personaje borrado de este navegador."; pintar(); return;
+    }
+    if (d.mrPjNuevo) {
+      antesDeCrear(d.mrPjNuevo); capa().hidden = true;
+      document.querySelector("[data-mr-crear]")?.click(); return;
+    }
+    if (d.mrPjPegarOk !== undefined) {
+      const txt = capa().querySelector("[data-mr-pj-pegar]")?.value || "";
+      try { msg = `Importado: ${importar(txt)}.`; } catch (e) { msg = e.message; }
+      pintar(); return;
+    }
+  });
+  document.addEventListener("change", async (ev) => {
+    const el = ev.target; if (!el.matches?.("[data-mr-pj-archivo]") || !el.files?.[0]) return;
+    try { msg = `Importado: ${importar(await el.files[0].text())}.`; } catch (e) { msg = e.message; }
+    pintar();
+  });
+}

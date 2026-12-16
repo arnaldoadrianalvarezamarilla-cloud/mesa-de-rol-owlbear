@@ -55,7 +55,7 @@ s = cambiar(s, "<h3>${c.cast?'Conjuros y acciones':'Acciones y rasgos'}</h3>", "
 # Sin marcas registradas en el catálogo.
 s = cambiar(s, "'Para D&D 5e y afines'", "'Para la 5.ª edición (SRD) y afines'")
 # Última tirada de cada sistema, para el registro público de la sala.
-s = cambiar(s, "window.__hojas={getD:", "window.__hojas={info:()=>({slots:slots(),pb:pb(),mc:mcKs(),mcNiv:mcNiv(),pgMax:pgMax()}),ultimo:sis=>{try{"
+s = cambiar(s, "window.__hojas={getD:", "window.__hojas={info:()=>({slots:slots(),pb:pb(),mc:mcKs(),mcNiv:mcNiv(),pgMax:pgMax(),ca:cl().ca(md(D.ab.des)),skN:Object.fromEntries(SK.map(x=>[x[0],x[1]]))}),ultimo:sis=>{try{"
   "if(sis==='d20'){const l=D.log[0];return l&&{pj:D.nombre,t:l.t,x:l.x,n:l.b}}"
   "if(sis==='pf'){const l=P.log[0];return l&&{pj:P.nombre,t:l.t,x:l.x+(l.g!=null?' '+DEG[l.g]+'.':''),n:l.b}}"
   "if(sis==='vamp'||sis==='lobo'){const G=GS[sis],l=G.last;return l&&{pj:G.nombre,t:l.t,x:(l.ds.length?'['+l.ds.map(d=>d.v).join(' ')+'] '+l.tot+' éxitos contra '+l.dif+': ':'')+(l.o||l.pre||''),n:l.tot}}"

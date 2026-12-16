@@ -3,9 +3,9 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
-import * as R24 from "./srd.js?v=0.17.0";
-import * as R14 from "./srd2014.js?v=0.17.0";
-import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.17.0";
+import * as R24 from "./srd.js?v=0.18.0";
+import * as R14 from "./srd2014.js?v=0.18.0";
+import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.18.0";
 
 // Dos versiones de reglas: 2024 (SRD 5.2.1) y 2014 (SRD 5.1). Se elige al crear el personaje.
 const REGLAS = {
@@ -267,6 +267,7 @@ function dibujar() {
 // ---------- Aplicar a la hoja ----------
 function crearPersonaje(b) {
   const t = totales(b), c = CLASES[b.clase], tr = trasfondoDe(b), esp = especieDe(b), skT = [...new Set([...skFijas(b), ...b.sk])];
+  window.__personajes?.antesDeCrear?.(); // el personaje anterior queda en «Mis personajes»
   window.__hojas.setD({ edicion: b.edicion, nombre: b.nombre.trim(), especie: b.especie + (b.legado ? ` (${b.legado})` : ""), clase: b.clase, subclase: b.subclase, subclases: {}, mcNiv: [b.clase], nivel: 1, ab: t, sk: skT, dano: 0, usados: [0, 0, 0], rec: [], log: [], dgTiradas: [] });
   const pb = 2;
   window.__extra.reemplazar("d20", {
@@ -279,6 +280,7 @@ function crearPersonaje(b) {
     armas: c.armas.map(([n, ab, dado, tipo]) => { const m = md(t[ab]); return { id: uid(), nombre: n, ataque: String(m + pb), dano: m ? `${dado}${m < 0 ? "-" : "+"}${Math.abs(m)}` : dado, tipo, props: "" }; }),
     inventario: { equipo: [...c.eq, ...tr.eq].map((n, i) => ({ id: uid(), nombre: n, cant: 1, nota: "", equipado: i < c.eq.length })), otras: "" },
   });
+  window.__personajes?.trasCrear?.();
 }
 
 function subirNivel(b) {

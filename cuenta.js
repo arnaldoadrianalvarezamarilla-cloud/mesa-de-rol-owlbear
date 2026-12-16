@@ -2,7 +2,7 @@
 // Sin cookies: la extensión inventa un secreto, abre Patreon con su huella (sha256) y espera
 // a que el servidor active la sesión. El secreto se guarda solo en este navegador.
 
-import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.17.0";
+import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.18.0";
 
 const CLAVE = "mr-sesion";
 const CLAVE_NUBE = "mr-nube-id";             // id en la nube del personaje cargado
@@ -87,6 +87,7 @@ async function guardarEnNube() {
 async function cargarDeNube(id) {
   try {
     const p = await api(`personajes/${id}`);
+    window.__personajes?.antesDeCrear?.(); window.__almacen.setItem("mr-activo", ""); // entra como personaje nuevo en «Mis personajes»
     for (const k of CLAVES_PERSONAJE) if (p.datos?.[k] != null) window.__almacen.setItem(k, p.datos[k]);
     window.__almacen.setItem(CLAVE_NUBE, id);
     msg = `Cargando «${p.nombre}»…`; pintar();

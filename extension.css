@@ -362,3 +362,23 @@ body[data-sys=d20] .mr-ventana{background:#faf8f3;color:#1b1a1f}
 .mr-ventana button:disabled{opacity:.45}
 .mr-nota{font-size:12px;opacity:.75;margin:4px 0}
 .mr-dc-pg b{font-size:18px}
+
+/* 0.18: Mis personajes */
+.mr-ventana.mr-pj{max-width:540px;max-height:88vh;overflow:auto}
+.mr-pj-cab{display:flex;justify-content:space-between;align-items:center}
+.mr-pj-cab button{border:0!important;background:none!important;font-size:18px}
+.mr-pj h3{font-size:14px;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.mr-pj-acc{flex-wrap:wrap;justify-content:flex-start!important}
+.mr-pj-imp{display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer;font-size:13.3px}
+.mr-pj-lista{list-style:none;margin:0;padding:0}
+.mr-pj-lista li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-top:1px solid rgba(127,127,127,.2)}
+.mr-pj-lista li.activo{background:rgba(46,139,87,.09);border-radius:8px}
+.mr-pj-lista li>div:first-child{display:flex;flex-direction:column;min-width:0;flex:1}
+.mr-pj-lista small{font-size:11.5px;opacity:.7}
+.mr-pj-uso{align-self:flex-start;font-size:10.5px;background:#2e8b57;color:#fff;border-radius:6px;padding:1px 6px;vertical-align:middle}
+.mr-pj-bot{display:flex;gap:4px;flex-wrap:wrap}
+.mr-pj-bot button{min-height:28px!important;padding:2px 8px!important;font-size:12px}
+.mr-pj-borrar{color:#8e2b20}
+.mr-pj-json{width:100%;font:11px monospace;flex-basis:100%}
+.mr-pj details textarea{width:100%;font:12px monospace;margin:6px 0}
+.mr-pj .mr-vacio{opacity:.65;font-size:13px}
