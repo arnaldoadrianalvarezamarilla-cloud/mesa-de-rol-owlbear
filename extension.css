@@ -527,3 +527,7 @@ body.mr-mi-turno .mr-turno{outline:3px solid #c8282f;outline-offset:3px;border-r
 .mr-one input,.mr-one textarea{width:100%;border:1px solid #bbb;border-radius:6px;padding:5px 8px;font:inherit}
 .mr-one-l{list-style:none;padding:0;margin:4px 0 8px}.mr-one-l li{padding:3px 0}.mr-one-l small{opacity:.65}
 .mr-one-res{margin-top:10px;padding:10px;border:1px solid #0002;border-radius:8px}
+/* Editar hoja: nombre y datos a lo ancho, características debajo en una fila de seis. */
+#d20:not(.mr-bloq) .dh .w{grid-template-columns:minmax(0,1fr)!important}
+#d20:not(.mr-bloq) .mr-abs-cab{grid-column:1!important;grid-row:auto!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;margin-top:6px}
+#d20:not(.mr-bloq) .dh .meta{grid-template-columns:repeat(3,minmax(0,1fr))!important}

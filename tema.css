@@ -79,3 +79,6 @@
 :root[data-tema=forja] body[data-sys=d20] .dh .nm input{font-size:clamp(16px,3.4vw,22px)!important;letter-spacing:.02em}
 .mr-temas .mr-sub{font-size:13px!important;font-weight:400!important;margin:0 0 6px}
 :root[data-tema=forja] body[data-sys=d20] .dh select,:root[data-tema=forja] body[data-sys=d20] .dh .meta input{font-size:13px!important;letter-spacing:0}
+/* El creador tiene su propio fondo oscuro: sin el papel de los temas. */
+:root[data-tema] body[data-sys=d20] #mr-asistente .mr-tabla,:root[data-tema] body[data-sys=d20] #mr-asistente .card{background:transparent!important;box-shadow:none!important;border-color:#3a3c46!important;color:inherit!important}
+:root[data-tema] body[data-sys=d20] #mr-asistente .mr-tabla *{color:inherit}
