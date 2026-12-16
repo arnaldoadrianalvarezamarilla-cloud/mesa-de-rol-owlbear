@@ -3,9 +3,9 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
-import * as R24 from "./srd.js?v=0.11.0";
-import * as R14 from "./srd2014.js?v=0.11.0";
-import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.11.0";
+import * as R24 from "./srd.js?v=0.11.1";
+import * as R14 from "./srd2014.js?v=0.11.1";
+import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.11.1";
 
 // Dos versiones de reglas: 2024 (SRD 5.2.1) y 2014 (SRD 5.1). Se elige al crear el personaje.
 const REGLAS = {
@@ -326,7 +326,7 @@ export function iniciarCreador({ tirar, avisar }) {
   const cambio = (ev) => {
     if (!W) return;
     const el = ev.target, d = el.dataset;
-    if (d.mrWi) { W[d.mrWi] = el.value; if (el.tagName === "SELECT") dibujar(); else actualizarBoton(); // redibujar al salir del campo se comía el primer clic en una tarjeta }
+    if (d.mrWi) { W[d.mrWi] = el.value; if (el.tagName === "SELECT") dibujar(); else actualizarBoton(); } // redibujar al salir del campo se comía el primer clic en una tarjeta
     else if (d.mrAsign) { const v = el.value === "" ? undefined : +el.value; for (const k in W.asign) if (W.asign[k] === v && k !== d.mrAsign && W.metodo === "matriz") delete W.asign[k]; W.asign[d.mrAsign] = v; dibujar(); }
     else if (d.mrBase) { W.base[d.mrBase] = Math.max(1, Math.min(30, +el.value || 1)); if (ev.type === "change") dibujar(); }
   };
