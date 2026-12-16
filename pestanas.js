@@ -6,7 +6,7 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.15.0";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.15.1";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -116,8 +116,44 @@ function pantallaTrasfondo() {
     : `<p class="mr-vacio">Todavía no hay trasfondo. Pulsa «Editar» para escribir la historia de tu personaje.</p>`}</div>`;
 }
 
+// ---------- Cuándo se usa cada rasgo (ayuda visual para el turno) ----------
+const TIEMPOS = ["Automático", "Acción", "Acción adicional", "Reacción", "Especial", "Pasivo"];
+const TIEMPO_CORTO = { "Acción": "A", "Acción adicional": "AA", "Reacción": "R", "Especial": "★" };
+function tiempoDe(r) {
+  if (r.tiempo && r.tiempo !== "Automático") return r.tiempo;
+  const t = `${r.nombre || ""}. ${r.desc || ""}`.toLowerCase();
+  if (/acción adicional/.test(t)) return "Acción adicional";
+  if (/reacción/.test(t)) return "Reacción";
+  if (/acción extra|sin gastar (tu )?acción|vuelves a tirar|volver a tirar|repite|cuando (sacas|fallas|aciertas|tiras)|al acertar|si sacas/.test(t)) return "Especial";
+  if (/(^|[\s.(])acción( mágica)?[:)]|como acción|usas tu acción|gastas tu acción|una acción\b/.test(t)) return "Acción";
+  return "Pasivo";
+}
+// Usos: el número fijo del rasgo o, si la descripción lo dice, el modificador de una característica.
+const AB_DE = { fuerza: "fue", destreza: "des", constitución: "con", inteligencia: "int", sabiduría: "sab", carisma: "car" };
+function usosDe(r) {
+  const m = /usos\s*=\s*(?:1\s*\+\s*)?(?:mod\.|modificador) de (fuerza|destreza|constitución|inteligencia|sabiduría|carisma)/i.exec(r.desc || "");
+  if (!m) return +r.usos || 0;
+  const ab = (window.__hojas?.getD?.().ab || {})[AB_DE[m[1].toLowerCase()]] || 10;
+  return Math.max(1, Math.floor((ab - 10) / 2) + (/1\s*\+/.test(m[0]) ? 1 : 0));
+}
+function panelTurno(gs) {
+  const usables = [];
+  gs.forEach((g, gi) => g.rasgos.forEach((r, ri) => { const t = tiempoDe(r); if (t !== "Pasivo") usables.push({ r, gi, ri, t }); }));
+  if (!usables.length) return "";
+  const fila = (t) => {
+    const xs = usables.filter((u) => u.t === t);
+    if (!xs.length) return "";
+    return `<div class="mr-turno-fila"><span class="mr-tiempo t-${TIEMPO_CORTO[t] === "★" ? "E" : TIEMPO_CORTO[t]}">${t}</span><div>${xs.map(({ r, gi, ri }) => {
+      const u = usosDe(r), quedan = Math.max(0, u - (+r.gastados || 0));
+      return `<button type="button" class="mr-chip ${u && !quedan ? "agotado" : ""}" data-mr-ir="mr-r-${gi}-${ri}">${esc(r.nombre || "Rasgo")}${u ? ` <small>${quedan}/${u}</small>` : ""}</button>`;
+    }).join("")}</div></div>`;
+  };
+  return `<div class="mr-turno"><h3>En tu turno y fuera de él</h3>${["Acción", "Acción adicional", "Reacción", "Especial"].map(fila).join("")}
+    <p class="mr-turno-ley">A = acción · AA = acción adicional · R = reacción (fuera de tu turno, una por ronda) · ★ = especial (al tirar, al acertar o sin gastar acción)</p></div>`;
+}
+
 function usosHtml(gi, ri, r) {
-  const usos = +r.usos || 0, gast = Math.min(usos, +r.gastados || 0);
+  const usos = usosDe(r), gast = Math.min(usos, +r.gastados || 0);
   if (!usos) return "";
   return `<span class="mr-usos" title="Usos${r.recarga && r.recarga !== "—" ? " · se recupera: " + esc(r.recarga) : ""}">${Array.from({ length: usos }, (_, k) =>
     `<button class="${k < gast ? "on" : ""}" data-mr-uso="${gi}:${ri}" data-n="${k + 1}" aria-label="Uso ${k + 1} de ${esc(r.nombre)}"></button>`).join("")}</span>`;
@@ -128,8 +164,8 @@ function pantallaRasgos() {
   const lectura = (g, gi) => `<div class="mr-grupo">
       <h3 class="mr-gtit">${esc(g.nombre || "Sin nombre")}${g.nivel ? ` <small>Nivel ${esc(g.nivel)}</small>` : ""}</h3>
       ${g.desc ? `<div class="mr-gdesc">${parrafos(g.desc)}</div>` : ""}
-      ${g.rasgos.map((r, ri) => `<div class="mr-r"><div class="mr-rtit"><b>${esc(r.nombre || "Rasgo")}</b>${usosHtml(gi, ri, r)}</div>
-        ${r.sub ? `<div class="mr-rsub">${esc(r.sub)}</div>` : ""}${r.desc ? parrafos(r.desc) : ""}</div>`).join("")}
+      ${g.rasgos.map((r, ri) => { const t = tiempoDe(r); return `<div class="mr-r" id="mr-r-${gi}-${ri}"><div class="mr-rtit"><b>${t !== "Pasivo" ? `<span class="mr-tiempo t-${TIEMPO_CORTO[t] === "★" ? "E" : TIEMPO_CORTO[t]}" title="${t}">${TIEMPO_CORTO[t]}</span> ` : ""}${esc(r.nombre || "Rasgo")}</b>${usosHtml(gi, ri, r)}</div>
+        ${r.sub || t !== "Pasivo" ? `<div class="mr-rsub">${[t !== "Pasivo" ? t : "", r.sub].filter(Boolean).map(esc).join(" · ")}</div>` : ""}${r.desc ? parrafos(r.desc) : ""}</div>`; }).join("")}
     </div>`;
   const edicion = (g, gi) => `<div class="mr-grupo mr-ed">
       <div class="mr-fila">
@@ -146,6 +182,7 @@ function pantallaRasgos() {
         <label class="mr-campo"><span>Descripción</span><textarea rows="3" data-mr-r="${gi}:${ri}" data-k="desc">${esc(r.desc)}</textarea></label>
         <div class="mr-fila">
           <label class="mr-campo mr-corto"><span>Usos</span><input type="number" min="0" max="12" data-mr-r="${gi}:${ri}" data-k="usos" value="${+r.usos || 0}"></label>
+          <label class="mr-campo"><span>Cuándo se usa</span><select data-mr-r="${gi}:${ri}" data-k="tiempo">${TIEMPOS.map((o) => `<option ${o === (r.tiempo || "Automático") ? "selected" : ""}>${o}</option>`).join("")}</select></label>
           <label class="mr-campo"><span>Se recupera</span><select data-mr-r="${gi}:${ri}" data-k="recarga">${RECARGAS.map((o) => `<option ${o === (r.recarga || "—") ? "selected" : ""}>${o}</option>`).join("")}</select></label>
           <button class="mr-quitar" data-mr-quitar-r="${gi}:${ri}">Quitar rasgo</button>
         </div></div>`).join("")}
@@ -153,6 +190,7 @@ function pantallaRasgos() {
     </div>`;
   const hayUsos = gs.some((g) => g.rasgos.some((r) => +r.usos));
   return `<div class="mr-pag ${ed ? "" : "mr-leer"}">${cabecera("Rasgos", "Rasgos")}
+    ${!ed && gs.length ? panelTurno(gs) : ""}
     ${gs.length ? gs.map(ed ? edicion : lectura).join("") : `<p class="mr-vacio">Aún no hay rasgos. Pulsa «Editar» y crea un grupo por cada origen: tu especie, tu clase, tu subclase, tus dotes.</p>`}
     ${ed ? `<button class="mr-pri" data-mr-nuevo-g>+ Grupo de rasgos</button>` : hayUsos ? `<div class="mr-fila mr-desc"><button data-mr-descanso="Descanso corto">Descanso corto</button><button data-mr-descanso="Descanso largo">Descanso largo</button></div>` : ""}
   </div>`;
@@ -360,7 +398,7 @@ function menu() {
   const abierto = cur && !PRINCIPALES.includes(cur.dataset.go);
   $("#mr-menu").innerHTML = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button><button data-mr-quitar-nivel>⬇ Quitar último nivel</button>` : ""}`
-    + `<button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.15.0">Mis hojas simples</a></details>`;
+    + `<button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.15.1">Mis hojas simples</a></details>`;
 }
 
 export function iniciarPestanas() {
@@ -380,6 +418,8 @@ export function iniciarPestanas() {
   $("#mr-sis").addEventListener("click", () => { $("#mr-menu").hidden = !$("#mr-menu").hidden; });
   document.addEventListener("click", (ev) => {
     if (!ev.target.closest("#mr-menu, #mr-sis")) $("#mr-menu").hidden = true;
+    const ir = ev.target.closest("[data-mr-ir]");
+    if (ir) { const el = document.getElementById(ir.dataset.mrIr); el?.scrollIntoView({ behavior: "smooth", block: "center" }); el?.classList.add("mr-destello"); setTimeout(() => el?.classList.remove("mr-destello"), 1200); return; }
     if (ev.target.closest("[data-mr-editar-hoja]")) {
       editandoHoja = !editandoHoja;
       copiaHoja = editandoHoja ? window.__hojas.snap() : null;

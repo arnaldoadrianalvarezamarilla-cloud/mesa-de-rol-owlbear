@@ -275,3 +275,20 @@ section[id] { background: inherit; }
 .mr-qn-bot .mr-pri { background: #a8432f !important; border-color: #a8432f !important; color: #fff; }
 /* En «Editar hoja» el nivel (y la clase con multiclase) siguen fijos: se ven como texto */
 #d20 .dh select:disabled { border-color: transparent !important; background: transparent !important; opacity: 1 !important; color: #fff !important; -webkit-text-fill-color: #fff; appearance: none; -webkit-appearance: none; padding-left: 0 !important; cursor: default; }
+
+/* Cuándo se usa cada rasgo */
+.mr-tiempo { display: inline-block; min-width: 18px; padding: 1px 5px; border-radius: 4px; font: 700 10px/1.4 system-ui, sans-serif; color: #fff; text-align: center; vertical-align: 1px; }
+.mr-tiempo.t-A { background: #b5532f; }
+.mr-tiempo.t-AA { background: #3f7d4f; }
+.mr-tiempo.t-R { background: #3a6ea5; }
+.mr-tiempo.t-E { background: #7b55a3; }
+.mr-turno { border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 10px; padding: 8px 12px; margin: 6px 0 12px; }
+.mr-turno h3 { margin: 0 0 6px; font-size: 13px; }
+.mr-turno-fila { display: grid; grid-template-columns: 118px 1fr; gap: 8px; align-items: start; padding: 4px 0; }
+.mr-turno-fila > .mr-tiempo { font-size: 11px; padding: 3px 6px; }
+.mr-turno-fila > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.mr-chip { font: 600 12px system-ui, sans-serif; padding: 3px 8px; border-radius: 99px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: transparent; color: inherit; cursor: pointer; }
+.mr-chip small { opacity: .7; font-weight: 500; }
+.mr-chip.agotado { opacity: .45; text-decoration: line-through; }
+.mr-turno-ley { margin: 6px 0 0; font-size: 11px; opacity: .65; }
+.mr-destello { outline: 2px solid #c9a227; outline-offset: 3px; border-radius: 6px; transition: outline-color .6s; }
