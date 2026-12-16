@@ -2,6 +2,7 @@
 // con cambio rápido entre ellos y exportación/importación en .json.
 // Un personaje = la hoja del prototipo (D) + los datos de la extensión para d20 (rasgos, armas, conjuros…).
 
+import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.24.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const LISTA = "mr-personajes", ACTIVO = "mr-activo";
@@ -132,6 +133,9 @@ function pintar() {
     ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}
     <h3>Personajes</h3><ul class="mr-pj-lista">${pjs.map((p) => fila(p, act)).join("") || `<li class="mr-vacio">Aún no hay personajes guardados.</li>`}</ul>
     ${pnjs.length || gm ? `<h3>PNJ${gm ? " del máster" : ""}</h3><ul class="mr-pj-lista">${pnjs.map((p) => fila(p, act)).join("") || `<li class="mr-vacio">Crea PNJ con «Nuevo PNJ»: usan la misma hoja y el mismo creador.</li>`}</ul>` : ""}
+    <h3>⭐ Personajes prearmados</h3><div class="mr-fila mr-pre"><select data-mr-pre-id aria-label="Personaje prearmado">${PREARMADOS.map((p) => `<option value="${p.id}">${esc(p.n)} · ${esc(p.r)}</option>`).join("")}</select>
+      <select data-mr-pre-nv aria-label="Nivel"><option value="1">Nivel 1</option><option value="2">Nivel 2</option><option value="3" selected>Nivel 3</option></select><button type="button" data-mr-pre-crear>Crear</button></div>
+    <p class="mr-nota">Listos para jugar (reglas 2024). Después puedes cambiarlo todo con «Editar hoja», Rasgos y Trasfondo.</p>
     <details><summary>Pegar un .json</summary><textarea data-mr-pj-pegar rows="4" placeholder="Pega aquí el contenido de un personaje exportado"></textarea><button type="button" data-mr-pj-pegar-ok>Importar texto</button></details>
     <p class="mr-nota">Se guardan en este navegador${window.__almacen === localStorage ? "" : " (en la sala: hay poco espacio, exporta tus personajes en .json)"}. Para usarlos en otro dispositivo, expórtalos o guárdalos en la nube desde «Cuenta».</p></div>`;
 }
@@ -160,6 +164,12 @@ export function iniciarPersonajes(o = {}) {
     if (d.mrPjNuevo) {
       antesDeCrear(d.mrPjNuevo); capa().hidden = true;
       document.querySelector("[data-mr-crear]")?.click(); return;
+    }
+    if (d.mrPreCrear !== undefined) {
+      const id = capa().querySelector("[data-mr-pre-id]").value, nv = +capa().querySelector("[data-mr-pre-nv]").value;
+      antesDeCrear(opts.rol === "GM" ? null : "pj");
+      crearPrearmado(id, nv); guardarActual();
+      msg = `Creado: ${PREARMADOS.find((p) => p.id === id)?.n} (nivel ${nv}).`; pintar(); return;
     }
     if (d.mrPjPegarOk !== undefined) {
       const txt = capa().querySelector("[data-mr-pj-pegar]")?.value || "";

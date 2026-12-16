@@ -3,9 +3,10 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
-import * as R24 from "./srd.js?v=0.23.0";
-import * as R14 from "./srd2014.js?v=0.23.0";
-import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.23.0";
+import * as R24 from "./srd.js?v=0.24.0";
+import * as R14 from "./srd2014.js?v=0.24.0";
+import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.24.0";
+import { nombreAlAzar, ideasAlAzar, TEXTO_TRASFONDO } from "./generador.js?v=0.24.0";
 
 // Dos versiones de reglas: 2024 (SRD 5.2.1) y 2014 (SRD 5.1). Se elige al crear el personaje.
 const REGLAS = {
@@ -72,8 +73,12 @@ const NIVEL_MAX = 3; // foco actual: 5.ª edición SRD hasta nivel 3 (partidas c
 let W = null; // asistente abierto
 const nuevoBorrador = () => ({
   tipo: "crear", paso: 0, edicion: "2024", e1: "", e2: "", tsk1: "", tsk2: "", nombre: "", especie: "", legado: "", clase: "", subclase: "", trasfondo: "", masDos: "", masUno: "",
-  metodo: "matriz", base: { fue: 8, des: 8, con: 8, int: 8, sab: 8, car: 8 }, asign: {}, tiradas: null, sk: [], apariencia: "", historia: "",
+  metodo: "matriz", base: { fue: 8, des: 8, con: 8, int: 8, sab: 8, car: 8 }, asign: {}, tiradas: null, sk: [], apariencia: "", historia: "", personalidad: "", ideales: "", vinculos: "", defectos: "",
+  ...(metodosMesa() ? { metodo: metodosMesa()[0] } : {}),
 });
+// Métodos de características que permite el máster (null = todos).
+const METODOS = [["matriz", "Matriz estándar", "15, 14, 13, 12, 10, 8"], ["compra", "Compra de puntos", "27 puntos, de 8 a 15"], ["tirar", "Tirar 4d6", "Quita el dado más bajo, con Dice+"], ["manual", "Manual", "Escribe tus valores"]];
+const metodosMesa = () => { const m = window.__mesa?.metodos; return Array.isArray(m) && m.length ? m.filter((k) => METODOS.some(([x]) => x === k)) : null; };
 
 const PASOS_CREAR = ["Detalles", "Trasfondo", "Características", "Habilidades", "Revisión"];
 const PASOS_NIVEL = ["Nuevo nivel", "Rasgos", "Puntos de golpe", "Confirmar"];
@@ -144,7 +149,7 @@ function pasoDetalles(b) {
   const selLibre = (campo) => `<select data-mr-wi="${campo}"><option value="">—</option>${libres.map(([k, n]) => `<option value="${k}" ${b[campo] === k ? "selected" : ""}>${n}</option>`).join("")}</select>`;
   return `<h3 class="mr-sub">Versión de las reglas</h3>${tarjetas([["2024", "Reglas 2024", "La revisión más reciente (SRD 5.2.1): especies, y los bonus de característica vienen del trasfondo."], ["2014", "Reglas 2014", "La versión clásica (SRD 5.1): razas con sus bonus de característica y subclases desde nivel 1, 2 o 3 según la clase."]], b.edicion, "edicion")}
     <p class="mr-ayuda">Introduce los datos básicos de tu personaje: nombre, ${RAZA.toLowerCase()} y clase en el nivel 1.</p>
-    <label class="mr-campo"><span>* Nombre</span><input data-mr-wi="nombre" value="${esc(b.nombre)}" placeholder="Nombre de tu personaje"></label>
+    <div class="mr-fila mr-nombre-fila"><label class="mr-campo"><span>* Nombre</span><input data-mr-wi="nombre" value="${esc(b.nombre)}" placeholder="Nombre de tu personaje"></label><button type="button" data-mr-nombre-azar title="Nombre al azar según tu ${RAZA.toLowerCase()}">🎲 Al azar</button></div>
     <h3 class="mr-sub">${RAZA}</h3>${tarjetas(ESPECIES.map((e) => [e.n, e.n, e.d, e.m]), b.especie, "especie")}
     ${esp ? `<div class="mr-detalle">${esp.r.map(([n, d]) => `<p><b>${esc(n)}.</b> ${esc(d)}</p>`).join("")}
       ${esp.libres ? `<div class="mr-fila"><label class="mr-campo"><span>+1 a</span>${selLibre("e1")}</label><label class="mr-campo"><span>+1 a</span>${selLibre("e2")}</label></div>${b.e1 && b.e1 === b.e2 ? `<p class="mr-aviso">Elige dos características distintas.</p>` : ""}` : ""}
@@ -178,7 +183,8 @@ function pasoTrasfondo(b) {
 
 function pasoCaracteristicas(b) {
   const t = totales(b);
-  const metodos = [["matriz", "Matriz estándar", "15, 14, 13, 12, 10, 8"], ["compra", "Compra de puntos", "27 puntos, de 8 a 15"], ["tirar", "Tirar 4d6", "Quita el dado más bajo, con Dice+"], ["manual", "Manual", "Escribe tus valores"]];
+  const permitidos = metodosMesa(), metodos = permitidos ? METODOS.filter(([k]) => permitidos.includes(k)) : METODOS;
+  if (permitidos && !permitidos.includes(b.metodo)) { b.metodo = permitidos[0]; b.asign = {}; }
   const pool = b.metodo === "matriz" ? MATRIZ : b.metodo === "tirar" ? b.tiradas : null;
   const fila = ([k, n]) => {
     let ctrl;
@@ -189,7 +195,7 @@ function pasoCaracteristicas(b) {
     return `<tr><td>${n}</td><td>${ctrl}</td><td>${bon ? "+" + bon : "—"}</td><td><b>${t[k]}</b></td><td>${sg(md(t[k]))}</td></tr>`;
   };
   return `<p class="mr-ayuda">Elige cómo generar tus características. Los bonus ${es14(b) ? "de tu raza" : "del trasfondo"} se suman solos.</p>
-    ${tarjetas(metodos, b.metodo, "metodo")}
+    ${tarjetas(metodos, b.metodo, "metodo")}${permitidos ? `<p class="mr-ayuda">El máster de esta mesa permite: ${metodos.map(([, n]) => n).join(", ")}.</p>` : ""}
     ${b.metodo === "tirar" ? `<div class="mr-fila"><button class="mr-pri" data-mr-tirar4d6>${b.tiradas ? "Volver a tirar" : "Tirar 6 × 4d6"}</button>${b.tiradas ? `<span>Resultados: <b>${b.tiradas.join(", ")}</b></span>` : ""}</div>` : ""}
     ${b.metodo === "compra" ? `<p class="${puntosGastados(b) > 27 ? "mr-aviso" : "mr-ayuda"}">Puntos gastados: <b>${puntosGastados(b)}</b> de 27</p>` : ""}
     ${pool ? `<p class="mr-ayuda">Asigna cada valor una vez.</p>` : ""}
@@ -202,8 +208,12 @@ function pasoHabilidades(b) {
   return `<p class="mr-ayuda">${esc(c.n)}: elige ${skElige(b)} habilidades${extra ? ` (${c.elige} de clase y ${extra} de tu raza; puedes elegir cualquiera)` : ""}. Ya tienes ${fijas.map((k) => SK[k][0]).join(", ") || "ninguna"} por tu trasfondo${es14(b) ? " y raza" : ""}.</p>
     <div class="mr-opciones mr-chips2">${lista.filter((k) => !fijas.includes(k)).map((k) => `<button type="button" class="mr-op mini ${b.sk.includes(k) ? "on" : ""}" aria-pressed="${b.sk.includes(k)}" data-mr-sk="${k}"><span class="mr-opn">${SK[k][0]}</span><span class="mr-opd">${ABN[SK[k][1]]}</span></button>`).join("")}</div>
     <p class="mr-ayuda">Elegidas: ${b.sk.length} de ${skElige(b)}</p>
-    <h3 class="mr-sub">Para terminar (opcional)</h3>
+    <div class="mr-cab"><h3 class="mr-sub">Para terminar (opcional, editable después)</h3><button type="button" data-mr-ideas title="Rellena con ideas al azar">🎲 Ideas al azar</button></div>
     <label class="mr-campo"><span>Apariencia</span><textarea rows="2" data-mr-wi="apariencia">${esc(b.apariencia)}</textarea></label>
+    <label class="mr-campo"><span>Rasgos de personalidad</span><textarea rows="2" data-mr-wi="personalidad">${esc(b.personalidad)}</textarea></label>
+    <label class="mr-campo"><span>Ideales</span><textarea rows="2" data-mr-wi="ideales">${esc(b.ideales)}</textarea></label>
+    <label class="mr-campo"><span>Vínculos</span><textarea rows="2" data-mr-wi="vinculos">${esc(b.vinculos)}</textarea></label>
+    <label class="mr-campo"><span>Defectos</span><textarea rows="2" data-mr-wi="defectos">${esc(b.defectos)}</textarea></label>
     <label class="mr-campo"><span>Historia</span><textarea rows="4" data-mr-wi="historia">${esc(b.historia)}</textarea></label>`;
 }
 
@@ -271,7 +281,7 @@ function crearPersonaje(b) {
   window.__hojas.setD({ edicion: b.edicion, nombre: b.nombre.trim(), especie: b.especie + (b.legado ? ` (${b.legado})` : ""), clase: b.clase, subclase: b.subclase, subclases: {}, mcNiv: [b.clase], nivel: 1, ab: t, sk: skT, dano: 0, usados: [0, 0, 0], rec: [], log: [], dgTiradas: [] });
   const pb = 2;
   window.__extra.reemplazar("d20", {
-    trasfondo: { apariencia: b.apariencia, historia: b.historia, trasfondo: `${tr.n}. ${tr.d}`, competencias: `${REGLAS[b.edicion].n}. Habilidades: ${skT.map((k) => SK[k][0]).join(", ")}.` },
+    trasfondo: { apariencia: b.apariencia, historia: b.historia, personalidad: b.personalidad, ideales: b.ideales, vinculos: b.vinculos, defectos: b.defectos, trasfondo: `${tr.n}. ${tr.d}`, competencias: `${REGLAS[b.edicion].n}. Habilidades: ${skT.map((k) => SK[k][0]).join(", ")}.` },
     grupos: [
       { id: uid(), nombre: b.especie + (b.legado ? ` (${b.legado})` : ""), tipo: es14(b) ? "Raza" : "Especie / linaje", desc: esp.d, rasgos: esp.r.map(([n, d]) => ({ id: uid(), nombre: n, sub: "", desc: d, usos: /una vez/i.test(d) ? 1 : 0, recarga: /una vez/i.test(d) ? "Descanso largo" : "—" })) },
       { id: uid(), nombre: c.n, nivel: "1", tipo: "Clase", desc: c.d, rasgos: rasgosNivel(b.clase, 1, b.subclase).map(([n, d]) => ({ id: uid(), nombre: n, sub: "Nivel 1", desc: d, usos: /descanso/i.test(d) ? 1 : 0, recarga: /descanso/i.test(d) ? "Descanso corto" : "—" })) },
@@ -297,6 +307,36 @@ function subirNivel(b) {
   if (k === D.clase) cambios.subclase = x.sub; else cambios.subclases = { ...(D.subclases || {}), [k]: x.sub };
   window.__hojas.setD({ ...D, ...cambios });
   window.__extra.agregarRasgosClase("d20", c.n, nc, rasgos);
+}
+
+// ---------- Personajes prearmados (reglas 2024), de nivel 1 a 3 ----------
+export const PREARMADOS = [
+  { id: "brann", n: "Brann Puñohierro", r: "Enano · Guerrero · Soldado", b: { especie: "Enano", clase: "guerrero", trasfondo: "Soldado", masDos: "fue", masUno: "con", asign: { fue: 15, con: 14, des: 13, sab: 12, int: 10, car: 8 },
+      apariencia: "Barba trenzada con anillas de hierro y una armadura llena de abolladuras.", historia: "Sirvió diez años en la guardia de un paso de montaña hasta que la compañía se disolvió." } },
+  { id: "lirien", n: "Lirien Hojaclara", r: "Elfa · Maga · Sabia", b: { especie: "Elfo", clase: "mago", trasfondo: "Sabio", masDos: "int", masUno: "con", asign: { int: 15, des: 14, con: 13, sab: 12, car: 10, fue: 8 },
+      apariencia: "Gafas redondas, túnica azul con los bajos manchados de barro y un libro siempre abierto.", historia: "Dejó la biblioteca de su ciudad para encontrar las páginas arrancadas de un tratado prohibido." } },
+  { id: "tobi", n: "Tobi Silbapiedra", r: "Mediano · Pícaro · Criminal", b: { especie: "Mediano", clase: "picaro", trasfondo: "Criminal", masDos: "des", masUno: "con", asign: { des: 15, con: 14, int: 13, sab: 12, car: 10, fue: 8 },
+      apariencia: "Sonrisa fácil, capa gris con muchos bolsillos y una ganzúa detrás de la oreja.", historia: "Robaba a los recaudadores del barón hasta que le pusieron precio a su cabeza." } },
+  { id: "ysolde", n: "Hermana Ysolde", r: "Humana · Clériga · Acólita", b: { especie: "Humano", clase: "clerigo", trasfondo: "Acólito", masDos: "sab", masUno: "car", asign: { sab: 15, con: 14, fue: 13, car: 12, des: 10, int: 8 },
+      apariencia: "Hábito blanco remendado, símbolo sagrado de madera y botas de caminante.", historia: "Su orden la envió a llevar curación a las aldeas que nadie más visita." } },
+  { id: "korga", n: "Korga la Roja", r: "Goliat · Bárbara · Soldado", b: { especie: "Goliat", clase: "barbaro", trasfondo: "Soldado", masDos: "fue", masUno: "con", asign: { fue: 15, con: 14, des: 13, sab: 12, car: 10, int: 8 },
+      apariencia: "Piel gris con vetas como de piedra, pintura roja en los brazos y una gran hacha al hombro.", historia: "Fue campeona de su clan hasta perder un duelo que, según ella, estaba amañado." } },
+  { id: "velka", n: "Velka Ascuanegra", r: "Tiflin · Bruja · Acólita", b: { especie: "Tiflin", legado: "infernal", clase: "brujo", trasfondo: "Acólito", masDos: "car", masUno: "sab", asign: { car: 15, con: 14, des: 13, sab: 12, int: 10, fue: 8 },
+      apariencia: "Cuernos curvados hacia atrás, ojos dorados y un colgante que brilla cuando miente.", historia: "Hizo un pacto para salvar a su hermana y ahora su patrón le pide favores cada luna nueva." } },
+];
+export function crearPrearmado(id, nivel = 1) {
+  const p = PREARMADOS.find((x) => x.id === id); if (!p) return;
+  usarReglas("2024");
+  const b = { ...nuevoBorrador(), edicion: "2024", metodo: "matriz", nombre: p.n, ...p.b };
+  const tx = TEXTO_TRASFONDO[b.trasfondo] || {}; for (const k in tx) if (!b[k]) b[k] = tx[k];
+  const fijas = skFijas(b), c = CLASES[b.clase], lista = (especieDe(b) || {}).skExtra ? Object.keys(SK) : c.sk;
+  b.sk = lista.filter((k) => !fijas.includes(k)).slice(0, skElige(b));
+  crearPersonaje(b);
+  for (let n = 2; n <= Math.min(NIVEL_MAX, nivel); n++) {
+    const w = { tipo: "nivel", paso: 0, clase: b.clase, mejora: "", m1: "", m2: "", pg: c.dg / 2 + 1, subclase: "" };
+    if (ctxNivel(w).elige) w.subclase = subclasesDe(b.clase)[0].n;
+    subirNivel(w);
+  }
 }
 
 // ---------- Quitar el último nivel (deshacer la subida, como en Nivel20) ----------
@@ -350,7 +390,11 @@ export function iniciarCreador({ tirar, avisar }) {
       W[d.mrW] = d.v;
       if (d.mrW === "edicion") { usarReglas(d.v); Object.assign(W, { especie: "", clase: "", subclase: "", trasfondo: "", masDos: "", masUno: "", e1: "", e2: "", tsk1: "", tsk2: "", sk: [], legado: "" }); }
       if (d.mrW === "especie") { W.e1 = ""; W.e2 = ""; W.sk = []; }
-      if (d.mrW === "trasfondo") { W.masDos = ""; W.masUno = ""; W.tsk1 = ""; W.tsk2 = ""; W.sk = []; }
+      if (d.mrW === "trasfondo") {
+        W.masDos = ""; W.masUno = ""; W.tsk1 = ""; W.tsk2 = ""; W.sk = [];
+        const tx = TEXTO_TRASFONDO[d.v]; // texto de partida del trasfondo, solo en campos vacíos
+        if (tx) for (const k in tx) if (!W[k]) W[k] = tx[k];
+      }
       if (d.mrW === "clase") { W.sk = []; W.subclase = ""; if (W.tipo === "nivel") Object.assign(W, { mejora: "", m1: "", m2: "", pg: 0 }); }
       if (d.mrW === "metodo") { W.asign = {}; if (d.v === "compra") W.base = { fue: 8, des: 8, con: 8, int: 8, sab: 8, car: 8 }; if (d.v === "manual") W.base = { fue: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }; }
       if (d.mrW === "mejora") { W.m1 = ""; W.m2 = ""; }
@@ -371,6 +415,8 @@ export function iniciarCreador({ tirar, avisar }) {
       W.pg = r.valores[0];
     }
     else if (d.mrMedia !== undefined) { W.pg = ctxNivel(W).c.dg / 2 + 1; }
+    else if (d.mrNombreAzar !== undefined) { W.nombre = nombreAlAzar(W.especie); }
+    else if (d.mrIdeas !== undefined) { const x = ideasAlAzar(); for (const k in x) W[k] = x[k]; }
     else return;
     dibujar();
   });
