@@ -6,7 +6,8 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.15.2";
+import { pantallaConjuros, lanzar, descansoLargoConjuros } from "./conjuros.js?v=0.16.0";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.16.0";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -14,7 +15,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 // Bloques sin grupo y con título forman su propia pestaña; "siempre" se ve en todas.
 const CONF = {
   d20: { sec: "#d20", bloques: ".dg > .abs, .dg > .col > *",
-    grupos: [["Principal", ["", "Puntos de golpe", "Tiradas de salvación"]], ["Habilidades", ["Habilidades"]], ["Conjuros y acciones", ["Conjuros y acciones"]]],
+    grupos: [["Principal", ["", "Puntos de golpe", "Tiradas de salvación"]], ["Habilidades", ["Habilidades"]], ["Acciones", ["Conjuros y acciones", "Acciones y rasgos"]]],
     siempre: [], ocultar: ["Registro de tiradas"] },
   pf: { sec: "#pf", bloques: ".pg > .col > *",
     grupos: [["Principal", ["Modificadores de atributo", "Puntos de golpe", "Salvaciones"]], ["Habilidades", ["Habilidades"]], ["Acciones", ["Acciones"]]],
@@ -26,7 +27,7 @@ const CONF = {
     grupos: [["Movimientos", ["Movimientos"]], ["Estado", ["Daño", "Experiencia", "Adelante"]]],
     siempre: [""] },
 };
-const EXTRAS = ["Armas", "Rasgos", "Inventario", "Trasfondo", "Registro"];
+const EXTRAS = ["Conjuros", "Armas", "Rasgos", "Inventario", "Trasfondo", "Registro"];
 
 const sistema = () => document.body.dataset.sys;
 const confDe = (s) => CONF[s === "vamp" || s === "lobo" ? "got" : s];
@@ -251,7 +252,7 @@ function pantallaArmas() {
     <div id="mr-ultimo" class="mr-ultimo" aria-live="polite"></div></div>`;
 }
 
-const PAGINAS = { Armas: pantallaArmas,  Rasgos: pantallaRasgos, Trasfondo: pantallaTrasfondo, Inventario: pantallaInventario, Registro: registroHtml };
+const PAGINAS = { Armas: pantallaArmas,  Rasgos: pantallaRasgos, Trasfondo: pantallaTrasfondo, Inventario: pantallaInventario, Registro: registroHtml, Conjuros: () => pantallaConjuros(D()) };
 
 // ---------- Pestañas ----------
 const activa = {};
@@ -277,7 +278,7 @@ function aplicar() {
     deBloque.set(b, g ? g[0] : t ? tab(t) : tabs[0]);
   }
   const usados = new Set(deBloque.values());
-  const lista = [...tabs.filter((t) => usados.has(t)), ...EXTRAS];
+  const lista = [...tabs.filter((t) => usados.has(t)), ...EXTRAS.filter((t) => t !== "Conjuros" || s === "d20")];
   if (!lista.includes(activa[s])) activa[s] = lista[0];
   const act = activa[s], extra = EXTRAS.includes(act);
 
@@ -400,7 +401,7 @@ function menu() {
   const abierto = cur && !PRINCIPALES.includes(cur.dataset.go);
   const menuHtml = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button><button data-mr-quitar-nivel>⬇ Quitar último nivel</button>` : ""}`
-    + `<button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.15.2">Mis hojas simples</a></details>`;
+    + `<button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.16.0">Mis hojas simples</a></details>`;
   const mn = $("#mr-menu");
   if (mn.dataset.html !== menuHtml) { mn.innerHTML = menuHtml; mn.dataset.html = menuHtml; }
 }
@@ -422,6 +423,20 @@ export function iniciarPestanas() {
   $("#mr-sis").addEventListener("click", () => { $("#mr-menu").hidden = !$("#mr-menu").hidden; });
   document.addEventListener("click", (ev) => {
     if (!ev.target.closest("#mr-menu, #mr-sis")) $("#mr-menu").hidden = true;
+    const cj = ev.target.closest("[data-mr-cj],[data-mr-cj-uso],[data-mr-esp],[data-mr-cj-descanso],[data-mr-prep]");
+    if (cj) {
+      const x = D(), d = cj.dataset, H = window.__hojas;
+      if (d.mrCj) {
+        lanzar(d.mrCj, d.k, x, { tirar: (n, l) => window.__tirarNotacion(n, l), avisar: (m, t) => window.__avisar?.(m, t) })
+          .then(() => { guardar(); redibujarExtra(); });
+        return;
+      }
+      if (d.mrCjUso) { const k = d.mrCjUso.slice(4), n = +d.n; x.usosEsp ||= {}; x.usosEsp[k] = (x.usosEsp[k] || 0) === n ? n - 1 : n; }
+      else if (d.mrEsp) { const D0 = H.getD(), i = +d.mrEsp, n = +d.n, u = [...(D0.usados || [0, 0, 0])]; u[i] = (u[i] || 0) === n ? n - 1 : n; H.setD({ ...D0, usados: u }); }
+      else if (d.mrCjDescanso !== undefined) descansoLargoConjuros(x);
+      else if (d.mrPrep) { x.prep ||= []; x.prep = x.prep.includes(d.mrPrep) ? x.prep.filter((n) => n !== d.mrPrep) : [...x.prep, d.mrPrep]; }
+      guardar(); redibujarExtra(); return;
+    }
     const ir = ev.target.closest("[data-mr-ir]");
     if (ir) { const el = document.getElementById(ir.dataset.mrIr); el?.scrollIntoView({ behavior: "smooth", block: "center" }); el?.classList.add("mr-destello"); setTimeout(() => el?.classList.remove("mr-destello"), 1200); return; }
     if (ev.target.closest("[data-mr-editar-hoja]")) {
@@ -466,6 +481,11 @@ export function iniciarPestanas() {
     else if (d.mrQuitarO) x.inventario.equipo.splice(+d.mrQuitarO, 1);
     else if (d.mrEquipar) { const o = x.inventario.equipo[+d.mrEquipar]; o.equipado = !o.equipado; }
     guardar(); redibujarExtra();
+  });
+  document.addEventListener("change", (ev) => {
+    const el = ev.target;
+    if (el.matches?.("[data-mr-solo-prep]")) { D().soloPrep = el.checked; guardar(); redibujarExtra(); }
+    else if (el.matches?.("[data-mr-truco-elfo]")) { D().trucoElfo = el.value; guardar(); redibujarExtra(); }
   });
   document.addEventListener("input", (ev) => {
     const el = ev.target, d = el.dataset;

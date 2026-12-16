@@ -4,18 +4,18 @@
 //   qué dados necesita, se piden a Dice+ y se repite la acción con esos valores.
 
 import OBRreal from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
-import { OBRdemo } from "./obr-demo.js?v=0.15.2";
+import { OBRdemo } from "./obr-demo.js?v=0.16.0";
 // ?demo abre la hoja fuera de Owlbear (para revisarla en un navegador normal).
 const OBR = new URLSearchParams(location.search).has("demo") ? OBRdemo : OBRreal;
-import { createDicePlusClient } from "./dice.js?v=0.15.2";
-import { iniciarPestanas } from "./pestanas.js?v=0.15.2";
-import { iniciarCreador } from "./creador.js?v=0.15.2";
-import { CL_EXTRA } from "./srd.js?v=0.15.2";
-import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.15.2";
-import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.15.2";
-import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.15.2";
-import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.15.2";
-import { iniciarCuenta } from "./cuenta.js?v=0.15.2";
+import { createDicePlusClient } from "./dice.js?v=0.16.0";
+import { iniciarPestanas } from "./pestanas.js?v=0.16.0";
+import { iniciarCreador } from "./creador.js?v=0.16.0";
+import { CL_EXTRA } from "./srd.js?v=0.16.0";
+import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.16.0";
+import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.16.0";
+import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.16.0";
+import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.16.0";
+import { iniciarCuenta } from "./cuenta.js?v=0.16.0";
 
 const ROOM_KEY = "rodeo.mesaderol.hojas/sistemas";
 const $ = (q) => document.querySelector(q);
@@ -103,6 +103,7 @@ OBR.onReady(async () => {
   await iniciarRegistro(OBR);
   const destino = () => $("#mr-target")?.value || "everyone";
   const anotar = () => anotarTirada(window.__hojas.ultimo(document.body.dataset.sys), destino());
+  window.__avisar = (m, tipo = "INFO") => OBR.notification.show(String(m).slice(0, 200), tipo);
   iniciarPestanas();
   iniciarCreador({ tirar: (n, l) => window.__tirarNotacion(n, l), avisar: (m) => OBR.notification.show(m, "SUCCESS") });
   iniciarDeshacerNivel(OBR, { avisar: (m, tipo = "SUCCESS") => OBR.notification.show(m.slice(0, 200), tipo) });
@@ -186,7 +187,10 @@ OBR.onReady(async () => {
     window.__hojas.restore(antes);
     ocupado = true; document.body.classList.add("mr-tirando");
     try {
-      cola = await dp.roll(conDado(notacionDe(lados), dadoActual()), $("#mr-target").value);
+      // Salvaciones y habilidades traen su modificador (data-m): se suma en Dice+ para que el total se vea allí.
+      const m = lados.length === 1 && b.dataset.m != null && b.dataset.m !== "" ? Math.trunc(+b.dataset.m) || 0 : 0;
+      const nota = notacionDe(lados) + (m ? (m > 0 ? `+${m}` : `${m}`) : "");
+      cola = await dp.roll(conDado(nota, dadoActual()), $("#mr-target").value);
     } catch (e) {
       cola = [];
       OBR.notification.show(`${e.message} Tiro con el dado interno.`, "WARNING");

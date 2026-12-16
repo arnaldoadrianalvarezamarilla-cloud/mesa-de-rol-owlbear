@@ -47,7 +47,7 @@ s = cambiar(s, "const cl=()=>CL[D.clase]||CL.mago;",
   "const cl=()=>CL[D.clase]||CL.mago;\n"
   "const mcNiv=()=>Array.isArray(D.mcNiv)&&D.mcNiv.length===D.nivel&&D.mcNiv[0]===D.clase?D.mcNiv:Array(D.nivel).fill(D.clase);\n"
   "const mcKs=()=>[...new Set(mcNiv())].filter(k=>CL[k]);\n"
-  "const acts=()=>mcKs().flatMap(k=>CL[k].acts);")
+  "const acts=()=>mcKs().flatMap(k=>CL[k].acts).filter(a=>a.lv==null);")  # los conjuros van en la pestaña Conjuros de la extensión
 s = cambiar(s, "const cm=()=>cl().cast?md(D.ab[cl().cast]):0;", "const castCl=()=>mcKs().map(k=>CL[k]).find(x=>x.cast);const cm=()=>castCl()?md(D.ab[castCl().cast]):0;")
 s = cambiar(s, "${c.acts.map(actCard).join('')}", "${acts().map(actCard).join('')}")
 s = cambiar(s, "case 'usar':usar(cl().acts[+b.dataset.i]);break;", "case 'usar':usar(acts()[+b.dataset.i]);break;")
@@ -55,7 +55,7 @@ s = cambiar(s, "<h3>${c.cast?'Conjuros y acciones':'Acciones y rasgos'}</h3>", "
 # Sin marcas registradas en el catálogo.
 s = cambiar(s, "'Para D&D 5e y afines'", "'Para la 5.ª edición (SRD) y afines'")
 # Última tirada de cada sistema, para el registro público de la sala.
-s = cambiar(s, "window.__hojas={getD:", "window.__hojas={ultimo:sis=>{try{"
+s = cambiar(s, "window.__hojas={getD:", "window.__hojas={info:()=>({slots:slots(),pb:pb(),mc:mcKs()}),ultimo:sis=>{try{"
   "if(sis==='d20'){const l=D.log[0];return l&&{pj:D.nombre,t:l.t,x:l.x,n:l.b}}"
   "if(sis==='pf'){const l=P.log[0];return l&&{pj:P.nombre,t:l.t,x:l.x+(l.g!=null?' '+DEG[l.g]+'.':''),n:l.b}}"
   "if(sis==='vamp'||sis==='lobo'){const G=GS[sis],l=G.last;return l&&{pj:G.nombre,t:l.t,x:(l.ds.length?'['+l.ds.map(d=>d.v).join(' ')+'] '+l.tot+' éxitos contra '+l.dif+': ':'')+(l.o||l.pre||''),n:l.tot}}"

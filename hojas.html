@@ -524,8 +524,8 @@ body[data-sys=print]{background:#d9d6d0;color:#111;--barbg:#1b1a1f}
   <button id="mr-grande" type="button" title="Abrir en una ventana grande">⤢</button>
   <span id="mr-guardado" aria-live="polite"></span>
 </div>
-<link rel="stylesheet" href="./extension.css?v=0.15.2">
-<script type="module" src="./puente.js?v=0.15.2"></script>
+<link rel="stylesheet" href="./extension.css?v=0.16.0">
+<script type="module" src="./puente.js?v=0.16.0"></script>
 
 <header class="bar"><div class="w">
   <button class="brand" data-go="inicio">Mesa de rol · Catálogo de hojas</button>
@@ -622,7 +622,7 @@ const pb=()=>2+Math.floor((D.nivel-1)/4);
 const cl=()=>CL[D.clase]||CL.mago;
 const mcNiv=()=>Array.isArray(D.mcNiv)&&D.mcNiv.length===D.nivel&&D.mcNiv[0]===D.clase?D.mcNiv:Array(D.nivel).fill(D.clase);
 const mcKs=()=>[...new Set(mcNiv())].filter(k=>CL[k]);
-const acts=()=>mcKs().flatMap(k=>CL[k].acts);
+const acts=()=>mcKs().flatMap(k=>CL[k].acts).filter(a=>a.lv==null);
 const castCl=()=>mcKs().map(k=>CL[k]).find(x=>x.cast);const cm=()=>castCl()?md(D.ab[castCl().cast]):0;
 const slots=()=>{const ks=mcKs();if(ks.length<2)return cl().cast?(((D.edicion==='2014'&&cl().slots2014)||cl().slots||SLOTS)[D.nivel]||[]):[];const n={};for(const k of mcNiv())n[k]=(n[k]||0)+1;let lv=0;for(const k in n){const c=CL[k];if(!c||!c.cast||k==='brujo')continue;lv+=c.slots?(D.edicion==='2014'?Math.floor(n[k]/2):Math.ceil(n[k]/2)):n[k]}const r=(SLOTS[lv]||[]).slice();if(n.brujo&&CL.brujo&&CL.brujo.slots)(CL.brujo.slots[n.brujo]||[]).forEach((x,i)=>{r[i]=(r[i]||0)+x});return Array.from(r,x=>x||0)};
 const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[],mn=mcNiv();let s=c.dg+m;for(let i=1;i<D.nivel;i++){const g=(CL[mn[i]]||c).dg;s+=(t[i]||g/2+1)+m}return Math.max(1,s)};
@@ -1375,7 +1375,7 @@ document.addEventListener('input',e=>{
 });
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
-window.__hojas={ultimo:sis=>{try{if(sis==='d20'){const l=D.log[0];return l&&{pj:D.nombre,t:l.t,x:l.x,n:l.b}}if(sis==='pf'){const l=P.log[0];return l&&{pj:P.nombre,t:l.t,x:l.x+(l.g!=null?' '+DEG[l.g]+'.':''),n:l.b}}if(sis==='vamp'||sis==='lobo'){const G=GS[sis],l=G.last;return l&&{pj:G.nombre,t:l.t,x:(l.ds.length?'['+l.ds.map(d=>d.v).join(' ')+'] '+l.tot+' éxitos contra '+l.dif+': ':'')+(l.o||l.pre||''),n:l.tot}}if(sis==='apoc'){const l=A.last;return l&&{pj:A.nombre,t:l.n,x:l.d?'2d6 ['+l.d.join(' ')+'] '+sg(l.m)+' = '+l.t:l.x,n:l.t}}}catch(e){}return null},getD:()=>clone(D),setD:o=>{D=Object.assign(clone(D0),o);save();render()},snap:()=>JSON.stringify({D,P,GS,A,EZ,PR}),restore:t=>{const o=JSON.parse(t);D=o.D;P=o.P;GS.vamp=o.GS.vamp;GS.lobo=o.GS.lobo;A=o.A;EZ=o.EZ;for(const k of Object.keys(PR))delete PR[k];Object.assign(PR,o.PR);save();render()}};
+window.__hojas={info:()=>({slots:slots(),pb:pb(),mc:mcKs()}),ultimo:sis=>{try{if(sis==='d20'){const l=D.log[0];return l&&{pj:D.nombre,t:l.t,x:l.x,n:l.b}}if(sis==='pf'){const l=P.log[0];return l&&{pj:P.nombre,t:l.t,x:l.x+(l.g!=null?' '+DEG[l.g]+'.':''),n:l.b}}if(sis==='vamp'||sis==='lobo'){const G=GS[sis],l=G.last;return l&&{pj:G.nombre,t:l.t,x:(l.ds.length?'['+l.ds.map(d=>d.v).join(' ')+'] '+l.tot+' éxitos contra '+l.dif+': ':'')+(l.o||l.pre||''),n:l.tot}}if(sis==='apoc'){const l=A.last;return l&&{pj:A.nombre,t:l.n,x:l.d?'2d6 ['+l.d.join(' ')+'] '+sg(l.m)+' = '+l.t:l.x,n:l.t}}}catch(e){}return null},getD:()=>clone(D),setD:o=>{D=Object.assign(clone(D0),o);save();render()},snap:()=>JSON.stringify({D,P,GS,A,EZ,PR}),restore:t=>{const o=JSON.parse(t);D=o.D;P=o.P;GS.vamp=o.GS.vamp;GS.lobo=o.GS.lobo;A=o.A;EZ=o.EZ;for(const k of Object.keys(PR))delete PR[k];Object.assign(PR,o.PR);save();render()}};
 }
 </script>
 </body>
