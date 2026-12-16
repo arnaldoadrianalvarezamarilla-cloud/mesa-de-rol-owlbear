@@ -30,6 +30,7 @@ se piden a Dice+ y se repite con los valores que salieron).
 - `registro.js`: registro de tiradas compartido por la sala (datos de la sala, últimas 20; las privadas solo las ve quien tira) y pantalla de Créditos y licencia.
 - `pestanas.js` + `extension.css`: menú retráctil de sistemas, pestañas por sección y páginas de Armas (tirables con Dice+), Rasgos agrupados por origen, Inventario y Trasfondo, con modo lectura y botón Editar como en Nivel20 (se guardan con la hoja). Si el prototipo cambia sus títulos de sección, ajustar `CONF` en `pestanas.js`.
 - `dados-sistema.js`: botón 🎲 de la barra. Guarda un nombre de dado de Dice+ por sistema y lo añade a cada tirada (`1d20{Heroico}`), así Dice+ usa el dado con ese nombre de la bolsa de quien tira. Dice+ no permite que otra extensión cambie su bolsa: cada jugador crea en Dice+ los dados con esos nombres (si no existen, Dice+ usa sus dados activos).
+- `cuenta.js` + `config-servidor.js` + `cuenta-lista.html`: menú ☰ → «☁ Cuenta»: inicio de sesión con Patreon, nivel (Aventurero/Héroe/Leyenda) y personajes en la nube. Necesita el servidor de `servidor/` (guía en `servidor/LEEME.md`); mientras `SERVIDOR` esté vacío dice «pronto».
 - `_headers`: permite que Owlbear lea el manifest si se publica en Netlify o Cloudflare Pages.
 
 ## Probarla (10 minutos)

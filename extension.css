@@ -177,6 +177,13 @@ section[id] { background: inherit; }
 /* Créditos */
 #mr-creditos-capa { position: fixed; inset: 0; z-index: 120; background: rgb(0 0 0 / .55); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; }
 #mr-creditos-capa[hidden] { display: none; }
+#mr-cuenta-capa { position: fixed; inset: 0; z-index: 120; background: rgb(0 0 0 / .55); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; }
+#mr-cuenta-capa[hidden] { display: none; }
+#mr-cuenta-capa [data-mr-cta-cerrar] { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: inherit; font-size: 16px; cursor: pointer; }
+#mr-cuenta-capa button:not([data-mr-cta-cerrar]) { background: #2a2c34; color: inherit; border: 1px solid #3c3f4a; border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; }
+#mr-cuenta-capa .mr-cta-prim { background: #b4533a; border-color: #b4533a; color: #fff; padding: 6px 14px; }
+.mr-cta-lista { padding-left: 18px; } .mr-cta-lista li { margin: 6px 0; }
+.mr-cta-msg { color: #e5a48f; } .mr-cta-aviso { opacity: .75; font-size: 12px; }
 .mr-capa-caja { position: relative; max-width: 520px; background: #16171c; color: #ecebe6; border-radius: 10px; padding: 16px 20px; font: 13px/1.5 system-ui, sans-serif; }
 .mr-capa-caja a { color: #e5a48f; }
 .mr-capa-caja [data-mr-cerrar-cred] { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: inherit; font-size: 16px; cursor: pointer; }
