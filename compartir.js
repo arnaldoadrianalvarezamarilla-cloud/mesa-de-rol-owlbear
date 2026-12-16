@@ -1,12 +1,12 @@
 // Compartir la hoja con la mesa en solo lectura.
 // No se guarda nada en la sala (su espacio es pequeño): quien quiere ver pide las hojas por
 // mensaje (broadcast) y cada jugador que tenga activado «Compartir» responde con un resumen.
-import { armaDe, ataqueSRD } from "./equipo.js?v=0.30.2";
+import { armaDe, ataqueSRD } from "./equipo.js?v=0.31.0";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor(((+v || 10) - 10) / 2);
 const sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);
-const PEDIR = "rodeo.mesaderol.hojas/pedir-hojas", HOJA = "rodeo.mesaderol.hojas/hoja";
+const PEDIR = "rodeo.mesaderol.hojas/pedir-hojas", HOJA = "rodeo.mesaderol.hojas/hoja", PEDIR_GM = "rodeo.mesaderol.hojas/pedir-hojas-gm";
 const AB = [["fue", "FUE"], ["des", "DES"], ["con", "CON"], ["int", "INT"], ["sab", "SAB"], ["car", "CAR"]];
 const NOMBRE_CLASE = { barbaro: "Bárbaro", bardo: "Bardo", clerigo: "Clérigo", druida: "Druida", guerrero: "Guerrero", monje: "Monje", paladin: "Paladín", explorador: "Explorador", picaro: "Pícaro", hechicero: "Hechicero", brujo: "Brujo", mago: "Mago" };
 
@@ -25,7 +25,7 @@ function resumen() {
     jugador: yo.nombre, pj: D.nombre, especie: D.especie, clases: Object.entries(n).map(([k, v]) => `${NOMBRE_CLASE[k] || k} ${v}`).join(" / "),
     ca: info.ca, pg: [Math.max(0, info.pgMax - (D.dano || 0)), info.pgMax, D.tmp || 0], ini: md(D.ab?.des), pb: info.pb,
     ab: AB.map(([k]) => D.ab?.[k] ?? 10), sv: AB.map(([k]) => info.sv?.[k] ?? md(D.ab?.[k])),
-    sk: (D.sk || []).map((k) => info.skN?.[k] || k), conc: D.conc || "", muerte: D.muerte || null, armas,
+    sk: (D.sk || []).map((k) => info.skN?.[k] || k), pas: 10 + md(D.ab?.sab) + ((D.sk || []).some((k) => /percep/i.test(info.skN?.[k] || k)) ? info.pb || 2 : 0), insp: +D.insp || 0, conc: D.conc || "", muerte: D.muerte || null, armas,
   };
 }
 
@@ -46,7 +46,7 @@ function pintar() {
   const c = capa(); if (c.hidden) return;
   const hs = Object.values(recibidas);
   c.innerHTML = `<div class="mr-ventana mr-mesa" role="dialog" aria-label="Hojas de la mesa"><div class="mr-pj-cab"><h2>👁 Hojas de la mesa</h2><button type="button" data-mr-mesa-cerrar aria-label="Cerrar">✕</button></div>
-    <label class="mr-check-l"><input type="checkbox" data-mr-compartir ${compartiendo() ? "checked" : ""}> Compartir mi hoja con la mesa (solo lectura)</label>
+    <label class="mr-check-l"><input type="checkbox" data-mr-compartir ${compartiendo() ? "checked" : ""}> Compartir mi hoja con la mesa (solo lectura)</label><p class="mr-nota">El máster siempre puede ver un resumen de tu hoja en su pantalla.</p>
     <div class="mr-fila"><button type="button" data-mr-mesa-pedir>↻ Actualizar</button><small class="mr-nota">Solo aparecen los jugadores conectados que comparten su hoja. No se guarda nada en la sala.</small></div>
     ${hs.length ? hs.map(tarjeta).join("") : `<p class="mr-vacio">Nadie está compartiendo su hoja ahora mismo.</p>`}</div>`;
 }
@@ -57,6 +57,16 @@ function pedir() {
   OBR.broadcast.sendMessage(PEDIR, { de: yo.id }, { destination: "REMOTE" }).catch(() => {});
 }
 
+// Pantalla del máster: el máster siempre recibe un resumen de cada hoja abierta (aunque no se comparta con la mesa).
+let paraMaestro = null, delMaestro = {};
+export function pedirParaMaestro(cb) {
+  paraMaestro = cb; delMaestro = {};
+  const mia = window.__rol !== "GM" && resumen(); if (mia) delMaestro[yo.id] = mia;
+  cb(delMaestro);
+  OBR.broadcast.sendMessage(PEDIR_GM, { de: yo.id }, { destination: "REMOTE" }).catch(() => {});
+}
+export const dejarMaestro = () => { paraMaestro = null; };
+
 export function iniciarCompartir(obr) {
   OBR = obr;
   OBR.player.getId().then((id) => { yo.id = id; }).catch(() => {});
@@ -66,7 +76,14 @@ export function iniciarCompartir(obr) {
     const r = resumen(); if (!r) return;
     OBR.broadcast.sendMessage(HOJA, { para: data?.de, de: yo.id, r }, { destination: "REMOTE" }).catch(() => {});
   });
+  OBR.broadcast.onMessage(PEDIR_GM, async ({ data }) => {
+    // solo responde si quien pide es el máster de la sala
+    try { const ps = await OBR.party.getPlayers(); if (ps.find((p) => p.id === data?.de)?.role !== "GM") return; } catch { return; }
+    const r = resumen(); if (!r) return;
+    OBR.broadcast.sendMessage(HOJA, { para: data.de, de: yo.id, r, gm: 1 }, { destination: "REMOTE" }).catch(() => {});
+  });
   OBR.broadcast.onMessage(HOJA, ({ data }) => {
+    if (data?.para === yo.id && data.r && paraMaestro) { delMaestro[data.de] = data.r; paraMaestro(delMaestro); }
     if (!abierta || data?.para !== yo.id || !data.r) return;
     recibidas[data.de] = data.r; pintar();
   });

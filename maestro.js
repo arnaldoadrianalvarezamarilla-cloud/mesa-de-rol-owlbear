@@ -1,4 +1,5 @@
 // Pantalla del máster: tablas rápidas de las reglas abiertas (SRD), resumidas con palabras propias.
+import { pedirParaMaestro, dejarMaestro } from "./compartir.js?v=0.31.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CONDICIONES = [
   ["Agarrado", "Velocidad 0. Desventaja al atacar a quien no sea su captor (reglas 2024). Termina si el captor queda incapacitado o lo alejan."],
@@ -23,8 +24,20 @@ const LUZ = [["Luz brillante", "Visión normal."], ["Luz tenue", "Zona ligeramen
 const ACCIONES = ["Atacar", "Buscar", "Correr (el doble de movimiento)", "Desengancharse (sin ataques de oportunidad)", "Esquivar (desventaja para atacarte, ventaja en DES)", "Ayudar (ventaja a un aliado)", "Esconderse", "Influenciar (2024)", "Preparar una acción", "Usar un objeto", "Usar magia (2024) / Lanzar un conjuro", "Estudiar (2024)"];
 const VIAJE = [["Rápido", "30 km al día", "−5 a Percepción pasiva"], ["Normal", "24 km al día", "—"], ["Lento", "18 km al día", "Puede moverse con sigilo"]];
 
-let tabActiva = "Condiciones";
+let tabActiva = "Jugadores", hojas = {};
+const md = (v) => Math.floor(((+v || 10) - 10) / 2), sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);
+function jugadores() {
+  const hs = Object.values(hojas);
+  if (!hs.length) return `<p class="mr-vacio">Esperando las hojas… Solo aparecen los jugadores con la extensión abierta. <button data-mr-maestro-pedir>↻ Pedir otra vez</button></p>`;
+  return `<div class="mr-fila"><small>${hs.length} hoja${hs.length > 1 ? "s" : ""} abierta${hs.length > 1 ? "s" : ""}.</small><button data-mr-maestro-pedir>↻ Actualizar</button></div>
+    <div class="mr-mae-tabla-w"><table class="mr-tabla mr-mae-j"><thead><tr><th>Personaje</th><th>CA</th><th>PG</th><th>Inic.</th><th title="Percepción pasiva">Pas.</th><th>Salvaciones</th></tr></thead><tbody>
+    ${hs.map((r) => { const bajo = r.pg[1] && r.pg[0] <= r.pg[1] / 4;
+      return `<tr><td><b>${esc(r.pj || "Sin nombre")}</b><small>${esc(r.clases)} · ${esc(r.jugador)}</small>${r.conc ? `<small>🔮 ${esc(r.conc)}</small>` : ""}${r.pg[0] <= 0 ? `<small>💀 0 PG${r.muerte ? ` · ${r.muerte.e || 0}✓ ${r.muerte.f || 0}✗` : ""}</small>` : ""}${r.insp ? `<small>✨ ${r.insp}</small>` : ""}</td>
+        <td><b>${esc(r.ca)}</b></td><td class="${bajo ? "mr-mae-bajo" : ""}"><b>${esc(r.pg[0])}</b>/${esc(r.pg[1])}${r.pg[2] ? ` +${esc(r.pg[2])}` : ""}</td><td>${sg(r.ini)}</td><td>${esc(r.pas ?? "—")}</td>
+        <td class="mr-mae-sv">${["FUE", "DES", "CON", "INT", "SAB", "CAR"].map((n, i) => `<span>${n} ${sg(r.sv?.[i] ?? md(r.ab?.[i]))}</span>`).join("")}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
 const TABS = {
+  Jugadores: jugadores,
   Condiciones: () => `<dl class="mr-mae-dl">${CONDICIONES.map(([n, d]) => `<dt>${n}</dt><dd>${d}</dd>`).join("")}</dl>`,
   "CD y cobertura": () => `<h3>Dificultad (CD)</h3><table class="mr-tabla"><tbody>${CD.map(([n, v]) => `<tr><td>${n}</td><td><b>${v}</b></td></tr>`).join("")}</tbody></table>
     <h3>Cobertura</h3><table class="mr-tabla"><tbody>${COBERTURA.map(([n, e, x]) => `<tr><td><b>${n}</b><small>${x}</small></td><td>${e}</td></tr>`).join("")}</tbody></table>
@@ -46,8 +59,10 @@ function pintar() {
 export function iniciarMaestro() {
   document.addEventListener("click", (ev) => {
     const t = ev.target;
-    if (t.closest("[data-mr-maestro]")) { const m = document.getElementById("mr-menu"); if (m) m.hidden = true; pintar(); capa().hidden = false; return; }
-    if (t.id === "mr-maestro-capa" || t.closest("[data-mr-maestro-cerrar]")) { capa().hidden = true; return; }
+    const pedir = () => pedirParaMaestro((h) => { hojas = h; if (!capa().hidden && tabActiva === "Jugadores") pintar(); });
+    if (t.closest("[data-mr-maestro]")) { const m = document.getElementById("mr-menu"); if (m) m.hidden = true; capa().hidden = false; pintar(); pedir(); return; }
+    if (t.closest("[data-mr-maestro-pedir]")) { pedir(); return; }
+    if (t.id === "mr-maestro-capa" || t.closest("[data-mr-maestro-cerrar]")) { capa().hidden = true; dejarMaestro(); return; }
     const b = t.closest("[data-mr-maestro-tab]"); if (b) { tabActiva = b.dataset.mrMaestroTab; pintar(); }
   });
 }
