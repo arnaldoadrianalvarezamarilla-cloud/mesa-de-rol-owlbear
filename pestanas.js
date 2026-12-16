@@ -6,7 +6,7 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.12.0";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.13.0";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -290,6 +290,20 @@ function cabeceraD20(sec) {
     if (n.dataset.full) return;
     n.dataset.full = n.textContent; n.title = n.textContent; n.textContent = n.textContent.slice(0, 3).toUpperCase();
   });
+  // Multiclase: «Guerrero 2 / Mago 1» en lugar de los selectores de clase y nivel.
+  const D = window.__hojas.getD(), meta = $(".meta", w);
+  const mc = Array.isArray(D.mcNiv) && D.mcNiv.length === D.nivel && D.mcNiv[0] === D.clase ? D.mcNiv : null;
+  const multi = !!(mc && new Set(mc).size > 1 && meta);
+  sec.classList.toggle("mr-multi", multi);
+  let lab = $(".mr-mc", sec);
+  if (multi) {
+    const nom = (k) => ([...($("#d-clase", sec)?.options || [])].find((o) => o.value === k) || {}).textContent || k;
+    const n = {}; for (const k of mc) n[k] = (n[k] || 0) + 1;
+    const txt = Object.entries(n).map(([k, v]) => `${nom(k)} ${v}`).join(" / ");
+    if (!lab) { lab = document.createElement("label"); lab.className = "mr-mc"; meta.prepend(lab); }
+    const html = `<span>Clases · nivel ${D.nivel}</span><b>${esc(txt)}</b>`;
+    if (lab.innerHTML !== html) lab.innerHTML = html;
+  } else lab?.remove();
   for (const id of ["d-nombre", "d-clase", "d-nivel", "d-especie"]) {
     const el = $("#" + id, sec);
     if (el && el.disabled === editandoHoja) el.disabled = !editandoHoja;
@@ -328,7 +342,7 @@ function menu() {
   const abierto = cur && !PRINCIPALES.includes(cur.dataset.go);
   $("#mr-menu").innerHTML = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button>` : ""}`
-    + `<button data-mr-biblioteca>📚 Biblioteca de compendios</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.12.0">Mis hojas simples</a></details>`;
+    + `<button data-mr-biblioteca>📚 Biblioteca de compendios</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.13.0">Mis hojas simples</a></details>`;
 }
 
 export function iniciarPestanas() {

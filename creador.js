@@ -3,9 +3,9 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
-import * as R24 from "./srd.js?v=0.12.0";
-import * as R14 from "./srd2014.js?v=0.12.0";
-import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.12.0";
+import * as R24 from "./srd.js?v=0.13.0";
+import * as R14 from "./srd2014.js?v=0.13.0";
+import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.13.0";
 
 // Dos versiones de reglas: 2024 (SRD 5.2.1) y 2014 (SRD 5.1). Se elige al crear el personaje.
 const REGLAS = {
@@ -88,11 +88,26 @@ function totales(b) {
 }
 const puntosGastados = (b) => AB.reduce((s, [k]) => s + (COSTE[b.base[k]] ?? 0), 0);
 
+// ---------- Multiclase ----------
+// D.mcNiv guarda la clase tomada en cada nivel (["guerrero", "guerrero", "mago"]).
+const mcDe = (D) => (Array.isArray(D.mcNiv) && D.mcNiv.length === D.nivel && D.mcNiv[0] === D.clase ? D.mcNiv : Array(D.nivel).fill(D.clase));
+// Requisitos de multiclase: puntuación mínima 13 en estas características (con "o", basta una).
+const REQ = { barbaro: [["fue"]], bardo: [["car"]], brujo: [["car"]], clerigo: [["sab"]], druida: [["sab"]], explorador: [["des"], ["sab"]], guerrero: [["fue", "des"]], hechicero: [["car"]], mago: [["int"]], monje: [["des"], ["sab"]], paladin: [["fue"], ["car"]], picaro: [["des"]] };
+const reqTexto = (k) => (REQ[k] || []).map((o) => o.map((a) => ABN[a]).join(" o ")).join(" y ") + " 13";
+const cumple = (ab, k) => (REQ[k] || []).every((o) => o.some((a) => (ab[a] || 0) >= 13));
+const resumenClases = (mc) => { const n = {}; for (const k of mc) n[k] = (n[k] || 0) + 1; return Object.entries(n).map(([k, v]) => `${(CLASES[k] || { n: k }).n} ${v}`).join(" / "); };
+function ctxNivel(b) {
+  const D = window.__hojas.getD(), mc = mcDe(D), k = b.clase || D.clase, c = CLASES[k] || CLASES.mago;
+  const nc = mc.filter((x) => x === k).length + 1, nueva = !mc.includes(k);
+  const subAct = k === D.clase ? D.subclase : (D.subclases || {})[k];
+  const elige = eligeSubclase(k, nc), sub = elige ? b.subclase || subclasesDe(k)[0].n : subAct;
+  return { D, mc, k, c, nc, nueva, elige, sub, nuevos: rasgosNivel(k, nc, sub) };
+}
+
 function valido(b) {
   if (b.tipo === "nivel") {
     if (b.paso !== 1) return true;
-    const D = window.__hojas.getD(), c = CLASES[D.clase] || CLASES.mago;
-    const pide = (c.niveles[D.nivel + 1] || []).some(([n]) => n === "Mejora de característica");
+    const pide = ctxNivel(b).nuevos.some(([n]) => n === "Mejora de característica");
     if (!pide) return true;
     return b.mejora === "dos" ? b.m1 && b.m2 && b.m1 !== b.m2 : b.mejora === "uno" && b.m1;
   }
@@ -204,30 +219,33 @@ function pasoRevision(b) {
 }
 
 function pasoNivel(b) {
-  const D = window.__hojas.getD(), c = CLASES[D.clase] || CLASES.mago;
-  if (b.paso === 0) return `<div class="mr-detalle"><p><b>Nivel actual:</b> ${D.nivel} · ${esc(c.n)}</p>
-      ${D.nivel >= NIVEL_MAX ? `<p class="mr-aviso">Esta hoja llega por ahora hasta el nivel ${NIVEL_MAX}.</p>` : `<p>Vas a subir a <b>nivel ${D.nivel + 1}</b> de ${esc(c.n)}.</p><p>${esc(c.d)}</p>`}
-      <p class="mr-ayuda">Multiclase: todavía no disponible en esta hoja.</p></div>`;
+  const x = ctxNivel(b), { D, mc, k, c, nc } = x;
+  if (b.paso === 0) {
+    if (D.nivel >= NIVEL_MAX) return `<div class="mr-detalle"><p><b>Nivel actual:</b> ${D.nivel} · ${esc(resumenClases(mc))}</p><p class="mr-aviso">Esta hoja llega por ahora hasta el nivel ${NIVEL_MAX}.</p></div>`;
+    const faltan = x.nueva ? [...new Set([...mc, k])].filter((kk) => !cumple(D.ab, kk)) : [];
+    return `<div class="mr-detalle"><p><b>Nivel actual:</b> ${D.nivel} · ${esc(resumenClases(mc))}</p></div>
+      <p class="mr-ayuda">Sube en tu clase o toma una clase nueva (multiclase). Vas a pasar a <b>nivel ${D.nivel + 1}</b> de personaje.</p>
+      ${tarjetas(Object.entries(CLASES).map(([kk, cc]) => { const v = mc.filter((y) => y === kk).length; return [kk, cc.n, v ? `Tu clase: pasa a nivel ${v + 1}` : cc.d, v ? "" : `Multiclase · requiere ${reqTexto(kk)}`]; }), k, "clase")}
+      ${x.nueva ? `<div class="mr-detalle"><p><b>Multiclase:</b> entras en ${esc(c.n)} a nivel 1. Ganas sus rasgos de nivel 1 y solo parte de sus competencias iniciales.</p>
+        ${faltan.length ? `<p class="mr-aviso">Según las reglas necesitas ${faltan.map((kk) => `${reqTexto(kk)} para ${CLASES[kk].n}`).join(", ")}. Puedes seguir si tu máster lo permite.</p>` : `<p>Cumples los requisitos (${esc(reqTexto(k))}).</p>`}</div>` : ""}`;
+  }
   if (b.paso === 1) {
-    const elige = eligeSubclase(D.clase, D.nivel + 1), sub = elige ? b.subclase || subclasesDe(D.clase)[0].n : D.subclase;
-    const nuevos = rasgosNivel(D.clase, D.nivel + 1, sub);
-    const mejora = nuevos.some(([n]) => n === "Mejora de característica");
-    return `${elige ? tarjetasSub(D.clase, sub) : ""}<p class="mr-ayuda">Obtienes estos rasgos al alcanzar el nivel ${D.nivel + 1}:</p>
-      <div class="mr-detalle">${nuevos.map(([n, d]) => `<p><b>${esc(n)}.</b> ${esc(d)}</p>`).join("") || "<p>Sin rasgos nuevos en este nivel.</p>"}</div>
+    const mejora = x.nuevos.some(([n]) => n === "Mejora de característica");
+    return `${x.elige ? tarjetasSub(k, x.sub) : ""}<p class="mr-ayuda">Obtienes estos rasgos de ${esc(c.n)} nivel ${nc}:</p>
+      <div class="mr-detalle">${x.nuevos.map(([n, d]) => `<p><b>${esc(n)}.</b> ${esc(d)}</p>`).join("") || "<p>Sin rasgos nuevos en este nivel.</p>"}</div>
       ${mejora ? `<h3 class="mr-sub">Mejora de característica</h3>${tarjetas([["uno", "+2 a una", "Una característica sube 2"], ["dos", "+1 a dos", "Dos características suben 1"]], b.mejora, "mejora")}
-        ${b.mejora ? `<div class="mr-fila"><label class="mr-campo"><span>${b.mejora === "uno" ? "+2 a" : "+1 a"}</span><select data-mr-wi="m1"><option value="">—</option>${AB.map(([k, n]) => `<option value="${k}" ${b.m1 === k ? "selected" : ""}>${n} (${D.ab[k]})</option>`).join("")}</select></label>
-          ${b.mejora === "dos" ? `<label class="mr-campo"><span>+1 a</span><select data-mr-wi="m2"><option value="">—</option>${AB.map(([k, n]) => `<option value="${k}" ${b.m2 === k ? "selected" : ""}>${n} (${D.ab[k]})</option>`).join("")}</select></label>` : ""}</div>` : ""}` : ""}`;
+        ${b.mejora ? `<div class="mr-fila"><label class="mr-campo"><span>${b.mejora === "uno" ? "+2 a" : "+1 a"}</span><select data-mr-wi="m1"><option value="">—</option>${AB.map(([kk, n]) => `<option value="${kk}" ${b.m1 === kk ? "selected" : ""}>${n} (${D.ab[kk]})</option>`).join("")}</select></label>
+          ${b.mejora === "dos" ? `<label class="mr-campo"><span>+1 a</span><select data-mr-wi="m2"><option value="">—</option>${AB.map(([kk, n]) => `<option value="${kk}" ${b.m2 === kk ? "selected" : ""}>${n} (${D.ab[kk]})</option>`).join("")}</select></label>` : ""}</div>` : ""}` : ""}`;
   }
   if (b.paso === 2) {
     const media = c.dg / 2 + 1, con = md(D.ab.con);
-    return `<p class="mr-ayuda">Lanza 1d${c.dg} o toma la media (${media}). Se suma tu modificador de Constitución (${sg(con)}).</p>
+    return `<p class="mr-ayuda">Dado de golpe de ${esc(c.n)}: lanza 1d${c.dg} o toma la media (${media}). Se suma tu modificador de Constitución (${sg(con)}).</p>
       <div class="mr-fila"><button class="mr-pri" data-mr-dg>Lanzar d${c.dg}</button><button data-mr-media>Usar la media (${media})</button></div>
       ${b.pg ? `<p class="mr-grande">${b.pg} ${sg(con)} = <b>${Math.max(1, b.pg + con)}</b> PG más</p>` : ""}`;
   }
-  const nuevos = rasgosNivel(D.clase, D.nivel + 1, eligeSubclase(D.clase, D.nivel + 1) ? b.subclase || subclasesDe(D.clase)[0].n : D.subclase);
-  return `<div class="mr-detalle"><p>Nivel <b>${D.nivel} → ${D.nivel + 1}</b> de ${esc(c.n)}</p>
+  return `<div class="mr-detalle"><p>Nivel <b>${D.nivel} → ${D.nivel + 1}</b>: ${esc(resumenClases([...mc, k]))}</p>
     <p><b>Puntos de golpe:</b> +${Math.max(1, b.pg + md(D.ab.con))}</p>
-    ${nuevos.length ? `<p><b>Rasgos nuevos:</b> ${nuevos.map((r) => esc(r[0])).join(", ")}</p>` : ""}
+    ${x.nuevos.length ? `<p><b>Rasgos nuevos:</b> ${x.nuevos.map((rr) => esc(rr[0])).join(", ")}</p>` : ""}
     ${b.mejora && b.m1 ? `<p><b>Mejora:</b> ${b.mejora === "uno" ? `${ABN[b.m1]} +2` : `${ABN[b.m1]} +1, ${ABN[b.m2]} +1`}</p>` : ""}</div>`;
 }
 
@@ -249,7 +267,7 @@ function dibujar() {
 // ---------- Aplicar a la hoja ----------
 function crearPersonaje(b) {
   const t = totales(b), c = CLASES[b.clase], tr = trasfondoDe(b), esp = especieDe(b), skT = [...new Set([...skFijas(b), ...b.sk])];
-  window.__hojas.setD({ edicion: b.edicion, nombre: b.nombre.trim(), especie: b.especie + (b.legado ? ` (${b.legado})` : ""), clase: b.clase, subclase: b.subclase, nivel: 1, ab: t, sk: skT, dano: 0, usados: [0, 0, 0], rec: [], log: [], dgTiradas: [] });
+  window.__hojas.setD({ edicion: b.edicion, nombre: b.nombre.trim(), especie: b.especie + (b.legado ? ` (${b.legado})` : ""), clase: b.clase, subclase: b.subclase, subclases: {}, mcNiv: [b.clase], nivel: 1, ab: t, sk: skT, dano: 0, usados: [0, 0, 0], rec: [], log: [], dgTiradas: [] });
   const pb = 2;
   window.__extra.reemplazar("d20", {
     trasfondo: { apariencia: b.apariencia, historia: b.historia, trasfondo: `${tr.n}. ${tr.d}`, competencias: `${REGLAS[b.edicion].n}. Habilidades: ${skT.map((k) => SK[k][0]).join(", ")}.` },
@@ -264,19 +282,22 @@ function crearPersonaje(b) {
 }
 
 function subirNivel(b) {
-  const D = window.__hojas.getD(), c = CLASES[D.clase] || CLASES.mago, n = D.nivel + 1;
+  const x = ctxNivel(b), { D, k, c, nc } = x, n = D.nivel + 1;
   const ab = { ...D.ab };
   if (b.mejora === "uno" && b.m1) ab[b.m1] = Math.min(20, ab[b.m1] + 2);
   if (b.mejora === "dos" && b.m1 && b.m2) { ab[b.m1] = Math.min(20, ab[b.m1] + 1); ab[b.m2] = Math.min(20, ab[b.m2] + 1); }
   const dgTiradas = [...(D.dgTiradas || [])]; dgTiradas[n - 1] = b.pg;
-  const subclase = eligeSubclase(D.clase, n) ? b.subclase || subclasesDe(D.clase)[0].n : D.subclase;
-  window.__hojas.setD({ ...D, nivel: n, ab, dgTiradas, subclase, usados: [0, 0, 0] });
-  window.__extra.agregarRasgosClase("d20", c.n, n, rasgosNivel(D.clase, n, subclase).map(([nom, d]) => ({ id: uid(), nombre: nom, sub: `Nivel ${n}`, desc: d, usos: 0, recarga: "—" })));
+  const cambios = { nivel: n, ab, dgTiradas, mcNiv: [...x.mc, k], usados: [0, 0, 0] };
+  if (k === D.clase) cambios.subclase = x.sub; else cambios.subclases = { ...(D.subclases || {}), [k]: x.sub };
+  window.__hojas.setD({ ...D, ...cambios });
+  const rasgos = x.nuevos.map(([nom, d]) => ({ id: uid(), nombre: nom, sub: `Nivel ${nc}`, desc: d, usos: 0, recarga: "—" }));
+  if (x.nueva) rasgos.unshift({ id: uid(), nombre: "Multiclase", sub: `Desde el nivel ${n} de personaje`, desc: "Al entrar en esta clase por multiclase solo ganas parte de sus competencias iniciales (consulta las reglas de multiclase).", usos: 0, recarga: "—" });
+  window.__extra.agregarRasgosClase("d20", c.n, nc, rasgos);
 }
 
 // ---------- Eventos ----------
 export function abrirCreador() { W = nuevoBorrador(); usarReglas(W.edicion); $("#mr-menu")?.setAttribute("hidden", ""); dibujar(); }
-export function abrirSubirNivel() { usarReglas(window.__hojas.getD().edicion); $("#mr-menu")?.setAttribute("hidden", ""); W = { tipo: "nivel", paso: 0, mejora: "", m1: "", m2: "", pg: 0, subclase: "" }; dibujar(); }
+export function abrirSubirNivel() { usarReglas(window.__hojas.getD().edicion); $("#mr-menu")?.setAttribute("hidden", ""); W = { tipo: "nivel", paso: 0, clase: window.__hojas.getD().clase, mejora: "", m1: "", m2: "", pg: 0, subclase: "" }; dibujar(); }
 
 export function iniciarCreador({ tirar, avisar }) {
   document.addEventListener("click", async (ev) => {
@@ -300,7 +321,7 @@ export function iniciarCreador({ tirar, avisar }) {
       if (d.mrW === "edicion") { usarReglas(d.v); Object.assign(W, { especie: "", clase: "", subclase: "", trasfondo: "", masDos: "", masUno: "", e1: "", e2: "", tsk1: "", tsk2: "", sk: [], legado: "" }); }
       if (d.mrW === "especie") { W.e1 = ""; W.e2 = ""; W.sk = []; }
       if (d.mrW === "trasfondo") { W.masDos = ""; W.masUno = ""; W.tsk1 = ""; W.tsk2 = ""; W.sk = []; }
-      if (d.mrW === "clase") { W.sk = []; W.subclase = ""; }
+      if (d.mrW === "clase") { W.sk = []; W.subclase = ""; if (W.tipo === "nivel") Object.assign(W, { mejora: "", m1: "", m2: "", pg: 0 }); }
       if (d.mrW === "metodo") { W.asign = {}; if (d.v === "compra") W.base = { fue: 8, des: 8, con: 8, int: 8, sab: 8, car: 8 }; if (d.v === "manual") W.base = { fue: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }; }
       if (d.mrW === "mejora") { W.m1 = ""; W.m2 = ""; }
     }
@@ -314,12 +335,12 @@ export function iniciarCreador({ tirar, avisar }) {
       W.asign = {};
     }
     else if (d.mrDg !== undefined) {
-      const c = CLASES[window.__hojas.getD().clase] || CLASES.mago;
+      const c = ctxNivel(W).c;
       el.disabled = true; el.textContent = "Tirando…";
       const r = await tirar(`1d${c.dg}`, `Puntos de golpe (d${c.dg})`);
       W.pg = r.valores[0];
     }
-    else if (d.mrMedia !== undefined) { const c = CLASES[window.__hojas.getD().clase] || CLASES.mago; W.pg = c.dg / 2 + 1; }
+    else if (d.mrMedia !== undefined) { W.pg = ctxNivel(W).c.dg / 2 + 1; }
     else return;
     dibujar();
   });

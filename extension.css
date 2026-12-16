@@ -244,3 +244,7 @@ section[id] { background: inherit; }
 .mr-acc [data-mr-editar-hoja] { font-size: 12px; }
 .mr-acc .mr-activo { font-weight: 700; }
 #d20 .dh .meta [data-a="reset"] { grid-column: 1 / -1; justify-self: start; min-height: 0 !important; font-size: 11px !important; padding: 3px 10px !important; }
+#d20 .dh .mr-mc { grid-column: span 2; }
+#d20 .dh .mr-mc b { display: block; font-size: 13px; padding: 4px 0; }
+#d20.mr-bloq.mr-multi .meta label:has(#d-clase), #d20.mr-bloq.mr-multi .meta label:has(#d-nivel) { display: none; }
+#d20:not(.mr-bloq) .dh .mr-mc { display: none; }

@@ -33,10 +33,25 @@ s = cambiar(s, "addEventListener('hashchange',()=>show(location.hash.slice(1)));
   "window.__hojas={getD:()=>clone(D),setD:o=>{D=Object.assign(clone(D0),o);save();render()},snap:()=>JSON.stringify({D,P,GS,A,EZ,PR}),restore:t=>{const o=JSON.parse(t);D=o.D;P=o.P;GS.vamp=o.GS.vamp;GS.lobo=o.GS.lobo;A=o.A;EZ=o.EZ;for(const k of Object.keys(PR))delete PR[k];Object.assign(PR,o.PR);save();render()}};\n}")
 # Puntos de golpe: si el creador o la subida de nivel guardaron tiradas de dado de golpe, se usan.
 s = cambiar(s, "const pgMax=()=>{const c=cl(),m=md(D.ab.con);return Math.max(1,c.dg+m+(D.nivel-1)*(c.dg/2+1+m))};",
-  "const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[];let s=c.dg+m;for(let i=1;i<D.nivel;i++)s+=(t[i]||c.dg/2+1)+m;return Math.max(1,s)};")
+  "const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[],mn=mcNiv();let s=c.dg+m;for(let i=1;i<D.nivel;i++){const g=(CL[mn[i]]||c).dg;s+=(t[i]||g/2+1)+m}return Math.max(1,s)};")
 # Las 12 clases del SRD: el puente deja las que faltan en window.__clasesExtra.
 s = cambiar(s, "const D0={nombre:'Ilsa Ventisca'", "Object.assign(CL,window.__clasesExtra||{});\nconst D0={nombre:'Ilsa Ventisca'")
-s = cambiar(s, "const slots=()=>cl().cast?SLOTS[D.nivel]:[];", "const slots=()=>cl().cast?(((D.edicion==='2014'&&cl().slots2014)||cl().slots||SLOTS)[D.nivel]||[]):[];")
+# Espacios de conjuro: reglas 2014/2024 y multiclase (niveles de lanzador sumados; brujo aparte).
+s = cambiar(s, "const slots=()=>cl().cast?SLOTS[D.nivel]:[];",
+  "const slots=()=>{const ks=mcKs();if(ks.length<2)return cl().cast?(((D.edicion==='2014'&&cl().slots2014)||cl().slots||SLOTS)[D.nivel]||[]):[];"
+  "const n={};for(const k of mcNiv())n[k]=(n[k]||0)+1;let lv=0;"
+  "for(const k in n){const c=CL[k];if(!c||!c.cast||k==='brujo')continue;lv+=c.slots?(D.edicion==='2014'?Math.floor(n[k]/2):Math.ceil(n[k]/2)):n[k]}"
+  "const r=(SLOTS[lv]||[]).slice();if(n.brujo&&CL.brujo&&CL.brujo.slots)(CL.brujo.slots[n.brujo]||[]).forEach((x,i)=>{r[i]=(r[i]||0)+x});return Array.from(r,x=>x||0)};")
+# Multiclase: D.mcNiv guarda la clase tomada en cada nivel; acciones de todas las clases.
+s = cambiar(s, "const cl=()=>CL[D.clase]||CL.mago;",
+  "const cl=()=>CL[D.clase]||CL.mago;\n"
+  "const mcNiv=()=>Array.isArray(D.mcNiv)&&D.mcNiv.length===D.nivel&&D.mcNiv[0]===D.clase?D.mcNiv:Array(D.nivel).fill(D.clase);\n"
+  "const mcKs=()=>[...new Set(mcNiv())].filter(k=>CL[k]);\n"
+  "const acts=()=>mcKs().flatMap(k=>CL[k].acts);")
+s = cambiar(s, "const cm=()=>cl().cast?md(D.ab[cl().cast]):0;", "const castCl=()=>mcKs().map(k=>CL[k]).find(x=>x.cast);const cm=()=>castCl()?md(D.ab[castCl().cast]):0;")
+s = cambiar(s, "${c.acts.map(actCard).join('')}", "${acts().map(actCard).join('')}")
+s = cambiar(s, "case 'usar':usar(cl().acts[+b.dataset.i]);break;", "case 'usar':usar(acts()[+b.dataset.i]);break;")
+s = cambiar(s, "<h3>${c.cast?'Conjuros y acciones':'Acciones y rasgos'}</h3>", "<h3>${castCl()?'Conjuros y acciones':'Acciones y rasgos'}</h3>")
 # Sin marcas registradas en el catálogo.
 s = cambiar(s, "'Para D&D 5e y afines'", "'Para la 5.ª edición (SRD) y afines'")
 # Última tirada de cada sistema, para el registro público de la sala.

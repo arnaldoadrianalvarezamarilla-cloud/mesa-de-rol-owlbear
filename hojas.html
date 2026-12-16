@@ -524,8 +524,8 @@ body[data-sys=print]{background:#d9d6d0;color:#111;--barbg:#1b1a1f}
   <button id="mr-grande" type="button" title="Abrir en una ventana grande">⤢</button>
   <span id="mr-guardado" aria-live="polite"></span>
 </div>
-<link rel="stylesheet" href="./extension.css?v=0.12.0">
-<script type="module" src="./puente.js?v=0.12.0"></script>
+<link rel="stylesheet" href="./extension.css?v=0.13.0">
+<script type="module" src="./puente.js?v=0.13.0"></script>
 
 <header class="bar"><div class="w">
   <button class="brand" data-go="inicio">Mesa de rol · Catálogo de hojas</button>
@@ -620,9 +620,12 @@ let D=load('hoja-d20',D0);
 const md=s=>Math.floor((s-10)/2);
 const pb=()=>2+Math.floor((D.nivel-1)/4);
 const cl=()=>CL[D.clase]||CL.mago;
-const cm=()=>cl().cast?md(D.ab[cl().cast]):0;
-const slots=()=>cl().cast?(((D.edicion==='2014'&&cl().slots2014)||cl().slots||SLOTS)[D.nivel]||[]):[];
-const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[];let s=c.dg+m;for(let i=1;i<D.nivel;i++)s+=(t[i]||c.dg/2+1)+m;return Math.max(1,s)};
+const mcNiv=()=>Array.isArray(D.mcNiv)&&D.mcNiv.length===D.nivel&&D.mcNiv[0]===D.clase?D.mcNiv:Array(D.nivel).fill(D.clase);
+const mcKs=()=>[...new Set(mcNiv())].filter(k=>CL[k]);
+const acts=()=>mcKs().flatMap(k=>CL[k].acts);
+const castCl=()=>mcKs().map(k=>CL[k]).find(x=>x.cast);const cm=()=>castCl()?md(D.ab[castCl().cast]):0;
+const slots=()=>{const ks=mcKs();if(ks.length<2)return cl().cast?(((D.edicion==='2014'&&cl().slots2014)||cl().slots||SLOTS)[D.nivel]||[]):[];const n={};for(const k of mcNiv())n[k]=(n[k]||0)+1;let lv=0;for(const k in n){const c=CL[k];if(!c||!c.cast||k==='brujo')continue;lv+=c.slots?(D.edicion==='2014'?Math.floor(n[k]/2):Math.ceil(n[k]/2)):n[k]}const r=(SLOTS[lv]||[]).slice();if(n.brujo&&CL.brujo&&CL.brujo.slots)(CL.brujo.slots[n.brujo]||[]).forEach((x,i)=>{r[i]=(r[i]||0)+x});return Array.from(r,x=>x||0)};
+const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[],mn=mcNiv();let s=c.dg+m;for(let i=1;i<D.nivel;i++){const g=(CL[mn[i]]||c).dg;s+=(t[i]||g/2+1)+m}return Math.max(1,s)};
 const cd=()=>8+pb()+cm();
 const atkMod=a=>(a.ab==='cast'?cm():md(D.ab[a.ab]))+pb();
 function detail(a){
@@ -667,9 +670,9 @@ function rD(){
    <div class="card"><h3>Habilidades</h3><p class="hint">El círculo marca competencia. Pulsa el nombre para tirar d20.</p><ul class="sk">${SK.map(([k,n,a])=>{const on=D.sk.includes(k),v=md(D.ab[a])+(on?p:0);return `<li><button class="pf${on?' on':''}" data-a="prof" data-k="${k}" aria-label="Competencia en ${n}" aria-pressed="${on}"></button><button class="roll" data-a="tirar" data-l="${n}" data-m="${v}"><span>${n} <small>${ABN[a].slice(0,3)}</small></span><b>${sg(v)}</b></button></li>`}).join('')}</ul></div>
   </div>
   <div class="col">
-   <div class="card"><h3>${c.cast?'Conjuros y acciones':'Acciones y rasgos'}</h3>
+   <div class="card"><h3>${castCl()?'Conjuros y acciones':'Acciones y rasgos'}</h3>
     ${sl.length?`<div class="slots">${sl.map((n,i)=>`<div>Espacios nv ${i+1}${Array.from({length:n},(_,j)=>`<i class="${j<D.usados[i]?'used':''}"></i>`).join('')}</div>`).join('')}</div><p class="hint">CD de conjuros ${cd()} · ataque de conjuro ${sg(p+cm())}</p>`:''}
-    ${c.acts.map(actCard).join('')}
+    ${acts().map(actCard).join('')}
    </div>
    <div class="card"><h3>Registro de tiradas</h3>${logHtml()}</div>
   </div>
@@ -1308,7 +1311,7 @@ document.addEventListener('click',e=>{
   case 'ab':D.ab[k]=Math.min(20,Math.max(3,D.ab[k]+(+b.dataset.d)));break;
   case 'prof':D.sk=D.sk.includes(k)?D.sk.filter(x=>x!==k):[...D.sk,k];break;
   case 'tirar':{const d=r(20),m=+b.dataset.m;logD(b.dataset.l,`d20 ${d} ${sg(m)}${d===20?' (20 natural)':d===1?' (1 natural)':''}`,d+m);break}
-  case 'usar':usar(cl().acts[+b.dataset.i]);break;
+  case 'usar':usar(acts()[+b.dataset.i]);break;
   case 'dano':case 'cura':{const n=Math.max(0,+$('#d-hpn').value||0);D.dano=a==='dano'?Math.min(pgMax(),D.dano+n):Math.max(0,D.dano-n);logD(a==='dano'?'Recibes daño':'Te curas',`${n} PG.`,null);break}
   case 'descanso':D.dano=0;D.usados=[0,0,0];D.rec=[];logD('Descanso largo','PG, espacios de conjuro y rasgos recuperados.',null);break;
   case 'reset':{const s=b.dataset.s;if(s==='d20')D=clone(D0);else if(s==='pf')P=clone(P0);else if(s==='apoc')A=clone(A0);else{GS[gv]=clone(V.init);G=GS[gv]}break}
