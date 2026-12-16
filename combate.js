@@ -1,0 +1,40 @@
+// Ataque y daño con un solo toque. Si el d20 sale 20 es crítico y el daño sigue la regla
+// de crítico que eligió el máster (Reglas de la mesa):
+//   srd   → se tiran el doble de dados (regla del SRD)
+//   doble → se tira normal y el daño total se duplica
+//   max   → el máximo de los dados más una tirada normal
+export const REGLAS_CRITICO = [
+  ["srd", "Doble de dados (regla del SRD)"],
+  ["doble", "Doble del daño total"],
+  ["max", "Daño máximo más una tirada normal"],
+];
+export const reglaCritico = () => { const r = (window.__mesa || {}).critico; return REGLAS_CRITICO.some(([k]) => k === r) ? r : "srd"; };
+
+const terminos = (n) => n.replace(/\s+/g, "").match(/[+-]?[^+-]+/g) || [];
+const esDado = (t) => /^[+-]?\d*d\d+$/i.test(t);
+// 1d8+3 → 2d8+3
+export function dadosDobles(n) {
+  return terminos(n).map((t, i) => { const m = /^([+-]?)(\d*)d(\d+)$/i.exec(t); const s = m ? `${m[1]}${2 * (+m[2] || 1)}d${m[3]}` : t; return i && !/^[+-]/.test(s) ? "+" + s : s; }).join("");
+}
+// máximo de los dados de la tirada (sin contar los números fijos)
+export function maximoDados(n) {
+  return terminos(n).filter(esDado).reduce((q, t) => { const m = /^([+-]?)(\d*)d(\d+)$/i.exec(t); return q + (m[1] === "-" ? -1 : 1) * (+m[2] || 1) * +m[3]; }, 0);
+}
+
+// Tira ataque y daño. Devuelve un texto listo para mostrar y anota en el registro por __tirarNotacion.
+export async function ataqueCompleto(ataque, dano, nombre, opts = {}) {
+  const tirar = opts.tirar || window.__tirarNotacion;
+  const a = await tirar(ataque, `${nombre} · ataque`);
+  const d20 = /^1d20/i.test(ataque.replace(/\s+/g, "")) ? a.valores?.[0] : null;
+  if (d20 === 1) { window.__sesion?.anotar?.({ fallo: 1 }); return { texto: `Ataque ${a.total}: 1 natural, falla.`, ataque: a.total, dano: 0, critico: false }; }
+  const crit = d20 === 20, regla = reglaCritico();
+  if (!dano) return { texto: `Ataque ${a.total}${crit ? " · ¡crítico!" : ""}.`, ataque: a.total, critico: crit };
+  let total, extra = "";
+  if (!crit) total = (await tirar(dano, `${nombre} · daño`)).total;
+  else if (regla === "srd") { total = (await tirar(dadosDobles(dano), `${nombre} · daño crítico`)).total; extra = " (dados dobles)"; }
+  else if (regla === "doble") { total = 2 * (await tirar(dano, `${nombre} · daño crítico`)).total; extra = " (daño doble)"; }
+  else { const mx = maximoDados(dano); total = mx + (await tirar(dano, `${nombre} · daño crítico`)).total; extra = ` (${mx} del máximo + la tirada)`; }
+  total = Math.max(crit ? 1 : 0, total);
+  window.__sesion?.anotar?.({ danoHecho: total, criticos: crit ? 1 : 0 });
+  return { texto: `Ataque ${a.total}${crit ? " · ¡CRÍTICO!" : ""} → si impacta, ${total} de daño${extra}.`, ataque: a.total, dano: total, critico: crit };
+}

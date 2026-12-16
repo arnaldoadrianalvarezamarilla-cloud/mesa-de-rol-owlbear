@@ -458,3 +458,41 @@ button.st.mr-ini:hover{border-color:var(--g,#2e8b57);box-shadow:0 0 0 2px rgba(4
 .mr-ret-prev span{width:128px;height:128px;border-radius:50%;border:2px dashed #bbb;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.6}
 .mr-ventana .mr-campo input{width:100%}
 .mr-ideas-b{display:inline-flex;gap:6px}.mr-ideas-b button{min-height:32px;padding:3px 10px;border-radius:8px;border:1px solid var(--line,#bbb);background:transparent;color:inherit;cursor:pointer}
+/* ---------- 0.27: combate, avance, botín, compañeros, turno, sesión ---------- */
+.mr-tirar .mr-golpe{font-weight:700;background:var(--g,#1f4d3a)!important;color:#fff!important;border-color:var(--g,#1f4d3a)!important}
+.mr-avance .mr-insp{font-size:15px;letter-spacing:1px}
+.mr-avance .mr-rec-v button{min-height:26px;padding:2px 8px;border-radius:8px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;font-size:12px;cursor:pointer}
+.mr-avance .mr-rec-v button:disabled{opacity:.45}
+.mr-avance-f .mr-rec-n{flex:1}
+.mr-xp{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin-top:4px;font-size:13px}
+.mr-xp-b{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line,#ddd);overflow:hidden}.mr-xp-b i{display:block;height:100%;background:var(--gold,#a8740a)}
+.mr-xp-f{display:flex;gap:4px}.mr-xp-f input{width:72px;min-height:26px;border:1px solid var(--line,#ccc);border-radius:6px;padding:2px 6px;background:transparent;color:inherit}
+.mr-xp-f button{min-height:26px;padding:2px 8px;border-radius:6px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer}
+.mr-hito{margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(224,169,31,.18);font-size:13px;font-weight:600}
+.mr-hito button{margin-left:4px;min-height:26px;padding:2px 8px;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.mr-ventana.mr-premios,.mr-ventana.mr-botin,.mr-ventana.mr-sesion,#mr-reglas-capa .mr-ventana{max-width:540px;max-height:88vh;overflow:auto}
+.mr-premio-j span,.mr-premios .mr-fila span{display:flex;gap:4px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.mr-premios input{width:70px;min-height:30px;border:1px solid #bbb;border-radius:6px;padding:2px 6px}
+.mr-botin-mon{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mr-botin-mon label{display:grid;text-align:center;gap:2px;font-size:12px}.mr-botin-mon b{font-size:18px}
+.mr-botin-mon input{width:100%;min-height:28px;text-align:center;border:1px solid #bbb;border-radius:6px}
+.mr-botin-obj{list-style:none;margin:0 0 8px;padding:0}.mr-botin-obj li{display:flex;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid #0001}
+.mr-botin-obj li span{flex:1}.mr-botin-obj small{opacity:.65}
+.mr-botin form input[data-mr-bo-n]{flex:1;min-height:30px;border:1px solid #bbb;border-radius:6px;padding:2px 8px}
+.mr-comp{margin-bottom:12px}
+.mr-comp-cab{display:flex;align-items:center;gap:8px}.mr-comp-cab small{opacity:.7;flex:1}
+.mr-comp-n{font-weight:700;font-size:16px;border:0;border-bottom:1px dashed var(--line,#ccc);background:transparent;color:inherit;max-width:50%}
+.mr-comp-cab button,.mr-comp-pg button,.mr-comp-at button{min-height:28px;padding:2px 10px;border-radius:8px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer;font-size:12px}
+.mr-comp-st{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0;font-size:13px}.mr-comp-st b{font-size:16px}
+.mr-comp-pg{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.mr-comp-ab{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0}
+.mr-comp-ab button{display:grid;justify-items:center;padding:3px 0;border:1px solid var(--line,#ccc);border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+.mr-comp-ab small{font-size:10px;opacity:.7}.mr-comp-ab i{font-style:normal;font-size:10px;opacity:.6}
+.mr-comp-tx{font-size:12.5px;margin:4px 0;opacity:.85}
+.mr-comp-at{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line,#ddd);font-size:13px}
+.mr-comp-at small{opacity:.7}
+.mr-comp-at .mr-golpe{font-weight:700;background:var(--g,#1f4d3a);color:#fff;border-color:var(--g,#1f4d3a)}
+#mr-turno-aviso{position:sticky;top:33px;z-index:45;margin:0;padding:6px 10px;text-align:center;font:700 13px system-ui,sans-serif;background:#c8282f;color:#fff;animation:mr-latido 1.6s ease-in-out infinite}
+@keyframes mr-latido{50%{background:#e0453f}}
+body.mr-mi-turno .mr-turno{outline:3px solid #c8282f;outline-offset:3px;border-radius:10px}
+.mr-sesion-t{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;background:#0000000d;border-radius:8px;padding:10px;margin:6px 0}

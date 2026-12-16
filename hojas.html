@@ -527,8 +527,8 @@ body[data-sys=print]{background:#d9d6d0;color:#111;--barbg:#1b1a1f}
   <button id="mr-grande" type="button" title="Abrir en una ventana grande">⤢</button>
   <span id="mr-guardado" aria-live="polite"></span>
 </div>
-<link rel="stylesheet" href="./extension.css?v=0.26.0">
-<script type="module" src="./puente.js?v=0.26.0"></script>
+<link rel="stylesheet" href="./extension.css?v=0.27.0">
+<script type="module" src="./puente.js?v=0.27.0"></script>
 
 <header class="bar"><div class="w">
   <button class="brand" data-go="inicio">Mesa de rol · Catálogo de hojas</button>
@@ -675,7 +675,7 @@ function rD(){
     </div></div>
     ${cur<=0&&window.__muerteHtml?window.__muerteHtml(D):''}${D.conc&&window.__concHtml?window.__concHtml(D):''}
    </div>
-   ${window.__recursosHtml?window.__recursosHtml(D,mcNiv()):''}
+   ${window.__recursosHtml?window.__recursosHtml(D,mcNiv()):''}${window.__avanceHtml?window.__avanceHtml(D):''}
    <div class="card"><h3>Tiradas de salvación</h3><ul class="sk">${AB.map(([k,n])=>{const v=md(D.ab[k])+(sv.has(k)?p:0);return `<li><button class="roll" data-a="tirar" data-l="Salvación de ${n}" data-m="${v}"><i class="pf${sv.has(k)?' on':''}"></i><span>${n}</span><b>${sg(v)}</b></button></li>`}).join('')}</ul></div>
    <div class="card"><h3>Habilidades</h3><p class="hint">El círculo marca competencia. Pulsa el nombre para tirar d20.</p><ul class="sk">${SK.map(([k,n,a])=>{const on=D.sk.includes(k),v=md(D.ab[a])+(on?p:0);return `<li><button class="pf${on?' on':''}" data-a="prof" data-k="${k}" aria-label="Competencia en ${n}" aria-pressed="${on}"></button><button class="roll" data-a="tirar" data-l="${n}" data-m="${v}"><span>${n} <small>${ABN[a].slice(0,3)}</small></span><b>${sg(v)}</b></button></li>`}).join('')}</ul></div>
   </div>
@@ -696,8 +696,8 @@ function usar(a){
   D.usados[k]++;nota=`Gasta un espacio de nivel ${k+1}.`}
  if(a.rec)D.rec.push(a.n);
  let b=null,x='';
- if(a.t==='ataque'){const m=atkMod(a),d=r(20),nv=window.__notaV?window.__notaV():'',crit=d===20,dm=dice(a.d,crit?2:1),wm=a.arma?md(D.ab[a.ab]):0,t=Math.max(1,dm.t+wm);
-  b=d+m;x=`d20 ${d}${nv} ${sg(m)} = ${d+m} para impactar${crit?' (crítico, dados de daño dobles)':d===1?' (fallo automático)':''}. Si impacta: ${t} de daño [${dm.rs.join('+')}${wm?sg(wm):''}].`}
+ if(a.t==='ataque'){const m=atkMod(a),d=r(20),nv=window.__notaV?window.__notaV():'',crit=d===20,rc=(window.__mesa||{}).critico||'srd',dm=dice(a.d,crit&&rc==='srd'?2:1),wm=a.arma?md(D.ab[a.ab]):0,mx=(a.d.match(/\d*d\d+/g)||[]).reduce((q,y)=>{const[c,n]=y.split('d');return q+(+c||1)*+n},0);let t=Math.max(1,dm.t+wm);if(crit&&rc==='doble')t*=2;if(crit&&rc==='max')t+=mx;
+  b=d+m;x=`d20 ${d}${nv} ${sg(m)} = ${d+m} para impactar${crit?(rc==='doble'?' (crítico: daño doble)':rc==='max'?` (crítico: ${mx} del máximo + la tirada)`:' (crítico, dados de daño dobles)'):d===1?' (fallo automático)':''}. Si impacta: ${t} de daño [${dm.rs.join('+')}${wm?sg(wm):''}].`}
  else if(a.t==='auto'){const rs=Array.from({length:a.x},()=>dice(a.d).t),t=rs.reduce((q,w)=>q+w,0);b=t;x=`${rs.join(' + ')} = ${t} de daño. Impactan siempre.`}
  else if(a.t==='salv'){const dm=dice(a.d);b=dm.t;x=`El objetivo tira salvación de ${ABN[a.sv]} contra CD ${cd()}. Si falla: ${dm.t} de daño [${dm.rs.join('+')}]; ${a.mitad?`si la supera, ${Math.floor(dm.t/2)}.`:'si la supera, nada.'}`}
  else if(a.t==='cura'){const dm=dice(a.d),t=dm.t+(a.mod?cm():0)+(a.lvl?D.nivel:0);b=t;x=`Cura ${t} PG.`;if(a.self){D.dano=Math.max(0,D.dano-t);x+=' Aplicado a tu hoja.'}}

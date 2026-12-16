@@ -74,7 +74,7 @@ s = cambiar(s, """   <div class="card"><div class="hpt"><h3>Puntos de golpe</h3>
     </div></div>
     ${cur<=0&&window.__muerteHtml?window.__muerteHtml(D):''}${D.conc&&window.__concHtml?window.__concHtml(D):''}
    </div>
-   ${window.__recursosHtml?window.__recursosHtml(D,mcNiv()):''}""")
+   ${window.__recursosHtml?window.__recursosHtml(D,mcNiv()):''}${window.__avanceHtml?window.__avanceHtml(D):''}""")
 s = cambiar(s, "case 'dano':case 'cura':{const n=Math.max(0,+$('#d-hpn').value||0);D.dano=a==='dano'?Math.min(pgMax(),D.dano+n):Math.max(0,D.dano-n);logD(a==='dano'?'Recibes daño':'Te curas',`${n} PG.`,null);break}",
   "case 'dano':case 'cura':{const n=Math.max(0,+(b.dataset.n||$('#d-hpn').value)||0);let tx=`${n} PG.`;"
   "if(a==='dano'){const a0=D.dano>=pgMax(),t=Math.min(D.tmp||0,n),q=n-t;D.tmp=(D.tmp||0)-t;D.dano=Math.min(pgMax(),D.dano+q);if(t)tx+=` ${t} los absorben tus PG temporales.`;"
@@ -87,6 +87,9 @@ s = cambiar(s, "case 'descanso':D.dano=0;", "case 'descanso':D.dano=0;D.tmp=0;")
 s = cambiar(s, "case 'tirar':{const d=r(20),m=+b.dataset.m;logD(b.dataset.l,`d20 ${d} ${sg(m)}", "case 'tirar':{const d=r(20),m=+b.dataset.m,nv=window.__notaV?window.__notaV():'';logD(b.dataset.l,`d20 ${d}${nv} ${sg(m)}")
 s = cambiar(s, "const m=atkMod(a),d=r(20),crit=d===20,", "const m=atkMod(a),d=r(20),nv=window.__notaV?window.__notaV():'',crit=d===20,")
 s = cambiar(s, "b=d+m;x=`d20 ${d} ${sg(m)} = ${d+m} para impactar", "b=d+m;x=`d20 ${d}${nv} ${sg(m)} = ${d+m} para impactar")
+# 0.27: el crítico sigue la regla de la mesa (SRD: dados dobles; doble: daño total x2; max: máximo de los dados + tirada normal).
+s = cambiar(s, "crit=d===20,dm=dice(a.d,crit?2:1),wm=a.arma?md(D.ab[a.ab]):0,t=Math.max(1,dm.t+wm);", "crit=d===20,rc=(window.__mesa||{}).critico||'srd',dm=dice(a.d,crit&&rc==='srd'?2:1),wm=a.arma?md(D.ab[a.ab]):0,mx=(a.d.match(/\\d*d\\d+/g)||[]).reduce((q,y)=>{const[c,n]=y.split('d');return q+(+c||1)*+n},0);let t=Math.max(1,dm.t+wm);if(crit&&rc==='doble')t*=2;if(crit&&rc==='max')t+=mx;")
+s = cambiar(s, "${crit?' (crítico, dados de daño dobles)'", "${crit?(rc==='doble'?' (crítico: daño doble)':rc==='max'?` (crítico: ${mx} del máximo + la tirada)`:' (crítico, dados de daño dobles)')")
 # 0.19: la iniciativa se tira desde la hoja y va al orden de turnos de Owlbear.
 s = cambiar(s, '<div class="st"><span>Iniciativa</span><b>${sg(dm)}</b></div>', '<button type="button" class="st mr-ini" data-a="tirar" data-l="Iniciativa" data-m="${dm}" data-ini="1" title="Tirar iniciativa y ponerla en el orden de turnos"><span>Iniciativa 🎲</span><b>${sg(dm)}</b></button>')
 # 0.20: la CA sale del equipo del inventario (armadura, escudo) si lo hay; si no, de la clase.
