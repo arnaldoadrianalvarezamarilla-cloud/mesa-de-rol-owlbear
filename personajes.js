@@ -2,7 +2,8 @@
 // con cambio rápido entre ellos y exportación/importación en .json.
 // Un personaje = la hoja del prototipo (D) + los datos de la extensión para d20 (rasgos, armas, conjuros…).
 
-import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.24.0";
+import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.25.0";
+import { retratoDe, ponerRetrato } from "./retrato.js?v=0.25.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const LISTA = "mr-personajes", ACTIVO = "mr-activo";
@@ -40,7 +41,20 @@ export function guardarActual() {
   if (!p) { id = uid(); p = { id, tipo: pendiente || "pj" }; ls.push(p); window.__almacen.setItem(ACTIVO, id); pendiente = null; }
   Object.assign(p, { nombre: f.hoja.nombre || "Sin nombre", resumen: `${etiqueta(f.hoja)} · ${f.hoja.especie || ""}`, actualizado: Date.now(), txt });
   escribir(LISTA, ls);
+  window.__pintarLinea?.();
 }
+
+// Línea bajo la cabecera: hora del último guardado y si hay copia fuera de este navegador.
+const horaDe = (t) => new Date(t).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+const fechaDe = (t) => new Date(t).toLocaleDateString("es", { day: "2-digit", month: "2-digit" });
+export function lineaHtml() {
+  const id = window.__almacen?.getItem(ACTIVO), p = id && lista().find((x) => x.id === id);
+  const donde = window.__almacen === localStorage ? "en este navegador" : "en la sala";
+  const estado = p ? `💾 Guardado ${donde} a las ${horaDe(p.actualizado)}` : "💾 Guardado automático activado";
+  const copia = p?.exportado ? `<span class="mr-copia ok">copia .json del ${fechaDe(p.exportado)}</span>` : `<span class="mr-copia" title="El navegador solo guarda en este dispositivo">⚠ sin copia descargada</span>`;
+  return `<span>${estado}</span>${copia}<button type="button" data-mr-pj-exp-actual>⬇ Descargar .json</button><label class="mr-cargar-json">⬆ Cargar personaje (.json)<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label>`;
+}
+function marcarExportado(id) { const ls = lista(), p = ls.find((x) => x.id === id); if (p) { p.exportado = Date.now(); escribir(LISTA, ls); } window.__pintarLinea?.(); }
 
 function cargar(id) {
   guardarActual();
@@ -87,10 +101,12 @@ function aJson(p) {
     },
     // Datos completos para volver a importarlo aquí.
     hoja: D, extra: f.extra || {},
+    ...(retratoDe(p.id) ? { retrato: retratoDe(p.id) } : {}),
   };
 }
 function nombreArchivo(p) { return `${(p.nombre || "personaje").normalize("NFD").replace(/[^\w -]/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "personaje"}.json`; }
 function descargar(p) {
+  marcarExportado(p.id);
   const txt = JSON.stringify(aJson(p), null, 2);
   try {
     const a = document.createElement("a");
@@ -108,6 +124,7 @@ function importar(txt) {
   window.__hojas.setD(o.hoja);
   window.__extra.reemplazar("d20", o.extra && typeof o.extra === "object" ? o.extra : {});
   trasCrear(o.tipo === "pnj" ? "pnj" : "pj");
+  if (typeof o.retrato === "string" && /^(data:image\/(jpeg|png|webp);base64,|https:\/\/)/.test(o.retrato) && o.retrato.length < 200000) { ponerRetrato(o.retrato); window.__pintarRetrato?.(); }
   return o.hoja.nombre || "Sin nombre";
 }
 
@@ -143,12 +160,23 @@ export function abrirPersonajes() { guardarActual(); msg = ""; jsonVisible = nul
 
 export function iniciarPersonajes(o = {}) {
   opts = { ...opts, ...o };
-  window.__personajes = { antesDeCrear, trasCrear, guardarActual, abrir: abrirPersonajes };
+  window.__personajes = { antesDeCrear, trasCrear, guardarActual, abrir: abrirPersonajes, lineaHtml };
   // Autoguardado de la hoja en pantalla en su ficha (solo escribe si cambió).
-  setInterval(guardarActual, 15000);
+  setInterval(guardarActual, 3000);
+  // Recordatorio: el navegador solo guarda en este dispositivo.
+  setTimeout(() => {
+    guardarActual();
+    const id = window.__almacen.getItem(ACTIVO), p = id && lista().find((x) => x.id === id);
+    if (p && (!p.exportado || p.actualizado - p.exportado > 3 * 864e5)) opts.avisar(`«${p.nombre}» solo está guardado ${window.__almacen === localStorage ? "en este navegador" : "en esta sala"}. Descarga su .json (o guárdalo en la nube) para retomarlo en otra sesión o dispositivo.`, "WARNING");
+  }, 8000);
   addEventListener("pagehide", guardarActual);
   document.addEventListener("click", (ev) => {
     const t = ev.target;
+    if (t.closest("[data-mr-pj-exp-actual]")) {
+      guardarActual(); const id = window.__almacen.getItem(ACTIVO), p = id && lista().find((x) => x.id === id);
+      if (p) { descargar(p); capa().hidden = false; msg = "Descargado. Si no ves el archivo, copia el texto de abajo."; pintar(); }
+      return;
+    }
     if (t.closest("[data-mr-pj]")) { const m = document.getElementById("mr-menu"); if (m) m.hidden = true; abrirPersonajes(); return; }
     if (!t.closest("#mr-pj-capa")) return;
     if (t.id === "mr-pj-capa" || t.closest("[data-mr-pj-cerrar]")) { capa().hidden = true; return; }
@@ -179,7 +207,7 @@ export function iniciarPersonajes(o = {}) {
   });
   document.addEventListener("change", async (ev) => {
     const el = ev.target; if (!el.matches?.("[data-mr-pj-archivo]") || !el.files?.[0]) return;
-    try { msg = `Importado: ${importar(await el.files[0].text())}.`; } catch (e) { msg = e.message; }
-    pintar();
+    try { msg = `Importado: ${importar(await el.files[0].text())}.`; opts.avisar(msg); } catch (e) { msg = e.message; opts.avisar(msg, "ERROR"); }
+    el.value = ""; pintar();
   });
 }

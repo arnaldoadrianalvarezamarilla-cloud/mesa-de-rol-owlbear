@@ -443,3 +443,18 @@ button.st.mr-ini:hover{border-color:var(--g,#2e8b57);box-shadow:0 0 0 2px rgba(4
 .mr-pre{gap:6px!important;flex-wrap:wrap}
 .mr-pre select{flex:1;min-width:0;min-height:32px;border-radius:8px;border:1px solid #bbb;padding:3px 6px}
 .mr-pre select[data-mr-pre-nv]{flex:none}
+
+/* 0.25: línea de guardado */
+.mr-guardado-l{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:4px 12px 6px;font-size:11.5px;opacity:.9}
+.mr-guardado-l>span:first-child{opacity:.75}
+.mr-copia{color:#a2620b;font-weight:600}.mr-copia.ok{color:#2e8b57;font-weight:400}
+.mr-guardado-l button,.mr-cargar-json{font-size:11.5px;min-height:24px;padding:1px 8px;border-radius:7px;border:1px solid var(--line,#bbb);background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center}
+.mr-cargar-json{font-weight:700;border-color:#2e8b57;color:#2e6b4f}
+#d20 .dh .w{position:relative;padding-left:58px!important}
+.mr-retrato{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.12);color:#fff;font-size:18px;padding:0;overflow:hidden;cursor:pointer}
+.mr-retrato img{width:100%;height:100%;object-fit:cover;display:block}
+.mr-ret-prev{display:flex;justify-content:center;margin:6px 0}
+.mr-ret-prev img{width:128px;height:128px;border-radius:50%;object-fit:cover;border:2px solid #ccc}
+.mr-ret-prev span{width:128px;height:128px;border-radius:50%;border:2px dashed #bbb;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.6}
+.mr-ventana .mr-campo input{width:100%}
+.mr-ideas-b{display:inline-flex;gap:6px}.mr-ideas-b button{min-height:32px;padding:3px 10px;border-radius:8px;border:1px solid var(--line,#bbb);background:transparent;color:inherit;cursor:pointer}

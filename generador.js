@@ -56,3 +56,29 @@ export const TEXTO_TRASFONDO = {
   "Sabio": { personalidad: "Corrijo a la gente aunque no me lo pidan.", ideales: "Conocimiento: el saber debe ser libre para todos.", vinculos: "Busco un libro perdido que mi maestro no llegó a terminar.", defectos: "Me distraigo con cualquier misterio, aunque haya prisa." },
   "Soldado": { personalidad: "Me levanto antes del alba por pura costumbre.", ideales: "Deber: cumplo las órdenes y protejo a los míos.", vinculos: "Aún llevo la insignia de mi compañía caída.", defectos: "Obedezco a la autoridad incluso cuando se equivoca." },
 };
+
+// Ideas con IA gratuita (Pollinations, API clásica: sin cuenta ni clave, limitada por IP:
+// una petición cada 45 s y 100 al día). Solo se envían especie, clase, trasfondo y nombre.
+// Si falla o se pasa el límite, se usan las tablas al azar.
+export async function ideasIA({ nombre, especie, clase, trasfondo }) {
+  const pedido = `Eres un ayudante para crear personajes de rol de fantasía. Escribe en español neutro, con frases cortas y concretas, sin clichés ni nombres de marcas.
+Personaje: ${nombre || "sin nombre"}, ${especie || "humano"}, ${clase || "aventurero"}, trasfondo ${trasfondo || "libre"}.
+Responde SOLO con un objeto JSON con estas claves (cada valor, una o dos frases): "apariencia", "personalidad", "ideales", "vinculos", "defectos", "historia" (historia: 3 frases con un gancho para la aventura).`;
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
+  try {
+    const r = await fetch("https://text.pollinations.ai/openai", {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+      body: JSON.stringify({ messages: [{ role: "user", content: pedido }], response_format: { type: "json_object" }, referrer: "mesa-de-rol-owlbear" }),
+    });
+    if (r.status === 402 || r.status === 429) throw new Error("La IA gratuita está ocupada (límite de una idea cada 45 segundos). Uso las tablas al azar.");
+    if (!r.ok) throw new Error(`La IA no respondió (${r.status}). Uso las tablas al azar.`);
+    const j = await r.json(), txt = j?.choices?.[0]?.message?.content || "";
+    const o = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+    const out = {};
+    for (const k of ["apariencia", "personalidad", "ideales", "vinculos", "defectos", "historia"]) if (typeof o[k] === "string") out[k] = o[k].slice(0, 600);
+    if (!Object.keys(out).length) throw new Error("La IA devolvió algo raro. Uso las tablas al azar.");
+    return out;
+  } catch (e) {
+    throw new Error(e.name === "AbortError" ? "La IA tardó demasiado. Uso las tablas al azar." : e.message);
+  } finally { clearTimeout(t); }
+}

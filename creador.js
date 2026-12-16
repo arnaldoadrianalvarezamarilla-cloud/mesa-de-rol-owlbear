@@ -3,10 +3,10 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
-import * as R24 from "./srd.js?v=0.24.0";
-import * as R14 from "./srd2014.js?v=0.24.0";
-import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.24.0";
-import { nombreAlAzar, ideasAlAzar, TEXTO_TRASFONDO } from "./generador.js?v=0.24.0";
+import * as R24 from "./srd.js?v=0.25.0";
+import * as R14 from "./srd2014.js?v=0.25.0";
+import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.25.0";
+import { nombreAlAzar, ideasAlAzar, ideasIA, TEXTO_TRASFONDO } from "./generador.js?v=0.25.0";
 
 // Dos versiones de reglas: 2024 (SRD 5.2.1) y 2014 (SRD 5.1). Se elige al crear el personaje.
 const REGLAS = {
@@ -208,7 +208,8 @@ function pasoHabilidades(b) {
   return `<p class="mr-ayuda">${esc(c.n)}: elige ${skElige(b)} habilidades${extra ? ` (${c.elige} de clase y ${extra} de tu raza; puedes elegir cualquiera)` : ""}. Ya tienes ${fijas.map((k) => SK[k][0]).join(", ") || "ninguna"} por tu trasfondo${es14(b) ? " y raza" : ""}.</p>
     <div class="mr-opciones mr-chips2">${lista.filter((k) => !fijas.includes(k)).map((k) => `<button type="button" class="mr-op mini ${b.sk.includes(k) ? "on" : ""}" aria-pressed="${b.sk.includes(k)}" data-mr-sk="${k}"><span class="mr-opn">${SK[k][0]}</span><span class="mr-opd">${ABN[SK[k][1]]}</span></button>`).join("")}</div>
     <p class="mr-ayuda">Elegidas: ${b.sk.length} de ${skElige(b)}</p>
-    <div class="mr-cab"><h3 class="mr-sub">Para terminar (opcional, editable después)</h3><button type="button" data-mr-ideas title="Rellena con ideas al azar">🎲 Ideas al azar</button></div>
+    <div class="mr-cab"><h3 class="mr-sub">Para terminar (opcional, editable después)</h3><span class="mr-ideas-b"><button type="button" data-mr-ideas title="Rellena con ideas de tablas al azar">🎲 Al azar</button><button type="button" data-mr-ideas-ia title="Ideas con IA gratuita (Pollinations). Envía solo especie, clase, trasfondo y nombre.">✨ Con IA</button></span></div>
+    <p class="mr-nota">«Con IA» usa Pollinations (gratis, sin cuenta; una idea cada 45 segundos). Reemplaza lo que haya en los campos; luego puedes editarlo.</p>
     <label class="mr-campo"><span>Apariencia</span><textarea rows="2" data-mr-wi="apariencia">${esc(b.apariencia)}</textarea></label>
     <label class="mr-campo"><span>Rasgos de personalidad</span><textarea rows="2" data-mr-wi="personalidad">${esc(b.personalidad)}</textarea></label>
     <label class="mr-campo"><span>Ideales</span><textarea rows="2" data-mr-wi="ideales">${esc(b.ideales)}</textarea></label>
@@ -259,7 +260,10 @@ function pasoNivel(b) {
     ${b.mejora && b.m1 ? `<p><b>Mejora:</b> ${b.mejora === "uno" ? `${ABN[b.m1]} +2` : `${ABN[b.m1]} +1, ${ABN[b.m2]} +1`}</p>` : ""}</div>`;
 }
 
+// El asistente a medias se guarda: si se corta la sesión, se retoma donde quedó.
+function guardarW() { try { window.__almacen.setItem("mr-asistente", W ? JSON.stringify(W) : ""); } catch {} }
 function dibujar() {
+  guardarW();
   let el = $("#mr-asistente");
   if (!W) { el?.remove(); return; }
   if (!el) { el = document.createElement("div"); el.id = "mr-asistente"; document.body.appendChild(el); }
@@ -417,6 +421,12 @@ export function iniciarCreador({ tirar, avisar }) {
     else if (d.mrMedia !== undefined) { W.pg = ctxNivel(W).c.dg / 2 + 1; }
     else if (d.mrNombreAzar !== undefined) { W.nombre = nombreAlAzar(W.especie); }
     else if (d.mrIdeas !== undefined) { const x = ideasAlAzar(); for (const k in x) W[k] = x[k]; }
+    else if (d.mrIdeasIa !== undefined) {
+      el.disabled = true; el.textContent = "Pensando…";
+      const yo = W;
+      try { const x = await ideasIA({ nombre: W.nombre, especie: W.especie, clase: (CLASES[W.clase] || {}).n, trasfondo: W.trasfondo }); if (W !== yo) return; Object.assign(W, x); }
+      catch (e) { if (W !== yo) return; avisar(e.message); const x = ideasAlAzar(); for (const k in x) W[k] = x[k]; }
+    }
     else return;
     dibujar();
   });
@@ -429,5 +439,10 @@ export function iniciarCreador({ tirar, avisar }) {
   };
   document.addEventListener("input", (ev) => { if (ev.target.tagName !== "SELECT") cambio(ev); });
   document.addEventListener("change", cambio);
+  // Retomar un asistente que quedó a medias (creación o subida de nivel).
+  try {
+    const g = window.__almacen.getItem("mr-asistente");
+    if (g) { W = JSON.parse(g); usarReglas(W.tipo === "crear" ? W.edicion : window.__hojas.getD().edicion); dibujar(); avisar(W.tipo === "crear" ? "Tenías un personaje a medio crear: sigue donde lo dejaste." : "Tenías una subida de nivel a medias: sigue donde la dejaste."); }
+  } catch { W = null; }
 }
-function actualizarBoton() { const b = $("#mr-asistente [data-mr-sig]"); if (b) b.disabled = !valido(W); }
+function actualizarBoton() { guardarW(); const b = $("#mr-asistente [data-mr-sig]"); if (b) b.disabled = !valido(W); }
