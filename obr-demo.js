@@ -29,9 +29,9 @@ export const OBRdemo = window.__OBRdemo = {
     isReady: async () => true,
     grid: { getDpi: async () => 150, getScale: async () => ({ raw: "1.5m", parsed: { multiplier: 1.5, unit: "m", digits: 1 } }) },
     items: {
-      _f: [{ id: "ficha-demo", name: "Ficha demo", layer: "CHARACTER", position: { x: 500, y: 400 }, metadata: {} }, { id: "goblin-1", name: "Goblin", layer: "CHARACTER", position: { x: 800, y: 400 }, metadata: {} }, { id: "goblin-2", name: "Goblin arquero", layer: "CHARACTER", position: { x: 500, y: 1400 }, metadata: {} }],
+      _f: [{ id: "ficha-demo", name: "Ficha demo", layer: "CHARACTER", position: { x: 500, y: 400 }, image: { width: 300, height: 300 }, grid: { dpi: 300 }, scale: { x: 0.5, y: 0.5 }, metadata: {} }, { id: "goblin-1", name: "Goblin", layer: "CHARACTER", position: { x: 800, y: 400 }, metadata: {} }, { id: "goblin-2", name: "Goblin arquero", layer: "CHARACTER", position: { x: 500, y: 1400 }, metadata: {} }],
       async getItems(ids) { return this._f.filter((i) => !ids || ids.includes(i.id)); },
-      async updateItems(ids, fn) { const xs = this._f.filter((i) => ids.includes(i.id)); fn(xs); (this._s || []).forEach((f) => f(this._f)); },
+      async updateItems(ids, fn) { const xs = this._f.filter((i) => ids.includes(i.id)); for (const x of xs) x.metadata = JSON.parse(JSON.stringify(x.metadata || {})); fn(xs); (this._s || []).forEach((f) => f(this._f)); },
       onChange(cb) { (this._s ||= []).push(cb); return () => {}; },
       async addItems(xs) { this._f.push(...xs); (this._s || []).forEach((f) => f(this._f)); },
       async deleteItems(ids) { this._f = this._f.filter((i) => !ids.includes(i.id)); (this._s || []).forEach((f) => f(this._f)); },
