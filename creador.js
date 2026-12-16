@@ -3,10 +3,10 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
-import * as R24 from "./srd.js?v=0.27.0";
-import * as R14 from "./srd2014.js?v=0.27.0";
-import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.27.0";
-import { nombreAlAzar, ideasAlAzar, ideasIA, TEXTO_TRASFONDO } from "./generador.js?v=0.27.0";
+import * as R24 from "./srd.js?v=0.28.0";
+import * as R14 from "./srd2014.js?v=0.28.0";
+import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.28.0";
+import { nombreAlAzar, ideasAlAzar, ideasIA, TEXTO_TRASFONDO } from "./generador.js?v=0.28.0";
 
 // Dos versiones de reglas: 2024 (SRD 5.2.1) y 2014 (SRD 5.1). Se elige al crear el personaje.
 const REGLAS = {
@@ -290,6 +290,7 @@ function crearPersonaje(b) {
       { id: uid(), nombre: b.especie + (b.legado ? ` (${b.legado})` : ""), tipo: es14(b) ? "Raza" : "Especie / linaje", desc: esp.d, rasgos: esp.r.map(([n, d]) => ({ id: uid(), nombre: n, sub: "", desc: d, usos: /una vez/i.test(d) ? 1 : 0, recarga: /una vez/i.test(d) ? "Descanso largo" : "—" })) },
       { id: uid(), nombre: c.n, nivel: "1", tipo: "Clase", desc: c.d, rasgos: rasgosNivel(b.clase, 1, b.subclase).map(([n, d]) => ({ id: uid(), nombre: n, sub: "Nivel 1", desc: d, usos: /descanso/i.test(d) ? 1 : 0, recarga: /descanso/i.test(d) ? "Descanso corto" : "—" })) },
       { id: uid(), nombre: tr.n, tipo: "Trasfondo", desc: tr.d, rasgos: [{ id: uid(), nombre: tr.dote, sub: tr.doteTipo || "Dote de origen", desc: tr.doteD || "", usos: 0, recarga: "—" }] },
+      ...((window.__mesa || {}).casa?.dote1 ? [{ id: uid(), nombre: "Dote de la mesa", tipo: "Dote", desc: "Regla de la casa: una dote extra en nivel 1. Pulsa «Editar» y escribe cuál elegiste.", rasgos: [{ id: uid(), nombre: "Dote a elegir", sub: "Nivel 1", desc: "", usos: 0, recarga: "—" }] }] : []),
     ],
     armas: c.armas.map(([n, ab, dado, tipo]) => { const m = md(t[ab]); return { id: uid(), nombre: n, ataque: String(m + pb), dano: m ? `${dado}${m < 0 ? "-" : "+"}${Math.abs(m)}` : dado, tipo, props: "" }; }),
     inventario: { equipo: [...c.eq, ...tr.eq].map((n, i) => ({ id: uid(), nombre: n, cant: 1, nota: "", equipado: i < c.eq.length })), otras: "" },

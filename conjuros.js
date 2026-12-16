@@ -174,6 +174,36 @@ function tarjeta(c, D, ctx, extra = {}) {
   </div>`;
 }
 
+
+// ---------- Conjuros preparados (0.28) ----------
+// Cuántos conjuros de nivel 1+ prepara cada clase (niveles 1–3) y cuándo puede cambiarlos.
+const PREP_2024 = { bardo: [4, 5, 6], clerigo: [4, 5, 6], druida: [4, 5, 6], paladin: [2, 3, 4], explorador: [2, 3, 4], hechicero: [2, 4, 6], brujo: [2, 3, 4], mago: [4, 5, 6] };
+const CONOCIDOS_2014 = { bardo: [4, 5, 6], explorador: [0, 2, 3], hechicero: [2, 3, 4], brujo: [2, 3, 4] };
+const CAMBIA_DESCANSO = ["clerigo", "druida", "paladin", "mago"];
+export function maxPreparados(k, D, nivelClase) {
+  const n = Math.max(1, Math.min(3, nivelClase || D.nivel || 1));
+  if (D.edicion !== "2014") return PREP_2024[k]?.[n - 1] ?? 0;
+  if (CONOCIDOS_2014[k]) return CONOCIDOS_2014[k][n - 1];
+  const m = md(D.ab[CAST[k]]);
+  if (k === "paladin") return n < 2 ? 0 : Math.max(1, m + Math.floor(n / 2));
+  return Math.max(1, m + n);
+}
+export const cambiaTrasDescanso = (k) => CAMBIA_DESCANSO.includes(k);
+// ¿Se puede cambiar la lista ahora? Tras un descanso largo, al subir de nivel o si el máster lo libera.
+export function prepAbierta(x, D) {
+  if ((window.__mesa || {}).casa?.prepLibre) return true;
+  return !!x.prepAbierto || (x.prepNivel ?? 0) !== (D.nivel || 1) || !(x.prep || []).length;
+}
+function cabeceraPrep(x, D, casters, info) {
+  const mc = info.mcNiv || [];
+  const filas = casters.map((k) => {
+    const nc = mc.length ? mc.filter((c) => c === k).length : D.nivel, mx = maxPreparados(k, D, nc);
+    const hay = (x.prep || []).filter((n) => { const c = conjuro(n); return c && c.lv > 0 && c.cl.includes(k); }).length;
+    return `<span>${esc(nombreClase(k))}: <b class="${hay > mx ? "mr-exceso" : ""}">${hay}</b> de ${mx} ${cambiaTrasDescanso(k) || D.edicion !== "2014" ? "preparados" : "conocidos"}</span>`;
+  }).join("");
+  const ab = prepAbierta(x, D), libre = (window.__mesa || {}).casa?.prepLibre;
+  return `<div class="mr-prep-cab">${filas}<div>${libre ? "🔓 Regla de la casa: cambias tus conjuros cuando quieras." : ab ? `🔓 Puedes cambiar tu lista ahora. <button data-mr-prep-listo>✓ Listo</button>` : `🔒 Lista cerrada: se cambia tras un descanso largo${casters.some((k) => !cambiaTrasDescanso(k)) ? " (o al subir de nivel, según la clase)" : ""}.`}</div></div>`;
+}
 // x: datos propios de la extensión para la hoja (prep, usosEsp, trucoElfo)
 export function pantallaConjuros(x) {
   const H = window.__hojas, D = H.getD(), info = H.info ? H.info() : { slots: [], pb: 2, mc: [D.clase] };
@@ -190,6 +220,7 @@ export function pantallaConjuros(x) {
   }
   html += `</div>`;
   if (slots.some((n) => n > 0)) html += `<div class="mr-cj-espacios">${slots.map((n, i) => n > 0 ? `<div><span>Espacios nv ${i + 1}</span>${Array.from({ length: n }, (_, j) => `<button class="${j < (usados[i] || 0) ? "on" : ""}" data-mr-esp="${i}" data-n="${j + 1}" aria-label="Espacio ${j + 1} de nivel ${i + 1}"></button>`).join("")}</div>` : "").join("")}<button data-mr-cj-descanso>Descanso largo</button></div>`;
+  if (casters.length) html += cabeceraPrep(x, D, casters, info);
   html += `<label class="mr-cj-filtro"><input type="checkbox" data-mr-solo-prep ${x.soloPrep ? "checked" : ""}> Ver solo los preparados (★)</label>`;
 
   // Poderes de especie
@@ -294,4 +325,5 @@ export function descansoLargoConjuros(x) {
   const H = window.__hojas, D = H.getD();
   H.setD({ ...D, usados: (D.usados || []).map(() => 0) });
   x.usosEsp = {};
+  x.prepAbierto = true;
 }

@@ -6,13 +6,14 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { pantallaConjuros, lanzar, descansoLargoConjuros } from "./conjuros.js?v=0.27.0";
-import { pantallaNotas, iniciarNotas } from "./notas.js?v=0.27.0";
-import { novatoActivo } from "./novato.js?v=0.27.0";
-import { ataqueCompleto } from "./combate.js?v=0.27.0";
-import { pantallaCompaneros } from "./companeros.js?v=0.27.0";
-import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS, pesoSRD } from "./equipo.js?v=0.27.0";
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.27.0";
+import { pantallaConjuros, lanzar, descansoLargoConjuros, prepAbierta } from "./conjuros.js?v=0.28.0";
+import { pantallaNotas, iniciarNotas } from "./notas.js?v=0.28.0";
+import { novatoActivo } from "./novato.js?v=0.28.0";
+import { ataqueCompleto } from "./combate.js?v=0.28.0";
+import { pantallaCompaneros } from "./companeros.js?v=0.28.0";
+import { botonesConsumible, gastarMunicion, beber } from "./consumibles.js?v=0.28.0";
+import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS, pesoSRD } from "./equipo.js?v=0.28.0";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.28.0";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -83,6 +84,8 @@ window.__extra = {
   // marcados "Nivel N") y, si la clase se va del todo (multiclase), su grupo entero.
   // Botín y compañeros (botin.js, companeros.js): leer y cambiar el inventario y las monedas.
   inventario() { return JSON.parse(JSON.stringify(D().inventario)); },
+  ponerCantidad(i, n) { const o = D().inventario.equipo[i]; if (!o) return; o.cant = Math.max(0, n); guardar(); redibujarExtra(); },
+  quitarObjeto(i) { D().inventario.equipo.splice(i, 1); guardar(); redibujarExtra(); },
   agregarObjeto(nombre, cant = 1) { D().inventario.equipo.push({ id: uid(), nombre: String(nombre).slice(0, 80), cant: Math.max(1, +cant || 1), nota: "", equipado: false }); guardar(); redibujarExtra(); },
   sumarMonedas(m) { const inv = D().inventario; inv.monedas ||= {}; for (const [k, v] of Object.entries(m)) inv.monedas[k] = Math.max(0, (+inv.monedas[k] || 0) + (+v || 0)); guardar(); redibujarExtra(); },
   datos(clave) { return JSON.parse(JSON.stringify(D()[clave] ?? null)); },
@@ -91,7 +94,7 @@ window.__extra = {
   descanso(tipo) {
     const x = D(), cubre = tipo === "Descanso largo" ? ["Descanso corto", "Descanso largo", "Escena", "Día"] : ["Descanso corto", "Escena"];
     x.grupos.forEach((g) => g.rasgos.forEach((r) => { if (cubre.includes(r.recarga)) r.gastados = 0; }));
-    if (tipo === "Descanso largo") x.usosEsp = {};
+    if (tipo === "Descanso largo") { x.usosEsp = {}; x.prepAbierto = true; }
     guardar(); redibujarExtra();
   },
   quitarRasgosClase(sis, clase, nivel, ids, quitarGrupo) {
@@ -248,7 +251,7 @@ function pantallaInventario() {
         ${conPeso ? `<label class="mr-campo mr-corto"><span>Peso (kg)</span><input type="number" min="0" step="0.1" data-mr-o="${i}" data-k="peso" value="${o.peso ?? ""}" placeholder="${pesoSRD(o.nombre) ?? 0}"></label>` : ""}
         <button class="mr-quitar" data-mr-quitar-o="${i}" aria-label="Quitar ${esc(o.nombre)}">✕</button></div>`
     : `<div class="mr-obj"><button class="mr-check ${o.equipado ? "on" : ""}" data-mr-equipar="${i}" aria-label="Equipado">${o.equipado ? "✓" : ""}</button>
-        <span><b>${esc(o.nombre || "Objeto")}</b>${+o.cant > 1 ? ` ×${+o.cant}` : ""}${conPeso && pesoDe(o) ? ` <small class="mr-kg">${kg(pesoDe(o))} kg</small>` : ""}${datoSRD(o.nombre)}${o.nota ? `<small>${esc(o.nota)}</small>` : ""}</span></div>`;
+        <span><b>${esc(o.nombre || "Objeto")}</b>${+o.cant > 1 ? ` ×${+o.cant}` : ""}${conPeso && pesoDe(o) ? ` <small class="mr-kg">${kg(pesoDe(o))} kg</small>` : ""}${datoSRD(o.nombre)}${o.nota ? `<small>${esc(o.nota)}</small>` : ""}</span>${sistema() === "d20" ? botonesConsumible(o, i) : ""}</div>`;
   const equipados = inv.equipo.map((o, i) => [o, i]).filter(([o]) => ed || o.equipado);
   const resto = inv.equipo.map((o, i) => [o, i]).filter(([o]) => !ed && !o.equipado);
   return `<div class="mr-pag ${ed ? "" : "mr-leer"}">${cabecera("Inventario", "Inventario")}
@@ -485,7 +488,7 @@ function menu() {
   const menuHtml = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button><button data-mr-quitar-nivel>⬇ Quitar último nivel</button>` : ""}`
     + (document.body.dataset.sys === "d20" ? `<button data-mr-imprimir>🖨 Hoja imprimible (PDF)</button><button data-mr-novato>🎓 Modo novato: ${novatoActivo() ? "activado" : "desactivado"}</button><button data-mr-tema>🎨 Estilo de la hoja</button>` : "")
-    + `<button data-mr-pj>👥 Mis personajes y PNJ</button><button data-mr-mesa>👁 Hojas de la mesa (compartir)</button><button data-mr-botin>💰 Botín del grupo</button>${document.body.dataset.sys === "d20" ? `<button data-mr-sesion>📊 Resumen de la sesión</button>` : ""}${window.__rol === "GM" ? `<button data-mr-premios>🏆 Recompensas (máster)</button><button data-mr-reglas>⚙ Reglas de la mesa (máster)</button>` : ""}<button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.27.0">Mis hojas simples</a></details>`;
+    + `<button data-mr-pj>👥 Mis personajes y PNJ</button><button data-mr-mesa>👁 Hojas de la mesa (compartir)</button><button data-mr-botin>💰 Botín del grupo</button>${document.body.dataset.sys === "d20" ? `<button data-mr-sesion>📊 Resumen de la sesión</button>` : ""}${window.__rol === "GM" ? `<button data-mr-premios>🏆 Recompensas (máster)</button><button data-mr-reglas>⚙ Reglas de la mesa (máster)</button>` : ""}<button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./index.html?v=0.28.0">Mis hojas simples</a></details>`;
   const mn = $("#mr-menu");
   if (mn.dataset.html !== menuHtml) { mn.innerHTML = menuHtml; mn.dataset.html = menuHtml; }
 }
@@ -508,7 +511,7 @@ export function iniciarPestanas() {
   $("#mr-sis").addEventListener("click", () => { $("#mr-menu").hidden = !$("#mr-menu").hidden; });
   document.addEventListener("click", (ev) => {
     if (!ev.target.closest("#mr-menu, #mr-sis")) $("#mr-menu").hidden = true;
-    const cj = ev.target.closest("[data-mr-cj],[data-mr-cj-uso],[data-mr-esp],[data-mr-cj-descanso],[data-mr-prep]");
+    const cj = ev.target.closest("[data-mr-cj],[data-mr-cj-uso],[data-mr-esp],[data-mr-cj-descanso],[data-mr-prep],[data-mr-prep-listo]");
     if (cj) {
       const x = D(), d = cj.dataset, H = window.__hojas;
       if (d.mrCj) {
@@ -519,7 +522,12 @@ export function iniciarPestanas() {
       if (d.mrCjUso) { const k = d.mrCjUso.slice(4), n = +d.n; x.usosEsp ||= {}; x.usosEsp[k] = (x.usosEsp[k] || 0) === n ? n - 1 : n; }
       else if (d.mrEsp) { const D0 = H.getD(), i = +d.mrEsp, n = +d.n, u = [...(D0.usados || [0, 0, 0])]; u[i] = (u[i] || 0) === n ? n - 1 : n; H.setD({ ...D0, usados: u }); }
       else if (d.mrCjDescanso !== undefined) descansoLargoConjuros(x);
-      else if (d.mrPrep) { x.prep ||= []; x.prep = x.prep.includes(d.mrPrep) ? x.prep.filter((n) => n !== d.mrPrep) : [...x.prep, d.mrPrep]; }
+      else if (d.mrPrep) {
+        x.prep ||= []; const Dh = H.getD(), quitar = x.prep.includes(d.mrPrep);
+        if (!prepAbierta(x, Dh)) { window.__avisar?.("🔒 Tu lista de conjuros está cerrada: se cambia tras un descanso largo (o al subir de nivel).", "WARNING"); return; }
+        x.prep = quitar ? x.prep.filter((n) => n !== d.mrPrep) : [...x.prep, d.mrPrep];
+      }
+      else if (d.mrPrepListo !== undefined) { x.prepAbierto = false; x.prepNivel = H.getD().nivel || 1; }
       guardar(); redibujarExtra(); return;
     }
     const ir = ev.target.closest("[data-mr-ir]");
@@ -538,10 +546,16 @@ export function iniciarPestanas() {
     if (ev.target.closest("[data-mr-cerrar-cred]") || ev.target.id === "mr-creditos-capa") { $("#mr-creditos-capa").hidden = true; return; }
     const vr = ev.target.closest("[data-mr-vaciar-reg]");
     if (vr) { if (!vr.dataset.armado) { vr.dataset.armado = 1; vr.textContent = "¿Vaciar para toda la sala? Pulsa otra vez"; return; } vaciarRegistro(); return; }
-    const el = ev.target.closest("[data-mr-golpe],[data-mr-tirar],[data-mr-nueva-a],[data-mr-quitar-a],[data-mr-tab],[data-mr-editar],[data-mr-nuevo-g],[data-mr-nuevo-r],[data-mr-quitar-g],[data-mr-quitar-r],[data-mr-uso],[data-mr-descanso],[data-mr-nuevo-o],[data-mr-quitar-o],[data-mr-equipar],[data-mr-srd-add]");
+    const el = ev.target.closest("[data-mr-beber],[data-mr-gastar],[data-mr-golpe],[data-mr-tirar],[data-mr-nueva-a],[data-mr-quitar-a],[data-mr-tab],[data-mr-editar],[data-mr-nuevo-g],[data-mr-nuevo-r],[data-mr-quitar-g],[data-mr-quitar-r],[data-mr-uso],[data-mr-descanso],[data-mr-nuevo-o],[data-mr-quitar-o],[data-mr-equipar],[data-mr-srd-add]");
     if (!el) return;
     const d = el.dataset, s = sistema();
     if (d.mrTab) { activa[s] = d.mrTab; aplicar(); scrollTo(0, 0); return; }
+    if (d.mrBeber) { beber(+d.mrBeber, window.__avisar); return; }
+    if (d.mrGastar) { const o = D().inventario.equipo[+d.mrGastar]; if (o && +o.cant > 0) { o.cant = +o.cant - 1; guardar(); redibujarExtra(); } return; }
+    if (d.mrGolpe || d.mrTirar) {
+      const nombre = (d.l || "").replace(/ · (ataque|daño)$/, "");
+      if ((d.mrGolpe || / · ataque$/.test(d.l || "")) && sistema() === "d20" && armaDe(nombre) && !gastarMunicion(nombre, window.__avisar)) return;
+    }
     if (d.mrGolpe) {
       const caja = $("#mr-ultimo"); if (caja) caja.textContent = "Tirando ataque y daño…";
       ataqueCompleto(d.mrGolpe, d.dano, d.l).then((r) => { const c = $("#mr-ultimo"); if (c) c.innerHTML = `<b>${esc(d.l)}</b>: ${esc(r.texto)}`; window.__avisar?.(`${d.l}: ${r.texto}`); });

@@ -4,6 +4,7 @@
 // La mesa elige el avance en Reglas de la mesa: XP o hitos.
 const PREMIO = "rodeo.mesaderol.hojas/premio", OK = "rodeo.mesaderol.hojas/premio-ok";
 const XP_NIVEL = [0, 300, 900, 2700, 6500]; // SRD: XP para nivel 2, 3, 4 y 5
+import { CASA } from "./reglas-mesa.js?v=0.28.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let OBR = null, rol = "PLAYER", yo = { id: "", nombre: "" }, jugadores = [], pendientes = {}, avisar = () => {};
 const H = () => window.__hojas;
@@ -25,6 +26,7 @@ export function avanceHtml(D) {
   return `<div class="card mr-avance"><h3>Inspiración y avance</h3>
     <div class="mr-rec"><div class="mr-rec-n"><b>✨ Inspiración heroica</b><small>${n ? `Tienes ${n}.` : "No tienes."} Te la da el máster.</small></div>
       <div class="mr-rec-v"><span class="mr-insp">${"✨".repeat(Math.min(n, 5))}${n > 5 ? ` ×${n}` : ""}</span><button type="button" data-mr-insp-usar ${n ? "" : "disabled"}>${usar}</button><button type="button" data-mr-insp-mas title="Sumar una a mano">+1</button></div></div>
+    ${(() => { const c = (window.__mesa || {}).casa || {}, on = CASA.filter(([k]) => c[k]); return on.length ? `<div class="mr-casa"><b>Reglas de la casa:</b> ${on.map(([, n]) => esc(n)).join(" · ")}</div>` : ""; })()}
     <div class="mr-rec mr-avance-f"><div class="mr-rec-n"><b>${modoAvance() === "hitos" ? "Avance por hitos" : "Experiencia"}</b>${av}</div></div></div>`;
 }
 
@@ -94,5 +96,6 @@ export function iniciarAvance(obr, o = {}) {
     }
   });
   // si cambia el avance de la mesa (XP ↔ hitos), repinta la hoja
-  let ultimo = modoAvance(); OBR.room.onMetadataChange?.(() => { if (modoAvance() !== ultimo) { ultimo = modoAvance(); const D = H()?.getD(); if (D) H().setD(D); } });
+  const firma = () => modoAvance() + JSON.stringify((window.__mesa || {}).casa || {}) + ((window.__mesa || {}).critico || "");
+  let ultimo = firma(); OBR.room.onMetadataChange?.(() => { if (firma() !== ultimo) { ultimo = firma(); const D = H()?.getD(); if (D) H().setD(D); } });
 }

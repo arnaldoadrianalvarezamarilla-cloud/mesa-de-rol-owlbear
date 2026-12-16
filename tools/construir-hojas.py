@@ -33,7 +33,7 @@ s = cambiar(s, "addEventListener('hashchange',()=>show(location.hash.slice(1)));
   "window.__hojas={getD:()=>clone(D),setD:o=>{D=Object.assign(clone(D0),o);save();render()},snap:()=>JSON.stringify({D,P,GS,A,EZ,PR}),restore:t=>{const o=JSON.parse(t);D=o.D;P=o.P;GS.vamp=o.GS.vamp;GS.lobo=o.GS.lobo;A=o.A;EZ=o.EZ;for(const k of Object.keys(PR))delete PR[k];Object.assign(PR,o.PR);save();render()}};\n}")
 # Puntos de golpe: si el creador o la subida de nivel guardaron tiradas de dado de golpe, se usan.
 s = cambiar(s, "const pgMax=()=>{const c=cl(),m=md(D.ab.con);return Math.max(1,c.dg+m+(D.nivel-1)*(c.dg/2+1+m))};",
-  "const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[],mn=mcNiv();let s=c.dg+m;for(let i=1;i<D.nivel;i++){const g=(CL[mn[i]]||c).dg;s+=(t[i]||g/2+1)+m}return Math.max(1,s)};")
+  "const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[],mn=mcNiv();let s=c.dg+m;for(let i=1;i<D.nivel;i++){const g=(CL[mn[i]]||c).dg;s+=((window.__mesa||{}).casa?.pgMax?g:(t[i]||g/2+1))+m}return Math.max(1,s)};")
 # Las 12 clases del SRD: el puente deja las que faltan en window.__clasesExtra.
 s = cambiar(s, "const D0={nombre:'Ilsa Ventisca'", "Object.assign(CL,window.__clasesExtra||{});\nconst D0={nombre:'Ilsa Ventisca'")
 # Espacios de conjuro: reglas 2014/2024 y multiclase (niveles de lanzador sumados; brujo aparte).
