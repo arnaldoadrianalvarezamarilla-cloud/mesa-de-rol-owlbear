@@ -11,6 +11,8 @@
 //   PUT    /personajes/:id               → actualiza uno
 //   DELETE /personajes/:id               → lo borra
 //   POST   /webhook                      → avisos de Patreon (altas, cambios y bajas)
+//   GET    /clave                        → clave pública para comprobar permisos de sala
+//   POST   /sala {sala}                  → permiso firmado de sala premium (solo máster Héroe o Leyenda)
 //   POST   /sugerencias                  → errores y sugerencias desde la extensión (sin sesión)
 //
 // Inicio de sesión sin cookies (la extensión vive en un iframe de Owlbear):
@@ -23,6 +25,7 @@ import { createHmac } from "node:crypto";
 import {
   configDesdeEntorno, firmaValida, membresiaDeIdentidad, membresiaDeMiembro, Nivel, NIVELES, nivelDe,
 } from "./niveles.ts";
+import { firmarPermiso, nuevoPar, salaValida } from "./firma.ts";
 
 const env = (k: string) => Deno.env.get(k);
 const SUPABASE_URL = env("SUPABASE_URL")!;
@@ -195,6 +198,18 @@ async function personajes(req: Request, u: Usuario, id: string | null): Promise<
   return error("Ruta no encontrada", 404);
 }
 
+// ---------- Permiso de sala premium ----------
+async function claveFirma(): Promise<{ privada: JsonWebKey; publica: JsonWebKey }> {
+  const leer = async () => (await db.from("claves_firma").select("privada, publica").eq("id", 1).maybeSingle()).data;
+  const actual = await leer();
+  if (actual) return actual;
+  const par = await nuevoPar();
+  await db.from("claves_firma").upsert({ id: 1, ...par }, { onConflict: "id", ignoreDuplicates: true });
+  const guardada = await leer(); // por si dos peticiones la crearon a la vez, vale la que quedó guardada
+  if (!guardada) throw new Error("No se pudo guardar la clave de firma");
+  return guardada;
+}
+
 // ---------- Rutas ----------
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -206,6 +221,7 @@ Deno.serve(async (req) => {
     if (req.method === "GET" && ruta === "login") return login(url);
     if (req.method === "GET" && ruta === "callback") return await callback(url);
     if (req.method === "POST" && ruta === "webhook") return await webhook(req);
+    if (req.method === "GET" && ruta === "clave") return json({ publica: (await claveFirma()).publica });
     if (req.method === "POST" && ruta === "sugerencias") {
       const b = await req.json().catch(() => null);
       const corta = (v: unknown, n: number) => String(v ?? "").slice(0, n);
@@ -221,6 +237,14 @@ Deno.serve(async (req) => {
     if (req.method === "GET" && ruta === "yo") {
       const { count } = await db.from("personajes").select("id", { count: "exact", head: true }).eq("usuario_id", u.id);
       return json({ nombre: u.nombre, nivel: u.nivel, nivelNombre: NIVELES[u.nivel].nombre, limite: NIVELES[u.nivel].personajesNube, personajes: count || 0 });
+    }
+    if (req.method === "POST" && ruta === "sala") {
+      // El máster (Héroe o Leyenda) pide el permiso de su sala; los jugadores lo comprueban con la clave pública.
+      if (u.nivel === "aventurero") return error("Tu nivel (Aventurero) no desbloquea salas. Apoya en Patreon como Héroe o Leyenda.", 402);
+      const b = await req.json().catch(() => null);
+      if (!salaValida(b?.sala)) return error("Sala inválida", 400);
+      const permiso = await firmarPermiso((await claveFirma()).privada, b.sala, u.nivel);
+      return json(permiso);
     }
     if (req.method === "POST" && ruta === "salir") {
       const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();

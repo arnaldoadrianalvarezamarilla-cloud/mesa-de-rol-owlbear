@@ -2,8 +2,9 @@
 // con cambio rápido entre ellos y exportación/importación en .json.
 // Un personaje = la hoja del prototipo (D) + los datos de la extensión para d20 (rasgos, armas, conjuros…).
 
-import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.32.0";
-import { retratoDe, ponerRetrato } from "./retrato.js?v=0.32.0";
+import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.32.1";
+import { puedeDescargarJson, limitePersonajes, personal, REGLAS } from "./premium.js?v=0.32.1";
+import { retratoDe, ponerRetrato } from "./retrato.js?v=0.32.1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const LISTA = "mr-personajes", ACTIVO = "mr-activo";
@@ -51,6 +52,7 @@ export function lineaHtml() {
   const id = window.__almacen?.getItem(ACTIVO), p = id && lista().find((x) => x.id === id);
   const donde = window.__almacen === localStorage ? "en este navegador" : "en la sala";
   const estado = p ? `💾 Guardado ${donde} a las ${horaDe(p.actualizado)}` : "💾 Guardado automático activado";
+  if (!puedeDescargarJson()) return `<span>${estado}</span><span class="mr-copia" title="Tu personaje se guarda en este navegador. Para tenerlo en otro dispositivo, guárdalo en la nube.">☁ Respaldo: ☰ → Cuenta</span><button type="button" data-mr-pj-exp-actual title="Descargar .json es para Héroe y Leyenda">⬇ .json ★</button><label class="mr-cargar-json">⬆ Cargar personaje (.json)<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label>`;
   const copia = p?.exportado ? `<span class="mr-copia ok">copia .json del ${fechaDe(p.exportado)}</span>` : `<span class="mr-copia" title="El navegador solo guarda en este dispositivo">⚠ sin copia descargada</span>`;
   return `<span>${estado}</span>${copia}<button type="button" data-mr-pj-exp-actual>⬇ Descargar .json</button><label class="mr-cargar-json">⬆ Cargar personaje (.json)<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label>`;
 }
@@ -106,6 +108,7 @@ function aJson(p) {
 }
 function nombreArchivo(p) { return `${(p.nombre || "personaje").normalize("NFD").replace(/[^\w -]/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "personaje"}.json`; }
 function descargar(p) {
+  if (!puedeDescargarJson()) { msg = "Descargar el .json es para quienes apoyan el proyecto (Héroe o Leyenda). Tus personajes ya se guardan en este navegador; para tenerlos en otro dispositivo guárdalos en la nube (☰ → Cuenta)."; capa().hidden = false; pintar(); return false; }
   marcarExportado(p.id);
   const txt = JSON.stringify(aJson(p), null, 2);
   try {
@@ -116,6 +119,7 @@ function descargar(p) {
   } catch {}
   // Owlbear puede bloquear descargas dentro de la extensión: también se muestra el texto para copiarlo.
   jsonVisible = { id: p.id, txt };
+  return true;
 }
 function importar(txt) {
   let o; try { o = JSON.parse(txt); } catch { throw new Error("El archivo no es un .json válido."); }
@@ -165,7 +169,7 @@ function capa() {
 function fila(p, activo) {
   const fecha = p.actualizado ? new Date(p.actualizado).toLocaleString("es", { dateStyle: "short", timeStyle: "short" }) : "";
   return `<li class="${p.id === activo ? "activo" : ""}"><div><b>${esc(p.nombre)}</b>${p.id === activo ? ` <span class="mr-pj-uso">en uso</span>` : ""}<small>${esc(p.resumen || "")} · ${esc(fecha)}</small></div>
-    <div class="mr-pj-bot">${p.id === activo ? "" : `<button type="button" data-mr-pj-abrir="${p.id}">Abrir</button>`}<button type="button" data-mr-pj-exp="${p.id}" title="Descargar .json">⬇ .json</button>${opts.rol === "GM" && opts.obr ? `<button type="button" data-mr-pj-invitar="${p.id}" title="Crear un código para que un jugador entre con este personaje">🎟 Código</button>` : ""}<button type="button" data-mr-pj-tipo="${p.id}" title="Cambiar entre personaje y PNJ">${p.tipo === "pnj" ? "→ PJ" : "→ PNJ"}</button>${p.id === activo ? "" : `<button type="button" class="mr-pj-borrar" data-mr-pj-borrar="${p.id}">Borrar</button>`}</div>
+    <div class="mr-pj-bot">${p.id === activo ? "" : `<button type="button" data-mr-pj-abrir="${p.id}">Abrir</button>`}<button type="button" data-mr-pj-exp="${p.id}" title="Descargar .json (Héroe y Leyenda)">⬇ .json${puedeDescargarJson() ? "" : " ★"}</button>${opts.rol === "GM" && opts.obr ? `<button type="button" data-mr-pj-invitar="${p.id}" title="Crear un código para que un jugador entre con este personaje">🎟 Código</button>` : ""}<button type="button" data-mr-pj-tipo="${p.id}" title="Cambiar entre personaje y PNJ">${p.tipo === "pnj" ? "→ PJ" : "→ PNJ"}</button>${p.id === activo ? "" : `<button type="button" class="mr-pj-borrar" data-mr-pj-borrar="${p.id}">Borrar</button>`}</div>
     ${jsonVisible && jsonVisible.id === p.id ? `<textarea class="mr-pj-json" readonly rows="5">${esc(jsonVisible.txt)}</textarea><small>Si no se descargó, copia este texto y guárdalo como <b>${esc(nombreArchivo(p))}</b>.</small>` : ""}</li>`;
 }
 function pintar() {
@@ -210,14 +214,26 @@ export function iniciarPersonajes(o = {}) {
   setTimeout(() => {
     guardarActual();
     const id = window.__almacen.getItem(ACTIVO), p = id && lista().find((x) => x.id === id);
-    if (p && (!p.exportado || p.actualizado - p.exportado > 3 * 864e5)) opts.avisar(`«${p.nombre}» solo está guardado ${window.__almacen === localStorage ? "en este navegador" : "en esta sala"}. Descarga su .json (o guárdalo en la nube) para retomarlo en otra sesión o dispositivo.`, "WARNING");
+    if (p && puedeDescargarJson() && (!p.exportado || p.actualizado - p.exportado > 3 * 864e5)) opts.avisar(`«${p.nombre}» solo está guardado ${window.__almacen === localStorage ? "en este navegador" : "en esta sala"}. Descarga su .json (o guárdalo en la nube) para retomarlo en otra sesión o dispositivo.`, "WARNING");
   }, 8000);
   addEventListener("pagehide", guardarActual);
+  addEventListener("mr-cuenta", () => { window.__pintarLinea?.(); pintar(); }); // el nivel de la cuenta cambia lo que se ofrece
+  // Límite de personajes según el nivel (los PNJ del máster no cuentan). Se frena antes de crear.
+  document.addEventListener("click", (ev) => {
+    const quiere = ev.target.closest?.("[data-mr-crear],[data-mr-pj-nuevo=pj]") || (ev.target.closest?.("[data-mr-pre-crear]") && opts.rol !== "GM" ? 1 : null);
+    if (!quiere) return;
+    const hay = lista().filter((x) => x.tipo !== "pnj").length, lim = limitePersonajes();
+    if (hay < lim) return;
+    ev.stopPropagation(); ev.preventDefault();
+    const m = document.getElementById("mr-menu"); if (m) m.hidden = true;
+    msg = `Ya tienes ${hay} personajes y tu nivel permite ${lim}. Borra uno o apoya el proyecto en Patreon (Héroe: ${REGLAS.personajes.heroe}, Leyenda: ${REGLAS.personajes.leyenda}).`;
+    opts.avisar(msg, "ERROR"); capa().hidden = false; pintar();
+  }, true);
   document.addEventListener("click", (ev) => {
     const t = ev.target;
     if (t.closest("[data-mr-pj-exp-actual]")) {
       guardarActual(); const id = window.__almacen.getItem(ACTIVO), p = id && lista().find((x) => x.id === id);
-      if (p) { descargar(p); capa().hidden = false; msg = "Descargado. Si no ves el archivo, copia el texto de abajo."; pintar(); }
+      if (p && descargar(p)) { capa().hidden = false; msg = "Descargado. Si no ves el archivo, copia el texto de abajo."; pintar(); }
       return;
     }
     if (t.closest("[data-mr-pj]")) { const m = document.getElementById("mr-menu"); if (m) m.hidden = true; abrirPersonajes(); return; }

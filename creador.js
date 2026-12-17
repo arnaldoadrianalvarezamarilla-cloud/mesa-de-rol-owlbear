@@ -3,10 +3,11 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
-import * as R24 from "./srd.js?v=0.32.0";
-import * as R14 from "./srd2014.js?v=0.32.0";
-import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.32.0";
-import { nombreAlAzar, ideasAlAzar, ideasIA, TEXTO_TRASFONDO } from "./generador.js?v=0.32.0";
+import * as R24 from "./srd.js?v=0.32.1";
+import * as R14 from "./srd2014.js?v=0.32.1";
+import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.32.1";
+import { nivelMaximo, avisoNivelMax, REGLAS as REGLAS_PREMIUM } from "./premium.js?v=0.32.1";
+import { nombreAlAzar, ideasAlAzar, ideasIA, TEXTO_TRASFONDO } from "./generador.js?v=0.32.1";
 
 // Dos versiones de reglas: 2024 (SRD 5.2.1) y 2014 (SRD 5.1). Se elige al crear el personaje.
 const REGLAS = {
@@ -67,7 +68,8 @@ const SK = { acro: ["Acrobacias", "des"], atle: ["Atletismo", "fue"], arca: ["Ar
 
 const MATRIZ = [15, 14, 13, 12, 10, 8];
 const COSTE = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
-const NIVEL_MAX = 3; // foco actual: 5.ª edición SRD hasta nivel 3 (partidas cortas y oneshots)
+// Tope de nivel: lo que hay cargado (REGLAS_PREMIUM.nivelContenido) y, pasado el nivel gratis, lo que desbloquea el máster de la mesa.
+const nivelTope = () => nivelMaximo();
 
 // ---------- Estado del asistente ----------
 let W = null; // asistente abierto
@@ -232,7 +234,7 @@ function pasoRevision(b) {
 function pasoNivel(b) {
   const x = ctxNivel(b), { D, mc, k, c, nc } = x;
   if (b.paso === 0) {
-    if (D.nivel >= NIVEL_MAX) return `<div class="mr-detalle"><p><b>Nivel actual:</b> ${D.nivel} · ${esc(resumenClases(mc))}</p><p class="mr-aviso">Esta hoja llega por ahora hasta el nivel ${NIVEL_MAX}.</p></div>`;
+    if (D.nivel >= nivelTope()) return `<div class="mr-detalle"><p><b>Nivel actual:</b> ${D.nivel} · ${esc(resumenClases(mc))}</p><p class="mr-aviso">${nivelTope() < REGLAS_PREMIUM.nivelContenido ? esc(avisoNivelMax()) : `Esta hoja llega por ahora hasta el nivel ${nivelTope()}.`}</p></div>`;
     const faltan = x.nueva ? [...new Set([...mc, k])].filter((kk) => !cumple(D.ab, kk)) : [];
     return `<div class="mr-detalle"><p><b>Nivel actual:</b> ${D.nivel} · ${esc(resumenClases(mc))}</p></div>
       <p class="mr-ayuda">Sube en tu clase o toma una clase nueva (multiclase). Vas a pasar a <b>nivel ${D.nivel + 1}</b> de personaje.</p>
@@ -270,7 +272,7 @@ function dibujar() {
   const pasos = W.tipo === "crear" ? PASOS_CREAR : PASOS_NIVEL;
   const cuerpo = W.tipo === "crear" ? [pasoDetalles, pasoTrasfondo, pasoCaracteristicas, pasoHabilidades, pasoRevision][W.paso](W) : pasoNivel(W);
   const ultimo = W.paso === pasos.length - 1;
-  const bloqueado = !valido(W) || (W.tipo === "nivel" && ((W.paso === 0 && window.__hojas.getD().nivel >= NIVEL_MAX) || (W.paso === 2 && !W.pg)));
+  const bloqueado = !valido(W) || (W.tipo === "nivel" && ((W.paso === 0 && window.__hojas.getD().nivel >= nivelTope()) || (W.paso === 2 && !W.pg)));
   el.innerHTML = `<div class="mr-wcab"><b>${W.tipo === "crear" ? "Nuevo personaje · 5.ª ed." : "Subir de nivel · 5.ª ed."}</b><button data-mr-cerrar aria-label="Cerrar">✕</button></div>
     <div class="mr-progreso"><span>Paso ${W.paso + 1} de ${pasos.length}</span><div class="mr-barrap"><i style="width:${((W.paso + 1) / pasos.length) * 100}%"></i></div></div>
     <div class="mr-wcuerpo"><h2>${esc(pasos[W.paso])}</h2>${cuerpo}</div>
@@ -337,7 +339,7 @@ export function crearPrearmado(id, nivel = 1) {
   const fijas = skFijas(b), c = CLASES[b.clase], lista = (especieDe(b) || {}).skExtra ? Object.keys(SK) : c.sk;
   b.sk = lista.filter((k) => !fijas.includes(k)).slice(0, skElige(b));
   crearPersonaje(b);
-  for (let n = 2; n <= Math.min(NIVEL_MAX, nivel); n++) {
+  for (let n = 2; n <= Math.min(REGLAS_PREMIUM.nivelContenido, nivel); n++) {
     const w = { tipo: "nivel", paso: 0, clase: b.clase, mejora: "", m1: "", m2: "", pg: c.dg / 2 + 1, subclase: "" };
     if (ctxNivel(w).elige) w.subclase = subclasesDe(b.clase)[0].n;
     subirNivel(w);

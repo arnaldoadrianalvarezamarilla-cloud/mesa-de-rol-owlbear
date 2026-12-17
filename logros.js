@@ -1,6 +1,10 @@
 // Logros: medallas graciosas por personaje. Se guardan en la hoja (D.logros), así viajan con el .json.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.32.1";
 // [clave, icono, nombre, descripción, condición (t = totales del personaje, s = sesión actual, e = evento)]
+// Logros extra: solo se ganan con Héroe o Leyenda (los ya ganados se conservan).
+const EXTRA = new Set(["crit10", "dano500", "recib100", "sinflechas", "tiradas100", "maraton"]);
+const puedeExtra = () => personal(REGLAS.logrosExtra);
 const LOGROS = [
   ["n20", "🎯", "¡Natural!", "Sacaste tu primer 20 natural.", (t) => t.n20 >= 1],
   ["n1x3", "🧈", "Dedos de mantequilla", "Tres 1 naturales en una misma sesión.", (t, s) => s.n1 >= 3],
@@ -25,7 +29,7 @@ let avisar = () => {}, totalesDe = () => ({}), sesionDe = () => ({});
 export function revisar(e) {
   if (document.body.dataset.sys !== "d20" || !H()) return;
   const D = H().getD(), ya = D.logros || {}, t = totalesDe() || {}, s = sesionDe() || {};
-  const nuevos = LOGROS.filter(([k, , , , f]) => !ya[k] && (() => { try { return f(t, s, e); } catch { return false; } })());
+  const nuevos = LOGROS.filter(([k, , , , f]) => !ya[k] && (!EXTRA.has(k) || puedeExtra()) && (() => { try { return f(t, s, e); } catch { return false; } })());
   if (!nuevos.length) return;
   const l = { ...ya }; for (const [k] of nuevos) l[k] = Date.now();
   H().setD({ ...D, logros: l });
@@ -43,7 +47,7 @@ function pintar() {
     <p class="mr-nota">${n} de ${LOGROS.length} medallas. Viajan con el .json del personaje.</p>
     <div class="mr-logros-g">${LOGROS.map(([k, i, nom, d]) => ya[k]
       ? `<div class="mr-logro on"><span>${i}</span><b>${esc(nom)}</b><small>${esc(d)}</small><i>${new Date(ya[k]).toLocaleDateString("es")}</i></div>`
-      : `<div class="mr-logro"><span>🔒</span><b>???</b><small>${esc(d)}</small></div>`).join("")}</div></div>`;
+      : `<div class="mr-logro"><span>${EXTRA.has(k) && !puedeExtra() ? "⭐" : "🔒"}</span><b>${EXTRA.has(k) && !puedeExtra() ? "Logro extra" : "???"}</b><small>${EXTRA.has(k) && !puedeExtra() ? "Solo para Héroe o Leyenda." : esc(d)}</small></div>`).join("")}</div>${LOGROS.some(([k]) => EXTRA.has(k)) && !puedeExtra() ? bloqueoPremium("Los logros extra") : ""}</div>`;
 }
 export function iniciarLogros(o = {}) {
   avisar = o.avisar || avisar; totalesDe = o.totales || totalesDe; sesionDe = o.sesion || sesionDe;

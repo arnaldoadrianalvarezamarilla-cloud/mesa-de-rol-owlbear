@@ -151,11 +151,37 @@ bloqueadas (Brave, Safari). Por eso no usa cookies:
    S nunca pasa por Patreon ni por la URL; en la base solo está su huella.
 5. La sesión dura 90 días. Se guarda en el navegador (nunca en los datos de la sala, que ven los demás).
 
+
+## Modelo premium: mesa desbloqueada por su máster (como Foundry)
+
+Reglas en un solo archivo: `premium.js` (`REGLAS`). Resumen:
+
+| | Aventurero | Héroe | Leyenda |
+|---|---|---|---|
+| Jugar y subir de nivel | hasta el nivel 10 | desbloquea **su mesa** más allá del 10 | ídem |
+| Personajes (nube y en el navegador) | 3 | 25 | 200 |
+| Descargar `.json` | no | sí | sí |
+| Estilos extra, logros extra | no | sí | sí |
+| Herramientas de máster (oneshots, plantillas…) | no | sí | sí |
+
+Cómo se desbloquea una mesa: el máster con Héroe o Leyenda abre su sala con sesión iniciada y la extensión
+pide al servidor `POST /sala` un **permiso firmado** (ECDSA P-256, dura 7 días, atado al id de la sala) que deja
+en los datos de la sala. Cada jugador lo comprueba con la clave pública (`GET /clave`). La clave privada la crea
+la función sola la primera vez y vive en la tabla `claves_firma` (solo accesible con la clave del servidor).
+
+Mientras `PREMIUM_ABIERTO = true` en `config-servidor.js` todo es gratis para todos (período de prueba).
+Es una barrera de honor: la extensión es una web pública. Lo que protege de verdad el servidor es la nube y la firma.
+
+**Al actualizar el servidor:** ejecutar en el SQL Editor las migraciones nuevas (`20261216170000_sugerencias.sql`,
+`20261217000000_firma_sala.sql`) y volver a publicar la función `api` (ahora son tres archivos: `index.ts`,
+`niveles.ts`, `firma.ts`).
+
 ## Archivos
 
 - `supabase/migrations/20261216000000_inicial.sql`: tablas.
 - `supabase/functions/api/index.ts`: rutas (login, callback, yo, salir, personajes, webhook).
 - `supabase/functions/api/niveles.ts`: reglas de niveles y lectura de Patreon (sin dependencias).
+- `supabase/functions/api/firma.ts` y `sala_test.ts`: permiso firmado de sala premium.
 - `supabase/functions/api/niveles_test.ts`: pruebas (`deno test -A supabase/functions/api/niveles_test.ts`).
 - En la extensión: `config-servidor.js`, `cuenta.js` y `cuenta-lista.html`.
 
