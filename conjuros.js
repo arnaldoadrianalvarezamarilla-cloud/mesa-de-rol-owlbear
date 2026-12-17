@@ -385,7 +385,7 @@ export async function lanzar(id, k, x, { tirar, avisar }) {
     if (D2.conc && D2.conc !== titulo) avisar(`Dejas de concentrarte en ${D2.conc}.`);
     H.setD({ ...D2, conc: titulo });
   }
-  const mod = md(D.ab[ab]), atk = pb + mod, cdv = 8 + pb + mod, ti = tipoDe(c, D);
+  const mod = md(D.ab[ab]), atk = pb + mod, cdv = 8 + pb + mod, ti = tipoDe(c, D), obj = window.__objetivo;
   let d = dadosDe(c, D);
   // Lanzado con un espacio mayor: suma los dados «+XdY por nivel».
   const sube = nivelEspacio > c.lv && c.lv ? /^\+(\d+)d(\d+) por nivel/.exec(c.sup || "") : null;
@@ -393,16 +393,21 @@ export async function lanzar(id, k, x, { tirar, avisar }) {
   const conMod = (s) => (c.mod && mod ? `${s}${mod > 0 ? "+" : "-"}${Math.abs(mod)}` : s);
   if (ti === "ataque") {
     const veces = rayos(c, D) || 1;
+    let suma = 0, txt = [];
     for (let i = 0; i < veces; i++) {
       const r = await tirar(`1d20+${atk}`.replace("+-", "-"), `${titulo} · ataque${veces > 1 ? ` ${i + 1}` : ""}`);
-      if (d) await tirar(conMod(r.valores[0] === 20 ? d.replace(/^(\d+)d/, (m, n) => `${2 * n}d`) : d), `${titulo} · daño${r.valores[0] === 20 ? " (crítico)" : ""}`);
+      const ob = obj?.resolver?.(r.total, r.valores?.[0]);
+      if (ob && !ob.impacta) { txt.push(`${r.total}: falla`); continue; }
+      if (d) { const t = await tirar(conMod(r.valores[0] === 20 ? d.replace(/^(\d+)d/, (m, n) => `${2 * n}d`) : d), `${titulo} · daño${r.valores[0] === 20 ? " (crítico)" : ""}`); suma += +t?.total || 0; txt.push(`${r.total}: impacta${r.valores[0] === 20 ? " (crítico)" : ""}, ${t?.total ?? "?"} de daño`); }
+      else txt.push(`${r.total}: impacta`);
     }
+    if (obj?.actual?.()) { const o = obj.actual(); obj.mostrar({ titulo, texto: `Contra CA ${o.ca} de ${o.name} · ${txt.join(" · ")}.`, dano: suma }); }
   } else if (ti === "auto" && d) {
     const base = /^(\d+)d(\d+)\+?(\d+)?$/.exec(d), veces = c.x || 1;
     await tirar(base ? `${veces * base[1]}d${base[2]}${base[3] ? `+${veces * base[3]}` : ""}` : d, `${titulo} · daño (${veces} dardos)`);
   } else if (ti === "salv") {
     avisar(`${titulo}: salvación de ${ABN[c.sv]} CD ${cdv}${c.mitad ? " (mitad del daño si la supera)" : ""}.`);
-    if (d) await tirar(d, `${titulo} · daño (CD ${cdv} ${ABN[c.sv]})`);
+    if (d) { const t = await tirar(d, `${titulo} · daño (CD ${cdv} ${ABN[c.sv]})`); if (obj?.actual?.()) obj.mostrar({ titulo, texto: `${obj.actual().name} hace una salvación de ${ABN[c.sv]} CD ${cdv}. Daño: ${t?.total ?? "?"}.`, dano: +t?.total || 0, mitad: !!c.mitad }); }
   } else if (ti === "cura" && d) await tirar(conMod(d), `${titulo} · curación`);
   else if (d) await tirar(d, titulo);
   else avisar(`${titulo} lanzado.`);

@@ -1,6 +1,6 @@
 // Reglas de la mesa que decide el máster (se guardan en la sala, ocupan muy poco):
 // por ahora, qué métodos de características se pueden usar al crear personaje.
-import { REGLAS_CRITICO } from "./combate.js?v=0.34.0";
+import { REGLAS_CRITICO } from "./combate.js?v=0.35.1";
 const CLAVE = "rodeo.mesaderol.hojas/config";
 // Reglas de la casa (variantes habituales). Se ven en la hoja de cada jugador.
 export const CASA = [

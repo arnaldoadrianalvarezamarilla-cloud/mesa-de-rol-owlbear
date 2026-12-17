@@ -4,9 +4,10 @@
 // - Encuentro: las fichas de monstruo que hay en la escena, con PG, iniciativa para todos y XP.
 // Las fichas llevan metadata propia y la de «Stat Bubbles for D&D» (barra de PG oculta a jugadores)
 // y la del «Initiative Tracker» oficial, así que funcionan con esas extensiones si el máster las usa.
-import { MONSTRUOS } from "./bestiario-datos.js?v=0.34.0";
-import { paquetes } from "./biblioteca.js?v=0.34.0";
-import { ataqueCompleto } from "./combate.js?v=0.34.0";
+import { MONSTRUOS } from "./bestiario-datos.js?v=0.35.1";
+import { paquetes } from "./biblioteca.js?v=0.35.1";
+import { ataqueCompleto } from "./combate.js?v=0.35.1";
+import { aplicarDano, condDe, textoIconos } from "./mapa.js?v=0.35.1";
 
 export const META_M = "rodeo.mesaderol.hojas/monstruo";
 const BURBUJAS = "com.owlbear-rodeo-bubbles-extension/metadata";
@@ -108,14 +109,12 @@ export function pantallaEncuentro() {
   return `<div class="mr-fila"><button class="mr-prim" data-mr-enc-ini>🎲 Iniciativa para todos</button><small>${enEscena.length} en el mapa · ${vivos} en pie · ${xp} XP en total</small></div>
     <div class="mr-mae-tabla-w"><table class="mr-tabla mr-enc"><thead><tr><th>Monstruo</th><th>CA</th><th>PG</th><th>Inic.</th><th></th></tr></thead><tbody>
     ${enEscena.map((i) => { const d = i.metadata[META_M], ini = i.metadata[INICIATIVA]?.count ?? "—", caido = d.pg <= 0;
-      return `<tr class="${caido ? "mr-enc-caido" : d.pg <= d.pgMax / 4 ? "mr-mae-bajo" : ""}"><td><b>${caido ? "💀 " : ""}${esc(i.name)}</b>${i.visible === false ? "<small>🙈 oculto</small>" : ""}</td><td>${esc(d.ca)}</td>
+      return `<tr class="${caido ? "mr-enc-caido" : d.pg <= d.pgMax / 4 ? "mr-mae-bajo" : ""}"><td><b>${caido ? "💀 " : ""}${esc(i.name)}</b>${textoIconos(condDe(i)) ? `<small>${esc(textoIconos(condDe(i)))}</small>` : ""}${i.visible === false ? "<small>🙈 oculto</small>" : ""}</td><td>${esc(d.ca)}</td>
         <td class="mr-enc-pg"><b>${esc(d.pg)}</b>/${esc(d.pgMax)}<span><input type="number" min="0" data-mr-enc-n="${esc(i.id)}" placeholder="0" aria-label="Cantidad"><button data-mr-enc-dano="${esc(i.id)}" title="Daño">−</button><button data-mr-enc-cura="${esc(i.id)}" title="Curar">+</button></span></td>
         <td>${esc(ini)}</td><td><button data-mr-enc-sel="${esc(i.id)}" title="Seleccionar en el mapa">🎯</button><button data-mr-enc-quitar="${esc(i.id)}" title="Quitar del mapa">✕</button></td></tr>`; }).join("")}
     </tbody></table></div><p class="mr-nota">Los PG viven en la ficha del mapa: si usas «Stat Bubbles for D&D», su barra se mueve sola (oculta a los jugadores). La iniciativa va al orden de turnos de Owlbear.</p>`;
 }
-async function cambiarPg(id, n) {
-  await OBR.scene.items.updateItems([id], (its) => { for (const it of its) { const d = it.metadata[META_M]; d.pg = Math.max(0, Math.min(d.pgMax, d.pg + n)); if (it.metadata[BURBUJAS]) it.metadata[BURBUJAS].health = d.pg; } });
-}
+async function cambiarPg(id, n) { await aplicarDano(OBR, id, -n); } // mapa.js: mismo cálculo que el menú «Condiciones y PG»
 async function iniciativaTodos() {
   const ids = enEscena.map((i) => i.id), txt = [];
   await OBR.scene.items.updateItems(ids, (its) => { for (const it of its) { const v = tirarLocal("1d20") + (+it.metadata[META_M].des || 0); txt.push(`${it.name} ${v}`); it.metadata[INICIATIVA] = { count: String(v), active: !!it.metadata[INICIATIVA]?.active }; } });

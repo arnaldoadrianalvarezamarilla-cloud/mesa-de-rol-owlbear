@@ -1,8 +1,8 @@
 // Pantalla del máster: pestañas con las hojas de los jugadores, bestiario (fichas al mapa), encuentro,
 // reglas rápidas del SRD (resumidas con palabras propias) y herramientas del máster.
-import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.34.0";
-import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena } from "./bestiario.js?v=0.34.0";
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.34.0";
+import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.35.1";
+import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena } from "./bestiario.js?v=0.35.1";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.35.1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CONDICIONES = [
   ["Agarrado", "Velocidad 0. Desventaja al atacar a quien no sea su captor (reglas 2024). Termina si el captor queda incapacitado o lo alejan."],

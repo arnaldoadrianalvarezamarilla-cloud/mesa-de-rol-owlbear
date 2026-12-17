@@ -26,9 +26,13 @@ export async function ataqueCompleto(ataque, dano, nombre, opts = {}) {
   const tirar = opts.tirar || window.__tirarNotacion;
   const a = await tirar(ataque, `${nombre} · ataque`);
   const d20 = /^1d20/i.test(ataque.replace(/\s+/g, "")) ? a.valores?.[0] : null;
-  if (d20 === 1) { window.__sesion?.anotar?.({ fallo: 1 }); return { texto: `Ataque ${a.total}: 1 natural, falla.`, ataque: a.total, dano: 0, critico: false }; }
+  // Objetivo elegido en la hoja (token.js): se compara con su CA y, si falla, no se tira el daño.
+  const obj = opts.sinObjetivo ? null : window.__objetivo?.resolver?.(a.total, d20), contra = obj ? ` contra CA ${obj.ca} de ${obj.nombre}` : "";
+  const fin = (r) => { if (obj) window.__objetivo.mostrar({ titulo: nombre, texto: r.texto, dano: r.dano || 0 }); return r; };
+  if (d20 === 1) { window.__sesion?.anotar?.({ fallo: 1 }); return fin({ texto: `Ataque ${a.total}${contra}: 1 natural, falla.`, ataque: a.total, dano: 0, critico: false }); }
+  if (obj && !obj.impacta) return fin({ texto: `Ataque ${a.total}${contra}: falla.`, ataque: a.total, dano: 0, critico: false, falla: true });
   const crit = d20 === 20, regla = reglaCritico();
-  if (!dano) return { texto: `Ataque ${a.total}${crit ? " · ¡crítico!" : ""}.`, ataque: a.total, critico: crit };
+  if (!dano) return fin({ texto: `Ataque ${a.total}${contra}${obj ? ": ¡impacta!" : ""}${crit ? " · ¡crítico!" : ""}.`, ataque: a.total, critico: crit });
   let total, extra = "";
   if (!crit) total = (await tirar(dano, `${nombre} · daño`)).total;
   else if (regla === "srd") { total = (await tirar(dadosDobles(dano), `${nombre} · daño crítico`)).total; extra = " (dados dobles)"; }
@@ -36,5 +40,6 @@ export async function ataqueCompleto(ataque, dano, nombre, opts = {}) {
   else { const mx = maximoDados(dano); total = mx + (await tirar(dano, `${nombre} · daño crítico`)).total; extra = ` (${mx} del máximo + la tirada)`; }
   total = Math.max(crit ? 1 : 0, total);
   window.__sesion?.anotar?.({ danoHecho: total, criticos: crit ? 1 : 0 });
+  if (obj) return fin({ texto: `Ataque ${a.total}${contra}: ¡impacta${crit ? " con CRÍTICO" : ""}! ${total} de daño${extra}.`, ataque: a.total, dano: total, critico: crit });
   return { texto: `Ataque ${a.total}${crit ? " · ¡CRÍTICO!" : ""} → si impacta, ${total} de daño${extra}.`, ataque: a.total, dano: total, critico: crit };
 }
