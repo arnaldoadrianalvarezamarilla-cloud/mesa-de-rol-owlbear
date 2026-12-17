@@ -1,5 +1,5 @@
 // Pantalla del máster: tablas rápidas de las reglas abiertas (SRD), resumidas con palabras propias.
-import { pedirParaMaestro, dejarMaestro } from "./compartir.js?v=0.35.0";
+import { pedirParaMaestro, dejarMaestro } from "./compartir.js?v=0.36.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CONDICIONES = [
   ["Agarrado", "Velocidad 0. Desventaja al atacar a quien no sea su captor (reglas 2024). Termina si el captor queda incapacitado o lo alejan."],

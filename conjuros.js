@@ -385,6 +385,9 @@ export async function lanzar(id, k, x, { tirar, avisar }) {
     if (D2.conc && D2.conc !== titulo) avisar(`Dejas de concentrarte en ${D2.conc}.`);
     H.setD({ ...D2, conc: titulo });
   }
+  // Bendecir, Guía, Resistencia: se eligen los destinatarios en una ventana (apoyo.js).
+  const ap = !sinEspacio && window.__apoyo?.conjuro(c.n);
+  if (ap) { window.__apoyo.elegir(ap, c.n === "Bendecir" ? { max: 3 + Math.max(0, nivelEspacio - 1) } : {}); return; }
   const mod = md(D.ab[ab]), atk = pb + mod, cdv = 8 + pb + mod, ti = tipoDe(c, D), obj = window.__objetivo;
   let d = dadosDe(c, D);
   // Lanzado con un espacio mayor: suma los dados «+XdY por nivel».

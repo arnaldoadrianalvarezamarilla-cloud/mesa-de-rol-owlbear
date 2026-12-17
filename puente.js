@@ -4,39 +4,47 @@
 //   qué dados necesita, se piden a Dice+ y se repite la acción con esos valores.
 
 import OBRreal from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
-import { OBRdemo } from "./obr-demo.js?v=0.35.0";
+import { OBRdemo } from "./obr-demo.js?v=0.36.0";
 // ?demo abre la hoja fuera de Owlbear (para revisarla en un navegador normal).
 const OBR = new URLSearchParams(location.search).has("demo") ? OBRdemo : OBRreal;
-import { createDicePlusClient } from "./dice.js?v=0.35.0";
-import { iniciarPestanas } from "./pestanas.js?v=0.35.0";
-import { iniciarCreador } from "./creador.js?v=0.35.0";
-import { CL_EXTRA } from "./srd.js?v=0.35.0";
-import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.35.0";
-import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.35.0";
-import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.35.0";
-import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.35.0";
-import { iniciarCuenta, sesion, api as apiCuenta } from "./cuenta.js?v=0.35.0";
-import { iniciarSala } from "./sala.js?v=0.35.0";
-import { iniciarRecursos } from "./recursos.js?v=0.35.0";
-import { iniciarPersonajes } from "./personajes.js?v=0.35.0";
-import { ponerIniciativa } from "./iniciativa.js?v=0.35.0";
-import { iniciarNovato } from "./novato.js?v=0.35.0";
-import { iniciarCompartir } from "./compartir.js?v=0.35.0";
-import { iniciarReglasMesa } from "./reglas-mesa.js?v=0.35.0";
-import { iniciarRetrato } from "./retrato.js?v=0.35.0";
-import { iniciarTema } from "./tema.js?v=0.35.0";
-import { iniciarAvance } from "./avance.js?v=0.35.0";
-import { iniciarSesion, totales, sesionActual } from "./sesion.js?v=0.35.0";
-import { iniciarLogros } from "./logros.js?v=0.35.0";
-import { iniciarEditar } from "./editar.js?v=0.35.0";
-import { iniciarMaestro } from "./maestro.js?v=0.35.0";
-import { iniciarPlantillas } from "./plantillas.js?v=0.35.0";
-import { iniciarOneshot } from "./oneshot.js?v=0.35.0";
-import { iniciarSugerencias } from "./sugerencias.js?v=0.35.0";
-import { iniciarBotin } from "./botin.js?v=0.35.0";
-import { iniciarCompaneros } from "./companeros.js?v=0.35.0";
-import { iniciarTurno } from "./turno.js?v=0.35.0";
-import { iniciarToken } from "./token.js?v=0.35.0";
+import { createDicePlusClient } from "./dice.js?v=0.36.0";
+import { iniciarPestanas } from "./pestanas.js?v=0.36.0";
+import { iniciarCreador } from "./creador.js?v=0.36.0";
+import { CL_EXTRA } from "./srd.js?v=0.36.0";
+import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.36.0";
+import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.36.0";
+import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.36.0";
+import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.36.0";
+import { iniciarCuenta, sesion, api as apiCuenta } from "./cuenta.js?v=0.36.0";
+import { iniciarSala } from "./sala.js?v=0.36.0";
+import { iniciarRecursos } from "./recursos.js?v=0.36.0";
+import { iniciarPersonajes } from "./personajes.js?v=0.36.0";
+import { ponerIniciativa } from "./iniciativa.js?v=0.36.0";
+import { iniciarNovato } from "./novato.js?v=0.36.0";
+import { iniciarCompartir } from "./compartir.js?v=0.36.0";
+import { iniciarReglasMesa } from "./reglas-mesa.js?v=0.36.0";
+import { iniciarRetrato, retratoDe } from "./retrato.js?v=0.36.0";
+import { esPremium as premiumActivo } from "./premium.js?v=0.36.0";
+import { iniciarEstiloImpresion } from "./imprimir-estilo.js?v=0.36.0";
+import { iniciarTema } from "./tema.js?v=0.36.0";
+import { iniciarAvance } from "./avance.js?v=0.36.0";
+import { iniciarSesion, totales, sesionActual } from "./sesion.js?v=0.36.0";
+import { iniciarLogros } from "./logros.js?v=0.36.0";
+import { iniciarEditar } from "./editar.js?v=0.36.0";
+import { iniciarMaestro } from "./maestro.js?v=0.36.0";
+import { iniciarPlantillas } from "./plantillas.js?v=0.36.0";
+import { iniciarOneshot } from "./oneshot.js?v=0.36.0";
+import { iniciarSugerencias } from "./sugerencias.js?v=0.36.0";
+import { iniciarBotin } from "./botin.js?v=0.36.0";
+import { iniciarCompaneros } from "./companeros.js?v=0.36.0";
+import { iniciarTurno } from "./turno.js?v=0.36.0";
+import { iniciarToken } from "./token.js?v=0.36.0";
+import { iniciarApoyo } from "./apoyo.js?v=0.36.0";
+import { iniciarDiario } from "./diario.js?v=0.36.0";
+import { iniciarGeneradores } from "./generadores.js?v=0.36.0";
+import { iniciarVersiones } from "./versiones.js?v=0.36.0";
+import { iniciarAmbiente } from "./ambiente.js?v=0.36.0";
+import { iniciarEfectos } from "./efectos.js?v=0.36.0";
 
 const ROOM_KEY = "rodeo.mesaderol.hojas/sistemas";
 const $ = (q) => document.querySelector(q);
@@ -170,15 +178,28 @@ OBR.onReady(async () => {
   iniciarSugerencias({ avisar: (m) => OBR.notification.show(String(m).slice(0, 200), "SUCCESS") });
   iniciarTurno(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
   iniciarToken(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarEfectos(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarAmbiente(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarApoyo(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarDiario(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarGeneradores(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarVersiones({ avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
   iniciarCompartir(OBR);
   iniciarRetrato(OBR, { avisar: (m) => OBR.notification.show(m.slice(0, 200), "SUCCESS") });
+  iniciarEstiloImpresion({ premium: () => (PARA_IMPRIMIR ? window.__almacen?.getItem("mr-pr-premium") === "1" : premiumActivo()) });
   // Hoja imprimible: se abre en una pestaña nueva del navegador (dentro de Owlbear no siempre se puede imprimir).
   document.addEventListener("click", async (ev) => {
     if (!ev.target.closest("[data-mr-imprimir]")) return;
     $("#mr-menu").hidden = true;
     const datos = { "hoja-d20": JSON.stringify(window.__hojas.getD()) };
     try { const inv = JSON.parse(window.__almacen.getItem("mr-extra") || "{}").d20?.inventario; if (inv) datos["mr-extra"] = JSON.stringify({ d20: { inventario: inv } }); } catch {} // la CA sale del equipo
-    const imp = window.__almacen.getItem("impresion"); if (imp && imp.length < 4000) datos.impresion = imp; // sin retratos grandes
+    // Retrato: el subido en la vista para imprimir si es chico; si no, el retrato a color de la ficha (192 px).
+    let imp = null; try { imp = JSON.parse(window.__almacen.getItem("impresion") || "null"); } catch {}
+    imp ||= { fmt: "completa", img: {}, tx: {} }; imp.img ||= {};
+    if ((imp.img.d20 || "").length > 60000) delete imp.img.d20;
+    const rt = retratoDe(); if (!imp.img.d20 && /^data:image\//.test(rt) && rt.length < 60000) imp.img.d20 = rt;
+    datos.impresion = JSON.stringify(imp);
+    if (premiumActivo()) datos["mr-pr-premium"] = "1";
     const url = new URL(`hojas.html?demo&p=${encodeURIComponent(await gz(JSON.stringify(datos)))}#imprimir-d20`, location.href).href;
     const w = window.open(url, "_blank");
     if (!w) { location.hash = "imprimir-d20"; OBR.notification.show("El navegador bloqueó la pestaña nueva: abrí la vista para imprimir aquí.", "WARNING"); }
@@ -262,12 +283,13 @@ OBR.onReady(async () => {
       const u = window.__hojas.ultimo(document.body.dataset.sys);
       if (u && JSON.stringify(u) !== u0) OBR.notification.show(`${u.t}: ${u.x}`.slice(0, 200), "INFO");
       window.__trasAccion?.(); // p. ej. salvación de concentración tras recibir daño
+      window.__trasUsar?.(b); // Bendición, Inspiración bárdica: elegir a quién
       return;
     }
     if (!conDicePlus && !(await comprobar())) {
       // Sin Dice+ el ensayo vale como tirada con el dado interno.
       if (!avisado) { avisado = true; OBR.notification.show("Dice+ no respondió: activa Dice+ en esta sala. Mientras, tiro con el dado interno.", "WARNING"); }
-      anotar(); gastarVentaja(); iniciativa(b);
+      anotar(); gastarVentaja(); iniciativa(b); window.__trasTirada?.(b);
       return;
     }
 
@@ -293,7 +315,7 @@ OBR.onReady(async () => {
       if (recibidos && recibidos < lados.length) OBR.notification.show(`Dice+ devolvió ${recibidos} de ${lados.length} dados; el resto salió del dado interno.`, "WARNING");
       modo = null; cola = []; ocupado = false; document.body.classList.remove("mr-tirando");
     }
-    anotar(); gastarVentaja(); iniciativa(b);
+    anotar(); gastarVentaja(); iniciativa(b); window.__trasTirada?.(b);
   }, true);
 
   // Botón de iniciativa: el total va a la ficha del mapa (orden de turnos).

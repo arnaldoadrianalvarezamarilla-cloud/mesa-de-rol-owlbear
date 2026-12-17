@@ -13,7 +13,7 @@ const dadoBardo = (nv) => (nv >= 10 ? "d10" : nv >= 5 ? "d8" : "d6");
 const nivelDe = (D, k) => { const mc = D.mcNiv; return Array.isArray(mc) && mc.length ? mc.filter((x) => x === k).length : D.nivel || 1; };
 const R = {
   barbaro: () => [{ id: "furia", n: "Furia", desde: 1, max: (nv) => (nv >= 6 ? 4 : nv >= 3 ? 3 : 2), rec: (e) => (e === "2014" ? "largo" : "uno"), ayuda: "Acción adicional. Dura hasta 10 minutos." }],
-  bardo: (D) => [{ id: "inspiracion", n: `Inspiración bárdica (${dadoBardo(nivelDe(D, "bardo"))})`, desde: 1, max: () => Math.max(1, md(D.ab?.car)), rec: (e, nv) => (nv >= 5 ? "corto" : "largo"), ayuda: `Acción adicional: un aliado a 18 m suma 1${dadoBardo(nivelDe(D, "bardo"))} a una prueba.` }],
+  bardo: (D) => [{ id: "inspiracion", n: `Inspiración bárdica (${dadoBardo(nivelDe(D, "bardo"))})`, desde: 1, max: () => Math.max(1, md(D.ab?.car)), rec: (e, nv) => (nv >= 5 ? "corto" : "largo"), dar: "inspiracion", ayuda: `Acción adicional: un aliado a 18 m suma 1${dadoBardo(nivelDe(D, "bardo"))} a una prueba.` }],
   clerigo: () => [{ id: "canalizar", n: "Canalizar divinidad", desde: 2, max: (nv, e) => (e === "2014" ? (nv >= 6 ? 2 : 1) : nv >= 6 ? 3 : 2), rec: (e) => (e === "2014" ? "corto" : "uno") }],
   druida: () => [{ id: "forma", n: "Forma salvaje", desde: 2, max: (nv, e) => (e !== "2014" && nv >= 6 ? 3 : 2), rec: (e) => (e === "2014" ? "corto" : "uno") }],
   guerrero: () => [
@@ -82,6 +82,7 @@ export function recursosHtml(D, mcNiv) {
     const v = r.tipo === "reserva"
       ? `<span class="mr-reserva"><b>${quedan}</b>/${r.max}</span><button type="button" data-mr-rec-menos="${r.id}" data-n="1">−1</button><button type="button" data-mr-rec-menos="${r.id}" data-n="5">−5</button>`
       : `<span class="mr-usos">${Array.from({ length: r.max }, (_, k) => `<button type="button" class="${k < gast ? "on" : ""}" data-mr-rec="${r.id}" data-n="${k + 1}" aria-label="Uso ${k + 1} de ${esc(r.n)}"></button>`).join("")}</span>`
+        + (r.dar ? `<button type="button" class="mr-rec-usar" data-mr-apoyo-dar="${r.dar}" data-rec="${r.id}" data-max="${r.max}" ${quedan ? "" : "disabled"}>Dar a…</button>` : "")
         + (r.cura ? `<button type="button" class="mr-rec-usar" data-mr-rec-cura="${r.id}" ${quedan ? "" : "disabled"}>Usar (${r.cura(r.nv)})</button>` : "");
     return `<div class="mr-rec"><div class="mr-rec-n"><b>${esc(r.n)}</b><small>${r.tipo === "reserva" ? "" : `${quedan} de ${r.max} · `}${REC_TXT[r.rec]}${r.ayuda ? ` · ${esc(r.ayuda)}` : ""}</small></div><div class="mr-rec-v">${v}</div></div>`;
   }).join("")}${filaDG}</div>`;
