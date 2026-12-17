@@ -2,7 +2,7 @@
 // Sin cookies: la extensión inventa un secreto, abre Patreon con su huella (sha256) y espera
 // a que el servidor active la sesión. El secreto se guarda solo en este navegador.
 
-import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.33.0";
+import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.33.1";
 
 const CLAVE = "mr-sesion";
 const CLAVE_NUBE = "mr-nube-id";             // id en la nube del personaje cargado
@@ -14,6 +14,9 @@ let opts = { avisar: () => {} };
 let enMemoria = null; // si el navegador no deja guardar, la sesión vive solo mientras esté abierta
 let yo = null, lista = [], esperando = null, msg = "";
 window.__cuentaNivel = () => yo?.nivel || null;
+// Para sala.js (permiso de sala premium).
+export const sesion = () => !!token();
+export { api };
 
 export const servidorListo = () => !!SERVIDOR;
 
@@ -44,9 +47,12 @@ async function nuevoInicio() {
 }
 
 async function refrescar() {
-  if (!token()) { yo = null; lista = []; return; }
-  try { yo = await api("yo"); lista = (await api("personajes")).personajes; }
-  catch (e) { if (e.status === 401) { ponerToken(null); yo = null; lista = []; } else msg = "Sin conexión con el servidor: " + e.message; }
+  if (!token()) { yo = null; lista = []; }
+  else {
+    try { yo = await api("yo"); lista = (await api("personajes")).personajes; }
+    catch (e) { if (e.status === 401) { ponerToken(null); yo = null; lista = []; } else msg = "Sin conexión con el servidor: " + e.message; }
+  }
+  window.dispatchEvent(new Event("mr-cuenta")); // otros módulos (premium, sala) se enteran del nivel
 }
 
 // Espera a que la persona termine en Patreon (hasta 5 minutos).
@@ -130,6 +136,7 @@ export async function abrirCuenta() {
 
 export function iniciarCuenta(o = {}) {
   opts = { ...opts, ...o };
+  if (SERVIDOR) refrescar(); // conocer el nivel desde el arranque, sin abrir el panel (avisa a premium y sala)
   document.addEventListener("click", async (ev) => {
     const t = ev.target;
     if (t.closest("[data-mr-cuenta]")) { $("#mr-menu") && ($("#mr-menu").hidden = true); abrirCuenta(); return; }
