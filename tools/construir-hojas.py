@@ -36,6 +36,12 @@ s = cambiar(s, "const pgMax=()=>{const c=cl(),m=md(D.ab.con);return Math.max(1,c
   "const pgMax=()=>{const c=cl(),m=md(D.ab.con),t=D.dgTiradas||[],mn=mcNiv();let s=c.dg+m;for(let i=1;i<D.nivel;i++){const g=(CL[mn[i]]||c).dg;s+=((window.__mesa||{}).casa?.pgMax?g:(t[i]||g/2+1))+m}return Math.max(1,s)};")
 # Las 12 clases del SRD: el puente deja las que faltan en window.__clasesExtra.
 s = cambiar(s, "const D0={nombre:'Ilsa Ventisca'", "Object.assign(CL,window.__clasesExtra||{});\nconst D0={nombre:'Ilsa Ventisca'")
+# Espacios de lanzador completo hasta nivel 20 (el prototipo llegaba a 5).
+s = cambiar(s, "const SLOTS=[[],[2],[3],[4,2],[4,3],[4,3,2]];",
+  "const SLOTS=[[],[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]];")
+# Espacios usados: la lista puede ser más corta que los niveles de espacio (nivel 4+).
+s = cambiar(s, "if(D.usados[i]<sl[i]){k=i;break}", "if((D.usados[i]||0)<sl[i]){k=i;break}")
+s = cambiar(s, "D.usados[k]++;nota=", "D.usados[k]=(D.usados[k]||0)+1;nota=")
 # Espacios de conjuro: reglas 2014/2024 y multiclase (niveles de lanzador sumados; brujo aparte).
 s = cambiar(s, "const slots=()=>cl().cast?SLOTS[D.nivel]:[];",
   "const slots=()=>{const ks=mcKs();if(ks.length<2)return cl().cast?(((D.edicion==='2014'&&cl().slots2014)||cl().slots||SLOTS)[D.nivel]||[]):[];"

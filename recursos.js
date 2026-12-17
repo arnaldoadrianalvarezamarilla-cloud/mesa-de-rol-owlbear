@@ -9,13 +9,15 @@ const DG = { barbaro: 12, guerrero: 10, paladin: 10, explorador: 10, bardo: 8, c
 // rec: "largo" (todo con descanso largo), "corto" (todo con corto o largo),
 //      "uno" (todo con largo y uno con corto). tipo "reserva": un número de puntos, no casillas.
 // usar: botón opcional que tira y aplica (cura propia).
+const dadoBardo = (nv) => (nv >= 10 ? "d10" : nv >= 5 ? "d8" : "d6");
+const nivelDe = (D, k) => { const mc = D.mcNiv; return Array.isArray(mc) && mc.length ? mc.filter((x) => x === k).length : D.nivel || 1; };
 const R = {
-  barbaro: () => [{ id: "furia", n: "Furia", desde: 1, max: (nv) => (nv >= 3 ? 3 : 2), rec: (e) => (e === "2014" ? "largo" : "uno"), ayuda: "Acción adicional. Dura hasta 10 minutos." }],
-  bardo: (D) => [{ id: "inspiracion", n: "Inspiración bárdica (d6)", desde: 1, max: () => Math.max(1, md(D.ab?.car)), rec: () => "largo", ayuda: "Acción adicional: un aliado a 18 m suma 1d6 a una prueba." }],
-  clerigo: () => [{ id: "canalizar", n: "Canalizar divinidad", desde: 2, max: (nv, e) => (e === "2014" ? 1 : 2), rec: (e) => (e === "2014" ? "corto" : "uno") }],
-  druida: () => [{ id: "forma", n: "Forma salvaje", desde: 2, max: () => 2, rec: (e) => (e === "2014" ? "corto" : "uno") }],
+  barbaro: () => [{ id: "furia", n: "Furia", desde: 1, max: (nv) => (nv >= 6 ? 4 : nv >= 3 ? 3 : 2), rec: (e) => (e === "2014" ? "largo" : "uno"), ayuda: "Acción adicional. Dura hasta 10 minutos." }],
+  bardo: (D) => [{ id: "inspiracion", n: `Inspiración bárdica (${dadoBardo(nivelDe(D, "bardo"))})`, desde: 1, max: () => Math.max(1, md(D.ab?.car)), rec: (e, nv) => (nv >= 5 ? "corto" : "largo"), ayuda: `Acción adicional: un aliado a 18 m suma 1${dadoBardo(nivelDe(D, "bardo"))} a una prueba.` }],
+  clerigo: () => [{ id: "canalizar", n: "Canalizar divinidad", desde: 2, max: (nv, e) => (e === "2014" ? (nv >= 6 ? 2 : 1) : nv >= 6 ? 3 : 2), rec: (e) => (e === "2014" ? "corto" : "uno") }],
+  druida: () => [{ id: "forma", n: "Forma salvaje", desde: 2, max: (nv, e) => (e !== "2014" && nv >= 6 ? 3 : 2), rec: (e) => (e === "2014" ? "corto" : "uno") }],
   guerrero: () => [
-    { id: "aliento", n: "Segundo aliento", desde: 1, max: (nv, e) => (e === "2014" ? 1 : 2), rec: (e) => (e === "2014" ? "corto" : "uno"), cura: (nv) => `1d10+${nv}`, ayuda: "Acción adicional: recuperas 1d10 + nivel de guerrero PG." },
+    { id: "aliento", n: "Segundo aliento", desde: 1, max: (nv, e) => (e === "2014" ? 1 : nv >= 10 ? 4 : nv >= 4 ? 3 : 2), rec: (e) => (e === "2014" ? "corto" : "uno"), cura: (nv) => `1d10+${nv}`, ayuda: "Acción adicional: recuperas 1d10 + nivel de guerrero PG." },
     { id: "oleada", n: "Oleada de acción", desde: 2, max: () => 1, rec: () => "corto", ayuda: "Una acción extra en tu turno." },
   ],
   monje: (D) => [{ id: "ki", n: D.edicion === "2014" ? "Puntos de ki" : "Puntos de concentración", desde: 2, max: (nv) => nv, rec: () => "corto", ayuda: "Ráfaga de golpes, Defensa paciente, Paso del viento (1 punto cada uno)." }],
@@ -23,7 +25,7 @@ const R = {
     { id: "manos", n: "Imposición de manos", tipo: "reserva", desde: 1, max: (nv) => 5 * nv, rec: () => "largo", ayuda: "Acción (adicional en 2024): tocas a una criatura y le das PG de esta reserva." },
     { id: "canalizar", n: "Canalizar divinidad", desde: 3, max: (nv, e) => (e === "2014" ? 1 : 2), rec: (e) => (e === "2014" ? "corto" : "uno") },
   ],
-  explorador: () => [{ id: "marca", n: "Marca del cazador sin espacio", desde: 1, solo: "2024", max: () => 2, rec: () => "largo", ayuda: "Enemigo predilecto: lanzas Marca del cazador sin gastar espacio." }],
+  explorador: () => [{ id: "marca", n: "Marca del cazador sin espacio", desde: 1, solo: "2024", max: (nv) => (nv >= 9 ? 4 : nv >= 5 ? 3 : 2), rec: () => "largo", ayuda: "Enemigo predilecto: lanzas Marca del cazador sin gastar espacio." }],
   hechicero: () => [
     { id: "innata", n: "Hechicería innata", desde: 1, solo: "2024", max: () => 2, rec: () => "largo", ayuda: "Acción adicional: 1 minuto con +1 a la CD de tus conjuros y ventaja al atacar con conjuros." },
     { id: "hechiceria", n: "Puntos de hechicería", desde: 2, max: (nv) => nv, rec: () => "largo", ayuda: "Crea espacios de conjuro o usa Metamagia." },
@@ -46,7 +48,7 @@ export function recursosDe(D, mcNiv) {
     for (const r of (R[k] ? R[k](D) : [])) {
       if (nv < r.desde || (r.solo && r.solo !== e)) continue;
       const id = `${k}:${r.id}`;
-      out.push({ ...r, id, clase: k, nv, max: r.max(nv, e), rec: r.rec(e) });
+      out.push({ ...r, id, clase: k, nv, max: r.max(nv, e), rec: r.rec(e, nv) });
     }
   }
   return out;
