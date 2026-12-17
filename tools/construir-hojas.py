@@ -80,7 +80,7 @@ s = cambiar(s, """   <div class="card"><div class="hpt"><h3>Puntos de golpe</h3>
     </div></div>
     ${cur<=0&&window.__muerteHtml?window.__muerteHtml(D):''}${D.conc&&window.__concHtml?window.__concHtml(D):''}
    </div>
-   ${window.__recursosHtml?window.__recursosHtml(D,mcNiv()):''}${window.__avanceHtml?window.__avanceHtml(D):''}""")
+   ${window.__recursosHtml?window.__recursosHtml(D,mcNiv()):''}${window.__tokenHtml?window.__tokenHtml(D):''}${window.__avanceHtml?window.__avanceHtml(D):''}""")
 s = cambiar(s, "case 'dano':case 'cura':{const n=Math.max(0,+$('#d-hpn').value||0);D.dano=a==='dano'?Math.min(pgMax(),D.dano+n):Math.max(0,D.dano-n);logD(a==='dano'?'Recibes daño':'Te curas',`${n} PG.`,null);break}",
   "case 'dano':case 'cura':{const n=Math.max(0,+(b.dataset.n||$('#d-hpn').value)||0);let tx=`${n} PG.`;"
   "if(a==='dano'){const a0=D.dano>=pgMax(),t=Math.min(D.tmp||0,n),q=n-t;D.tmp=(D.tmp||0)-t;D.dano=Math.min(pgMax(),D.dano+q);if(t)tx+=` ${t} los absorben tus PG temporales.`;"

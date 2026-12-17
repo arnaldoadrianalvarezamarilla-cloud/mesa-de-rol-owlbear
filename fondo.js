@@ -25,6 +25,12 @@ function revisar(m) {
 }
 
 OBR.onReady(async () => {
+  // Menú contextual de las fichas: condiciones con iconos, cansancio y daño/curación.
+  try {
+    OBR.contextMenu.create({ id: "rodeo.mesaderol.hojas/condiciones",
+      icons: [{ icon: "/mesa-de-rol-owlbear/img/condiciones.svg", label: "Condiciones y PG", filter: { every: [{ key: "layer", value: "CHARACTER" }] } }],
+      embed: { url: "/mesa-de-rol-owlbear/condiciones.html?v=0.35.0", height: 250 } });
+  } catch {}
   yo = await OBR.player.getId();
   rol = await OBR.player.getRole();
   OBR.player.onChange((p) => { if (p?.role && p.role !== rol) { rol = p.role; OBR.room.getMetadata().then(revisar); } });

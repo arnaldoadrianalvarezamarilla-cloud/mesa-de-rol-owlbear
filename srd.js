@@ -2,7 +2,7 @@
 // Este documento usa material del System Reference Document 5.2 de Wizards of the Coast,
 // disponible bajo licencia Creative Commons Atribución 4.0 Internacional.
 // Alcance actual: niveles 1 a 10 (los rasgos de 4 a 10 están en niveles10.js).
-import { N10_2024 } from "./niveles10.js?v=0.33.2";
+import { N10_2024 } from "./niveles10.js?v=0.35.0";
 
 // ---------- Especies ----------
 // m: resumen mecánico corto que se muestra en la tarjeta; r: rasgos que pasan a la página de Rasgos.

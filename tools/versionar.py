@@ -16,6 +16,13 @@ for f in [*raiz.glob("*.js"), *raiz.glob("*.html")]:
     if n != s:
         f.write_text(n, encoding="utf-8")
 
+# Páginas que abre Owlbear por ruta absoluta (menú contextual en fondo.js).
+f = raiz / "fondo.js"
+s = f.read_text(encoding="utf-8")
+n = re.sub(r'(/mesa-de-rol-owlbear/[A-Za-z0-9_-]+\.html)(?:\?v=[^"\']*)?(["\'])', rf'\1?v={v}\2', s)
+if n != s:
+    f.write_text(n, encoding="utf-8")
+
 m = raiz / "manifest.json"
 s = m.read_text(encoding="utf-8")
 s = re.sub(r'("(?:popover|background_url)": "/mesa-de-rol-owlbear/(?:hojas|fondo)\.html)(?:\?v=[^"]*)?"', rf'\1?v={v}"', s)
