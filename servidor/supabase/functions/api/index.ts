@@ -10,6 +10,8 @@
 //   POST   /personajes                   → guarda uno nuevo
 //   PUT    /personajes/:id               → actualiza uno
 //   DELETE /personajes/:id               → lo borra
+//   GET    /personajes/:id/versiones     → copias anteriores (solo Héroe y Leyenda)
+//   GET    /personajes/:id/versiones/:v  → una copia completa
 //   POST   /webhook                      → avisos de Patreon (altas, cambios y bajas)
 //   GET    /clave                        → clave pública para comprobar permisos de sala
 //   POST   /sala {sala}                  → permiso firmado de sala premium (solo máster Héroe o Leyenda)
@@ -154,6 +156,37 @@ async function webhook(req: Request): Promise<Response> {
 }
 
 // ---------- Personajes ----------
+const VERSIONES_MAX = 10, VERSIONES_CADA_MIN = 10;
+
+// Antes de sobrescribir, guarda la copia vieja (Héroe y Leyenda), como mucho una cada 10 minutos y 10 por personaje.
+async function guardarVersion(u: Usuario, id: string) {
+  if (u.nivel === "aventurero") return;
+  const { data: viejo } = await db.from("personajes").select("nombre, datos").eq("usuario_id", u.id).eq("id", id).maybeSingle();
+  if (!viejo) return;
+  const { data: ult } = await db.from("personaje_versiones").select("creada").eq("personaje_id", id)
+    .order("creada", { ascending: false }).limit(1).maybeSingle();
+  if (ult && Date.now() - new Date(ult.creada).getTime() < VERSIONES_CADA_MIN * 60_000) return;
+  await db.from("personaje_versiones").insert({ personaje_id: id, usuario_id: u.id, nombre: viejo.nombre, datos: viejo.datos });
+  const { data: todas } = await db.from("personaje_versiones").select("id").eq("personaje_id", id)
+    .order("creada", { ascending: false });
+  const sobran = (todas || []).slice(VERSIONES_MAX).map((x: { id: string }) => x.id);
+  if (sobran.length) await db.from("personaje_versiones").delete().in("id", sobran);
+}
+
+async function versiones(req: Request, u: Usuario, id: string, vid: string | null): Promise<Response> {
+  if (req.method !== "GET") return error("Ruta no encontrada", 404);
+  if (u.nivel === "aventurero") return error("El historial de versiones en la nube es para Héroe y Leyenda.", 402);
+  if (vid) {
+    if (!/^[0-9a-f-]{36}$/.test(vid)) return error("id inválido", 400);
+    const { data } = await db.from("personaje_versiones").select("id, nombre, datos, motivo, creada")
+      .eq("usuario_id", u.id).eq("personaje_id", id).eq("id", vid).maybeSingle();
+    return data ? json(data) : error("No existe", 404);
+  }
+  const { data } = await db.from("personaje_versiones").select("id, nombre, motivo, creada")
+    .eq("usuario_id", u.id).eq("personaje_id", id).order("creada", { ascending: false });
+  return json({ versiones: data || [] });
+}
+
 async function personajes(req: Request, u: Usuario, id: string | null): Promise<Response> {
   const metodo = req.method;
   if (metodo === "GET" && !id) {
@@ -183,6 +216,7 @@ async function personajes(req: Request, u: Usuario, id: string | null): Promise<
       actualizado: new Date().toISOString(),
     };
     if (metodo === "PUT") {
+      await guardarVersion(u, id!);
       const { data } = await db.from("personajes").update(fila).eq("usuario_id", u.id).eq("id", id!).select("id").maybeSingle();
       return data ? json({ id: data.id }) : error("No existe", 404);
     }
@@ -216,7 +250,7 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
   // La ruta llega como /api/... (nombre de la función delante).
   const partes = url.pathname.replace(/^.*?\/api(?=\/|$)/, "").split("/").filter(Boolean);
-  const [ruta, id = null] = partes;
+  const [ruta, id = null, sub = null, vid = null] = partes;
   try {
     if (req.method === "GET" && ruta === "login") return login(url);
     if (req.method === "GET" && ruta === "callback") return await callback(url);
@@ -253,6 +287,7 @@ Deno.serve(async (req) => {
     }
     if (ruta === "personajes") {
       if (id && !/^[0-9a-f-]{36}$/.test(id)) return error("id inválido", 400);
+      if (id && sub === "versiones") return await versiones(req, u, id, vid);
       return await personajes(req, u, id);
     }
     return error("Ruta no encontrada", 404);
