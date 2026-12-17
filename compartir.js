@@ -1,7 +1,7 @@
 // Compartir la hoja con la mesa en solo lectura.
 // No se guarda nada en la sala (su espacio es pequeño): quien quiere ver pide las hojas por
 // mensaje (broadcast) y cada jugador que tenga activado «Compartir» responde con un resumen.
-import { armaDe, ataqueSRD } from "./equipo.js?v=0.33.2";
+import { armaDe, ataqueSRD } from "./equipo.js?v=0.34.0";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor(((+v || 10) - 10) / 2);
@@ -34,7 +34,7 @@ function capa() {
   if (!c) { c = document.createElement("div"); c.id = "mr-mesa-capa"; c.className = "mr-capa"; c.hidden = true; document.body.appendChild(c); }
   return c;
 }
-function tarjeta(r) {
+export function tarjeta(r) {
   return `<div class="mr-mesa-h"><div class="mr-mesa-t"><b>${esc(r.pj || "Sin nombre")}</b><small>${esc(r.clases)} · ${esc(r.especie)} · jugador: ${esc(r.jugador)}</small></div>
     <div class="mr-mesa-st"><span>CA <b>${esc(r.ca)}</b></span><span>PG <b>${esc(r.pg[0])}</b>/${esc(r.pg[1])}${r.pg[2] ? ` +${esc(r.pg[2])}` : ""}</span><span>Inic. <b>${sg(r.ini)}</b></span><span>Comp. <b>${sg(r.pb || 2)}</b></span></div>
     <div class="mr-mesa-ab">${AB.map(([, n], i) => `<span>${n}<b>${sg(md(r.ab[i]))}</b><small>${esc(r.ab[i])} · salv ${sg(r.sv[i])}</small></span>`).join("")}</div>
