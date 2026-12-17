@@ -6,4 +6,4 @@ export const SERVIDOR = "https://svbylcsvyosfirxunoys.supabase.co/functions/v1/a
 export const PATREON = "https://www.patreon.com/c/Mesaderol";
 // Funciones premium (Héroe y Leyenda). Mientras esto esté en true, cualquiera puede usarlas
 // (período de prueba). Al lanzarlas, cámbialo a false y solo las tendrán quienes apoyen en Patreon.
-export const PREMIUM_ABIERTO = true;
+export const PREMIUM_ABIERTO = false;
