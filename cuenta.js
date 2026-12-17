@@ -2,7 +2,7 @@
 // Sin cookies: la extensión inventa un secreto, abre Patreon con su huella (sha256) y espera
 // a que el servidor active la sesión. El secreto se guarda solo en este navegador.
 
-import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.36.0";
+import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.36.1";
 
 const CLAVE = "mr-sesion";
 const CLAVE_NUBE = "mr-nube-id";             // id en la nube del personaje cargado
@@ -12,7 +12,7 @@ const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let opts = { avisar: () => {} };
 let enMemoria = null; // si el navegador no deja guardar, la sesión vive solo mientras esté abierta
-let yo = null, lista = [], esperando = null, msg = "";
+let yo = null, lista = [], esperando = null, msg = "", verVersiones = null; // verVersiones: {id, filas}
 window.__cuentaNivel = () => yo?.nivel || null;
 // Para sala.js (permiso de sala premium).
 export const sesion = () => !!token();
@@ -91,15 +91,23 @@ async function guardarEnNube() {
   await refrescar(); pintar();
 }
 
-async function cargarDeNube(id) {
+async function cargarDeNube(id, vid) {
   try {
-    const p = await api(`personajes/${id}`);
+    const p = await api(vid ? `personajes/${id}/versiones/${vid}` : `personajes/${id}`);
     window.__personajes?.antesDeCrear?.(); window.__almacen.setItem("mr-activo", ""); // entra como personaje nuevo en «Mis personajes»
     for (const k of CLAVES_PERSONAJE) if (p.datos?.[k] != null) window.__almacen.setItem(k, p.datos[k]);
     window.__almacen.setItem(CLAVE_NUBE, id);
+    verVersiones = null;
     msg = `Cargando «${p.nombre}»…`; pintar();
     setTimeout(() => location.reload(), 900); // deja tiempo al guardado en la sala
   } catch (e) { msg = e.message; pintar(); }
+}
+
+function versionesHtml() {
+  const f = verVersiones.filas;
+  if (!f) return `<div class="mr-nota">Buscando copias…</div>`;
+  if (!f.length) return `<div class="mr-nota">Aún no hay copias: se guardan solas al sobrescribir este personaje.</div>`;
+  return `<ul class="mr-cta-lista">${f.map((v) => `<li><small>${esc(new Date(v.creada).toLocaleString("es", { dateStyle: "short", timeStyle: "short" }))}</small> ${esc(v.nombre)} <button data-mr-cta-restaurar="${esc(v.id)}">Restaurar</button></li>`).join("")}</ul>`;
 }
 
 function cajaHtml() {
@@ -113,7 +121,7 @@ function cajaHtml() {
       ${avisoLocal}${nota}`;
   }
   const filas = lista.map((p) => `<li><b>${esc(p.nombre)}</b> <small>${esc(new Date(p.actualizado).toLocaleString("es", { dateStyle: "short", timeStyle: "short" }))}</small>
-      <button data-mr-cta-cargar="${esc(p.id)}">Cargar</button> <button data-mr-cta-borrar="${esc(p.id)}">Borrar</button></li>`).join("");
+      <button data-mr-cta-cargar="${esc(p.id)}">Cargar</button> ${yo.nivel !== "aventurero" ? `<button data-mr-cta-vers="${esc(p.id)}">🕘 Versiones</button> ` : ""}<button data-mr-cta-borrar="${esc(p.id)}">Borrar</button>${verVersiones?.id === p.id ? versionesHtml() : ""}</li>`).join("");
   const mejora = yo.nivel !== "leyenda" && PATREON ? `<p><a href="${esc(PATREON)}" target="_blank" rel="noopener">Subir de nivel en Patreon</a> (vuelve a iniciar sesión después para actualizarlo).</p>` : "";
   return `<h3>Cuenta</h3><p>Hola, ${esc(yo.nombre || "aventurero")}. Nivel: <b>${esc(yo.nivelNombre)}</b> · ${yo.personajes}/${yo.limite} personajes en la nube.</p>
     <button data-mr-cta-guardar class="mr-cta-prim">☁ Guardar el personaje actual</button>
@@ -158,6 +166,19 @@ export function iniciarCuenta(o = {}) {
     if (cg) {
       if (!cg.dataset.armado) { cg.dataset.armado = 1; cg.textContent = "¿Reemplazar la hoja actual? Pulsa otra vez"; return; }
       cargarDeNube(cg.dataset.mrCtaCargar); return;
+    }
+    const cv = t.closest("[data-mr-cta-vers]");
+    if (cv) {
+      const id = cv.dataset.mrCtaVers;
+      if (verVersiones?.id === id) { verVersiones = null; pintar(); return; }
+      verVersiones = { id, filas: null }; pintar();
+      try { verVersiones.filas = (await api(`personajes/${id}/versiones`)).versiones; } catch (e) { verVersiones = null; msg = e.message; }
+      pintar(); return;
+    }
+    const rs = t.closest("[data-mr-cta-restaurar]");
+    if (rs && verVersiones) {
+      if (!rs.dataset.armado) { rs.dataset.armado = 1; rs.textContent = "¿Reemplazar la hoja actual? Pulsa otra vez"; return; }
+      cargarDeNube(verVersiones.id, rs.dataset.mrCtaRestaurar); return;
     }
     const br = t.closest("[data-mr-cta-borrar]");
     if (br) {
