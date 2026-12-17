@@ -6,14 +6,14 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { pantallaConjuros, lanzar, descansoLargoConjuros, prepAbierta } from "./conjuros.js?v=0.31.1";
-import { pantallaNotas, iniciarNotas } from "./notas.js?v=0.31.1";
-import { novatoActivo } from "./novato.js?v=0.31.1";
-import { ataqueCompleto } from "./combate.js?v=0.31.1";
-import { pantallaCompaneros } from "./companeros.js?v=0.31.1";
-import { botonesConsumible, gastarMunicion, beber } from "./consumibles.js?v=0.31.1";
-import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS, pesoSRD } from "./equipo.js?v=0.31.1";
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.31.1";
+import { pantallaConjuros, lanzar, descansoLargoConjuros, prepAbierta } from "./conjuros.js?v=0.32.0";
+import { pantallaNotas, iniciarNotas } from "./notas.js?v=0.32.0";
+import { novatoActivo } from "./novato.js?v=0.32.0";
+import { ataqueCompleto } from "./combate.js?v=0.32.0";
+import { pantallaCompaneros } from "./companeros.js?v=0.32.0";
+import { botonesConsumible, gastarMunicion, beber } from "./consumibles.js?v=0.32.0";
+import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS, pesoSRD } from "./equipo.js?v=0.32.0";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.32.0";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -119,6 +119,9 @@ const CAMPOS_TRASFONDO = [
   ["ideales", "Ideales", "Qué busca, en qué cree.", 3],
   ["vinculos", "Vínculos", "Personas, lugares u objetos que le importan.", 3],
   ["defectos", "Defectos", "Lo que puede meterle en problemas.", 3],
+  ["alineamiento", "Alineamiento", "", 1],
+  ["edad", "Edad", "", 1],
+  ["idiomas", "Idiomas", "", 1],
   ["competencias", "Competencias e idiomas", "Armaduras, armas, herramientas, idiomas.", 3],
   ["aliados", "Aliados, enemigos y organizaciones", "", 3],
   ["notas", "Notas", "", 3],
@@ -364,7 +367,7 @@ function aplicar() {
     const acc = $(".mr-acc", sec);
     let eb = $("[data-mr-editar-hoja]", acc);
     if (!eb) { eb = document.createElement("button"); eb.dataset.mrEditarHoja = ""; acc.append(eb); }
-    const et = editandoHoja ? "✓ Guardar" : "✎ Editar hoja";
+    const et = editandoHoja ? "✓ Guardar" : "✎ Editar personaje";
     if (eb.textContent !== et) eb.textContent = et;
     eb.classList.toggle("mr-activo", editandoHoja);
     let cb = $("[data-mr-cancelar-hoja]", acc);
@@ -488,7 +491,7 @@ function menu() {
   const menuHtml = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button><button data-mr-quitar-nivel>⬇ Quitar último nivel</button>` : ""}`
     + (document.body.dataset.sys === "d20" ? `<button data-mr-imprimir>🖨 Hoja imprimible (PDF)</button><button data-mr-novato>🎓 Modo novato: ${novatoActivo() ? "activado" : "desactivado"}</button><button data-mr-tema>🎨 Estilo de la hoja</button>` : "")
-    + `<button data-mr-pj>👥 Mis personajes y PNJ</button><button data-mr-mesa>👁 Hojas de la mesa (compartir)</button><button data-mr-botin>💰 Botín del grupo</button>${document.body.dataset.sys === "d20" ? `<button data-mr-sesion>📊 Resumen de la sesión</button><button data-mr-logros>🏅 Logros</button><button data-mr-plantillas>🎯 Plantillas de área ★</button>` : ""}${window.__rol === "GM" ? `<button data-mr-maestro>📜 Pantalla del máster</button><button data-mr-oneshot>📦 Paquete de oneshot ★</button><button data-mr-premios>🏆 Recompensas (máster)</button><button data-mr-reglas>⚙ Reglas de la mesa (máster)</button>` : ""}<button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-sug>✉ Errores y sugerencias</button><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./simples.html?v=0.31.1">Mis hojas simples</a></details>`;
+    + `<button data-mr-pj>👥 Mis personajes y PNJ</button><button data-mr-mesa>👁 Hojas de la mesa (compartir)</button><button data-mr-botin>💰 Botín del grupo</button>${document.body.dataset.sys === "d20" ? `<button data-mr-sesion>📊 Resumen de la sesión</button><button data-mr-logros>🏅 Logros</button><button data-mr-plantillas>🎯 Plantillas de área ★</button>` : ""}${window.__rol === "GM" ? `<button data-mr-maestro>📜 Pantalla del máster</button><button data-mr-oneshot>📦 Paquete de oneshot ★</button><button data-mr-premios>🏆 Recompensas (máster)</button><button data-mr-reglas>⚙ Reglas de la mesa (máster)</button>` : ""}<button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-sug>✉ Errores y sugerencias</button><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./simples.html?v=0.32.0">Mis hojas simples</a></details>`;
   const mn = $("#mr-menu");
   if (mn.dataset.html !== menuHtml) { mn.innerHTML = menuHtml; mn.dataset.html = menuHtml; }
 }
@@ -532,6 +535,7 @@ export function iniciarPestanas() {
     }
     const ir = ev.target.closest("[data-mr-ir]");
     if (ir) { const el = document.getElementById(ir.dataset.mrIr); el?.scrollIntoView({ behavior: "smooth", block: "center" }); el?.classList.add("mr-destello"); setTimeout(() => el?.classList.remove("mr-destello"), 1200); return; }
+    if (ev.target.closest("[data-mr-editar-hoja]") && !editandoHoja && window.__abrirEditor) { window.__abrirEditor(); return; }
     if (ev.target.closest("[data-mr-editar-hoja]")) {
       editandoHoja = !editandoHoja;
       copiaHoja = editandoHoja ? window.__hojas.snap() : null;

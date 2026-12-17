@@ -84,3 +84,6 @@
 :root[data-tema] body[data-sys=d20] #mr-asistente .mr-tabla *{color:inherit}
 :root[data-tema] body[data-sys=d20] #mr-asistente h3,:root[data-tema] body[data-sys=d20] #mr-asistente .mr-gtit{color:#e9c46a!important;background:none!important;text-transform:none;letter-spacing:normal;border:0!important;padding:0!important;font-family:inherit!important}
 :root[data-tema] body[data-sys=d20] #mr-asistente .card h3::before{content:none}
+:root[data-tema] body[data-sys=d20] #mr-editor .mr-tabla{border:0!important;box-shadow:none!important;background:transparent!important}
+:root[data-tema] body[data-sys=d20] #mr-editor .mr-pri{box-shadow:none!important;background:#a8432f!important;border-color:#a8432f!important;color:#fff!important}
+:root[data-tema] body[data-sys=d20] #mr-editor input,:root[data-tema] body[data-sys=d20] #mr-editor textarea,:root[data-tema] body[data-sys=d20] #mr-editor select{font-family:system-ui,sans-serif!important}
