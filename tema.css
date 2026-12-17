@@ -82,3 +82,5 @@
 /* El creador tiene su propio fondo oscuro: sin el papel de los temas. */
 :root[data-tema] body[data-sys=d20] #mr-asistente .mr-tabla,:root[data-tema] body[data-sys=d20] #mr-asistente .card{background:transparent!important;box-shadow:none!important;border-color:#3a3c46!important;color:inherit!important}
 :root[data-tema] body[data-sys=d20] #mr-asistente .mr-tabla *{color:inherit}
+:root[data-tema] body[data-sys=d20] #mr-asistente h3,:root[data-tema] body[data-sys=d20] #mr-asistente .mr-gtit{color:#e9c46a!important;background:none!important;text-transform:none;letter-spacing:normal;border:0!important;padding:0!important;font-family:inherit!important}
+:root[data-tema] body[data-sys=d20] #mr-asistente .card h3::before{content:none}
