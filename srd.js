@@ -1,7 +1,8 @@
 // Datos de reglas abiertas para la hoja de 5.ª edición (SRD 5.2.1, CC BY 4.0), resumidos con texto propio.
 // Este documento usa material del System Reference Document 5.2 de Wizards of the Coast,
 // disponible bajo licencia Creative Commons Atribución 4.0 Internacional.
-// Alcance actual: niveles 1 a 3.
+// Alcance actual: niveles 1 a 10 (los rasgos de 4 a 10 están en niveles10.js).
+import { N10_2024 } from "./niveles10.js?v=0.33.1";
 
 // ---------- Especies ----------
 // m: resumen mecánico corto que se muestra en la tarjeta; r: rasgos que pasan a la página de Rasgos.
@@ -117,14 +118,15 @@ export const CLASES = {
     eq: ["Libro de conjuros", "Bastón", "Bolsa de componentes", "Túnica"],
     niveles: { 1: [["Lanzamiento de conjuros", "Preparas conjuros de tu libro; Inteligencia es tu característica mágica."], ["Ritualista", "Lanzas como ritual cualquier conjuro ritual de tu libro."], ["Recuperación arcana", "Tras un descanso corto recuperas espacios de conjuro de bajo nivel."]],
       2: [["Erudito", "Pericia en una habilidad de conocimiento (Arcanos, Historia, Investigación…)."]],
-      3: [["Evocador", "Subclase: esculpir conjuros."]] } },
+      3: [["Evocador", "Subclase: sabio de la evocación (copiar evocaciones cuesta menos) y truco potente (tus trucos con salvación hacen la mitad aunque la superen)."]] } },
 };
+for (const [k, c] of Object.entries(CLASES)) c.niveles = { ...c.niveles, ...(N10_2024[k] || {}) };
 
 // ---------- Clases nuevas para la hoja del prototipo (formato de su objeto CL) ----------
 // ca(modDes) devuelve la clase de armadura con el equipo inicial. slots: espacios por nivel (índice = nivel).
-const MEDIO = [[], [2], [2], [3]];
-const PACTO = [[], [1], [2], [0, 2]];
-const MEDIO_2014 = [[], [], [2], [3]]; // reglas de 2014: paladín y explorador empiezan a lanzar en nivel 2
+const MEDIO = [[], [2], [2], [3], [3], [4, 2], [4, 2], [4, 3], [4, 3], [4, 3, 2], [4, 3, 2]];
+const PACTO = [[], [1], [2], [0, 2], [0, 2], [0, 0, 2], [0, 0, 2], [0, 0, 0, 2], [0, 0, 0, 2], [0, 0, 0, 0, 2], [0, 0, 0, 0, 2]];
+const MEDIO_2014 = [[], [], [2], [3], [3], [4, 2], [4, 2], [4, 3], [4, 3], [4, 3, 2], [4, 3, 2]]; // reglas de 2014: paladín y explorador empiezan a lanzar en nivel 2
 export const CL_EXTRA = {
   barbaro: { n: "Bárbaro", dg: 12, saves: ["fue", "con"], ca: (d) => 12 + d, acts: [
     { n: "Gran hacha", t: "ataque", ab: "fue", d: "1d12", arma: 1, desc: "Ataque cuerpo a cuerpo a dos manos, daño cortante." },

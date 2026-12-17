@@ -3,11 +3,11 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
-import * as R24 from "./srd.js?v=0.32.1";
-import * as R14 from "./srd2014.js?v=0.32.1";
-import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.32.1";
-import { nivelMaximo, avisoNivelMax, REGLAS as REGLAS_PREMIUM } from "./premium.js?v=0.32.1";
-import { nombreAlAzar, ideasAlAzar, ideasIA, TEXTO_TRASFONDO } from "./generador.js?v=0.32.1";
+import * as R24 from "./srd.js?v=0.33.1";
+import * as R14 from "./srd2014.js?v=0.33.1";
+import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.33.1";
+import { nivelMaximo, avisoNivelMax, REGLAS as REGLAS_PREMIUM } from "./premium.js?v=0.33.1";
+import { nombreAlAzar, ideasAlAzar, ideasIA, TEXTO_TRASFONDO } from "./generador.js?v=0.33.1";
 
 // Dos versiones de reglas: 2024 (SRD 5.2.1) y 2014 (SRD 5.1). Se elige al crear el personaje.
 const REGLAS = {
@@ -35,7 +35,7 @@ function rasgosNivel(k, n, sub) {
   const c = CLASES[k] || CLASES.mago, s = sub && SUBCLASES.find((x) => x.clase === k && x.n === sub);
   const propios = c.niveles[n] || [];
   if (!s) return propios;
-  return [...propios.filter(([nom]) => !SUBCLASES_SRD.has(nom)), ...(s.niveles[n] || [])];
+  return [...propios.filter(([nom, , t]) => !SUBCLASES_SRD.has(nom) && t !== "sub"), ...(s.niveles[n] || [])];
 }
 const eligeSubclase = (k, n) => subclasesDe(k).length > 1 && nivelSubclase(CLASES[k]) === n;
 const tarjetasSub = (k, actual) => `<h3 class="mr-sub">Subclase</h3>${tarjetas(subclasesDe(k).map((s) => [s.n, s.n, s.d, s.srd ? "Reglas base" : s.paquete]), actual, "subclase")}`;

@@ -1,6 +1,6 @@
 // Pestaña «Conjuros» de la hoja de 5.ª edición (al estilo Nivel20): CD de salvación, ataque de conjuro,
 // espacios y conjuros disponibles según clase y nivel, más los poderes de especie que se lanzan.
-// Conjuros de niveles 0 a 2 del SRD 5.2.1 y 5.1 (CC BY 4.0), resumidos con texto propio.
+// Conjuros de niveles 0 a 5 del SRD 5.2.1 y 5.1 (CC BY 4.0), resumidos con texto propio.
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor(((v ?? 10) - 10) / 2);
@@ -105,6 +105,84 @@ export const CONJUROS = [
   { n: "Abrir", lv: 2, cl: [BA, HE, MA], t: "Acción", al: "18 m", du: "Instantánea", ti: "efecto", desc: "Abres una cerradura, cerrojo o grillete; hace un ruido fuerte." },
   { n: "Ráfaga de viento", lv: 2, cl: [DR, HE, MA], t: "Acción", al: "Línea de 18 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "fue", desc: "Un viento fuerte empuja 4,5 m a quien falle y dificulta avanzar contra él." },
   { n: "Zona de verdad", lv: 2, cl: [BA, CL, PA], t: "Acción", al: "18 m", du: "10 minutos", ti: "salv", sv: "car", desc: "Quien falle en una esfera de 4,5 m no puede mentir a sabiendas." },
+  // ---------- Nivel 3 ----------
+  { n: "Bola de fuego", lv: 3, cl: [HE, MA], t: "Acción", al: "45 m", du: "Instantánea", ti: "salv", sv: "des", d: "8d6", dt: "fuego", mitad: 1, sup: "+1d6 por nivel de espacio por encima de 3", desc: "Una esfera de llamas de 6 m de radio estalla en un punto que elijas." },
+  { n: "Relámpago", lv: 3, cl: [HE, MA], t: "Acción", al: "Línea de 30 m", du: "Instantánea", ti: "salv", sv: "des", d: "8d6", dt: "relámpago", mitad: 1, sup: "+1d6 por nivel de espacio por encima de 3", desc: "Un rayo en línea recta de 30 m de largo y 1,5 m de ancho." },
+  { n: "Contraconjuro", lv: 3, cl: [BR, HE, MA], t: "Reacción", al: "18 m", du: "Instantánea", ti: "efecto", desc: "Interrumpes a una criatura que lanza un conjuro. En 2024 hace una salvación de Constitución; en 2014 se anula si es de nivel 3 o menos (si no, prueba de característica)." },
+  { n: "Disipar magia", lv: 3, cl: [BA, BR, CL, DR, PA, HE, MA], t: "Acción", al: "36 m", du: "Instantánea", ti: "efecto", desc: "Terminas los conjuros de nivel 3 o menos sobre una criatura, objeto o efecto; los mayores piden una prueba de tu característica mágica." },
+  { n: "Volar", lv: 3, cl: [BR, HE, MA], t: "Acción", al: "Toque", du: "Concentración, 10 minutos", c: 1, ti: "efecto", sup: "Una criatura más por nivel de espacio", desc: "La criatura gana velocidad de vuelo de 18 m." },
+  { n: "Acelerar", lv: 3, cl: [HE, MA], t: "Acción", al: "9 m", du: "Concentración, 1 minuto", c: 1, ti: "efecto", desc: "Velocidad doble, +2 a la CA, ventaja en salvaciones de Destreza y una acción extra limitada. Al acabar, pierde un turno." },
+  { n: "Ralentizar", lv: 3, cl: [HE, MA], t: "Acción", al: "36 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "sab", desc: "Hasta seis criaturas en un cubo de 12 m: −2 a la CA y a Destreza, mitad de velocidad y sin reacciones." },
+  { n: "Revivir", lv: 3, cl: [CL, PA], t: "Acción", al: "Toque", du: "Instantánea", ti: "efecto", desc: "Devuelves a la vida con 1 PG a una criatura muerta hace un minuto o menos. Consume un diamante de 300 po." },
+  { n: "Espíritus guardianes", lv: 3, cl: [CL], t: "Acción", al: "Personal (4,5 m)", du: "Concentración, 10 minutos", c: 1, ti: "salv", sv: "sab", d: "3d8", dt: "radiante o necrótico", mitad: 1, sup: "+1d8 por nivel de espacio por encima de 3", desc: "Espíritus giran a tu alrededor: los enemigos que entran o empiezan ahí van más lentos y sufren daño." },
+  { n: "Palabra curativa en masa", lv: 3, cl: [BA, CL], t: "Acción adicional", al: "18 m", du: "Instantánea", ti: "cura", d: "2d4", d14: "1d4", mod: 1, sup: "+1d4 por nivel de espacio por encima de 3", desc: "Hasta seis criaturas que veas recuperan PG." },
+  { n: "Faro de esperanza", lv: 3, cl: [CL], t: "Acción", al: "9 m", du: "Concentración, 1 minuto", c: 1, ti: "efecto", desc: "Tus aliados tienen ventaja en salvaciones de Sabiduría y contra muerte, y recuperan el máximo de cada dado de curación." },
+  { n: "Animar a los muertos", lv: 3, cl: [CL, MA], t: "1 minuto", al: "3 m", du: "Instantánea", ti: "efecto", desc: "Levantas un esqueleto o zombi que te obedece durante 24 horas." },
+  { n: "Llamar al relámpago", lv: 3, cl: [DR], t: "Acción", al: "36 m", du: "Concentración, 10 minutos", c: 1, ti: "salv", sv: "des", d: "3d10", dt: "relámpago", mitad: 1, sup: "+1d10 por nivel de espacio por encima de 3", desc: "Una nube de tormenta: cada turno puedes hacer caer un rayo en un punto bajo ella." },
+  { n: "Muro de viento", lv: 3, cl: [DR, EX], t: "Acción", al: "36 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "fue", d: "4d8", d14: "3d8", dt: "contundente", mitad: 1, desc: "Un muro de viento que desvía flechas y criaturas pequeñas voladoras." },
+  { n: "Crecimiento vegetal", lv: 3, cl: [BA, DR, EX], t: "Acción u 8 horas", al: "45 m", du: "Instantánea", ti: "efecto", desc: "Las plantas de una zona se vuelven maleza que frena el paso, o las cosechas de la región rinden más." },
+  { n: "Conjurar animales", lv: 3, cl: [DR, EX], t: "Acción", al: "18 m", du: "Concentración, 1 hora (2024: 10 minutos)", c: 1, ti: "efecto", desc: "Espíritus de bestias acuden a luchar a tu lado (en 2024, una manada que daña a quien se acerca)." },
+  { n: "Nube apestosa", lv: 3, cl: [BA, HE, MA], t: "Acción", al: "27 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "con", desc: "Una nube nauseabunda de 6 m: quien falla pierde su acción (en 2024 queda envenenado)." },
+  { n: "Patrón hipnótico", lv: 3, cl: [BA, BR, HE, MA], t: "Acción", al: "36 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "sab", desc: "Colores hipnóticos en un cubo de 9 m: quien falla queda hechizado e incapacitado." },
+  { n: "Miedo", lv: 3, cl: [BA, BR, HE, MA], t: "Acción", al: "Cono de 9 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "sab", desc: "Quien falla suelta lo que tiene, queda asustado y huye de ti." },
+  { n: "Toque vampírico", lv: 3, cl: [BR, HE, MA], t: "Acción", al: "Personal", du: "Concentración, 1 minuto", c: 1, ti: "ataque", d: "3d6", dt: "necrótico", sup: "+1d6 por nivel de espacio por encima de 3", desc: "Ataque cuerpo a cuerpo de conjuro que roba vida: recuperas la mitad del daño. Repites el ataque cada turno." },
+  { n: "Clarividencia", lv: 3, cl: [BA, CL, HE, MA], t: "10 minutos", al: "1,5 km", du: "Concentración, 10 minutos", c: 1, ti: "efecto", desc: "Un sensor invisible en un lugar conocido te deja ver u oír lo que pasa allí." },
+  { n: "Don de lenguas", lv: 3, cl: [BA, BR, CL, HE, MA], t: "Acción", al: "Toque", du: "1 hora", ti: "efecto", desc: "La criatura entiende cualquier idioma hablado y la entienden al hablar." },
+  { n: "Respirar bajo el agua", lv: 3, cl: [DR, EX, HE, MA], t: "Acción (ritual)", al: "9 m", du: "24 horas", ti: "efecto", desc: "Hasta diez criaturas respiran bajo el agua." },
+  { n: "Caminar sobre el agua", lv: 3, cl: [CL, DR, EX, HE], t: "Acción (ritual)", al: "9 m", du: "1 hora", ti: "efecto", desc: "Hasta diez criaturas caminan sobre líquidos como si fueran suelo firme." },
+  { n: "Levantar maldición", lv: 3, cl: [BR, CL, PA, MA], t: "Acción", al: "Toque", du: "Instantánea", ti: "efecto", desc: "Terminas todas las maldiciones que afectan a una criatura u objeto." },
+  { n: "Luz del día", lv: 3, cl: [CL, DR, EX, PA, HE], t: "Acción", al: "18 m", du: "1 hora", ti: "efecto", desc: "Una esfera de 18 m de luz brillante que disipa la oscuridad mágica de nivel 3 o menos." },
+  { n: "Protección contra la energía", lv: 3, cl: [CL, DR, EX, HE, MA], t: "Acción", al: "Toque", du: "Concentración, 1 hora", c: 1, ti: "efecto", desc: "Resistencia a ácido, frío, fuego, relámpago o trueno." },
+  { n: "Glifo custodio", lv: 3, cl: [BA, CL, MA], t: "1 hora", al: "Toque", du: "Hasta que se active", ti: "salv", sv: "des", d: "5d8", dt: "según el glifo", mitad: 1, desc: "Inscribes un glifo que estalla o lanza un conjuro guardado cuando alguien lo activa." },
+  { n: "Recado", lv: 3, cl: [BA, CL, MA], t: "Acción", al: "Ilimitado", du: "1 ronda", ti: "efecto", desc: "Envías un mensaje de 25 palabras a una criatura conocida, que puede responder." },
+  { n: "Forma gaseosa", lv: 3, cl: [BR, HE, MA], t: "Acción", al: "Toque", du: "Concentración, 1 hora", c: 1, ti: "efecto", desc: "La criatura se vuelve niebla: vuela despacio, pasa por rendijas y resiste el daño no mágico." },
+  { n: "Parpadeo", lv: 3, cl: [HE, MA], t: "Acción", al: "Personal", du: "1 minuto", ti: "efecto", desc: "Al final de cada turno tiras 1d6 (2024: 1d20): con resultado alto desapareces al plano Etéreo hasta tu siguiente turno." },
+  { n: "Hablar con los muertos", lv: 3, cl: [BA, CL], t: "Acción", al: "3 m", du: "10 minutos", ti: "efecto", desc: "Un cadáver responde a cinco preguntas con lo que sabía en vida." },
+
+  // ---------- Nivel 4 ----------
+  { n: "Puerta dimensional", lv: 4, cl: [BA, BR, HE, MA], t: "Acción", al: "150 m", du: "Instantánea", ti: "efecto", desc: "Te teletransportas a un punto que veas o describas, con un aliado si quieres." },
+  { n: "Invisibilidad mayor", lv: 4, cl: [BA, HE, MA], t: "Acción", al: "Toque", du: "Concentración, 1 minuto", c: 1, ti: "efecto", desc: "La criatura es invisible aunque ataque o lance conjuros." },
+  { n: "Destierro", lv: 4, cl: [BR, CL, PA, HE, MA], t: "Acción", al: "18 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "car", desc: "Envías a la criatura a otro plano; si no es de este, no vuelve si aguantas el minuto entero." },
+  { n: "Polimorfar", lv: 4, cl: [BA, DR, HE, MA], t: "Acción", al: "18 m", du: "Concentración, 1 hora", c: 1, ti: "salv", sv: "sab", desc: "Conviertes a una criatura en una bestia de VD igual o menor a su nivel o VD." },
+  { n: "Tormenta de hielo", lv: 4, cl: [DR, HE, MA], t: "Acción", al: "90 m", du: "Instantánea", ti: "salv", sv: "des", d: "2d10+4d6", d14: "2d8+4d6", dt: "contundente y frío", mitad: 1, desc: "Granizo en un cilindro de 6 m de radio; el suelo queda como terreno difícil." },
+  { n: "Muro de fuego", lv: 4, cl: [BR, DR, HE, MA], t: "Acción", al: "36 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "des", d: "5d8", dt: "fuego", mitad: 1, sup: "+1d8 por nivel de espacio por encima de 4", desc: "Un muro de llamas de 18 m; un lado quema a quien esté cerca." },
+  { n: "Escudo de fuego", lv: 4, cl: [BR, HE, MA], t: "Acción", al: "Personal", du: "10 minutos", ti: "efecto", d: "2d8", dt: "fuego o frío", desc: "Llamas cálidas o frías: resistencia a un tipo y quien te golpee cuerpo a cuerpo recibe 2d8." },
+  { n: "Custodia contra la muerte", lv: 4, cl: [CL, PA], t: "Acción", al: "Toque", du: "8 horas", ti: "efecto", desc: "La primera vez que fuera a caer a 0 PG, se queda en 1 PG." },
+  { n: "Guardián de la fe", lv: 4, cl: [CL], t: "Acción", al: "9 m", du: "8 horas", ti: "efecto", desc: "Un guardián espectral hace 20 de daño radiante (mitad si superan una salvación de Destreza) a los enemigos que se acercan, hasta 60 en total." },
+  { n: "Libertad de movimiento", lv: 4, cl: [BA, CL, DR, EX], t: "Acción", al: "Toque", du: "1 hora", ti: "efecto", desc: "Ni el terreno difícil ni la magia la frenan; escapa de presas y ataduras sin esfuerzo." },
+  { n: "Piel pétrea", lv: 4, cl: [DR, EX, HE, MA], t: "Acción", al: "Toque", du: "Concentración, 1 hora", c: 1, ti: "efecto", desc: "Resistencia al daño contundente, cortante y perforante (no mágico en 2014)." },
+  { n: "Confusión", lv: 4, cl: [BA, DR, HE, MA], t: "Acción", al: "27 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "sab", desc: "En una esfera de 3 m, quien falla actúa al azar cada turno." },
+  { n: "Tentáculos negros", lv: 4, cl: [MA], t: "Acción", al: "27 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "fue", d: "3d6", dt: "contundente", desc: "Tentáculos en un cuadrado de 6 m apresan y dañan a quien entra o empieza allí." },
+  { n: "Marchitar", lv: 4, cl: [BR, DR, HE, MA], t: "Acción", al: "9 m", du: "Instantánea", ti: "salv", sv: "con", d: "8d8", dt: "necrótico", mitad: 1, sup: "+1d8 por nivel de espacio por encima de 4", desc: "Drenas la vida de una criatura; las plantas fallan siempre." },
+  { n: "Aura de vida", lv: 4, cl: [CL, PA], t: "Acción", al: "Personal (9 m)", du: "Concentración, 10 minutos", c: 1, ti: "efecto", desc: "Tus aliados en el aura resisten el daño necrótico y, si están a 0 PG, recuperan 1 PG al empezar su turno." },
+  { n: "Ojo arcano", lv: 4, cl: [HE, MA], t: "Acción", al: "9 m", du: "Concentración, 1 hora", c: 1, ti: "efecto", desc: "Un ojo invisible que vuela y te muestra lo que ve." },
+  { n: "Localizar criatura", lv: 4, cl: [BA, CL, DR, EX, PA, MA], t: "Acción", al: "Personal", du: "Concentración, 1 hora", c: 1, ti: "efecto", desc: "Sientes en qué dirección está una criatura conocida a 300 m o menos." },
+  { n: "Dominar bestia", lv: 4, cl: [DR, EX, HE], t: "Acción", al: "18 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "sab", desc: "Una bestia que falla queda hechizada y obedece tus órdenes." },
+  { n: "Moldear la piedra", lv: 4, cl: [CL, DR, MA], t: "Acción", al: "Toque", du: "Instantánea", ti: "efecto", desc: "Das la forma que quieras a un bloque de piedra de hasta 1,5 m." },
+  { n: "Adivinación", lv: 4, cl: [CL], t: "Acción (ritual)", al: "Personal", du: "Instantánea", ti: "efecto", desc: "Haces una pregunta sobre algo de los próximos 7 días y recibes una respuesta veraz, a veces críptica." },
+
+  // ---------- Nivel 5 ----------
+  { n: "Cono de frío", lv: 5, cl: [HE, MA], t: "Acción", al: "Cono de 18 m", du: "Instantánea", ti: "salv", sv: "con", d: "8d8", dt: "frío", mitad: 1, sup: "+1d8 por nivel de espacio por encima de 5", desc: "Una ráfaga helada; quien muere queda congelado como estatua." },
+  { n: "Golpe flamígero", lv: 5, cl: [CL], t: "Acción", al: "18 m", du: "Instantánea", ti: "salv", sv: "des", d: "10d6", d14: "8d6", dt: "fuego y radiante", mitad: 1, desc: "Una columna de fuego divino de 3 m de radio cae del cielo." },
+  { n: "Curar heridas en masa", lv: 5, cl: [BA, CL, DR], t: "Acción", al: "18 m", du: "Instantánea", ti: "cura", d: "5d8", d14: "3d8", mod: 1, sup: "+1d8 por nivel de espacio por encima de 5", desc: "Hasta seis criaturas en una esfera de 9 m recuperan PG." },
+  { n: "Restablecimiento mayor", lv: 5, cl: [BA, CL, DR], t: "Acción", al: "Toque", du: "Instantánea", ti: "efecto", desc: "Quitas un nivel de cansancio, un hechizo, una petrificación, una maldición o una reducción de características o PG máximos." },
+  { n: "Revivir a los muertos", lv: 5, cl: [BA, CL, PA], t: "1 hora", al: "Toque", du: "Instantánea", ti: "efecto", desc: "Devuelves la vida a quien murió hace 10 días o menos, con 1 PG y penalizadores que se van con descansos. Diamante de 500 po." },
+  { n: "Inmovilizar monstruo", lv: 5, cl: [BA, BR, HE, MA], t: "Acción", al: "27 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "sab", desc: "Cualquier criatura que falle queda paralizada; repite la salvación al final de cada turno." },
+  { n: "Muro de fuerza", lv: 5, cl: [MA], t: "Acción", al: "36 m", du: "Concentración, 10 minutos", c: 1, ti: "efecto", desc: "Un muro invisible que nada atraviesa ni daña." },
+  { n: "Muro de piedra", lv: 5, cl: [DR, HE, MA], t: "Acción", al: "36 m", du: "Concentración, 10 minutos", c: 1, ti: "efecto", desc: "Un muro de piedra que se vuelve permanente si mantienes la concentración todo el tiempo." },
+  { n: "Plaga de insectos", lv: 5, cl: [CL, DR, HE], t: "Acción", al: "90 m", du: "Concentración, 10 minutos", c: 1, ti: "salv", sv: "con", d: "4d10", dt: "perforante", mitad: 1, sup: "+1d10 por nivel de espacio por encima de 5", desc: "Una nube de langostas en una esfera de 6 m que muerde a quien está dentro." },
+  { n: "Nube aniquiladora", lv: 5, cl: [HE, MA], t: "Acción", al: "36 m", du: "Concentración, 10 minutos", c: 1, ti: "salv", sv: "con", d: "5d8", dt: "veneno", mitad: 1, sup: "+1d8 por nivel de espacio por encima de 5", desc: "Una niebla venenosa de 6 m que se aleja de ti cada turno." },
+  { n: "Escudriñar", lv: 5, cl: [BA, BR, CL, DR, MA], t: "10 minutos", al: "Personal", du: "Concentración, 10 minutos", c: 1, ti: "salv", sv: "sab", desc: "Ves y oyes a una criatura en cualquier lugar del mismo plano si falla la salvación." },
+  { n: "Geas", lv: 5, cl: [BA, CL, DR, PA, MA], t: "1 minuto", al: "18 m", du: "30 días", ti: "salv", sv: "sab", desc: "Una orden mágica: la criatura sufre daño psíquico cada día que la desobedece." },
+  { n: "Dominar persona", lv: 5, cl: [BA, HE], t: "Acción", al: "18 m", du: "Concentración, 1 minuto", c: 1, ti: "salv", sv: "sab", desc: "Un humanoide que falla queda hechizado y obedece tus órdenes." },
+  { n: "Telequinesis", lv: 5, cl: [HE, MA], t: "Acción", al: "18 m", du: "Concentración, 10 minutos", c: 1, ti: "efecto", desc: "Mueves con la mente criaturas u objetos de hasta media tonelada." },
+  { n: "Animar objetos", lv: 5, cl: [BA, HE, MA], t: "Acción", al: "36 m", du: "Concentración, 1 minuto", c: 1, ti: "efecto", desc: "Hasta diez objetos cobran vida y atacan a quien les ordenes." },
+  { n: "Contactar con otro plano", lv: 5, cl: [BR, MA], t: "1 minuto (ritual)", al: "Personal", du: "1 minuto", ti: "salv", sv: "int", desc: "Haces cinco preguntas a una entidad lejana; si fallas la salvación de Inteligencia sufres daño psíquico y quedas incapacitado." },
+  { n: "Leyenda y saber", lv: 5, cl: [BA, CL, MA], t: "10 minutos", al: "Personal", du: "Instantánea", ti: "efecto", desc: "Conoces las leyendas importantes de una persona, lugar u objeto." },
+  { n: "Círculo de teletransportación", lv: 5, cl: [BA, HE, MA], t: "1 minuto", al: "3 m", du: "1 ronda", ti: "efecto", desc: "Abres un portal a un círculo de teletransportación permanente que conozcas." },
+  { n: "Disipar el mal y el bien", lv: 5, cl: [CL, PA], t: "Acción", al: "Personal", du: "Concentración, 1 minuto", c: 1, ti: "efecto", desc: "Celestiales, elementales, feéricos, infernales y muertos vivientes tienen desventaja contra ti; puedes devolverlos a su plano." },
+  { n: "Santificar", lv: 5, cl: [CL], t: "24 horas", al: "Toque", du: "Hasta que se disipe", ti: "efecto", desc: "Consagras un lugar contra ciertas criaturas y le añades un efecto." },
+  { n: "Comunión", lv: 5, cl: [CL, PA], t: "1 minuto (ritual)", al: "Personal", du: "1 minuto", ti: "efecto", desc: "Tu dios responde a tres preguntas de sí o no." },
 ];
 
 // ---------- Poderes de especie que se lanzan o se usan como acción ----------
@@ -135,7 +213,15 @@ const ESPECIE = {
 
 // ---------- Cálculos ----------
 const es14 = (D) => D.edicion === "2014";
-const dadosDe = (c, D) => (es14(D) && c.d14 ? c.d14 : c.d);
+// Trucos: el daño sube con el nivel de personaje (5, 11 y 17); Descarga sobrenatural suma rayos.
+const escalon = (D) => 1 + (D.nivel >= 5) + (D.nivel >= 11) + (D.nivel >= 17);
+const RAYOS = "Descarga sobrenatural";
+const rayos = (c, D) => (c.n === RAYOS && c.lv === 0 ? escalon(D) : c.x);
+function dadosDe(c, D) {
+  const d = es14(D) && c.d14 ? c.d14 : c.d;
+  if (c.lv !== 0 || !d || c.n === RAYOS || !["ataque", "salv"].includes(tipoDe(c, D))) return d;
+  return d.replace(/^(\d+)d/, (m, n) => `${n * escalon(D)}d`);
+}
 const tipoDe = (c, D) => (es14(D) && c.ti14 ? c.ti14 : c.ti);
 function poderesEspecie(D) {
   const tabla = ESPECIE[es14(D) ? "2014" : "2024"], esp = D.especie || "";
@@ -147,7 +233,7 @@ function usosMax(p, D, pb) { return p.usos === "pb" ? pb : p.usos ? 1 : 0; }
 
 function lineaDados(c, D, atk, cdv, modv) {
   const d = dadosDe(c, D), ti = tipoDe(c, D), dt = c.dt ? ` de ${c.dt}` : "";
-  const dmg = d ? `${c.x ? `${c.x} × ` : ""}${d}${c.mod ? sg(modv) : ""}${dt}` : "";
+  const dmg = d ? `${rayos(c, D) > 1 ? `${rayos(c, D)} × ` : ""}${d}${c.mod ? sg(modv) : ""}${dt}` : "";
   if (ti === "ataque") return `🎲 Ataque de conjuro 1d20${sg(atk)}${dmg ? ` · daño ${dmg}` : ""}`;
   if (ti === "salv") return `🎲 Salvación de ${ABN[c.sv]} CD ${cdv}${dmg ? ` · ${dmg}${c.mitad ? " (mitad si la supera)" : ""}` : ""}`;
   if (ti === "cura") return `🎲 Cura ${d}${c.mod ? sg(modv) : ""} PG`;
@@ -176,12 +262,13 @@ function tarjeta(c, D, ctx, extra = {}) {
 
 
 // ---------- Conjuros preparados (0.28) ----------
-// Cuántos conjuros de nivel 1+ prepara cada clase (niveles 1–3) y cuándo puede cambiarlos.
-const PREP_2024 = { bardo: [4, 5, 6], clerigo: [4, 5, 6], druida: [4, 5, 6], paladin: [2, 3, 4], explorador: [2, 3, 4], hechicero: [2, 4, 6], brujo: [2, 3, 4], mago: [4, 5, 6] };
-const CONOCIDOS_2014 = { bardo: [4, 5, 6], explorador: [0, 2, 3], hechicero: [2, 3, 4], brujo: [2, 3, 4] };
+// Cuántos conjuros de nivel 1+ prepara cada clase (niveles 1–10) y cuándo puede cambiarlos.
+const COMPLETO = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15], MEDIO = [2, 3, 4, 5, 6, 6, 7, 7, 9, 9];
+const PREP_2024 = { bardo: COMPLETO, clerigo: COMPLETO, druida: COMPLETO, paladin: MEDIO, explorador: MEDIO, hechicero: [2, 4, 6, 7, 9, 10, 11, 12, 14, 15], brujo: [2, 3, 4, 5, 6, 7, 8, 9, 10, 10], mago: COMPLETO };
+const CONOCIDOS_2014 = { bardo: [4, 5, 6, 7, 8, 9, 10, 11, 12, 14], explorador: [0, 2, 3, 3, 4, 4, 5, 5, 6, 6], hechicero: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], brujo: [2, 3, 4, 5, 6, 7, 8, 9, 10, 10] };
 const CAMBIA_DESCANSO = ["clerigo", "druida", "paladin", "mago"];
 export function maxPreparados(k, D, nivelClase) {
-  const n = Math.max(1, Math.min(3, nivelClase || D.nivel || 1));
+  const n = Math.max(1, Math.min(10, nivelClase || D.nivel || 1));
   if (D.edicion !== "2014") return PREP_2024[k]?.[n - 1] ?? 0;
   if (CONOCIDOS_2014[k]) return CONOCIDOS_2014[k][n - 1];
   const m = md(D.ab[CAST[k]]);
@@ -246,7 +333,7 @@ export function pantallaConjuros(x) {
     const ab = CAST[k], mod = md(D.ab[ab]), ctx = { k, atk: pb + mod, cd: 8 + pb + mod, mod };
     const lista = CONJUROS.filter((c) => c.cl.includes(k) && c.lv <= maxLv);
     if (!lista.length) { html += `<h3 class="mr-gtit">${esc(nombreClase(k))}</h3><p class="mr-vacio">Aún no lanzas conjuros de ${esc(nombreClase(k))} en este nivel.</p>`; continue; }
-    for (const lv of [0, 1, 2]) {
+    for (const lv of [0, 1, 2, 3, 4, 5]) {
       const del = lista.filter((c) => c.lv === lv);
       if (!del.length) continue;
       const vis = x.soloPrep ? del.filter((c) => x.prep.includes(c.n)) : del;
@@ -254,7 +341,7 @@ export function pantallaConjuros(x) {
       html += vis.map((c) => tarjeta(c, D, ctx, { prep: x.prep.includes(c.n) })).join("") || `<p class="mr-vacio">Marca con ☆ los conjuros que prepares.</p>`;
     }
   }
-  html += `<p class="mr-ayuda">Conjuros de nivel 0 a 2 de las reglas abiertas (SRD), resumidos. Marca con ☆ los que conoces o preparas; la lista completa muestra todos los de tu clase.</p></div>`;
+  html += `<p class="mr-ayuda">Conjuros de nivel 0 a 5 de las reglas abiertas (SRD), resumidos. Marca con ☆ los que conoces o preparas; la lista completa muestra todos los de tu clase.</p></div>`;
   return html;
 }
 
@@ -305,7 +392,7 @@ export async function lanzar(id, k, x, { tirar, avisar }) {
   if (sube && d) { const m = /^(\d+)d(\d+)(.*)$/.exec(d); if (m && m[2] === sube[2]) d = `${+m[1] + (nivelEspacio - c.lv) * sube[1]}d${m[2]}${m[3]}`; }
   const conMod = (s) => (c.mod && mod ? `${s}${mod > 0 ? "+" : "-"}${Math.abs(mod)}` : s);
   if (ti === "ataque") {
-    const veces = c.x || 1;
+    const veces = rayos(c, D) || 1;
     for (let i = 0; i < veces; i++) {
       const r = await tirar(`1d20+${atk}`.replace("+-", "-"), `${titulo} · ataque${veces > 1 ? ` ${i + 1}` : ""}`);
       if (d) await tirar(conMod(r.valores[0] === 20 ? d.replace(/^(\d+)d/, (m, n) => `${2 * n}d`) : d), `${titulo} · daño${r.valores[0] === 20 ? " (crítico)" : ""}`);

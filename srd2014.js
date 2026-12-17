@@ -1,9 +1,10 @@
 // Reglas de 2014 para la hoja de 5.ª edición: datos del SRD 5.1 (CC BY 4.0), resumidos con texto propio.
 // This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the
 // Coast LLC. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License.
-// Alcance actual: niveles 1 a 3. Solo razas, subrazas, trasfondo y subclases que trae el SRD 5.1.
+// Alcance actual: niveles 1 a 10 (los rasgos de 4 a 10 están en niveles10.js). Solo razas, subrazas, trasfondo y subclases que trae el SRD 5.1.
 
-import { CLASES as CLASES_2024 } from "./srd.js?v=0.32.1";
+import { CLASES as CLASES_2024 } from "./srd.js?v=0.33.1";
+import { N10_2014 } from "./niveles10.js?v=0.33.1";
 
 // ---------- Razas ----------
 // bon: bonificadores fijos de característica; libres: cuántos +1 eliges tú (semielfo);
@@ -101,4 +102,4 @@ const N14 = {
     3: [["Conjuros de nivel 2", "Accedes a conjuros de nivel 2."]] },
 };
 
-export const CLASES = Object.fromEntries(Object.entries(CLASES_2024).map(([k, c]) => [k, { ...c, niveles: N14[k] }]));
+export const CLASES = Object.fromEntries(Object.entries(CLASES_2024).map(([k, c]) => [k, { ...c, niveles: { ...N14[k], ...(N10_2014[k] || {}) } }]));

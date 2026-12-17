@@ -527,8 +527,8 @@ body[data-sys=print]{background:#d9d6d0;color:#111;--barbg:#1b1a1f}
   <button id="mr-grande" type="button" title="Abrir en una ventana grande">⤢</button>
   <span id="mr-guardado" aria-live="polite"></span>
 </div>
-<link rel="stylesheet" href="./extension.css?v=0.32.1">
-<script type="module" src="./puente.js?v=0.32.1"></script>
+<link rel="stylesheet" href="./extension.css?v=0.33.1">
+<script type="module" src="./puente.js?v=0.33.1"></script>
 
 <header class="bar"><div class="w">
   <button class="brand" data-go="inicio">Mesa de rol · Catálogo de hojas</button>
@@ -593,7 +593,7 @@ function rI(){
 const AB=[['fue','Fuerza'],['des','Destreza'],['con','Constitución'],['int','Inteligencia'],['sab','Sabiduría'],['car','Carisma']];
 const ABN=Object.fromEntries(AB);
 const SK=[['acro','Acrobacias','des'],['atle','Atletismo','fue'],['arca','Arcanos','int'],['enga','Engaño','car'],['hist','Historia','int'],['insi','Perspicacia','sab'],['inti','Intimidación','car'],['inve','Investigación','int'],['medi','Medicina','sab'],['natu','Naturaleza','int'],['perc','Percepción','sab'],['pers','Persuasión','car'],['reli','Religión','int'],['mano','Juego de manos','des'],['sigi','Sigilo','des'],['supe','Supervivencia','sab']];
-const SLOTS=[[],[2],[3],[4,2],[4,3],[4,3,2]];
+const SLOTS=[[],[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]];
 const CL={
  guerrero:{n:'Guerrero',dg:10,saves:['fue','con'],ca:()=>16,acts:[
   {n:'Espada larga',t:'ataque',ab:'fue',d:'1d8',arma:1,desc:'Ataque cuerpo a cuerpo, daño cortante.'},
@@ -691,9 +691,9 @@ function rD(){
 function logD(t,x,b){D.log.unshift({t,x,b});D.log=D.log.slice(0,6)}
 function usar(a){
  let nota='';
- if(a.lv>0){const sl=slots();let k=-1;for(let i=a.lv-1;i<sl.length;i++)if(D.usados[i]<sl[i]){k=i;break}
+ if(a.lv>0){const sl=slots();let k=-1;for(let i=a.lv-1;i<sl.length;i++)if((D.usados[i]||0)<sl[i]){k=i;break}
   if(k<0){logD(a.n,a.lv>sl.length?`Necesitas nivel ${a.lv*2-1} para lanzar conjuros de nivel ${a.lv}.`:'No quedan espacios. Haz un descanso largo.',null);return}
-  D.usados[k]++;nota=`Gasta un espacio de nivel ${k+1}.`}
+  D.usados[k]=(D.usados[k]||0)+1;nota=`Gasta un espacio de nivel ${k+1}.`}
  if(a.rec)D.rec.push(a.n);
  let b=null,x='';
  if(a.t==='ataque'){const m=atkMod(a),d=r(20),nv=window.__notaV?window.__notaV():'',crit=d===20,rc=(window.__mesa||{}).critico||'srd',dm=dice(a.d,crit&&rc==='srd'?2:1),wm=a.arma?md(D.ab[a.ab]):0,mx=(a.d.match(/\d*d\d+/g)||[]).reduce((q,y)=>{const[c,n]=y.split('d');return q+(+c||1)*+n},0);let t=Math.max(1,dm.t+wm);if(crit&&rc==='doble')t*=2;if(crit&&rc==='max')t+=mx;
