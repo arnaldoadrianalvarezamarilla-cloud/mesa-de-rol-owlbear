@@ -1,9 +1,9 @@
 // Pantalla del máster: pestañas con las hojas de los jugadores, bestiario (fichas al mapa), encuentro,
 // reglas rápidas del SRD (resumidas con palabras propias) y herramientas del máster.
-import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.37.1";
-import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.37.1";
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.37.1";
-import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.37.1";
+import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.37.3";
+import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.37.3";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.37.3";
+import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.37.3";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CONDICIONES = [
   ["Agarrado", "Velocidad 0. Desventaja al atacar a quien no sea su captor (reglas 2024). Termina si el captor queda incapacitado o lo alejan."],
@@ -140,7 +140,6 @@ const CSS = `
 #mr-maestro-capa>.mr-ventana.mr-maestro{width:100%;max-width:none;height:100vh;max-height:100vh!important;border-radius:0;margin:0;padding:0 12px 12px;overflow:auto}
 @media (min-width:820px){#mr-maestro-capa{padding:16px!important}#mr-maestro-capa>.mr-ventana.mr-maestro{max-width:780px;height:auto;max-height:calc(100vh - 32px)!important;border-radius:12px;margin:auto}}
 .mr-mae-top{position:sticky;top:0;z-index:3;background:inherit;margin:0 -12px 8px;padding:8px 12px 6px;border-bottom:1px solid rgba(127,127,127,.25)}
-.mr-maestro[data-mskin=pergamino] .mr-mae-top{background:#f1e3c0}.mr-maestro[data-mskin=forja] .mr-mae-top{background:#1a1716}
 .mr-mae-cab{display:flex;align-items:center;justify-content:space-between;gap:8px}.mr-mae-cab h2{margin:0;font-size:17px}
 .mr-mae-cab button{background:transparent;border:0;color:inherit;font-size:18px;cursor:pointer;padding:2px 6px}
 .mr-maestro .mr-mae-tabs{display:flex;flex-wrap:nowrap!important;overflow-x:auto;gap:4px;padding:6px 0 4px!important;scrollbar-width:thin}
@@ -180,15 +179,57 @@ const CSS = `
 .mr-camp-l{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px}.mr-camp-l li{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:13px}.mr-camp-l small{display:block;opacity:.65;font-size:11px}
 .mr-mae-skins{display:grid;gap:6px}.mr-mae-skin{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:6px;border:1px solid var(--line,#ccc);border-radius:8px}
 .mr-mae-skin.on{outline:2px solid #e9b730}.mr-mae-skin img{width:44px;height:44px}.mr-mae-skin small{display:block;font-size:11.5px;opacity:.75}.mr-mae-skin i{display:block;font-size:11px;font-style:normal;opacity:.85}.mr-mae-skin em{font-size:12px;font-style:normal;opacity:.7}
-.mr-maestro[data-mskin=pergamino]{background:radial-gradient(ellipse at center,#f4e7c6 55%,#dcc48f 100%)!important;color:#3b2a14!important;font-family:"EB Garamond","Libre Baskerville",Georgia,serif;border:3px double #8a6a2e!important}
-.mr-maestro[data-mskin=pergamino] h2,.mr-maestro[data-mskin=pergamino] h3,.mr-maestro[data-mskin=pergamino] h4{color:#6b3d12}
-.mr-maestro[data-mskin=pergamino] button,.mr-maestro[data-mskin=pergamino] input,.mr-maestro[data-mskin=pergamino] select{background:#f7edd2!important;color:#3b2a14!important;border-color:#a2834a!important}
-.mr-maestro[data-mskin=pergamino] .mr-mae-tabs button[aria-selected=true],.mr-maestro[data-mskin=pergamino] .mr-prim,.mr-maestro[data-mskin=pergamino] .mr-golpe{background:#7a4a1b!important;color:#f7edd2!important}
-.mr-maestro[data-mskin=forja]{background:#1a1716!important;color:#e6dcc8!important;border:3px solid #5a5a62!important;box-shadow:inset 0 0 0 2px #8e1b1b}
-.mr-maestro[data-mskin=forja] h2,.mr-maestro[data-mskin=forja] h3,.mr-maestro[data-mskin=forja] h4{color:#c9a24a;letter-spacing:.04em;text-transform:uppercase}
-.mr-maestro[data-mskin=forja] button,.mr-maestro[data-mskin=forja] input,.mr-maestro[data-mskin=forja] select{background:#2b2b2f!important;color:#e6dcc8!important;border-color:#5a5a62!important}
-.mr-maestro[data-mskin=forja] .mr-mae-tabs button[aria-selected=true],.mr-maestro[data-mskin=forja] .mr-prim,.mr-maestro[data-mskin=forja] .mr-golpe{background:#8e1b1b!important;color:#fff!important}
-.mr-maestro[data-mskin=forja] .mr-tabla td,.mr-maestro[data-mskin=forja] .mr-tabla th{border-color:#3a3a3e!important;color:#e6dcc8}
+/* ===== Skin «Pergamino»: libro del archimago ===== */
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino]{--tinta:#3b2a14;--sepia:#6b3d12;--oro:#a77b2c;--lacre:#8e1b1b;color:var(--tinta)!important;font-family:"EB Garamond","Libre Baskerville",Georgia,serif;font-size:15px;
+  background:radial-gradient(ellipse at 20% 10%,rgb(255 255 255/.35),transparent 40%),radial-gradient(ellipse at 80% 90%,rgb(120 80 30/.18),transparent 45%),repeating-linear-gradient(0deg,rgb(120 80 30/.035) 0 2px,transparent 2px 5px),#f1e3bf!important;
+  box-shadow:inset 0 0 40px rgb(110 70 20/.45),inset 0 0 0 6px #f1e3bf,inset 0 0 0 7px var(--oro),inset 0 0 0 10px #f1e3bf,inset 0 0 0 11px var(--oro)!important;border:0!important}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-mae-top{background:linear-gradient(#efdfb6,#ead8ab);border-bottom:2px double var(--oro);padding-top:12px}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-mae-cab h2{font-family:inherit!important;flex:1;text-align:center;font-variant:small-caps;letter-spacing:.08em;font-size:21px;color:var(--sepia)}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-mae-cab h2::before,#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-mae-cab h2::after{content:" ❦ ";color:var(--oro);font-size:16px}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] h3,#mr-maestro-capa .mr-maestro[data-mskin=pergamino] h4{font-variant:small-caps;letter-spacing:.06em;color:var(--sepia);border-bottom:1px solid var(--oro);padding-bottom:2px}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-mae-tabs{background:transparent!important;border-bottom:0!important;justify-content:center;gap:2px!important}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-mae-tabs button{font-family:inherit!important;border:0!important;border-radius:0!important;background:linear-gradient(#b98b44,#8a6326)!important;color:#fff8e6!important;opacity:.85;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);padding:5px 9px 10px!important;font-family:inherit;font-variant:small-caps;font-size:13.5px!important}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-mae-tabs button[aria-selected=true]{background:linear-gradient(#a32626,#6d1212)!important;opacity:1;padding-bottom:14px!important}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] button{font-family:inherit;background:transparent!important;color:var(--tinta)!important;border:1px solid var(--sepia)!important;border-radius:2px!important;box-shadow:2px 2px 0 rgb(107 61 18/.25)}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] button:not(.mr-prim):not(.mr-golpe):hover{background:rgb(167 123 44/.15)!important}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-prim,#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-golpe{background:radial-gradient(circle at 35% 35%,#c43a3a,var(--lacre) 60%,#5a0e0e)!important;color:#ffeccc!important;border:0!important;border-radius:18px!important;box-shadow:0 2px 0 #4a0b0b,inset 0 0 0 2px rgb(255 220 180/.25)}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] input,#mr-maestro-capa .mr-maestro[data-mskin=pergamino] select{font-family:inherit;background:transparent!important;color:var(--tinta)!important;border:0!important;border-bottom:1px solid var(--sepia)!important;border-radius:0!important}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-tabla{border-top:3px double var(--sepia)!important;border-bottom:3px double var(--sepia)!important;background:transparent!important}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-tabla th{font-variant:small-caps;color:var(--sepia);border-bottom:1px solid var(--sepia)!important;background:transparent!important}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-tabla td{border-color:rgb(107 61 18/.25)!important;background:transparent!important}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-turno{background:linear-gradient(90deg,transparent,rgb(167 123 44/.25) 15%,rgb(167 123 44/.25) 85%,transparent);border-radius:0;border-top:1px solid var(--oro);border-bottom:1px solid var(--oro);font-style:italic}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-enc-bloque,#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-mae-skin,#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-mae-herr button,#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-bes-mapa{border:1px solid var(--oro)!important;border-radius:0!important;background:rgb(255 250 235/.45)!important;outline:1px solid rgb(167 123 44/.35);outline-offset:-4px}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-comp-ab button{border:3px double var(--sepia)!important;box-shadow:none}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-nota{font-style:italic;color:var(--sepia)}
+#mr-maestro-capa .mr-maestro[data-mskin=pergamino] .mr-bes-cab h3::first-letter{font-size:1.6em;color:var(--lacre)}
+/* ===== Skin «Forja de guerra»: placas de hierro y brasas ===== */
+#mr-maestro-capa .mr-maestro[data-mskin=forja]{--brasa:#ff7a1a;--hierro:#3a3a40;--oro:#c9a24a;color:#e6dcc8!important;font-family:"Courier Prime",ui-monospace,monospace;
+  background-color:#18181b!important;background-image:repeating-linear-gradient(90deg,rgb(255 255 255/.025) 0 1px,transparent 1px 3px),linear-gradient(#232327,#151517)!important;
+  border:0!important;box-shadow:inset 0 0 0 3px #0c0c0e,inset 0 0 0 5px #4a4a52,inset 0 0 30px rgb(0 0 0/.7)!important}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-mae-top{background:linear-gradient(#3e3e45,#26262b);border-bottom:3px solid #0c0c0e;box-shadow:0 3px 0 #8e1b1b,0 6px 12px rgb(0 0 0/.5)}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-mae-cab h2,#mr-maestro-capa .mr-maestro[data-mskin=forja] h3,#mr-maestro-capa .mr-maestro[data-mskin=forja] h4{font-family:Impact,"Arial Black",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.08em;color:var(--oro);text-shadow:0 2px 0 #000,0 0 10px rgb(255 122 26/.35)}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-mae-cab h2{font-size:22px;font-family:Impact,"Arial Black",sans-serif!important}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] h3,#mr-maestro-capa .mr-maestro[data-mskin=forja] h4{border-left:4px solid #8e1b1b;padding-left:6px}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-mae-tabs{background:transparent!important;border-bottom:2px solid #0c0c0e!important}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-mae-tabs button{font-family:Impact,"Arial Black",sans-serif!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.05em;border:0!important;border-radius:0!important;
+  clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%,0 6px);background:linear-gradient(#55555d,#2e2e33)!important;color:#cfc6b4!important;opacity:.9}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-mae-tabs button[aria-selected=true]{background:linear-gradient(#b3361a,#5e1208)!important;color:#fff!important;box-shadow:inset 0 -3px 0 var(--brasa)}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] button{font-family:inherit;background:linear-gradient(#4a4a52,#2b2b30)!important;color:#e6dcc8!important;border:1px solid #0c0c0e!important;border-radius:0!important;
+  clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);box-shadow:inset 0 1px 0 rgb(255 255 255/.15)}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] button:not(.mr-prim):not(.mr-golpe):hover{box-shadow:inset 0 0 0 1px var(--brasa),0 0 8px rgb(255 122 26/.5)}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-prim,#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-golpe{background:linear-gradient(#c2401c,#6b1409)!important;color:#fff!important;text-transform:uppercase;letter-spacing:.04em}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] input,#mr-maestro-capa .mr-maestro[data-mskin=forja] select{font-family:inherit;background:#0f0f11!important;color:#ffcc66!important;border:1px solid #4a4a52!important;border-radius:0!important;box-shadow:inset 0 2px 4px rgb(0 0 0/.8)}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-tabla{background:#18181b!important;border:1px solid #0c0c0e!important}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-tabla th{background:#2b2b30!important;color:var(--oro)!important;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-tabla td,#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-tabla th{border-color:#3a3a3e!important;color:#e6dcc8}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-tabla tr:nth-child(even) td{background:#1f1f23!important}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-turno{background:repeating-linear-gradient(135deg,#2a1208 0 10px,#3a170a 10px 20px);border:1px solid var(--brasa);border-radius:0;color:#ffd9a8;box-shadow:0 0 10px rgb(255 122 26/.25)}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-enc-bloque,#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-mae-skin,#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-mae-herr button,#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-bes-mapa{background:linear-gradient(#2b2b30,#1d1d21)!important;border:1px solid #0c0c0e!important;border-radius:0!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.08),0 2px 6px rgb(0 0 0/.5)}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-mae-herr button{clip-path:none}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-comp-ab button{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-nota,#mr-maestro-capa .mr-maestro[data-mskin=forja] small{color:#9a9183}
+#mr-maestro-capa .mr-maestro[data-mskin=forja] .mr-mae-bajo b{color:var(--brasa)!important}
 #mr-maestro-btn{font-weight:700}
 `;
 function ponerCss() { if (document.getElementById("mr-maestro-css")) return; const s = document.createElement("style"); s.id = "mr-maestro-css"; s.textContent = CSS + CSS_TORRE; document.head.appendChild(s); }

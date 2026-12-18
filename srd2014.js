@@ -3,8 +3,8 @@
 // Coast LLC. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License.
 // Alcance actual: niveles 1 a 10 (los rasgos de 4 a 10 están en niveles10.js). Solo razas, subrazas, trasfondo y subclases que trae el SRD 5.1.
 
-import { CLASES as CLASES_2024 } from "./srd.js?v=0.37.1";
-import { N10_2014 } from "./niveles10.js?v=0.37.1";
+import { CLASES as CLASES_2024 } from "./srd.js?v=0.37.3";
+import { N10_2014 } from "./niveles10.js?v=0.37.3";
 
 // ---------- Razas ----------
 // bon: bonificadores fijos de característica; libres: cuántos +1 eliges tú (semielfo);
