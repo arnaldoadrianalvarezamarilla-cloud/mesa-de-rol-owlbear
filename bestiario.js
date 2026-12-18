@@ -4,10 +4,10 @@
 // - Encuentro: las fichas de monstruo que hay en la escena, con PG, iniciativa para todos y XP.
 // Las fichas llevan metadata propia y la de «Stat Bubbles for D&D» (barra de PG oculta a jugadores)
 // y la del «Initiative Tracker» oficial, así que funcionan con esas extensiones si el máster las usa.
-import { MONSTRUOS } from "./bestiario-datos.js?v=0.37.4";
-import { paquetes } from "./biblioteca.js?v=0.37.4";
-import { ataqueCompleto } from "./combate.js?v=0.37.4";
-import { aplicarDano, condDe, textoIconos, vidaDe, META_COND } from "./mapa.js?v=0.37.4";
+import { MONSTRUOS } from "./bestiario-datos.js?v=0.37.5";
+import { paquetes } from "./biblioteca.js?v=0.37.5";
+import { ataqueCompleto } from "./combate.js?v=0.37.5";
+import { aplicarDano, condDe, textoIconos, vidaDe, META_COND } from "./mapa.js?v=0.37.5";
 
 export const META_M = "rodeo.mesaderol.hojas/monstruo";
 const BURBUJAS = "com.owlbear-rodeo-bubbles-extension/metadata";
@@ -17,6 +17,9 @@ const md = (v) => Math.floor(((+v || 10) - 10) / 2), sg = (n) => (n < 0 ? "−" 
 const AB = ["FUE", "DES", "CON", "INT", "SAB", "CAR"], ABK = ["fue", "des", "con", "int", "sab", "car"];
 const nota = (base, n) => `${base}${n ? (n > 0 ? "+" : "") + n : ""}`;
 const VD_NUM = (v) => (String(v).includes("/") ? +v.split("/")[0] / +v.split("/")[1] : +v || 0);
+// Fichas con dibujo propio (img/fichas/[skin/]m/<id>.png, siluetas de Game-icons.net, CC BY 3.0); el resto usa el marco del tipo.
+const CON_DIBUJO = new Set(MONSTRUOS.map((m) => m.id));
+const imgFicha = (m, sk = "") => `./img/fichas/${sk ? sk + "/" : ""}${CON_DIBUJO.has(m.id) && !m.paquete ? "m/" + m.id : FICHA[m.tipo] || "otro"}.png`;
 const FICHA = { "Humanoide": "humanoide", "No muerto": "no-muerto", "Bestia": "bestia", "Monstruosidad": "monstruosidad", "Gigante": "gigante", "Dragón": "dragon", "Infernal": "infernal", "Cieno": "cieno", "Elemental": "elemental", "Enjambre de bestias diminutas": "enjambre" };
 const XP_VD = { 0: 10, 0.125: 25, 0.25: 50, 0.5: 100, 1: 200, 2: 450, 3: 700, 4: 1100, 5: 1800, 6: 2300, 7: 2900, 8: 3900, 9: 5000, 10: 5900, 11: 7200, 12: 8400, 13: 10000, 14: 11500, 15: 13000 };
 
@@ -59,7 +62,7 @@ function ficha(m) {
     <div class="mr-bes-bot">${a.at != null ? `<button class="mr-golpe" data-mr-bes-golpe="${esc(m.id)}" data-a="${esc(a.n)}">⚔ Atacar</button>` : ""}${a.salv ? `<button data-mr-bes-tirar="${esc(a.salv[0])}" data-l="${esc(m.n + " · " + a.n)}">💥 ${esc(a.salv[0])} ${esc(a.salv[1])}</button>` : ""}</div></div>`;
   const acc = (m.acc || []).filter((a) => !a.reac), reac = (m.acc || []).filter((a) => a.reac);
   return `<div class="mr-bes-ficha"><button data-mr-bes-volver class="mr-bes-volver">← Volver a la lista</button>
-    <div class="mr-bes-cab"><img src="./img/fichas/${FICHA[m.tipo] || "otro"}.png" alt=""><div><h3>${esc(m.n)}</h3><small>${esc(m.tipo)}${m.tam ? " · " + esc(m.tam) : ""} · VD ${esc(m.vd)} (${esc(m.xp)} XP)${m.paquete ? " · 📚 " + esc(m.paquete) : ""}</small></div></div>
+    <div class="mr-bes-cab"><img src="${imgFicha(m)}" alt=""><div><h3>${esc(m.n)}</h3><small>${esc(m.tipo)}${m.tam ? " · " + esc(m.tam) : ""} · VD ${esc(m.vd)} (${esc(m.xp)} XP)${m.paquete ? " · 📚 " + esc(m.paquete) : ""}</small></div></div>
     <div class="mr-bes-st"><span>CA <b>${esc(m.ca)}</b></span><span>PG <b>${esc(m.pg)}</b>${m.dg ? ` <button data-mr-bes-tirar="${esc(m.dg)}" data-l="${esc(m.n)} · PG" title="Tirar los PG">🎲 ${esc(m.dg)}</button>` : ""}</span><span>Vel. <b>${esc(m.vel || "—")}</b></span></div>
     <div class="mr-comp-ab">${m.ab.map((v, i) => `<button data-mr-bes-tirar="${nota("1d20", md(v))}" data-l="${esc(m.n + " · " + AB[i])}"><small>${AB[i]}</small><b>${sg(md(v))}</b><i>${v}</i></button>`).join("")}</div>
     ${fila("Salvaciones", m.salv)}${fila("Habilidades", m.hab)}${fila("Vulnerable a", m.vul)}${fila("Resistente a", m.resi)}${fila("Inmune a", m.inm)}${fila("Inmune a estados", m.inmc)}${fila("Sentidos", m.sen)}${fila("Idiomas", m.idi)}
@@ -83,7 +86,7 @@ function fichaItem(s, m, nombre, pg, pos, oculto, dpi) {
   const meta = { [META_M]: { id: m.id, n: m.n, pg, pgMax: pg, ca: m.ca, des: md(m.ab[1]), xp: m.xp || 0 },
     [BURBUJAS]: { health: pg, "max health": pg, "temporary health": 0, "armor class": m.ca, hide: true } };
   if (!s) return { id: Math.random().toString(36).slice(2), name: nombre, layer: "CHARACTER", position: pos, visible: !oculto, metadata: meta }; // modo demo
-  const sk = window.__skinFichas?.() || "", url = new URL(`./img/fichas/${sk ? sk + "/" : ""}${FICHA[m.tipo] || "otro"}.png`, location.href).href;
+  const sk = window.__skinFichas?.() || "", url = new URL(imgFicha(m, sk), location.href).href;
   return s.buildImage({ width: 256, height: 256, url, mime: "image/png" }, { dpi: 256 / (m.celdas || 1), offset: { x: 128, y: 128 } })
     .name(nombre).plainText(nombre).layer("CHARACTER").position(pos).visible(!oculto).metadata(meta).build();
 }
@@ -279,7 +282,7 @@ export function iniciarBestiario(obr, o = {}) {
     if (t.closest("[data-mr-grupo-atacar]")) { if (!libre("grupo")) return; await leerEscena(); await atacarEnGrupo(); await leerEscena(); return repintar("Encuentro"); }
     if (t.closest("[data-mr-enc-botin]")) { // el generador muestra su propio aviso si no es premium
       const vd = Math.max(0, ...enEscena.map((i) => VD_NUM(buscar(i.metadata[META_M].id)?.vd || 0)));
-      const { abrirTesoro } = await import("./generadores.js?v=0.37.4"); o.cerrar?.(); return abrirTesoro(vd <= 4 ? 1 : vd <= 10 ? 2 : vd <= 16 ? 3 : 4); }
+      const { abrirTesoro } = await import("./generadores.js?v=0.37.5"); o.cerrar?.(); return abrirTesoro(vd <= 4 ? 1 : vd <= 10 ? 2 : vd <= 16 ? 3 : 4); }
     if (t.closest("[data-mr-camp-crear]")) { const n = document.querySelector("[data-mr-camp-nueva]")?.value.trim(); if (!n) return; const c = leerCamp(), id = Math.random().toString(36).slice(2, 8); c.lista.push({ id, n: n.slice(0, 50), enc: [] }); c.activa = id; guardarCamp(c); return repintar("Encuentro"); }
     if (t.closest("[data-mr-camp-guardar]")) { await leerEscena(); await guardarEncuentro(document.querySelector("[data-mr-camp-enc]")?.value.trim().slice(0, 60)); avisar("Encuentro guardado en la campaña."); return repintar("Encuentro"); }
     const cp = t.closest("[data-mr-camp-poner]"); if (cp) { const c = leerCamp(), e = c.lista.find((x) => x.id === c.activa)?.enc[+cp.dataset.mrCampPoner]; if (e) { await ponerEncuentro(e); await leerEscena(); repintar("Encuentro"); } return; }
