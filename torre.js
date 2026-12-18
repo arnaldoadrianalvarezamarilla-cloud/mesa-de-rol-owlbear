@@ -32,6 +32,43 @@ const TORRE_SVG = `<svg class="mr-torre-svg" viewBox="0 0 160 210" aria-hidden="
   <path d="M30 34v170M130 34v170" stroke="#2c2621" stroke-width="2"/>
   <path d="M140 14v-12l14 5-14 5" fill="#c8282f" stroke="#2c2621"/><path d="M140 2v12" stroke="#2c2621" stroke-width="2"/>
 </svg>`;
+// Torre del skin «Pergamino»: torre del archimago (tejado cónico con estrellas, runas que brillan).
+const TORRE_MAGO = `<svg class="mr-torre-svg" viewBox="0 0 160 210" aria-hidden="true">
+  <defs>
+    <linearGradient id="mrmp" x1="0" x2="1"><stop offset="0" stop-color="#2d2a4a"/><stop offset=".45" stop-color="#5b5690"/><stop offset=".75" stop-color="#3f3b6b"/><stop offset="1" stop-color="#211f38"/></linearGradient>
+    <linearGradient id="mrmt" x1="0" x2="1"><stop offset="0" stop-color="#1c2a6b"/><stop offset=".5" stop-color="#3550b8"/><stop offset="1" stop-color="#16205a"/></linearGradient>
+    <pattern id="mrml" width="20" height="12" patternUnits="userSpaceOnUse"><path d="M0 11.5H20M10 0V6M0 6H20M0 6V12M20 6V12" stroke="#17152b" stroke-width="1" fill="none" opacity=".5"/></pattern>
+    <radialGradient id="mrmv" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#e9f3ff"/><stop offset=".5" stop-color="#8fd0ff"/><stop offset="1" stop-color="#2a5bb8"/></radialGradient>
+  </defs>
+  <path d="M42 70h76v136H42z" fill="url(#mrmp)"/><path d="M42 70h76v136H42z" fill="url(#mrml)"/>
+  <path d="M80 2 128 72H32z" fill="url(#mrmt)" stroke="#0f163d" stroke-width="2"/>
+  <g fill="#ffe9a3" class="mr-mago-est"><circle cx="66" cy="50" r="1.8"/><circle cx="92" cy="40" r="1.4"/><circle cx="80" cy="60" r="1.6"/><circle cx="104" cy="62" r="1.3"/><circle cx="74" cy="30" r="1.2"/></g>
+  <path d="M86 22a7 7 0 1 0 6 10 6 6 0 1 1-6-10z" fill="#ffe9a3"/>
+  <circle cx="80" cy="98" r="12" fill="url(#mrmv)" stroke="#17152b" stroke-width="2" class="mr-mago-ojo"/><path d="M80 86v24M68 98h24" stroke="#17152b" stroke-width="1.5"/>
+  <g class="mr-mago-runas" fill="none" stroke="#9fe0ff" stroke-width="1.6" stroke-linecap="round"><path d="M56 130l6-8 6 8M60 140h8"/><path d="M94 128v12M90 134h8"/><path d="M58 160l8 6-8 6"/><path d="M96 158a4 4 0 1 1 0 8"/></g>
+  <path d="M60 188a20 20 0 0 1 40 0v18H60z" fill="#0b0a18" stroke="#17152b" stroke-width="2"/>
+  <path d="M42 70v136M118 70v136" stroke="#17152b" stroke-width="2"/>
+</svg>`;
+// Torre del skin «Forja de guerra»: horno de hierro con chimenea humeante y boca encendida.
+const TORRE_FORJA = `<svg class="mr-torre-svg" viewBox="0 0 160 210" aria-hidden="true">
+  <defs>
+    <linearGradient id="mrfp" x1="0" x2="1"><stop offset="0" stop-color="#1e1e22"/><stop offset=".4" stop-color="#5d5d66"/><stop offset=".6" stop-color="#46464e"/><stop offset="1" stop-color="#18181b"/></linearGradient>
+    <radialGradient id="mrff" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffb02e"/><stop offset=".7" stop-color="#e2470f"/><stop offset="1" stop-color="#3a0d02"/></radialGradient>
+  </defs>
+  <g class="mr-forja-humo" fill="#8d8d95" opacity=".55"><circle cx="118" cy="10" r="6"/><circle cx="124" cy="4" r="4"/><circle cx="112" cy="2" r="3"/></g>
+  <path d="M108 16h20v30h-20z" fill="url(#mrfp)" stroke="#0c0c0e" stroke-width="2"/>
+  <path d="M28 46h104l-6 160H34z" fill="url(#mrfp)" stroke="#0c0c0e" stroke-width="2"/>
+  <path d="M24 40h112v12H24zM30 110h100v8H30z" fill="#2b2b30" stroke="#0c0c0e" stroke-width="2"/>
+  <g fill="#9a9aa3" stroke="#0c0c0e" stroke-width=".8"><circle cx="32" cy="46" r="3"/><circle cx="128" cy="46" r="3"/><circle cx="36" cy="114" r="2.5"/><circle cx="124" cy="114" r="2.5"/><circle cx="56" cy="46" r="2.5"/><circle cx="80" cy="46" r="2.5"/><circle cx="104" cy="46" r="2.5"/></g>
+  <path d="M52 64h56v36H52z" fill="#141416" stroke="#0c0c0e" stroke-width="2"/><path d="M60 64v36M70 64v36M80 64v36M90 64v36M100 64v36" stroke="#5d5d66" stroke-width="3"/>
+  <path d="M50 206v-40a30 30 0 0 1 60 0v40z" fill="url(#mrff)" stroke="#0c0c0e" stroke-width="3" class="mr-forja-boca"/>
+  <path d="M58 150l-4 6h52l-4-6z" fill="#2b2b30" stroke="#0c0c0e" stroke-width="2"/>
+</svg>`;
+const TORRES = { "": TORRE_SVG, pergamino: TORRE_MAGO, forja: TORRE_FORJA };
+const skinTorre = () => { const k = window.__skinFichas?.() || ""; return TORRES[k] ? k : ""; };
+// Partículas al caer: brillos (archimago) o chispas (forja).
+const particulas = (k, n) => (k === "forja" ? Array.from({ length: 10 }, (_, i) => `<i class="mr-chispa" style="--a:${i * 36 + Math.random() * 20}deg;--d:${900 + Math.random() * 300}ms"></i>`).join("")
+  : k === "pergamino" ? Array.from({ length: 8 }, (_, i) => `<i class="mr-brillo" style="--x:${10 + Math.random() * 80}%;--y:${10 + Math.random() * 70}%;--d:${300 + i * 140}ms"></i>`).join("") : "");
 const leer = () => { try { const h = JSON.parse(sessionStorage.getItem(CLAVE) || "[]"); return Array.isArray(h) ? h : []; } catch { return []; } };
 const guardar = (h) => { try { sessionStorage.setItem(CLAVE, JSON.stringify(h.slice(0, 40))); } catch {} };
 const d = (n) => 1 + Math.floor(Math.random() * n);
@@ -68,7 +105,7 @@ export function torreHtml() {
   const h = leer(), n = notacionTorre();
   return `<div class="mr-torre">
     <div class="mr-torre-izq">
-      <div class="mr-torre-dibujo${cayendo ? " tirando" : ""}" aria-hidden="true">${TORRE_SVG}<div class="mr-torre-bandeja" id="mr-torre-bandeja">${cayendo || (h[0] ? h[0].caras.map((c, i) => dadoHtml(c, i, false)).join("") + `<em class="mr-torre-total">${h[0].total}</em>` : "")}</div></div>
+      <div class="mr-torre-dibujo${cayendo ? " tirando" : ""}" data-torre="${skinTorre() || "piedra"}" aria-hidden="true">${TORRES[skinTorre()]}<div class="mr-torre-bandeja" id="mr-torre-bandeja">${cayendo || (h[0] ? h[0].caras.map((c, i) => dadoHtml(c, i, false)).join("") + `<em class="mr-torre-total">${h[0].total}</em>` : "")}</div></div>
     </div>
     <div class="mr-torre-der">
       <div class="mr-torre-dados">${DADOS.map((x) => `<button type="button" data-mr-torre-d="${x}" class="${pedido.dados[x] ? "on" : ""}">d${x}${pedido.dados[x] ? `<b>${pedido.dados[x]}</b>` : ""}</button>`).join("")}</div>
@@ -106,7 +143,7 @@ export function iniciarTorre(obr, o = {}) {
       guardar(h);
       // animación: los dados caen por la torre y luego aparece el total
       const fin = 1100 + r.caras.length * 120;
-      cayendo = r.caras.map((c, i) => dadoHtml(c, i, true)).join("") + `<em class="mr-torre-total cae" style="animation-delay:${fin}ms">${r.total}</em>`;
+      cayendo = particulas(skinTorre()) + r.caras.map((c, i) => dadoHtml(c, i, true)).join("") + `<em class="mr-torre-total cae" style="animation-delay:${fin}ms">${r.total}</em>`;
       repintar(); cayendo = null;
       return;
     }
@@ -155,4 +192,46 @@ export const CSS_TORRE = `
 .mr-torre-h li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;border-bottom:1px dotted var(--line,#ccc);padding-bottom:3px}
 .mr-torre-h small{display:block;opacity:.65;font-size:11px}.mr-torre-h b{font-size:16px;margin-right:4px}
 @media(max-width:460px){.mr-torre{grid-template-columns:1fr}.mr-torre-dibujo{margin:0 auto}}
+
+/* Torre del archimago (Pergamino) */
+[data-torre=pergamino] .mr-torre-bandeja{background:linear-gradient(#7a5530,#523618);border-color:#2e1d0b}
+[data-torre=pergamino] .mr-torre-bandeja::before{background:radial-gradient(ellipse at 50% 35%,#f6ead0,#dcc69a);box-shadow:inset 0 2px 10px rgb(80 50 10/.45)}
+[data-torre=pergamino] .mr-dado svg>*:not(.l){fill:#fbf4e3!important;stroke:#3b2a14}
+[data-torre=pergamino] .mr-dado b{font-family:"EB Garamond",Georgia,serif;font-size:16px;color:#2a1a5e}
+[data-torre=pergamino] .mr-dado.cae{animation-name:mr-flota;animation-duration:1.3s;animation-timing-function:ease-in-out}
+[data-torre=pergamino] .mr-dado.cae b{animation-delay:calc(1350ms + var(--i) * 120ms)}
+[data-torre=pergamino] .mr-dado.cae svg{animation:mr-aura 1.4s ease-out both;animation-delay:calc(var(--i) * 120ms)}
+@keyframes mr-flota{0%{transform:translate(0,-120px) rotate(0) scale(.6);opacity:0}35%{transform:translate(0,-50px) rotate(120deg) scale(.8);opacity:0}
+  55%{transform:translate(calc(var(--dx) * -1),-26px) rotate(200deg);opacity:1}80%{transform:translate(var(--dx),-6px) rotate(320deg)}100%{transform:none}}
+@keyframes mr-aura{0%,50%{filter:drop-shadow(0 0 0 #8fd0ff)}75%{filter:drop-shadow(0 0 8px #8fd0ff) drop-shadow(0 0 3px #fff)}100%{filter:drop-shadow(0 2px 1px rgb(0 0 0/.4))}}
+.mr-mago-runas{animation:mr-runa 2.4s ease-in-out infinite}.mr-mago-est{animation:mr-runa 3s ease-in-out infinite reverse}
+[data-torre=pergamino].tirando .mr-mago-runas{animation:mr-runa .35s ease-in-out 4}
+@keyframes mr-runa{0%,100%{opacity:.35}50%{opacity:1}}
+[data-torre=pergamino].tirando .mr-torre-svg{animation:mr-levita 1.2s ease-in-out}
+@keyframes mr-levita{0%,100%{transform:none}40%{transform:translateY(-4px)}}
+.mr-brillo{position:absolute;left:var(--x);top:var(--y);width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px #8fd0ff;opacity:0;animation:mr-brilla .9s ease-out both;animation-delay:var(--d);pointer-events:none;z-index:3}
+@keyframes mr-brilla{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.4) translateY(-14px)}}
+/* Torre de la forja (Forja de guerra) */
+[data-torre=forja] .mr-torre-bandeja{background:linear-gradient(#3a3a40,#1d1d21);border-color:#0c0c0e;border-radius:4px 4px 8px 8px}
+[data-torre=forja] .mr-torre-bandeja::before{background:radial-gradient(ellipse at 50% 80%,#ff7a1a 0,#8a1d06 35%,#2a0c05 70%);box-shadow:inset 0 2px 10px rgb(0 0 0/.8)}
+[data-torre=forja] .mr-dado svg>*:not(.l){fill:#3b3b42!important;stroke:#0c0c0e}
+[data-torre=forja] .mr-dado svg .l{stroke:#9a9aa3}
+[data-torre=forja] .mr-dado b{color:#ffcc66;text-shadow:0 0 6px #ff6a00,0 0 2px #ff6a00;font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:16px}
+[data-torre=forja] .mr-dado.cae{animation-name:mr-golpe-f;animation-duration:.8s;animation-timing-function:cubic-bezier(.5,0,.6,1)}
+[data-torre=forja] .mr-dado.cae b{animation-delay:calc(850ms + var(--i) * 120ms)}
+@keyframes mr-golpe-f{0%{transform:translate(0,-120px) rotate(0);opacity:0}40%{transform:translate(0,-40px) rotate(260deg);opacity:0}
+  60%{transform:translate(calc(var(--dx) * -.5),0) rotate(420deg) scale(1.08,.9);opacity:1}72%{transform:translate(0,-14px) rotate(470deg)}86%{transform:translate(calc(var(--dx) * .3),0) scale(1.04,.95)}100%{transform:none}}
+.mr-forja-boca{animation:mr-fuego 1.6s ease-in-out infinite}
+[data-torre=forja].tirando .mr-forja-boca{animation:mr-fuego .2s ease-in-out 6}
+@keyframes mr-fuego{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+.mr-forja-humo{animation:mr-humo 3s ease-out infinite;transform-box:fill-box}
+@keyframes mr-humo{0%{transform:translateY(6px);opacity:.1}40%{opacity:.6}100%{transform:translateY(-10px);opacity:0}}
+[data-torre=forja].tirando .mr-torre-svg{animation:mr-sacude .6s ease-in-out}
+@keyframes mr-sacude{0%,100%{transform:none}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-1px)}60%{transform:translate(-2px,0)}80%{transform:translate(2px,1px)}}
+.mr-chispa{position:absolute;left:50%;top:12px;width:3px;height:8px;border-radius:2px;background:#ffd36b;box-shadow:0 0 5px 1px #ff7a1a;opacity:0;transform-origin:50% 100%;
+  animation:mr-chispa .6s ease-out both;animation-delay:var(--d);pointer-events:none;z-index:3}
+@keyframes mr-chispa{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(-46px) scaleY(.4)}}
+[data-torre=forja] .mr-torre-total{background:#8e1b1b;border-color:#ffb02e;box-shadow:0 0 12px #ff6a00}
+[data-torre=pergamino] .mr-torre-total{background:#2a1a5e;border-color:#ffe9a3;font-family:"EB Garamond",Georgia,serif}
+@media(prefers-reduced-motion:reduce){.mr-chispa,.mr-brillo,.mr-mago-runas,.mr-mago-est,.mr-forja-humo,.mr-forja-boca{animation:none!important}}
 `;
