@@ -29,7 +29,7 @@ OBR.onReady(async () => {
   try {
     OBR.contextMenu.create({ id: "rodeo.mesaderol.hojas/condiciones",
       icons: [{ icon: "/mesa-de-rol-owlbear/img/condiciones.svg", label: "Condiciones y PG", filter: { every: [{ key: "layer", value: "CHARACTER" }] } }],
-      embed: { url: "/mesa-de-rol-owlbear/condiciones.html?v=0.37.1", height: 250 } });
+      embed: { url: "/mesa-de-rol-owlbear/condiciones.html?v=0.37.2", height: 250 } });
   } catch {}
   yo = await OBR.player.getId();
   rol = await OBR.player.getRole();
