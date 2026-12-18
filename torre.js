@@ -28,8 +28,9 @@ const TORRE_SVG = `<svg class="mr-torre-svg" viewBox="0 0 160 210" aria-hidden="
   <path d="M22 14h18v10h12V14h18v10h12V14h18v10h12V14h18v26H22z" fill="url(#mrtp)" stroke="#2c2621" stroke-width="1.5"/>
   <path d="M22 40h116v6H22z" fill="#2c2621" opacity=".6"/>
   <path d="M68 64a12 12 0 0 1 24 0v26H68z" fill="url(#mrtv)" stroke="#2c2621" stroke-width="2"/><path d="M80 52v38M68 74h24" stroke="#2c2621" stroke-width="2"/>
-  <path d="M52 186a28 28 0 0 1 56 0v18H52z" fill="#140f0b" stroke="#2c2621" stroke-width="2"/>
-  <path d="M30 34v170M130 34v170" stroke="#2c2621" stroke-width="2"/>
+  <path d="M30 34v160M130 34v160" stroke="#2c2621" stroke-width="2"/>
+  <path d="M2 210 22 184H138L158 210Z" fill="url(#mrtp)"/><path d="M2 210 22 184H138L158 210Z" fill="url(#mrtl)"/><path d="M2 210 22 184H138L158 210ZM14 194H146" fill="none" stroke="#2c2621" stroke-width="2"/>
+  <path d="M52 210v-26a28 28 0 0 1 56 0v26z" fill="#140f0b" stroke="#2c2621" stroke-width="2"/><path d="M56 210l6-14h36l6 14z" fill="#173222" opacity=".8"/>
   <path d="M140 14v-12l14 5-14 5" fill="#c8282f" stroke="#2c2621"/><path d="M140 2v12" stroke="#2c2621" stroke-width="2"/>
 </svg>`;
 // Torre del skin «Pergamino»: torre del archimago (tejado cónico con estrellas, runas que brillan).
@@ -46,8 +47,10 @@ const TORRE_MAGO = `<svg class="mr-torre-svg" viewBox="0 0 160 210" aria-hidden=
   <path d="M86 22a7 7 0 1 0 6 10 6 6 0 1 1-6-10z" fill="#ffe9a3"/>
   <circle cx="80" cy="98" r="12" fill="url(#mrmv)" stroke="#17152b" stroke-width="2" class="mr-mago-ojo"/><path d="M80 86v24M68 98h24" stroke="#17152b" stroke-width="1.5"/>
   <g class="mr-mago-runas" fill="none" stroke="#9fe0ff" stroke-width="1.6" stroke-linecap="round"><path d="M56 130l6-8 6 8M60 140h8"/><path d="M94 128v12M90 134h8"/><path d="M58 160l8 6-8 6"/><path d="M96 158a4 4 0 1 1 0 8"/></g>
-  <path d="M60 188a20 20 0 0 1 40 0v18H60z" fill="#0b0a18" stroke="#17152b" stroke-width="2"/>
-  <path d="M42 70v136M118 70v136" stroke="#17152b" stroke-width="2"/>
+  <path d="M42 70v120M118 70v120" stroke="#17152b" stroke-width="2"/>
+  <path d="M2 210 30 188H130L158 210Z" fill="url(#mrmp)"/><path d="M2 210 30 188H130L158 210Z" fill="url(#mrml)"/><path d="M2 210 30 188H130L158 210ZM17 199H143" fill="none" stroke="#17152b" stroke-width="2"/>
+  <g class="mr-mago-runas" fill="none" stroke="#9fe0ff" stroke-width="1.4" stroke-linecap="round"><path d="M28 204l4-6 4 6M124 198v8M120 202h8"/></g>
+  <path d="M60 210v-24a20 20 0 0 1 40 0v24z" fill="#0b0a18" stroke="#17152b" stroke-width="2"/><path d="M63 210l5-12h24l5 12z" fill="#dcc69a" opacity=".55"/>
 </svg>`;
 // Torre del skin «Forja de guerra»: horno de hierro con chimenea humeante y boca encendida.
 const TORRE_FORJA = `<svg class="mr-torre-svg" viewBox="0 0 160 210" aria-hidden="true">
@@ -61,7 +64,8 @@ const TORRE_FORJA = `<svg class="mr-torre-svg" viewBox="0 0 160 210" aria-hidden
   <path d="M24 40h112v12H24zM30 110h100v8H30z" fill="#2b2b30" stroke="#0c0c0e" stroke-width="2"/>
   <g fill="#9a9aa3" stroke="#0c0c0e" stroke-width=".8"><circle cx="32" cy="46" r="3"/><circle cx="128" cy="46" r="3"/><circle cx="36" cy="114" r="2.5"/><circle cx="124" cy="114" r="2.5"/><circle cx="56" cy="46" r="2.5"/><circle cx="80" cy="46" r="2.5"/><circle cx="104" cy="46" r="2.5"/></g>
   <path d="M52 64h56v36H52z" fill="#141416" stroke="#0c0c0e" stroke-width="2"/><path d="M60 64v36M70 64v36M80 64v36M90 64v36M100 64v36" stroke="#5d5d66" stroke-width="3"/>
-  <path d="M50 206v-40a30 30 0 0 1 60 0v40z" fill="url(#mrff)" stroke="#0c0c0e" stroke-width="3" class="mr-forja-boca"/>
+  <path d="M2 210 20 190H140L158 210Z" fill="url(#mrfp)" stroke="#0c0c0e" stroke-width="2"/><path d="M12 200H148" stroke="#0c0c0e" stroke-width="2"/><g fill="#9a9aa3" stroke="#0c0c0e" stroke-width=".8"><circle cx="22" cy="204" r="2.5"/><circle cx="138" cy="204" r="2.5"/><circle cx="30" cy="195" r="2"/><circle cx="130" cy="195" r="2"/></g>
+  <path d="M50 210v-44a30 30 0 0 1 60 0v44z" fill="url(#mrff)" stroke="#0c0c0e" stroke-width="3" class="mr-forja-boca"/>
   <path d="M58 150l-4 6h52l-4-6z" fill="#2b2b30" stroke="#0c0c0e" stroke-width="2"/>
 </svg>`;
 const TORRES = { "": TORRE_SVG, pergamino: TORRE_MAGO, forja: TORRE_FORJA };
@@ -160,7 +164,7 @@ export function iniciarTorre(obr, o = {}) {
 export const CSS_TORRE = `
 .mr-torre{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:start}
 .mr-torre-dibujo{position:relative;width:170px;padding-top:4px}
-.mr-torre-svg{position:relative;z-index:2;display:block;width:150px;height:197px;margin:0 auto -10px;filter:drop-shadow(0 6px 6px rgb(0 0 0/.35))}
+.mr-torre-svg{position:relative;z-index:2;display:block;width:170px;height:223px;margin:0 auto -14px;filter:drop-shadow(0 6px 6px rgb(0 0 0/.35))}
 .mr-torre-dibujo.tirando .mr-torre-svg{animation:mr-temblor .9s ease-in-out}
 @keyframes mr-temblor{0%,100%{transform:none}15%{transform:translateX(-2px) rotate(-.6deg)}35%{transform:translateX(2px) rotate(.6deg)}55%{transform:translateX(-1px)}75%{transform:translateX(1px)}}
 .mr-torre-bandeja{position:relative;z-index:1;min-height:74px;display:flex;flex-wrap:wrap;gap:5px;align-content:center;justify-content:center;padding:16px 8px 8px;
@@ -180,7 +184,7 @@ export const CSS_TORRE = `
   45%{transform:translate(calc(var(--dx) * -1),-8px) rotate(400deg);opacity:1}65%{transform:translate(var(--dx),-18px) rotate(560deg)}
   82%{transform:translate(calc(var(--dx) * .4),0) rotate(680deg)}92%{transform:translate(0,-4px) rotate(710deg)}100%{transform:none}}
 @keyframes mr-ver{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
-.mr-torre-total{position:absolute;right:-4px;top:-18px;z-index:3;font:800 22px system-ui;font-style:normal;color:#fff;background:#c8282f;border:2px solid #fff;border-radius:999px;padding:1px 11px;box-shadow:0 3px 8px rgb(0 0 0/.4)}
+.mr-torre-total{position:absolute;right:-8px;bottom:-14px;z-index:3;font:800 22px system-ui;font-style:normal;color:#fff;background:#c8282f;border:2px solid #fff;border-radius:999px;padding:1px 11px;box-shadow:0 3px 8px rgb(0 0 0/.4)}
 .mr-torre-total.cae{animation:mr-total .35s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes mr-total{from{transform:scale(0)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){.mr-dado.cae,.mr-dado.cae b,.mr-torre-total.cae,.mr-torre-dibujo.tirando .mr-torre-svg{animation:none}}
