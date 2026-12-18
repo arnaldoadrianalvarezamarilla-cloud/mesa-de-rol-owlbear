@@ -78,7 +78,7 @@ s = cambiar(s, """   <div class="card"><div class="hpt"><h3>Puntos de golpe</h3>
      <div class="mr-rapidos"><button class="ghost" data-a="dano" data-n="1">−1</button><button class="ghost" data-a="dano" data-n="5">−5</button><button class="ghost" data-a="cura" data-n="1">+1</button><button class="ghost" data-a="cura" data-n="5">+5</button></div>
      <div class="mr-descansos"><button class="ghost" type="button" data-mr-dcorto>☕ Descanso corto</button><button class="ghost" type="button" data-mr-dlargo>🌙 Descanso largo</button></div>
     </div></div>
-    ${cur<=0&&window.__muerteHtml?window.__muerteHtml(D):''}${D.conc&&window.__concHtml?window.__concHtml(D):''}
+    ${cur<=0&&window.__muerteHtml?window.__muerteHtml(D):''}${D.conc&&window.__concHtml?window.__concHtml(D):''}${window.__apoyosHtml?window.__apoyosHtml(D):''}
    </div>
    ${window.__recursosHtml?window.__recursosHtml(D,mcNiv()):''}${window.__tokenHtml?window.__tokenHtml(D):''}${window.__avanceHtml?window.__avanceHtml(D):''}""")
 s = cambiar(s, "case 'dano':case 'cura':{const n=Math.max(0,+$('#d-hpn').value||0);D.dano=a==='dano'?Math.min(pgMax(),D.dano+n):Math.max(0,D.dano-n);logD(a==='dano'?'Recibes daño':'Te curas',`${n} PG.`,null);break}",

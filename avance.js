@@ -4,7 +4,7 @@
 // La mesa elige el avance en Reglas de la mesa: XP o hitos.
 const PREMIO = "rodeo.mesaderol.hojas/premio", OK = "rodeo.mesaderol.hojas/premio-ok";
 const XP_NIVEL = [0, 300, 900, 2700, 6500]; // SRD: XP para nivel 2, 3, 4 y 5
-import { CASA } from "./reglas-mesa.js?v=0.35.1";
+import { CASA } from "./reglas-mesa.js?v=0.37.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let OBR = null, rol = "PLAYER", yo = { id: "", nombre: "" }, jugadores = [], pendientes = {}, avisar = () => {};
 const H = () => window.__hojas;

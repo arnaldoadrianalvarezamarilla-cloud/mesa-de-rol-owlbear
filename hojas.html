@@ -527,8 +527,8 @@ body[data-sys=print]{background:#d9d6d0;color:#111;--barbg:#1b1a1f}
   <button id="mr-grande" type="button" title="Abrir en una ventana grande">⤢</button>
   <span id="mr-guardado" aria-live="polite"></span>
 </div>
-<link rel="stylesheet" href="./extension.css?v=0.35.1">
-<script type="module" src="./puente.js?v=0.35.1"></script>
+<link rel="stylesheet" href="./extension.css?v=0.37.0">
+<script type="module" src="./puente.js?v=0.37.0"></script>
 
 <header class="bar"><div class="w">
   <button class="brand" data-go="inicio">Mesa de rol · Catálogo de hojas</button>
@@ -673,7 +673,7 @@ function rD(){
      <div class="mr-rapidos"><button class="ghost" data-a="dano" data-n="1">−1</button><button class="ghost" data-a="dano" data-n="5">−5</button><button class="ghost" data-a="cura" data-n="1">+1</button><button class="ghost" data-a="cura" data-n="5">+5</button></div>
      <div class="mr-descansos"><button class="ghost" type="button" data-mr-dcorto>☕ Descanso corto</button><button class="ghost" type="button" data-mr-dlargo>🌙 Descanso largo</button></div>
     </div></div>
-    ${cur<=0&&window.__muerteHtml?window.__muerteHtml(D):''}${D.conc&&window.__concHtml?window.__concHtml(D):''}
+    ${cur<=0&&window.__muerteHtml?window.__muerteHtml(D):''}${D.conc&&window.__concHtml?window.__concHtml(D):''}${window.__apoyosHtml?window.__apoyosHtml(D):''}
    </div>
    ${window.__recursosHtml?window.__recursosHtml(D,mcNiv()):''}${window.__tokenHtml?window.__tokenHtml(D):''}${window.__avanceHtml?window.__avanceHtml(D):''}
    <div class="card"><h3>Tiradas de salvación</h3><ul class="sk">${AB.map(([k,n])=>{const v=md(D.ab[k])+(sv.has(k)?p:0);return `<li><button class="roll" data-a="tirar" data-l="Salvación de ${n}" data-m="${v}"><i class="pf${sv.has(k)?' on':''}"></i><span>${n}</span><b>${sg(v)}</b></button></li>`}).join('')}</ul></div>
