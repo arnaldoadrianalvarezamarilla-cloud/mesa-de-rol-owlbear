@@ -1,9 +1,9 @@
 // Pantalla del máster: pestañas con las hojas de los jugadores, bestiario (fichas al mapa), encuentro,
 // reglas rápidas del SRD (resumidas con palabras propias) y herramientas del máster.
-import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.37.0";
-import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.37.0";
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.37.0";
-import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.37.0";
+import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.37.1";
+import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.37.1";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.37.1";
+import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.37.1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CONDICIONES = [
   ["Agarrado", "Velocidad 0. Desventaja al atacar a quien no sea su captor (reglas 2024). Termina si el captor queda incapacitado o lo alejan."],
@@ -107,7 +107,7 @@ const TABS = {
   Torre: ["torre", torreHtml],
   Herramientas: ["herramientas", () => herramientas() + estilos()],
 };
-const NOMBRE_TAB = { Jugadores: "👥 Jugadores", Bestiario: "🐉 Bestiario", Encuentro: "⚔ Encuentro", Reglas: "📖 Reglas", Torre: "🗼 Torre", Herramientas: "🧰 Herramientas" };
+const NOMBRE_TAB = { Jugadores: "👥 Jugadores", Bestiario: "🐉 Bestiario", Encuentro: "⚔ Encuentro", Reglas: "📖 Reglas", Torre: "🗼 Torre", Herramientas: "🧰 Más" };
 function capa() {
   let c = document.getElementById("mr-maestro-capa");
   if (!c) { c = document.createElement("div"); c.id = "mr-maestro-capa"; c.className = "mr-capa"; c.hidden = true; document.body.appendChild(c); }
@@ -115,9 +115,9 @@ function capa() {
 }
 function pintar() {
   const [clave, f] = TABS[tabActiva], sc = document.querySelector(".mr-maestro")?.scrollTop || 0;
-  capa().innerHTML = `<div class="mr-ventana mr-maestro" data-mskin="${skinActual()}" role="dialog" aria-label="Pantalla del máster"><div class="mr-pj-cab"><h2>📜 Pantalla del máster</h2><button type="button" data-mr-maestro-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-maestro" data-mskin="${skinActual()}" role="dialog" aria-label="Pantalla del máster"><div class="mr-mae-top"><div class="mr-mae-cab"><h2>📜 Pantalla del máster</h2><button type="button" data-mr-maestro-cerrar aria-label="Cerrar">✕</button></div>
     <div class="mr-tabs mr-mae-tabs" role="tablist">${Object.keys(TABS).map((t) => `<button role="tab" data-mr-maestro-tab="${esc(t)}" aria-selected="${t === tabActiva}">${NOMBRE_TAB[t]}</button>`).join("")}</div>
-    ${turnoHtml()}<div class="mr-mae-cuerpo">${maestroLibre(clave) ? f() : bloqueoPremium(`La pestaña ${tabActiva}`)}</div><p class="mr-nota">Reglas y criaturas del SRD 5.1 y 5.2.1 (Wizards of the Coast, CC-BY-4.0), resumidas con palabras propias.</p></div>`;
+    ${turnoHtml()}</div><div class="mr-mae-cuerpo">${maestroLibre(clave) ? f() : bloqueoPremium(`La pestaña ${tabActiva}`)}</div><p class="mr-nota">Reglas y criaturas del SRD 5.1 y 5.2.1 (Wizards of the Coast, CC-BY-4.0), resumidas con palabras propias.</p></div>`;
   const v = document.querySelector(".mr-maestro"); if (v) v.scrollTop = sc;
 }
 const repintar = (tab) => { if (!capa().hidden && (!tab || tab === tabActiva)) pintar(); };
@@ -136,7 +136,15 @@ function botonBarra() {
 }
 // Estilos propios de la pantalla del máster (aquí para no tocar extension.css).
 const CSS = `
-.mr-ventana.mr-maestro{max-width:640px}
+#mr-maestro-capa{padding:0!important}
+#mr-maestro-capa>.mr-ventana.mr-maestro{width:100%;max-width:none;height:100vh;max-height:100vh!important;border-radius:0;margin:0;padding:0 12px 12px;overflow:auto}
+@media (min-width:820px){#mr-maestro-capa{padding:16px!important}#mr-maestro-capa>.mr-ventana.mr-maestro{max-width:780px;height:auto;max-height:calc(100vh - 32px)!important;border-radius:12px;margin:auto}}
+.mr-mae-top{position:sticky;top:0;z-index:3;background:inherit;margin:0 -12px 8px;padding:8px 12px 6px;border-bottom:1px solid rgba(127,127,127,.25)}
+.mr-maestro[data-mskin=pergamino] .mr-mae-top{background:#f1e3c0}.mr-maestro[data-mskin=forja] .mr-mae-top{background:#1a1716}
+.mr-mae-cab{display:flex;align-items:center;justify-content:space-between;gap:8px}.mr-mae-cab h2{margin:0;font-size:17px}
+.mr-mae-cab button{background:transparent;border:0;color:inherit;font-size:18px;cursor:pointer;padding:2px 6px}
+.mr-maestro .mr-mae-tabs{display:flex;flex-wrap:nowrap!important;overflow-x:auto;gap:4px;padding:6px 0 4px!important;scrollbar-width:thin}
+.mr-maestro .mr-mae-tabs button{flex:none;font-size:12px;padding:4px 7px;letter-spacing:-.01em}
 .mr-mae-cuerpo{min-height:200px}
 .mr-mae-click{cursor:pointer}.mr-mae-click:hover td{background:color-mix(in srgb,currentColor 7%,transparent)}
 .mr-mae-sub{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}
@@ -160,8 +168,8 @@ const CSS = `
 .mr-mae-herr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .mr-mae-herr button{display:grid;text-align:left;gap:2px;padding:8px;border:1px solid var(--line,#bbb);border-radius:8px;background:transparent;color:inherit;cursor:pointer}
 .mr-mae-herr small{opacity:.7;font-size:11.5px}
-.mr-turno{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 8px;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,#e9b730 22%,transparent);font-size:13px}
-.mr-turno small{opacity:.7}.mr-turno details{margin-left:auto}.mr-turno summary{cursor:pointer;opacity:.75}.mr-turno ol{margin:4px 0;padding-left:20px}.mr-turno li.on{font-weight:700}
+.mr-turno{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;margin:4px 0 0;padding:4px 8px;line-height:1.3;border-radius:8px;background:color-mix(in srgb,#e9b730 22%,transparent);font-size:13px}
+.mr-turno small{opacity:.7}.mr-turno details[open]{flex-basis:100%;margin-left:0}.mr-turno details{margin-left:auto}.mr-turno summary{cursor:pointer;opacity:.75}.mr-turno ol{margin:4px 0;padding-left:20px}.mr-turno li.on{font-weight:700}
 .mr-turno-ficha{padding:6px 10px;border-left:4px solid #c8282f;background:color-mix(in srgb,#c8282f 10%,transparent);font-size:13px}
 .mr-enc-act td{background:color-mix(in srgb,#e9b730 18%,transparent)}
 .mr-enc-bloque{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#ccc);border-radius:8px}.mr-enc-bloque h4{margin:0 0 6px;font-size:14px}
@@ -192,6 +200,16 @@ export function iniciarMaestro(obr) {
     abrirFicha: () => { tabActiva = "Bestiario"; if (capa().hidden) abrir("Bestiario"); else pintar(); } });
   iniciarTorre(obr, { avisar, repintar: () => repintar("Torre") });
   let n = 0; const iv = setInterval(() => { botonBarra(); if (++n > 30 || document.getElementById("mr-maestro-btn")) clearInterval(iv); }, 1000);
+  // Al pasar de jugador a máster en Owlbear, la pantalla del máster se abre sola (y se cierra al volver a jugador).
+  let rolPrevio = null;
+  obr?.player?.getRole?.().then((r) => { rolPrevio = r; }).catch(() => {});
+  try { obr?.player?.onChange?.((p) => {
+    const r = p?.role; if (!r || r === rolPrevio) return;
+    const antes = rolPrevio; rolPrevio = r; window.__rol = r;
+    document.getElementById("mr-menu")?.removeAttribute("data-html");
+    if (r === "GM") { botonBarra(); if (antes) abrir(); }
+    else { document.getElementById("mr-maestro-btn")?.remove(); capa().hidden = true; dejarMaestro(); }
+  }); } catch {}
   document.addEventListener("submit", async (ev) => {
     if (!ev.target.matches?.("[data-mr-maestro-secreta]")) return;
     ev.preventDefault();

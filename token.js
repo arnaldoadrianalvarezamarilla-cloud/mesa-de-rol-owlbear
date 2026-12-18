@@ -5,7 +5,7 @@
 //  · Condiciones con iconos, desde la hoja (las tuyas) o desde el menú contextual de cualquier ficha.
 //  · Objetivo: eliges una ficha; los ataques dicen si impactan contra su CA y el daño se resta
 //    con un clic (barra de resultado, fuera de <main> para no despertar el redibujo).
-import { CONDICIONES, META_PJ, META_COND, BURBUJAS, vidaDe, condDe, aplicarDano, pintarIconos } from "./mapa.js?v=0.37.0";
+import { CONDICIONES, META_PJ, META_COND, BURBUJAS, vidaDe, condDe, aplicarDano, pintarIconos } from "./mapa.js?v=0.37.1";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let OBR = null, avisar = () => {}, rol = "PLAYER", yo = "";

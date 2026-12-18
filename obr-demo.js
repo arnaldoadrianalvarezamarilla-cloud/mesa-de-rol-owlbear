@@ -4,6 +4,7 @@ const subs = {};
 // Los datos de la sala se comparten entre pestañas de demo (localStorage), para probar
 // máster y jugador a la vez: hojas.html?demo (máster) y hojas.html?demo&rol=jugador.
 const CL = "mr-demo-sala", rol = new URLSearchParams(location.search).get("rol") === "jugador" ? "PLAYER" : "GM";
+let rolDemo = rol;
 const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("mr-demo") : { postMessage() {} };
 bc.onmessage = (e) => { const { ch, data } = e.data || {}; (subs[ch] || []).forEach((f) => f({ data })); };
 let meta = {}; try { meta = JSON.parse(localStorage.getItem(CL)) || {}; } catch {}
@@ -13,7 +14,10 @@ export const OBRdemo = window.__OBRdemo = {
   isAvailable: false,
   onReady: (cb) => setTimeout(cb, 0),
   // ?demo&rol=jugador simula a un jugador; por defecto, máster.
-  player: { getId: async () => (rol === "GM" ? "demo" : "demo-jugador"), getName: async () => (rol === "GM" ? "Demo (máster)" : "Demo (jugador)"), getRole: async () => rol, getSelection: async () => ["ficha-demo"] },
+  player: { getId: async () => (rol === "GM" ? "demo" : "demo-jugador"), getName: async () => (rol === "GM" ? "Demo (máster)" : "Demo (jugador)"), getRole: async () => rolDemo, getSelection: async () => ["ficha-demo"],
+    onChange: (cb) => { (subs["__jugador"] ||= []).push(cb); return () => {}; } },
+  // Para probar el cambio de rol: __OBRdemo.cambiarRol("GM")
+  cambiarRol(r) { rolDemo = r; (subs["__jugador"] || []).forEach((f) => f({ id: "demo", name: "Demo", role: r })); },
   viewport: { getWidth: async () => 1000, getHeight: async () => 800, inverseTransformPoint: async (p) => p },
   party: {
     getPlayers: async () => [rol === "GM" ? { id: "demo-jugador", name: "Demo (jugador)", role: "PLAYER" } : { id: "demo", name: "Demo (máster)", role: "GM" }],
