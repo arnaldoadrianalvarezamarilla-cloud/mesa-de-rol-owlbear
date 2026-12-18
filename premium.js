@@ -3,7 +3,7 @@
 // lo personal (espacio de personajes, descargar .json, estilos, logros extra) depende del nivel de cada quien.
 // Es una barrera de honor: la extensión es una web pública. Lo que protege de verdad el servidor
 // es la nube (límite de personajes) y la firma del permiso de sala.
-import { PREMIUM_ABIERTO, PATREON } from "./config-servidor.js?v=0.36.1";
+import { PREMIUM_ABIERTO, PATREON } from "./config-servidor.js?v=0.37.1";
 
 export const REGLAS = {
   nivelGratis: 10,                                   // hasta aquí, todas las mesas
@@ -12,6 +12,9 @@ export const REGLAS = {
   descargarJson: ["heroe", "leyenda"],               // personal
   estilosExtra: ["heroe", "leyenda"],                // personal
   logrosExtra: ["heroe", "leyenda"],                 // personal
+  // Pestañas o funciones de la pantalla del máster que pasan a pago (vacío = todo gratis).
+  // Claves: "bestiario", "mapa", "encuentro", "reglas", "herramientas", "jugadores".
+  maestro: ["grupo", "turnoFicha", "campanas", "botinCombate", "skins"], // la torre («torre») espera la decisión de Arnaldo
 };
 
 const nivelCuenta = () => window.__cuentaNivel?.() || "aventurero";
@@ -24,6 +27,9 @@ export const personal = (lista) => PREMIUM_ABIERTO || lista.includes(nivelCuenta
 export const esPremium = () => PREMIUM_ABIERTO || pago(nivelCuenta());
 // ¿Está desbloqueada esta mesa? Su máster apoya, o tú mismo apoyas.
 export const salaDesbloqueada = () => PREMIUM_ABIERTO || pago(nivelSala()) || pago(nivelCuenta());
+
+// ¿Puede el máster usar esta parte de su pantalla?
+export const maestroLibre = (clave) => !REGLAS.maestro.includes(clave) || esPremium();
 
 export const nivelMaximo = () => Math.min(REGLAS.nivelContenido, salaDesbloqueada() ? 20 : REGLAS.nivelGratis);
 export const limitePersonajes = () => (PREMIUM_ABIERTO ? REGLAS.personajes.leyenda : REGLAS.personajes[nivelCuenta()] ?? REGLAS.personajes.aventurero);

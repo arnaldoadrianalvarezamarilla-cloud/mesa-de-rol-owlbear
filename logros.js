@@ -1,6 +1,6 @@
 // Logros: medallas graciosas por personaje. Se guardan en la hoja (D.logros), así viajan con el .json.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.36.1";
+import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.37.1";
 // [clave, icono, nombre, descripción, condición (t = totales del personaje, s = sesión actual, e = evento)]
 // Logros extra: solo se ganan con Héroe o Leyenda (los ya ganados se conservan).
 const EXTRA = new Set(["crit10", "dano500", "recib100", "sinflechas", "tiradas100", "maraton"]);

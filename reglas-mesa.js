@@ -1,6 +1,6 @@
 // Reglas de la mesa que decide el máster (se guardan en la sala, ocupan muy poco):
 // por ahora, qué métodos de características se pueden usar al crear personaje.
-import { REGLAS_CRITICO } from "./combate.js?v=0.36.1";
+import { REGLAS_CRITICO } from "./combate.js?v=0.37.1";
 const CLAVE = "rodeo.mesaderol.hojas/config";
 // Reglas de la casa (variantes habituales). Se ven en la hoja de cada jugador.
 export const CASA = [
@@ -52,7 +52,7 @@ export async function iniciarReglasMesa(obr, r) {
   OBR.room.onMetadataChange?.(leer);
   document.addEventListener("click", (ev) => {
     const t = ev.target;
-    if (t.closest("[data-mr-reglas]")) { if (rol !== "GM") return; const mn = document.getElementById("mr-menu"); if (mn) mn.hidden = true; capa().hidden = false; pintar(); return; }
+    if (t.closest("[data-mr-reglas]")) { if ((window.__rol || rol) !== "GM") return; const mn = document.getElementById("mr-menu"); if (mn) mn.hidden = true; capa().hidden = false; pintar(); return; }
     if (t.id === "mr-reglas-capa" || t.closest("[data-mr-reglas-cerrar]")) capa().hidden = true;
   });
   document.addEventListener("change", (ev) => {
