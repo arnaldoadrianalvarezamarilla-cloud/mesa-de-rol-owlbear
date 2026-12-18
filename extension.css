@@ -638,3 +638,7 @@ main > section { scroll-margin-top: 42px; }
 .mr-amb-g { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 8px 0; }
 #mr-amb-bt { position: fixed; left: 10px; bottom: 10px; z-index: 50; font-size: 12px; padding: 4px 10px; border-radius: 999px; opacity: .92; }
 #mr-amb-bt[hidden] { display: none; }
+/* 0.36.1: ventanas emergentes siempre dentro de la pantalla (Owlbear con ventana baja): scroll propio y cabecera fija */
+.mr-capa { padding: 8px; overflow: auto; }
+.mr-capa > * { max-height: calc(100vh - 16px); overflow: auto; box-sizing: border-box; margin: auto; }
+.mr-capa > .mr-ventana > .mr-pj-cab:first-child { position: sticky; top: -16px; z-index: 2; background: inherit; margin: -16px -18px 8px; padding: 12px 18px 6px; border-bottom: 1px solid rgba(127,127,127,.25); }
