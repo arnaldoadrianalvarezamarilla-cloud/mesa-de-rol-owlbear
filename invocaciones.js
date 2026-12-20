@@ -39,7 +39,7 @@ async function alMapa(c) {
   }
   await OBR.scene.items.addItems([it]);
   poner(lista().map((x) => (x.id === c.id ? { ...x, token: it.id } : x)));
-  avisar(`📍 ${nombre} en el mapa, junto a ${mio ? mio.name : "el centro de la vista"}.`);
+  avisar(`${nombre} en el mapa, junto a ${mio ? mio.name : "el centro de la vista"}.`);
 }
 
 // Mini hoja → ficha: cuando cambian los PG en la pestaña Compañeros.
@@ -77,7 +77,7 @@ function ofrecer(conjuro) {
   const g = /familiar/i.test(conjuro) ? "Familiar" : /montura|corcel/i.test(conjuro) ? "Montura" : "Animal";
   let c = document.getElementById("mr-inv-capa");
   if (!c) { c = document.createElement("div"); c.id = "mr-inv-capa"; c.className = "mr-capa"; c.hidden = true; document.body.appendChild(c); }
-  c.innerHTML = `<div class="mr-ventana mr-inv-v" role="dialog" aria-label="Invocar"><div class="mr-pj-cab"><h2>🐾 ${esc(conjuro)}</h2><button type="button" data-mr-inv-cerrar aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana mr-inv-v" role="dialog" aria-label="Invocar"><div class="mr-pj-cab"><h2>${esc(conjuro)}</h2><button type="button" data-mr-inv-cerrar aria-label="Cerrar">✕</button></div>
     <p>¿Qué aparece? Se suma a tus compañeros y su ficha va al mapa junto a la tuya.</p>
     <div class="mr-inv-l">${BESTIAS.filter((b) => b[2] === g).map((b) => `<button type="button" data-mr-inv="${b[0]}"><b>${esc(b[1])}</b><small>CA ${b[3]} · ${b[4]} PG · ${esc(b[6])}</small></button>`).join("")}</div>
     <p class="mr-nota">En 2024, Conjurar animales crea una manada de espíritus (un área): en ese caso usa las plantillas de área.</p></div>`;

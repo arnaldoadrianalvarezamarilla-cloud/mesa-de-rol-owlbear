@@ -6,7 +6,7 @@ const CLAVE = "rodeo.mesaderol.hojas/agenda";
 const CANAL = "rodeo.mesaderol.hojas/agenda-aviso";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 8);
-const VOTOS = [["si", "✅ Sí"], ["quizas", "🤔 Quizás"], ["no", "❌ No"]];
+const VOTOS = [["si", "Sí"], ["quizas", "Quizás"], ["no", "No"]];
 let OBR = null, avisar = () => {}, rol = "PLAYER", yo = "", miNombre = "", datos = null, msg = "";
 
 export const fechaTexto = (iso) => { const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString("es", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); };
@@ -28,9 +28,9 @@ function pintar() {
   const filas = d.op.map((o) => {
     const [si, qz, no] = cuenta(o), mio = o.v?.[yo]?.r;
     const quienes = Object.values(o.v || {}).map((x) => `${esc(x.n)} ${x.r === "si" ? "✅" : x.r === "quizas" ? "🤔" : "❌"}`).join(" · ");
-    return `<li class="${o.id === d.conf ? "conf" : ""}"><div><b>${esc(fechaTexto(o.f))}</b>${o.id === d.conf ? " · <b>confirmada</b>" : ""}<small>✅ ${si} · 🤔 ${qz} · ❌ ${no}${quienes ? ` — ${quienes}` : ""}</small></div>
+    return `<li class="${o.id === d.conf ? "conf" : ""}"><div><b>${esc(fechaTexto(o.f))}</b>${o.id === d.conf ? " · <b>confirmada</b>" : ""}<small>${si} · 🤔 ${qz} · ❌ ${no}${quienes ? ` — ${quienes}` : ""}</small></div>
       <div class="mr-ag-bt">${VOTOS.map(([k, n]) => `<button type="button" class="${mio === k ? "on" : "ghost"}" data-mr-ag-votar="${o.id}" data-r="${k}">${n}</button>`).join("")}
-      ${rol === "GM" ? `<button type="button" class="ghost" data-mr-ag-conf="${o.id}">📌 Confirmar</button>` : ""}</div></li>`;
+      ${rol === "GM" ? `<button type="button" class="ghost" data-mr-ag-conf="${o.id}">Confirmar</button>` : ""}</div></li>`;
   }).join("");
   const formGM = rol === "GM" ? `<details ${d.op.length ? "" : "open"}><summary>${d.op.length ? "Cambiar las fechas propuestas" : "Proponer fechas"}</summary><form data-mr-ag-form>
       <label class="mr-campo"><span>Título</span><input name="t" maxlength="60" value="${esc(d.t)}" placeholder="Sesión 4: la cripta"></label>
@@ -38,7 +38,7 @@ function pintar() {
       <label class="mr-campo"><span>Duración (horas)</span><input type="number" name="dur" min="1" max="12" value="${d.dur || 3}"></label>
       <div class="mr-fila"><button class="mr-dc-ok">Publicar fechas</button>${d.op.length ? `<button type="button" class="ghost" data-mr-ag-borrar>Borrar la agenda</button>` : ""}</div></form></details>` : "";
   const cal = conf ? `<p class="mr-ag-conf">📌 <b>${esc(d.t || "Próxima sesión")}</b>: ${esc(fechaTexto(conf.f))}. <a href="${esc(enlaceCalendario(d.t, conf.f, d.dur))}" target="_blank" rel="noopener">Agregar a Google Calendar</a></p>` : "";
-  capa().innerHTML = `<div class="mr-ventana mr-ag-v" role="dialog" aria-label="Próxima sesión"><div class="mr-pj-cab"><h2>📅 ${esc(d.t || "Próxima sesión")}</h2><button type="button" data-mr-ag-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-ag-v" role="dialog" aria-label="Próxima sesión"><div class="mr-pj-cab"><h2>${esc(d.t || "Próxima sesión")}</h2><button type="button" data-mr-ag-cerrar aria-label="Cerrar">✕</button></div>
     ${cal}
     ${d.op.length ? `<ul class="mr-ag-l">${filas}</ul>` : `<p class="mr-vacio">${rol === "GM" ? "Propón hasta 4 fechas y la mesa vota desde su hoja." : "El máster todavía no propuso fechas."}</p>`}
     ${formGM}${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}
@@ -55,7 +55,7 @@ async function guardar(cambio) {
 export function iniciarAgenda(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
   window.__menuExtra = window.__menuExtra || [];
-  window.__menuExtra.push(() => `<button data-mr-agenda>📅 Próxima sesión${datos?.conf ? " 📌" : datos?.op?.length ? " (votar)" : ""}</button>`);
+  window.__menuExtra.push(() => `<button data-mr-agenda>Próxima sesión${datos?.conf ? " 📌" : datos?.op?.length ? " (votar)" : ""}</button>`);
   document.addEventListener("click", async (ev) => {
     const t = ev.target;
     if (t.closest("[data-mr-agenda]")) { document.getElementById("mr-menu")?.setAttribute("hidden", ""); msg = ""; pintar(); return; }
@@ -65,7 +65,7 @@ export function iniciarAgenda(obr, o = {}) {
     const c = t.closest("[data-mr-ag-conf]");
     if (c && rol === "GM") {
       const id = c.dataset.mrAgConf; await guardar((d) => { d.conf = id; });
-      const op = datos.op.find((x) => x.id === id), txt = `📌 ${datos.t || "Próxima sesión"}: ${fechaTexto(op.f)}`;
+      const op = datos.op.find((x) => x.id === id), txt = `${datos.t || "Próxima sesión"}: ${fechaTexto(op.f)}`;
       try { localStorage.setItem("mr-agenda-cuando", fechaTexto(op.f).slice(0, 80)); } catch {}
       try { await OBR.broadcast.sendMessage(CANAL, { txt }, { destination: "REMOTE" }); } catch {}
       if (window.__discord?.activo()) window.__discord.mandar(`📅 **${datos.t || "Próxima sesión"}** confirmada: **${fechaTexto(op.f)}**\n${enlaceCalendario(datos.t, op.f, datos.dur)}`);
@@ -84,7 +84,7 @@ export function iniciarAgenda(obr, o = {}) {
       if (!d.op.some((o) => o.id === d.conf)) d.conf = null;
     });
     msg = "Fechas publicadas: la mesa ya puede votar."; pintar();
-    try { await OBR.broadcast.sendMessage(CANAL, { txt: `📅 El máster propuso fechas para ${datos.t || "la próxima sesión"}: vota en ☰ → Próxima sesión.` }, { destination: "REMOTE" }); } catch {}
+    try { await OBR.broadcast.sendMessage(CANAL, { txt: `El máster propuso fechas para ${datos.t || "la próxima sesión"}: vota en ☰ → Próxima sesión.` }, { destination: "REMOTE" }); } catch {}
   });
   OBR.onReady(async () => {
     try { yo = await OBR.player.getId(); miNombre = await OBR.player.getName(); rol = await OBR.player.getRole(); } catch {}

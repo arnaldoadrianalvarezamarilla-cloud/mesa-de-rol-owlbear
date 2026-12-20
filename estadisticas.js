@@ -59,7 +59,7 @@ function capa() {
 }
 function pintar() {
   const s = leer();
-  capa().innerHTML = `<div class="mr-ventana mr-st-v" role="dialog" aria-label="Estadísticas de dados"><div class="mr-pj-cab"><h2>📊 Tus dados</h2><button type="button" data-mr-st-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-st-v" role="dialog" aria-label="Estadísticas de dados"><div class="mr-pj-cab"><h2>Tus dados</h2><button type="button" data-mr-st-cerrar aria-label="Cerrar">✕</button></div>
     ${bloque("Esta sesión", s.ses.c)}${bloque("Desde siempre", s.total)}${mesa()}
     <div class="mr-fila"><button type="button" class="ghost" data-mr-st-borrar>Borrar mis estadísticas</button></div>
     <p class="mr-nota">Cuenta el d20 que queda (con ventaja, el mayor). Una sesión nueva empieza tras 6 horas sin tirar.</p></div>`;
@@ -70,7 +70,7 @@ export function iniciarEstadisticas(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
   window.__d20 = anotarD20;
   window.__menuExtra = window.__menuExtra || [];
-  window.__menuExtra.push(() => `<button data-mr-stats>📊 Estadísticas de dados</button>`);
+  window.__menuExtra.push(() => `<button data-mr-stats>Estadísticas de dados</button>`);
   document.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-mr-stats]")) { document.getElementById("mr-menu")?.setAttribute("hidden", ""); pintar(); return; }
     if (ev.target.closest("[data-mr-st-cerrar]")) { capa().hidden = true; return; }

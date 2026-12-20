@@ -115,13 +115,13 @@ const refrescarEscala = () => escala(OBR).then((e) => { escInfo = `${e.texto} ·
 function pintar() {
   const c = capa(); if (c.hidden) return;
   const cal = leerCal();
-  c.innerHTML = `<div class="mr-ventana mr-plant" role="dialog" aria-label="Plantillas de área"><div class="mr-pj-cab"><h2>🎯 Plantillas de área</h2><button type="button" data-mr-plant-cerrar aria-label="Cerrar">✕</button></div>${etiquetaPremium()}
+  c.innerHTML = `<div class="mr-ventana mr-plant" role="dialog" aria-label="Plantillas de área"><div class="mr-pj-cab"><h2>Plantillas de área</h2><button type="button" data-mr-plant-cerrar aria-label="Cerrar">✕</button></div>${etiquetaPremium()}
     ${!esPremium() ? bloqueoPremium("Las plantillas de área") : `
     <div class="mr-plant-formas">${FORMAS.map(([k, n]) => `<button data-mr-plant-forma="${k}" aria-pressed="${sel.forma === k}" class="${sel.forma === k ? "on" : ""}">${n}</button>`).join("")}</div>
     <div class="mr-fila"><label>Medida <input type="number" min="1.5" step="1.5" value="${sel.metros}" data-mr-plant-m style="width:80px"> m</label>
       <select data-mr-plant-color aria-label="Color">${COLORES.map(([v, n]) => `<option value="${v}" ${sel.color === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
     <div class="mr-fila"><span>Cambiar tamaño de la seleccionada:</span><span><button data-mr-plant-tam="-1.5">−1,5 m</button><button data-mr-plant-tam="1.5">+1,5 m</button><button data-mr-plant-tam="0">Usar la medida de arriba</button></span></div>
-    <details class="mr-plant-cal" ${calAbierta ? "open" : ""}><summary>📏 Escala del mapa: ${esc(escInfo || "…")}</summary>
+    <details class="mr-plant-cal" ${calAbierta ? "open" : ""}><summary>Escala del mapa: ${esc(escInfo || "…")}</summary>
       <p class="mr-nota">La escena dice: 1 casilla = ${esc(escTxt)}. Muchos mapas se suben gigantes y se reescalan: por eso, por defecto, la casilla se mide con el tamaño de las fichas de la escena.</p>
       <label class="mr-campo"><span>Medir la casilla con</span><select data-mr-plant-modo>${MODOS.map(([k, n]) => `<option value="${k}" ${(cal.modo || (cal.px ? "manual" : "fichas")) === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
       <div class="mr-fila"><label>1 casilla = <input type="number" min="1" step="1" value="${cal.pies || ""}" placeholder="${esc(String(piesAuto || 5))}" data-mr-plant-pies style="width:70px"> pies</label><small>(5 pies = 1,5 m)</small></div>

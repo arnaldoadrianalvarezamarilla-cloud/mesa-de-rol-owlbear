@@ -18,11 +18,11 @@ function capa() {
 const parte = (k) => Math.floor((+B.mon[k] || 0) / Math.max(1, nJug));
 function pintar() {
   const hay = MON.some(([k]) => +B.mon[k] > 0), d20 = document.body.dataset.sys === "d20";
-  capa().innerHTML = `<div class="mr-ventana mr-botin" role="dialog" aria-label="Botín del grupo"><div class="mr-pj-cab"><h2>💰 Botín del grupo</h2><button type="button" data-mr-botin-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-botin" role="dialog" aria-label="Botín del grupo"><div class="mr-pj-cab"><h2>Botín del grupo</h2><button type="button" data-mr-botin-cerrar aria-label="Cerrar">✕</button></div>
     <p class="mr-nota">Lo ve toda la mesa. Al tomar algo pasa a tu inventario.</p>
     <h3>Monedas</h3>
     <div class="mr-botin-mon">${MON.map(([k, a, n]) => `<label><span>${a}</span><b>${+B.mon[k] || 0}</b><input type="number" min="0" data-mr-bm="${k}" placeholder="0" aria-label="Monedas de ${n}"></label>`).join("")}</div>
-    <div class="mr-fila"><button data-mr-bm-poner>➕ Poner en el botín</button>${d20 ? `<button data-mr-bm-tomar>Tomar las escritas</button>` : ""}</div>
+    <div class="mr-fila"><button data-mr-bm-poner>Poner en el botín</button>${d20 ? `<button data-mr-bm-tomar>Tomar las escritas</button>` : ""}</div>
     ${hay && d20 ? `<div class="mr-fila"><span>Repartido entre ${nJug} jugador${nJug > 1 ? "es" : ""}: ${MON.filter(([k]) => parte(k)).map(([k, a]) => `${parte(k)} ${a}`).join(", ") || "no alcanza"}</span><button data-mr-bm-parte ${MON.some(([k]) => parte(k)) ? "" : "disabled"}>Tomar mi parte</button></div>` : ""}
     <h3>Objetos</h3>
     ${B.obj.length ? `<ul class="mr-botin-obj">${B.obj.map((o) => `<li><span><b>${esc(o.n)}</b>${o.c > 1 ? ` ×${o.c}` : ""}<small>${o.de ? ` puesto por ${esc(o.de)}` : ""}</small></span>${d20 ? `<button data-mr-bo-tomar="${esc(o.id)}">Tomar</button>` : ""}<button data-mr-bo-quitar="${esc(o.id)}" title="Quitar del botín sin tomarlo">✕</button></li>`).join("")}</ul>` : `<p class="mr-vacio">No hay objetos.</p>`}

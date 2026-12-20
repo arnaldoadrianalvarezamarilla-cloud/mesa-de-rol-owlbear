@@ -36,7 +36,7 @@ function capa() {
 function pintar() {
   const c = capa(); if (c.hidden) return;
   const src = retratoDe(), u = enlaceDe();
-  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Retrato"><div class="mr-pj-cab"><h2>🖼 Retrato</h2><button type="button" data-mr-ret-cerrar aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Retrato"><div class="mr-pj-cab"><h2>Retrato</h2><button type="button" data-mr-ret-cerrar aria-label="Cerrar">✕</button></div>
     <div class="mr-ret-prev">${src ? `<img src="${src}" alt="Retrato">` : `<span>Sin retrato</span>`}</div>
     <div class="mr-fila"><label class="mr-pj-imp">Subir imagen<input type="file" accept="image/*" data-mr-ret-archivo hidden></label>${src ? `<button type="button" data-mr-ret-quitar>Quitar</button>` : ""}</div>
     <p class="mr-nota">Se reduce a una imagen pequeña y se guarda solo en este navegador (no ocupa espacio en la sala). También va dentro del .json del personaje.</p>

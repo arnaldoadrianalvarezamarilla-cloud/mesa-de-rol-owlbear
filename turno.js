@@ -9,7 +9,7 @@ function banner(on, nombre) {
   let b = document.getElementById("mr-turno-aviso");
   if (!b) { b = document.createElement("div"); b.id = "mr-turno-aviso"; b.setAttribute("role", "status"); document.body.appendChild(b); }
   b.hidden = !on;
-  const tx = on ? `⚔ ¡Es tu turno${nombre ? `, ${nombre}` : ""}! Acción, acción adicional y movimiento.` : "";
+  const tx = on ? `¡Es tu turno${nombre ? `, ${nombre}` : ""}! Acción, acción adicional y movimiento.` : "";
   if (b.textContent !== tx) b.textContent = tx;
   document.body.classList.toggle("mr-mi-turno", on);
 }
@@ -20,7 +20,7 @@ function revisar(items) {
   const on = !!act;
   banner(on, act?.text?.plainText || act?.name || "");
   if (on && !activoAntes) {
-    avisar(`⚔ ¡Es tu turno! (${act.name || "tu ficha"})`);
+    avisar(`¡Es tu turno! (${act.name || "tu ficha"})`);
     window.__tactica?.nuevoTurno(true); // acción, adicional, reacción y movimiento de nuevo (tactica.js)
     // lleva a la pestaña Principal, donde está «En tu turno»
     const tab = [...document.querySelectorAll("[data-mr-tab]")].find((b) => b.dataset.mrTab === "Principal");

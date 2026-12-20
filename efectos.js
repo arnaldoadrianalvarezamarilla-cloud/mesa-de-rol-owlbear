@@ -77,7 +77,7 @@ export function iniciarEfectos(obr, o = {}) {
     };
     obj.__efectos = true;
   }
-  (window.__menuExtra ||= []).push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-efectos>✨ Efectos de ataques y conjuros en el mapa: ${activo() ? "sí" : "no"} ★</button>` : ""));
+  (window.__menuExtra ||= []).push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-efectos>Efectos de ataques y conjuros en el mapa: ${activo() ? "sí" : "no"} ★</button>` : ""));
   document.addEventListener("click", (ev) => {
     if (!ev.target.closest("[data-mr-efectos]")) return;
     const mn = document.getElementById("mr-menu"); if (mn) mn.hidden = true;

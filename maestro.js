@@ -55,7 +55,7 @@ function jugadores() {
   return `<div class="mr-fila"><small>${hs.length} hoja${hs.length > 1 ? "s" : ""} abierta${hs.length > 1 ? "s" : ""}. Toca un personaje para ver su hoja.</small><button data-mr-maestro-pedir>↻ Actualizar</button></div>
     <div class="mr-mae-tabla-w"><table class="mr-tabla mr-mae-j"><thead><tr><th>Personaje</th><th>CA</th><th>PG</th><th>Inic.</th><th title="Percepción pasiva">Pas.</th><th>Salvaciones</th></tr></thead><tbody>
     ${hs.map(([id, r]) => { const bajo = r.pg[1] && r.pg[0] <= r.pg[1] / 4;
-      return `<tr data-mr-maestro-hoja="${esc(id)}" tabindex="0" class="mr-mae-click"><td><b>${esc(r.pj || "Sin nombre")}</b><small>${esc(r.clases)} · ${esc(r.jugador)}</small>${r.conc ? `<small>🔮 ${esc(r.conc)}</small>` : ""}${r.pg[0] <= 0 ? `<small>💀 0 PG${r.muerte ? ` · ${r.muerte.e || 0}✓ ${r.muerte.f || 0}✗` : ""}</small>` : ""}${r.insp ? `<small>✨ ${r.insp}</small>` : ""}</td>
+      return `<tr data-mr-maestro-hoja="${esc(id)}" tabindex="0" class="mr-mae-click"><td><b>${esc(r.pj || "Sin nombre")}</b><small>${esc(r.clases)} · ${esc(r.jugador)}</small>${r.conc ? `<small>${esc(r.conc)}</small>` : ""}${r.pg[0] <= 0 ? `<small>0 PG${r.muerte ? ` · ${r.muerte.e || 0}✓ ${r.muerte.f || 0}✗` : ""}</small>` : ""}${r.insp ? `<small>${r.insp}</small>` : ""}</td>
         <td><b>${esc(r.ca)}</b></td><td class="${bajo ? "mr-mae-bajo" : ""}"><b>${esc(r.pg[0])}</b>/${esc(r.pg[1])}${r.pg[2] ? ` +${esc(r.pg[2])}` : ""}</td><td>${sg(r.ini)}</td><td>${esc(r.pas ?? "—")}</td>
         <td class="mr-mae-sv">${["FUE", "DES", "CON", "INT", "SAB", "CAR"].map((n, i) => `<span>${n} ${sg(r.sv?.[i] ?? md(r.ab?.[i]))}</span>`).join("")}</td></tr>`; }).join("")}</tbody></table></div>`;
 }
@@ -71,14 +71,14 @@ const REGLAS_SUB = {
   "Daño": () => dl(DANO),
 };
 const reglas = () => `<div class="mr-mae-sub">${Object.keys(REGLAS_SUB).map((t) => `<button data-mr-maestro-sub="${esc(t)}" aria-pressed="${t === subReglas}" class="${t === subReglas ? "on" : ""}">${esc(t)}</button>`).join("")}</div>${REGLAS_SUB[subReglas]()}`;
-const HERRAMIENTAS = [["data-mr-premios", "🏆 Recompensas", "Reparte XP, hitos e inspiración a los jugadores."], ["data-mr-botin", "💰 Botín del grupo", "Monedas y objetos que comparte la mesa."],
-  ["data-mr-reglas", "⚙ Reglas de la mesa", "Métodos de características, crítico, avance y reglas de la casa."], ["data-mr-plantillas", "🎯 Plantillas de área ★", "Conos, esferas y líneas en el mapa, y quién queda dentro."],
-  ["data-mr-oneshot", "📦 Paquete de oneshot ★", "Guarda o carga una aventura corta completa."], ["data-mr-biblioteca", "📚 Biblioteca de compendios", "Tus monstruos, conjuros y objetos propios."],
-  ["data-mr-handout-m", "📜 Handouts", "Manda cartas, mapas o pistas a la hoja de los jugadores."], ["data-mr-desc-grupo", "🏕 Descanso del grupo", "Descanso corto o largo para toda la mesa con un toque."],
-  ["data-mr-partidas", "📣 Buscar grupo", "Publica tu partida en la cartelera y recibe jugadores."],
-  ["data-mr-agenda", "📅 Próxima sesión", "Propón fechas, la mesa vota y confirmas el día."], ["data-mr-discord", "💬 Discord", "Manda tiradas y el resumen de la sesión a tu canal."],
-  ["data-mr-stats", "📊 Estadísticas de dados", "Cómo ruedan los d20 de cada uno."]];
-const herramientas = () => `<h3>Tirada secreta</h3><form class="mr-fila" data-mr-maestro-secreta><input name="n" placeholder="1d20+5" autocomplete="off" aria-label="Tirada secreta" style="width:120px"><button type="submit">🎲 Tirar solo para mí</button></form>
+const HERRAMIENTAS = [["data-mr-premios", "Recompensas", "Reparte XP, hitos e inspiración a los jugadores."], ["data-mr-botin", "Botín del grupo", "Monedas y objetos que comparte la mesa."],
+  ["data-mr-reglas", "Reglas de la mesa", "Métodos de características, crítico, avance y reglas de la casa."], ["data-mr-plantillas", "Plantillas de área ★", "Conos, esferas y líneas en el mapa, y quién queda dentro."],
+  ["data-mr-oneshot", "Paquete de oneshot ★", "Guarda o carga una aventura corta completa."], ["data-mr-biblioteca", "Biblioteca de compendios", "Tus monstruos, conjuros y objetos propios."],
+  ["data-mr-handout-m", "Handouts", "Manda cartas, mapas o pistas a la hoja de los jugadores."], ["data-mr-desc-grupo", "Descanso del grupo", "Descanso corto o largo para toda la mesa con un toque."],
+  ["data-mr-partidas", "Buscar grupo", "Publica tu partida en la cartelera y recibe jugadores."],
+  ["data-mr-agenda", "Próxima sesión", "Propón fechas, la mesa vota y confirmas el día."], ["data-mr-discord", "Discord", "Manda tiradas y el resumen de la sesión a tu canal."],
+  ["data-mr-stats", "Estadísticas de dados", "Cómo ruedan los d20 de cada uno."]];
+const herramientas = () => `<h3>Tirada secreta</h3><form class="mr-fila" data-mr-maestro-secreta><input name="n" placeholder="1d20+5" autocomplete="off" aria-label="Tirada secreta" style="width:120px"><button type="submit">Tirar solo para mí</button></form>
   <div id="mr-mae-secreta" class="mr-ultimo" aria-live="polite"></div>
   <h3>Herramientas</h3><div class="mr-mae-herr">${HERRAMIENTAS.map(([a, n, d]) => `<button ${a}><b>${n}</b><small>${d}</small></button>`).join("")}</div>`;
 // Estilos (skins) de la pantalla del máster y de las fichas de monstruo. De pago, con una prueba
@@ -111,7 +111,7 @@ const TABS = {
   Torre: ["torre", torreHtml],
   Herramientas: ["herramientas", () => herramientas() + estilos()],
 };
-const NOMBRE_TAB = { Jugadores: "👥 Jugadores", Bestiario: "🐉 Bestiario", Encuentro: "⚔ Encuentro", Reglas: "📖 Reglas", Torre: "🗼 Torre", Herramientas: "🧰 Más" };
+const NOMBRE_TAB = { Jugadores: "Jugadores", Bestiario: "Bestiario", Encuentro: "Encuentro", Reglas: "Reglas", Torre: "Torre", Herramientas: "Más" };
 function capa() {
   let c = document.getElementById("mr-maestro-capa");
   if (!c) { c = document.createElement("div"); c.id = "mr-maestro-capa"; c.className = "mr-capa"; c.hidden = true; document.body.appendChild(c); }
@@ -119,7 +119,7 @@ function capa() {
 }
 function pintar() {
   const [clave, f] = TABS[tabActiva], sc = document.querySelector(".mr-maestro")?.scrollTop || 0;
-  capa().innerHTML = `<div class="mr-ventana mr-maestro" data-mskin="${skinActual()}" role="dialog" aria-label="Pantalla del máster"><div class="mr-mae-top"><div class="mr-mae-cab"><h2>📜 Pantalla del máster</h2><button type="button" data-mr-maestro-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-maestro" data-mskin="${skinActual()}" role="dialog" aria-label="Pantalla del máster"><div class="mr-mae-top"><div class="mr-mae-cab"><h2>Pantalla del máster</h2><button type="button" data-mr-maestro-cerrar aria-label="Cerrar">✕</button></div>
     <div class="mr-tabs mr-mae-tabs" role="tablist">${Object.keys(TABS).map((t) => `<button role="tab" data-mr-maestro-tab="${esc(t)}" aria-selected="${t === tabActiva}">${NOMBRE_TAB[t]}</button>`).join("")}</div>
     ${turnoHtml()}</div><div class="mr-mae-cuerpo">${maestroLibre(clave) ? f() : bloqueoPremium(`La pestaña ${tabActiva}`)}</div><p class="mr-nota">Reglas y criaturas del SRD 5.1 y 5.2.1 (Wizards of the Coast, CC-BY-4.0), resumidas con palabras propias.</p></div>`;
   const v = document.querySelector(".mr-maestro"); if (v) v.scrollTop = sc;

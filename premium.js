@@ -36,5 +36,5 @@ export const limitePersonajes = () => (PREMIUM_ABIERTO ? REGLAS.personajes.leyen
 export const puedeDescargarJson = () => personal(REGLAS.descargarJson);
 
 export const etiquetaPremium = () => `<span class="mr-premium">★ Premium${PREMIUM_ABIERTO ? " · gratis durante la prueba" : ""}</span>`;
-export const bloqueoPremium = (que) => `<div class="mr-premium-bloq"><p>⭐ ${que} es una función para quienes apoyan el proyecto (Héroe o Leyenda).</p><p><a href="${PATREON}" target="_blank" rel="noopener">Apoyar en Patreon</a> y luego inicia sesión en ☰ → Cuenta.</p></div>`;
+export const bloqueoPremium = (que) => `<div class="mr-premium-bloq"><p>${que} es una función para quienes apoyan el proyecto (Héroe o Leyenda).</p><p><a href="${PATREON}" target="_blank" rel="noopener">Apoyar en Patreon</a> y luego inicia sesión en ☰ → Cuenta.</p></div>`;
 export const avisoNivelMax = () => `Pasar del nivel ${REGLAS.nivelGratis} se desbloquea cuando el máster de la mesa apoya el proyecto (Héroe o Leyenda).`;

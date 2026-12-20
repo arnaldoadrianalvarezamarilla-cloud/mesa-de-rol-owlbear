@@ -43,7 +43,7 @@ async function nuevoTurno(auto) {
 export function tacticaHtml(d) {
   const tu = turnoDe(d), v = velocidad(d);
   const chips = ECO.map(([k, n, i]) => `<button type="button" class="mr-eco ${tu[k] ? "usada" : ""}" data-mr-eco="${k}" aria-pressed="${!!tu[k]}" title="${tu[k] ? "Usada (toca para devolverla)" : "Disponible (toca para marcarla)"}">${i} ${n}</button>`).join("");
-  const mov = `<span class="mr-eco-mov ${tu.mov > v ? "excede" : ""}" id="mr-eco-mov">🦶 ${num(tu.mov || 0)} / ${num(v)} m</span>`;
+  const mov = `<span class="mr-eco-mov ${tu.mov > v ? "excede" : ""}" id="mr-eco-mov">${num(tu.mov || 0)} / ${num(v)} m</span>`;
   return `<div class="mr-eco-caja"><div class="mr-eco-cab"><b>Tu turno</b>${tu.activo ? "" : ` <small>(fuera de combate)</small>`}
     <button type="button" class="ghost" data-mr-eco-nuevo>↻ Nuevo turno</button></div>
     <div class="mr-eco-fila">${chips}${mov}</div>

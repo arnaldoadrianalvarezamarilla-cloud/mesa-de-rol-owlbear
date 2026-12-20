@@ -91,14 +91,14 @@ export function recursosHtml(D, mcNiv) {
 // ---------- A 0 PG: salvaciones de muerte ----------
 export function muerteHtml(D) {
   const m = D.muerte || { e: 0, f: 0 }, e = Math.min(3, m.e || 0), f = Math.min(3, m.f || 0);
-  const est = f >= 3 ? "💀 Tres fallos: tu personaje ha muerto (salvo magia o reglas especiales)." : e >= 3 ? "Estable: sigues inconsciente a 0 PG, pero ya no tiras. Recuperas 1 PG en 1d4 horas." : "Inconsciente a 0 PG. Al inicio de cada turno tira 1d20: 10 o más es un éxito; 1 cuenta como dos fallos; 20 te devuelve 1 PG.";
+  const est = f >= 3 ? "Tres fallos: tu personaje ha muerto (salvo magia o reglas especiales)." : e >= 3 ? "Estable: sigues inconsciente a 0 PG, pero ya no tiras. Recuperas 1 PG en 1d4 horas." : "Inconsciente a 0 PG. Al inicio de cada turno tira 1d20: 10 o más es un éxito; 1 cuenta como dos fallos; 20 te devuelve 1 PG.";
   const pips = (n, cls) => Array.from({ length: 3 }, (_, i) => `<i class="${cls}${i < n ? " on" : ""}"></i>`).join("");
   return `<div class="mr-muerte"><div class="mr-muerte-cab"><b>Salvaciones de muerte</b>
     <span class="mr-muerte-p">Éxitos ${pips(e, "ok")}</span><span class="mr-muerte-p">Fallos ${pips(f, "ko")}</span></div>
-    <p>${est}</p>${e < 3 && f < 3 ? `<button type="button" data-mr-muerte>🎲 Tirar salvación de muerte</button>` : `<button type="button" data-mr-muerte-reset>Reiniciar</button>`}</div>`;
+    <p>${est}</p>${e < 3 && f < 3 ? `<button type="button" data-mr-muerte>Tirar salvación de muerte</button>` : `<button type="button" data-mr-muerte-reset>Reiniciar</button>`}</div>`;
 }
 export function concHtml(D) {
-  return `<div class="mr-conc"><span>🔮 Concentrado en <b>${esc(D.conc)}</b></span><button type="button" data-mr-conc-fin>Terminar</button>
+  return `<div class="mr-conc"><span>Concentrado en <b>${esc(D.conc)}</b></span><button type="button" data-mr-conc-fin>Terminar</button>
     <small>Si recibes daño, se tira solo una salvación de Constitución (CD 10 o la mitad del daño, la mayor).</small></div>`;
 }
 

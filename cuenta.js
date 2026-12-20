@@ -116,7 +116,7 @@ function cajaHtml() {
       <button data-mr-cta-cargar="${esc(p.id)}">Cargar</button> <button data-mr-cta-borrar="${esc(p.id)}">Borrar</button></li>`).join("");
   const mejora = yo.nivel !== "leyenda" && PATREON ? `<p><a href="${esc(PATREON)}" target="_blank" rel="noopener">Subir de nivel en Patreon</a> (vuelve a iniciar sesión después para actualizarlo).</p>` : "";
   return `<h3>Cuenta</h3><p>Hola, ${esc(yo.nombre || "aventurero")}. Nivel: <b>${esc(yo.nivelNombre)}</b> · ${yo.personajes}/${yo.limite} personajes en la nube.</p>
-    <button data-mr-cta-guardar class="mr-cta-prim">☁ Guardar el personaje actual</button>
+    <button data-mr-cta-guardar class="mr-cta-prim">Guardar el personaje actual</button>
     ${nota}<ul class="mr-cta-lista">${filas || "<li>Aún no tienes personajes en la nube.</li>"}</ul>
     ${mejora}${avisoLocal}<p><button data-mr-cta-entrar>Actualizar nivel (Patreon)</button> <button data-mr-cta-salir>Cerrar sesión</button></p>`;
 }

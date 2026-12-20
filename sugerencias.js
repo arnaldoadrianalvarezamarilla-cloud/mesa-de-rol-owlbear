@@ -12,16 +12,16 @@ function capa() {
   return c;
 }
 function pintar(guardado = {}) {
-  capa().innerHTML = `<div class="mr-ventana mr-sug" role="dialog" aria-label="Errores y sugerencias"><div class="mr-pj-cab"><h2>✉ Errores y sugerencias</h2><button type="button" data-mr-sug-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-sug" role="dialog" aria-label="Errores y sugerencias"><div class="mr-pj-cab"><h2>Errores y sugerencias</h2><button type="button" data-mr-sug-cerrar aria-label="Cerrar">✕</button></div>
     <p class="mr-nota">Cuéntanos qué falló o qué te gustaría. Lo lee quien hace la extensión.</p>
     <form data-mr-sug-f>
-      <div class="mr-fila"><label class="mr-check-l"><input type="radio" name="mr-sug-t" value="error" ${guardado.tipo !== "sugerencia" ? "checked" : ""}> 🐞 Algo falló</label><label class="mr-check-l"><input type="radio" name="mr-sug-t" value="sugerencia" ${guardado.tipo === "sugerencia" ? "checked" : ""}> 💡 Sugerencia</label></div>
+      <div class="mr-fila"><label class="mr-check-l"><input type="radio" name="mr-sug-t" value="error" ${guardado.tipo !== "sugerencia" ? "checked" : ""}> Algo falló</label><label class="mr-check-l"><input type="radio" name="mr-sug-t" value="sugerencia" ${guardado.tipo === "sugerencia" ? "checked" : ""}> Sugerencia</label></div>
       <textarea data-mr-sug-tx rows="6" maxlength="3000" placeholder="¿Qué pasó? ¿Qué estabas haciendo? Si es una idea, ¿cómo te imaginas que funcione?" style="width:100%">${esc(guardado.texto || "")}</textarea>
       <input data-mr-sug-c maxlength="120" placeholder="Contacto opcional (Discord, correo…)" value="${esc(guardado.contacto || "")}" style="width:100%;min-height:32px;margin:6px 0">
       <div class="mr-fila"><small>Se envía también la versión (${esc(version())}) y el navegador.</small><button class="mr-dc-ok">Enviar</button></div>
     </form>
     ${estado ? `<p class="mr-cta-msg">${estado}</p>` : ""}
-    ${plan ? `<div class="mr-fila"><a href="${esc(plan.url)}" target="_blank" rel="noopener">Abrir en GitHub</a><button data-mr-sug-copiar>📋 Copiar el texto</button></div>` : ""}</div>`;
+    ${plan ? `<div class="mr-fila"><a href="${esc(plan.url)}" target="_blank" rel="noopener">Abrir en GitHub</a><button data-mr-sug-copiar>Copiar el texto</button></div>` : ""}</div>`;
 }
 export function iniciarSugerencias(o = {}) {
   const avisar = o.avisar || (() => {});

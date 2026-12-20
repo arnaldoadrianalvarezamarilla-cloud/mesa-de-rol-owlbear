@@ -57,7 +57,7 @@ const danoTxt = (a) => a.dano.map(([d, t]) => `${esc(d)}${t ? " " + esc(t) : ""}
 function ficha(m) {
   const fila = (k, v) => (v ? `<p><b>${k}</b> ${esc(v)}</p>` : "");
   const accion = (a) => `<div class="mr-bes-acc"><p><b>${esc(a.n)}.</b> ${a.at != null ? `<i>${a.cac === 0 ? "A distancia" : "Cuerpo a cuerpo"} ${sg(a.at)}${a.alc ? ", " + esc(a.alc) : ""}.</i> ` : ""}${a.dano?.length ? `Impacto: ${danoTxt(a)}. ` : ""}${esc(a.x || "")}</p>
-    <div class="mr-bes-bot">${a.at != null ? `<button class="mr-golpe" data-mr-bes-golpe="${esc(m.id)}" data-a="${esc(a.n)}">⚔ Atacar</button>` : ""}${a.salv ? `<button data-mr-bes-tirar="${esc(a.salv[0])}" data-l="${esc(m.n + " · " + a.n)}">💥 ${esc(a.salv[0])} ${esc(a.salv[1])}</button>` : ""}</div></div>`;
+    <div class="mr-bes-bot">${a.at != null ? `<button class="mr-golpe" data-mr-bes-golpe="${esc(m.id)}" data-a="${esc(a.n)}">Atacar</button>` : ""}${a.salv ? `<button data-mr-bes-tirar="${esc(a.salv[0])}" data-l="${esc(m.n + " · " + a.n)}">💥 ${esc(a.salv[0])} ${esc(a.salv[1])}</button>` : ""}</div></div>`;
   const acc = (m.acc || []).filter((a) => !a.reac), reac = (m.acc || []).filter((a) => a.reac);
   return `<div class="mr-bes-ficha"><button data-mr-bes-volver class="mr-bes-volver">← Volver a la lista</button>
     <div class="mr-bes-cab"><img src="./img/fichas/${FICHA[m.tipo] || "otro"}.png" alt=""><div><h3>${esc(m.n)}</h3><small>${esc(m.tipo)}${m.tam ? " · " + esc(m.tam) : ""} · VD ${esc(m.vd)} (${esc(m.xp)} XP)${m.paquete ? " · 📚 " + esc(m.paquete) : ""}</small></div></div>
@@ -68,7 +68,7 @@ function ficha(m) {
     ${acc.length ? `<h4>Acciones</h4>${acc.map(accion).join("")}` : ""}${reac.length ? `<h4>Reacciones</h4>${reac.map(accion).join("")}` : ""}
     <div class="mr-bes-mapa"><label>Cantidad <input type="number" min="1" max="12" value="1" data-mr-bes-cant></label>
       <label><input type="checkbox" data-mr-bes-tirarpg> PG al azar</label><label><input type="checkbox" data-mr-bes-oculto> Oculta a los jugadores</label>
-      <button class="mr-prim" data-mr-bes-poner="${esc(m.id)}">📍 Poner en el mapa</button><button data-mr-plan-add="${esc(m.id)}" title="Sumar al plan del encuentro sin ponerlo en el mapa">🧮 Al plan</button></div>
+      <button class="mr-prim" data-mr-bes-poner="${esc(m.id)}">Poner en el mapa</button><button data-mr-plan-add="${esc(m.id)}" title="Sumar al plan del encuentro sin ponerlo en el mapa">Al plan</button></div>
     <div id="mr-bes-salida" class="mr-ultimo" aria-live="polite">${salida}</div></div>`;
 }
 export const pantallaBestiario = () => (abierto && buscar(abierto) ? fichaEnMapa() + ficha(buscar(abierto)) : lista());
@@ -112,7 +112,7 @@ const PRESUPUESTO = [null, [50, 75, 100], [100, 150, 200], [150, 225, 400], [250
 const CAMP = "mr-campanas";
 let escena = [], grupoSel = new Set(), grupoModo = "cac", grupoObj = "", grupoRes = "", activoPrevio = null, fichaMapa = null;
 const libre = (k) => (window.__maestroLibre ? window.__maestroLibre(k) : true);
-const candado = (que) => `<p class="mr-mae-candado">⭐ ${que}: función para quienes apoyan el proyecto (Héroe o Leyenda).</p>`;
+const candado = (que) => `<p class="mr-mae-candado">${que}: función para quienes apoyan el proyecto (Héroe o Leyenda).</p>`;
 const leerCamp = () => { try { const c = JSON.parse(localStorage.getItem(CAMP) || "null"); return c && Array.isArray(c.lista) ? c : { activa: "", lista: [] }; } catch { return { activa: "", lista: [] }; } };
 const guardarCamp = (c) => { try { localStorage.setItem(CAMP, JSON.stringify(c)); } catch {} };
 
@@ -167,16 +167,16 @@ const guardarPlan = (p) => { try { localStorage.setItem(PLAN, JSON.stringify(p))
 function bloquePlan() {
   const p = leerPlan().map((x) => ({ ...x, m: buscar(x.id) })).filter((x) => x.m);
   const xp = p.reduce((q, x) => q + (x.m.xp || 0) * x.c, 0), { nv } = nivelGrupo();
-  return `<div class="mr-enc-bloque"><h4>🧮 Planear el encuentro</h4>
+  return `<div class="mr-enc-bloque"><h4>Planear el encuentro</h4>
     ${p.length ? `<ul class="mr-camp-l">${p.map((x) => `<li><span><b>${x.c} × ${esc(x.m.n)}</b><small>VD ${esc(x.m.vd)} · ${(x.m.xp || 0) * x.c} XP</small></span><span><button data-mr-plan-mas="${esc(x.id)}" aria-label="Uno más">+</button><button data-mr-plan-menos="${esc(x.id)}" aria-label="Uno menos">−</button></span></li>`).join("")}</ul>
       <p>${nv.length ? (() => { const d = dificultadDe(xp, nv); return `<span class="mr-dif mr-dif-${d.txt.toLowerCase()}">Con el plan: <b>${d.txt}</b></span> <small>${xp} XP</small>`; })() : `<small>${xp} XP. Escribe los niveles del grupo arriba para ver la dificultad.</small>`}</p>
-      <div class="mr-fila"><button class="mr-prim" data-mr-plan-poner>📍 Poner todo en el mapa</button><button data-mr-plan-vaciar>Vaciar plan</button></div>`
+      <div class="mr-fila"><button class="mr-prim" data-mr-plan-poner>Poner todo en el mapa</button><button data-mr-plan-vaciar>Vaciar plan</button></div>`
     : `<small>En el Bestiario, «🧮 Al plan» suma criaturas aquí para ver la dificultad antes de ponerlas en el mapa.</small>`}</div>`;
 }
 function bloqueGrupo() {
   if (!libre("grupo")) return candado("Ataque en grupo");
   const objs = escena.filter((i) => !i.metadata?.[META_M] && vidaDe(i));
-  return `<div class="mr-enc-bloque"><h4>⚔ Ataque en grupo ★</h4>
+  return `<div class="mr-enc-bloque"><h4>Ataque en grupo ★</h4>
     <div class="mr-fila"><select data-mr-grupo-obj aria-label="Objetivo"><option value="">Objetivo…</option>${objs.map((i) => `<option value="${esc(i.id)}" ${grupoObj === i.id ? "selected" : ""}>${esc(i.name)} (CA ${esc(vidaDe(i).ca ?? "?")})</option>`).join("")}</select>
     <select data-mr-grupo-modo aria-label="Tipo de ataque"><option value="cac">Cuerpo a cuerpo</option><option value="dist" ${grupoModo === "dist" ? "selected" : ""}>A distancia</option></select>
     <button class="mr-prim" data-mr-grupo-atacar ${grupoSel.size && grupoObj ? "" : "disabled"}>Atacar con ${grupoSel.size}</button></div>
@@ -186,25 +186,25 @@ function bloqueGrupo() {
 function bloqueCampanas() {
   if (!libre("campanas")) return candado("Campañas y encuentros guardados");
   const c = leerCamp(), a = c.lista.find((x) => x.id === c.activa);
-  return `<div class="mr-enc-bloque"><h4>🗺 Campañas ★</h4>
+  return `<div class="mr-enc-bloque"><h4>Campañas ★</h4>
     <div class="mr-fila"><select data-mr-camp-sel aria-label="Campaña"><option value="">Elige una campaña…</option>${c.lista.map((x) => `<option value="${esc(x.id)}" ${x.id === c.activa ? "selected" : ""}>${esc(x.n)} (${x.enc.length})</option>`).join("")}</select>
       <input data-mr-camp-nueva placeholder="Nueva campaña" style="width:130px"><button data-mr-camp-crear>Crear</button></div>
-    ${a ? `<div class="mr-fila"><input data-mr-camp-enc placeholder="Nombre del encuentro (La cripta…)" style="flex:1"><button data-mr-camp-guardar ${enEscena.length ? "" : "disabled"}>💾 Guardar el del mapa</button></div>
-      ${a.enc.length ? `<ul class="mr-camp-l">${a.enc.map((e, k) => `<li><span><b>${esc(e.n)}</b><small>${e.m.length} monstruos · ${e.m.reduce((q, x) => q + (+x.xp || 0), 0)} XP · ${esc(e.f)}</small></span><span><button data-mr-camp-poner="${k}">📍 Poner</button><button data-mr-camp-borrar="${k}" title="Borrar">✕</button></span></li>`).join("")}</ul>` : `<small>Esta campaña aún no tiene encuentros guardados.</small>`}` : `<small>Crea una campaña para guardar sus encuentros y ponerlos con un toque en cada sesión.</small>`}</div>`;
+    ${a ? `<div class="mr-fila"><input data-mr-camp-enc placeholder="Nombre del encuentro (La cripta…)" style="flex:1"><button data-mr-camp-guardar ${enEscena.length ? "" : "disabled"}>Guardar el del mapa</button></div>
+      ${a.enc.length ? `<ul class="mr-camp-l">${a.enc.map((e, k) => `<li><span><b>${esc(e.n)}</b><small>${e.m.length} monstruos · ${e.m.reduce((q, x) => q + (+x.xp || 0), 0)} XP · ${esc(e.f)}</small></span><span><button data-mr-camp-poner="${k}">Poner</button><button data-mr-camp-borrar="${k}" title="Borrar">✕</button></span></li>`).join("")}</ul>` : `<small>Esta campaña aún no tiene encuentros guardados.</small>`}` : `<small>Crea una campaña para guardar sus encuentros y ponerlos con un toque en cada sesión.</small>`}</div>`;
 }
 export function pantallaEncuentro() {
   const xp = enEscena.reduce((s, i) => s + (+i.metadata[META_M].xp || 0), 0), vivos = enEscena.filter((i) => i.metadata[META_M].pg > 0).length;
   const grupo = libre("grupo");
-  const tabla = !enEscena.length ? `<p class="mr-vacio">No hay monstruos en el mapa. Ponlos desde la pestaña Bestiario con «📍 Poner en el mapa» o carga un encuentro guardado.</p>` : `<div class="mr-fila"><button class="mr-prim" data-mr-enc-ini>🎲 Iniciativa para todos</button><small>${enEscena.length} en el mapa · ${vivos} en pie · ${xp} XP</small></div>
+  const tabla = !enEscena.length ? `<p class="mr-vacio">No hay monstruos en el mapa. Ponlos desde la pestaña Bestiario con «📍 Poner en el mapa» o carga un encuentro guardado.</p>` : `<div class="mr-fila"><button class="mr-prim" data-mr-enc-ini>Iniciativa para todos</button><small>${enEscena.length} en el mapa · ${vivos} en pie · ${xp} XP</small></div>
     <div class="mr-enc-dif">${dificultad(xp)}</div>
     <div class="mr-mae-tabla-w"><table class="mr-tabla mr-enc"><thead><tr>${grupo ? `<th title="Elegir para el ataque en grupo"><input type="checkbox" data-mr-grupo-todos ${grupoSel.size && grupoSel.size === enEscena.length ? "checked" : ""} aria-label="Todos"></th>` : ""}<th>Monstruo</th><th>CA</th><th>PG</th><th>Inic.</th><th></th></tr></thead><tbody>
     ${enEscena.map((i) => { const d = i.metadata[META_M], ini = i.metadata[INICIATIVA]?.count ?? "—", caido = d.pg <= 0, act = i.metadata[INICIATIVA]?.active;
-      return `<tr class="${caido ? "mr-enc-caido" : d.pg <= d.pgMax / 4 ? "mr-mae-bajo" : ""}${act ? " mr-enc-act" : ""}">${grupo ? `<td><input type="checkbox" data-mr-grupo="${esc(i.id)}" ${grupoSel.has(i.id) ? "checked" : ""} ${caido ? "disabled" : ""} aria-label="Elegir"></td>` : ""}<td><b>${act ? "▶ " : ""}${caido ? "💀 " : ""}${esc(i.name)}</b>${textoIconos(condDe(i)) ? `<small>${esc(textoIconos(condDe(i)))}</small>` : ""}${i.visible === false ? "<small>🙈 oculto</small>" : ""}</td><td>${esc(d.ca)}</td>
+      return `<tr class="${caido ? "mr-enc-caido" : d.pg <= d.pgMax / 4 ? "mr-mae-bajo" : ""}${act ? " mr-enc-act" : ""}">${grupo ? `<td><input type="checkbox" data-mr-grupo="${esc(i.id)}" ${grupoSel.has(i.id) ? "checked" : ""} ${caido ? "disabled" : ""} aria-label="Elegir"></td>` : ""}<td><b>${act ? "▶ " : ""}${caido ? "💀 " : ""}${esc(i.name)}</b>${textoIconos(condDe(i)) ? `<small>${esc(textoIconos(condDe(i)))}</small>` : ""}${i.visible === false ? "<small>oculto</small>" : ""}</td><td>${esc(d.ca)}</td>
         <td class="mr-enc-pg"><b>${esc(d.pg)}</b>/${esc(d.pgMax)}<span><input type="number" min="0" data-mr-enc-n="${esc(i.id)}" placeholder="0" aria-label="Cantidad"><button data-mr-enc-dano="${esc(i.id)}" title="Daño">−</button><button data-mr-enc-cura="${esc(i.id)}" title="Curar">+</button></span></td>
         <td>${esc(ini)}</td><td><button data-mr-enc-sel="${esc(i.id)}" title="Seleccionar en el mapa">🎯</button><button data-mr-enc-quitar="${esc(i.id)}" title="Quitar del mapa">✕</button></td></tr>`; }).join("")}
     </tbody></table></div>`;
-  const extras = `<div class="mr-fila mr-enc-op">${libre("turnoFicha") ? `<label><input type="checkbox" data-mr-turno-ficha ${localStorage.getItem("mr-turno-ficha") === "1" ? "checked" : ""}> Abrir la ficha del monstruo en su turno ★</label>` : `<small>⭐ Abrir la ficha sola en su turno: Héroe o Leyenda.</small>`}
-    ${enEscena.length ? `<button data-mr-enc-botin title="Botín según los monstruos del mapa">🎲 Botín del combate ★</button>` : ""}</div>`;
+  const extras = `<div class="mr-fila mr-enc-op">${libre("turnoFicha") ? `<label><input type="checkbox" data-mr-turno-ficha ${localStorage.getItem("mr-turno-ficha") === "1" ? "checked" : ""}> Abrir la ficha del monstruo en su turno ★</label>` : `<small>Abrir la ficha sola en su turno: Héroe o Leyenda.</small>`}
+    ${enEscena.length ? `<button data-mr-enc-botin title="Botín según los monstruos del mapa">Botín del combate ★</button>` : ""}</div>`;
   return (enEscena.length ? "" : `<div class="mr-enc-dif">${dificultad(0)}</div>`) + tabla + bloquePlan() + (enEscena.length ? bloqueGrupo() : "") + extras + bloqueCampanas()
     + `<p class="mr-nota">Los PG viven en la ficha del mapa: si usas «Stat Bubbles for D&D», su barra se mueve sola (oculta a los jugadores). La iniciativa va al orden de turnos de Owlbear.</p>`;
 }

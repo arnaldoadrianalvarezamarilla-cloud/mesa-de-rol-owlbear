@@ -38,7 +38,7 @@ function capa() {
 }
 function pintar() {
   const t = temaActual();
-  capa().innerHTML = `<div class="mr-ventana mr-temas" role="dialog" aria-label="Estilo de la hoja"><h2>🎨 Estilo de la hoja</h2>
+  capa().innerHTML = `<div class="mr-ventana mr-temas" role="dialog" aria-label="Estilo de la hoja"><h2>Estilo de la hoja</h2>
     <p class="mr-sub">Solo cambia el aspecto. Tus datos no se tocan y puedes volver cuando quieras.</p>${TEMAS.some((x) => !permitido(x)) ? bloqueoPremium("Los estilos extra") : ""}
     ${TEMAS.map((x) => `<button class="mr-tema-op${x.id === t ? " on" : ""}" data-mr-tema-elegir="${x.id}" aria-pressed="${x.id === t}">
       <span class="mr-tema-mu" style="--a:${x.c[0]};--b:${x.c[1]};--c:${x.c[2]};--d:${x.c[3]}"><i></i><i></i><i></i></span>

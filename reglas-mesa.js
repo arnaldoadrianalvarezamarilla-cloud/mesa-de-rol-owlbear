@@ -23,7 +23,7 @@ function capa() {
 function pintar() {
   const c = capa(); if (c.hidden) return;
   const m = window.__mesa.metodos, restringe = Array.isArray(m);
-  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Reglas de la mesa"><div class="mr-pj-cab"><h2>⚙ Reglas de la mesa</h2><button type="button" data-mr-reglas-cerrar aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Reglas de la mesa"><div class="mr-pj-cab"><h2>Reglas de la mesa</h2><button type="button" data-mr-reglas-cerrar aria-label="Cerrar">✕</button></div>
     <p class="mr-nota">Solo el máster ve esta ventana. Lo que elijas vale para todos los jugadores de esta sala.</p>
     <h3>Características al crear personaje</h3>
     <label class="mr-check-l"><input type="checkbox" data-mr-reglas-on ${restringe ? "checked" : ""}> Limitar los métodos que pueden usar los jugadores</label>

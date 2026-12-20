@@ -20,12 +20,12 @@ function pintar() {
   const texto = c.querySelector("[data-mr-dia-texto]")?.value || "";
   const gm = rol === "GM";
   c.innerHTML = `<div class="mr-ventana mr-diario" role="dialog" aria-label="Diario de campaña">
-    <div class="mr-pj-cab"><h2>📖 Diario de la campaña</h2><button type="button" data-mr-dia-x aria-label="Cerrar">✕</button></div>
+    <div class="mr-pj-cab"><h2>Diario de la campaña</h2><button type="button" data-mr-dia-x aria-label="Cerrar">✕</button></div>
     <div class="mr-dia-cal"><span>📅 <b>${esc(fecha())}</b></span>${gm ? `<span class="mr-fila"><button type="button" class="ghost" data-mr-dia-avanzar="-1">− 1 día</button><button type="button" data-mr-dia-avanzar="1">+ 1 día</button><button type="button" class="ghost" data-mr-dia-avanzar="7">+ 1 semana</button><button type="button" class="ghost" data-mr-dia-fijar>Cambiar fecha</button></span>` : `<small>La fecha la lleva el máster.</small>`}</div>
     <div class="mr-dia-nueva"><textarea rows="3" maxlength="400" data-mr-dia-texto placeholder="¿Qué pasó? Una pista, un PNJ, una promesa… (se comparte con toda la mesa)">${esc(texto)}</textarea>
       <div class="mr-fila"><button type="button" data-mr-dia-add>Anotar en el diario</button><small>${400 - texto.length} caracteres</small></div></div>
     <div class="mr-dia-l">${datos.e.length ? datos.e.slice().reverse().map((x) => `<div class="mr-dia-e"><div><small>${esc(x.f)} · ${esc(x.a)}</small>${gm || x.id_a === yo ? `<button type="button" class="ghost" data-mr-dia-borrar="${esc(x.id)}" aria-label="Borrar">✕</button>` : ""}</div><p>${esc(x.t)}</p></div>`).join("") : `<p class="mr-vacio">Todavía no hay nada anotado. Lo que escribas aquí lo ve toda la mesa.</p>`}</div>
-    <div class="mr-fila"><button type="button" class="ghost" data-mr-dia-copiar>📋 Copiar el diario (para Discord o un documento)</button></div>
+    <div class="mr-fila"><button type="button" class="ghost" data-mr-dia-copiar>Copiar el diario (para Discord o un documento)</button></div>
     <p class="mr-nota">Se guarda en la sala, que tiene poco espacio: si se llena, se van quitando las entradas más antiguas. Cópialo de vez en cuando si quieres conservarlo entero.</p></div>`;
 }
 async function guardar(cambio) {
@@ -43,7 +43,7 @@ function avanzar(d, n) {
 }
 export function iniciarDiario(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
-  (window.__menuExtra ||= []).push(() => `<button data-mr-diario>📖 Diario y calendario</button>`);
+  (window.__menuExtra ||= []).push(() => `<button data-mr-diario>Diario y calendario</button>`);
   document.addEventListener("input", (ev) => { const t = ev.target.closest("[data-mr-dia-texto]"); if (t) { const s = t.parentElement.querySelector("small"); if (s) s.textContent = `${400 - t.value.length} caracteres`; } });
   document.addEventListener("click", async (ev) => {
     const b = ev.target.closest("[data-mr-diario],[data-mr-dia-x],[data-mr-dia-add],[data-mr-dia-borrar],[data-mr-dia-avanzar],[data-mr-dia-fijar],[data-mr-dia-copiar]");
@@ -71,7 +71,7 @@ export function iniciarDiario(obr, o = {}) {
           guardar((x) => { x.meses = ms.length ? ms : null; x.mes = Math.min(+v("mes") || 0, (x.meses || MESES).length - 1); x.dia = Math.max(1, Math.min(30, +v("dia") || 1)); x.anio = +v("anio") || 1; });
         };
       } else if (d.mrDiaCopiar !== undefined) {
-        const txt = `📖 Diario de la campaña — hoy: ${fecha()}\n\n` + datos.e.map((e) => `• [${e.f}] ${e.a}: ${e.t}`).join("\n");
+        const txt = `Diario de la campaña — hoy: ${fecha()}\n\n` + datos.e.map((e) => `• [${e.f}] ${e.a}: ${e.t}`).join("\n");
         try { await navigator.clipboard.writeText(txt); avisar("Diario copiado."); } catch { avisar("No se pudo copiar; selecciona el texto a mano."); }
       }
     } catch (e) { avisar(`No se pudo guardar el diario: ${e.message || e}`); }

@@ -40,12 +40,12 @@ export function tarjeta(r) {
     <div class="mr-mesa-ab">${AB.map(([, n], i) => `<span>${n}<b>${sg(md(r.ab[i]))}</b><small>${esc(r.ab[i])} · salv ${sg(r.sv[i])}</small></span>`).join("")}</div>
     ${r.sk?.length ? `<p><b>Competente en:</b> ${r.sk.map(esc).join(", ")}</p>` : ""}
     ${r.armas?.length ? `<p><b>Ataques:</b> ${r.armas.map((a) => `${esc(a.n)} ${esc(a.at)} (${esc(a.d)})`).join(" · ")}</p>` : ""}
-    ${r.conc ? `<p>🔮 Concentrado en ${esc(r.conc)}</p>` : ""}${r.pg[0] <= 0 && r.muerte ? `<p>💀 A 0 PG · éxitos ${r.muerte.e || 0} · fallos ${r.muerte.f || 0}</p>` : ""}</div>`;
+    ${r.conc ? `<p>Concentrado en ${esc(r.conc)}</p>` : ""}${r.pg[0] <= 0 && r.muerte ? `<p>A 0 PG · éxitos ${r.muerte.e || 0} · fallos ${r.muerte.f || 0}</p>` : ""}</div>`;
 }
 function pintar() {
   const c = capa(); if (c.hidden) return;
   const hs = Object.values(recibidas);
-  c.innerHTML = `<div class="mr-ventana mr-mesa" role="dialog" aria-label="Hojas de la mesa"><div class="mr-pj-cab"><h2>👁 Hojas de la mesa</h2><button type="button" data-mr-mesa-cerrar aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana mr-mesa" role="dialog" aria-label="Hojas de la mesa"><div class="mr-pj-cab"><h2>Hojas de la mesa</h2><button type="button" data-mr-mesa-cerrar aria-label="Cerrar">✕</button></div>
     <label class="mr-check-l"><input type="checkbox" data-mr-compartir ${compartiendo() ? "checked" : ""}> Compartir mi hoja con la mesa (solo lectura)</label><p class="mr-nota">El máster siempre puede ver un resumen de tu hoja en su pantalla.</p>
     <div class="mr-fila"><button type="button" data-mr-mesa-pedir>↻ Actualizar</button><small class="mr-nota">Solo aparecen los jugadores conectados que comparten su hoja. No se guarda nada en la sala.</small></div>
     ${hs.length ? hs.map(tarjeta).join("") : `<p class="mr-vacio">Nadie está compartiendo su hoja ahora mismo.</p>`}</div>`;

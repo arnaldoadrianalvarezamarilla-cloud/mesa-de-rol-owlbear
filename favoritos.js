@@ -46,7 +46,7 @@ export function iniciarFavoritos(o = {}) {
     const id = idDe(b.dataset), l = leer(), i = l.findIndex((f) => f.id === id);
     if (i >= 0) { l.splice(i, 1); avisar(`Quitada de favoritas.`); }
     else if (l.length >= MAX) { avisar(`Ya tienes ${MAX} favoritas: quita alguna primero.`, "WARNING"); return; }
-    else { l.push({ id, n: nombreDe(b), d }); avisar(`⭐ ${nombreDe(b)} en favoritas.`); }
+    else { l.push({ id, n: nombreDe(b), d }); avisar(`${nombreDe(b)} en favoritas.`); }
     escribir(l); pintar();
   }, true);
   document.addEventListener("click", (ev) => {

@@ -169,7 +169,7 @@ function capa() {
 function fila(p, activo) {
   const fecha = p.actualizado ? new Date(p.actualizado).toLocaleString("es", { dateStyle: "short", timeStyle: "short" }) : "";
   return `<li class="${p.id === activo ? "activo" : ""}"><div><b>${esc(p.nombre)}</b>${p.id === activo ? ` <span class="mr-pj-uso">en uso</span>` : ""}<small>${esc(p.resumen || "")} · ${esc(fecha)}</small></div>
-    <div class="mr-pj-bot">${p.id === activo ? "" : `<button type="button" data-mr-pj-abrir="${p.id}">Abrir</button>`}<button type="button" data-mr-pj-exp="${p.id}" title="Descargar .json (Héroe y Leyenda)">⬇ .json${puedeDescargarJson() ? "" : " ★"}</button>${opts.rol === "GM" && opts.obr ? `<button type="button" data-mr-pj-invitar="${p.id}" title="Crear un código para que un jugador entre con este personaje">🎟 Código</button>` : ""}<button type="button" data-mr-pj-tipo="${p.id}" title="Cambiar entre personaje y PNJ">${p.tipo === "pnj" ? "→ PJ" : "→ PNJ"}</button>${p.id === activo ? "" : `<button type="button" class="mr-pj-borrar" data-mr-pj-borrar="${p.id}">Borrar</button>`}</div>
+    <div class="mr-pj-bot">${p.id === activo ? "" : `<button type="button" data-mr-pj-abrir="${p.id}">Abrir</button>`}<button type="button" data-mr-pj-exp="${p.id}" title="Descargar .json (Héroe y Leyenda)">⬇ .json${puedeDescargarJson() ? "" : " ★"}</button>${opts.rol === "GM" && opts.obr ? `<button type="button" data-mr-pj-invitar="${p.id}" title="Crear un código para que un jugador entre con este personaje">Código</button>` : ""}<button type="button" data-mr-pj-tipo="${p.id}" title="Cambiar entre personaje y PNJ">${p.tipo === "pnj" ? "→ PJ" : "→ PNJ"}</button>${p.id === activo ? "" : `<button type="button" class="mr-pj-borrar" data-mr-pj-borrar="${p.id}">Borrar</button>`}</div>
     ${jsonVisible && jsonVisible.id === p.id ? `<textarea class="mr-pj-json" readonly rows="5">${esc(jsonVisible.txt)}</textarea><small>Si no se descargó, copia este texto y guárdalo como <b>${esc(nombreArchivo(p))}</b>.</small>` : ""}</li>`;
 }
 function pintar() {
@@ -177,15 +177,15 @@ function pintar() {
   const ls = lista(), act = window.__almacen.getItem(ACTIVO);
   const pjs = ls.filter((p) => p.tipo !== "pnj"), pnjs = ls.filter((p) => p.tipo === "pnj");
   const gm = opts.rol === "GM";
-  c.innerHTML = `<div class="mr-ventana mr-pj" role="dialog" aria-label="Mis personajes"><div class="mr-pj-cab"><h2>👥 Mis personajes</h2><button type="button" data-mr-pj-cerrar aria-label="Cerrar">✕</button></div>
-    <div class="mr-fila mr-pj-acc"><button type="button" class="mr-dc-ok" data-mr-pj-nuevo="pj">✚ Nuevo personaje</button><button type="button" data-mr-pj-nuevo="pnj">✚ Nuevo PNJ</button><label class="mr-pj-imp">⬆ Importar .json<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label></div>
+  c.innerHTML = `<div class="mr-ventana mr-pj" role="dialog" aria-label="Mis personajes"><div class="mr-pj-cab"><h2>Mis personajes</h2><button type="button" data-mr-pj-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="mr-fila mr-pj-acc"><button type="button" class="mr-dc-ok" data-mr-pj-nuevo="pj">Nuevo personaje</button><button type="button" data-mr-pj-nuevo="pnj">Nuevo PNJ</button><label class="mr-pj-imp">Importar .json<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label></div>
     ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}
     <h3>Personajes</h3><ul class="mr-pj-lista">${pjs.map((p) => fila(p, act)).join("") || `<li class="mr-vacio">Aún no hay personajes guardados.</li>`}</ul>
     ${pnjs.length || gm ? `<h3>PNJ${gm ? " del máster" : ""}</h3><ul class="mr-pj-lista">${pnjs.map((p) => fila(p, act)).join("") || `<li class="mr-vacio">Crea PNJ con «Nuevo PNJ»: usan la misma hoja y el mismo creador.</li>`}</ul>` : ""}
-    <h3>🎟 Código de invitación</h3>${invMsg ? `<p class="mr-cta-msg">${esc(invMsg)}</p>` : ""}
+    <h3>Código de invitación</h3>${invMsg ? `<p class="mr-cta-msg">${esc(invMsg)}</p>` : ""}
     <div class="mr-fila"><input data-mr-inv-cod placeholder="Código (ej.: K7P2Q)" maxlength="8" autocomplete="off" style="flex:1;min-height:32px;text-transform:uppercase"><button type="button" data-mr-inv-usar>Entrar con mi personaje</button></div>
     <p class="mr-nota">${opts.rol === "GM" ? "Pulsa «🎟 Código» en un personaje para que un jugador lo cargue en esta sala." : "Si tu máster te preparó un personaje, escribe aquí su código."}</p>
-    <h3>⭐ Personajes prearmados</h3><div class="mr-fila mr-pre"><select data-mr-pre-id aria-label="Personaje prearmado">${PREARMADOS.map((p) => `<option value="${p.id}">${esc(p.n)} · ${esc(p.r)}</option>`).join("")}</select>
+    <h3>Personajes prearmados</h3><div class="mr-fila mr-pre"><select data-mr-pre-id aria-label="Personaje prearmado">${PREARMADOS.map((p) => `<option value="${p.id}">${esc(p.n)} · ${esc(p.r)}</option>`).join("")}</select>
       <select data-mr-pre-nv aria-label="Nivel"><option value="1">Nivel 1</option><option value="2">Nivel 2</option><option value="3" selected>Nivel 3</option></select><button type="button" data-mr-pre-crear>Crear</button></div>
     <p class="mr-nota">Listos para jugar (reglas 2024). Después puedes cambiarlo todo con «Editar hoja», Rasgos y Trasfondo.</p>
     <details><summary>Pegar un .json</summary><textarea data-mr-pj-pegar rows="4" placeholder="Pega aquí el contenido de un personaje exportado"></textarea><button type="button" data-mr-pj-pegar-ok>Importar texto</button></details>
