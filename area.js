@@ -3,9 +3,9 @@
 // se ve quién quedó dentro: los monstruos tiran su salvación y reciben el daño con sus defensas, y a cada
 // jugador alcanzado su propia hoja le pide la salvación (la tira él, con sus dados) y se resta sola.
 // También sirve para conjuros de un objetivo con salvación contra otro jugador («Pedir su salvación»).
-import { colocarArea, quienDentro, borrarPlantilla } from "./plantillas.js?v=0.39.4";
-import { esPremium } from "./premium.js?v=0.39.4";
-import { META_PJ, META_M, BURBUJAS, vidaDe, defensasDe, salvacionDe, ajustarDano, aplicarDano, tipoDano } from "./mapa.js?v=0.39.4";
+import { colocarArea, quienDentro, borrarPlantilla } from "./plantillas.js?v=0.39.5";
+import { esPremium } from "./premium.js?v=0.39.5";
+import { META_PJ, META_M, BURBUJAS, vidaDe, defensasDe, salvacionDe, ajustarDano, aplicarDano, tipoDano } from "./mapa.js?v=0.39.5";
 const CANAL = "rodeo.mesaderol.hojas/salvacion";
 const CANAL_R = "rodeo.mesaderol.hojas/salvacion-r";
 const ABN = { fue: "Fuerza", des: "Destreza", con: "Constitución", int: "Inteligencia", sab: "Sabiduría", car: "Carisma" };
@@ -76,7 +76,8 @@ async function resolver() {
     const aj = def ? ajustarDano(def, a.tipo, n) : { n, nota: "" }; n = aj.n;
     if (!v) { filas.push(`❔ <b>${esc(quien)}</b>${txt ? ` (${esc(txt)})` : ""}: sin PG conocidos, aplica ${n} a mano.`); continue; }
     if (supera === null && a.k) { filas.push(`❔ <b>${esc(quien)}</b>: no sé su salvación. <button type="button" class="ghost" data-mr-area-dano="${esc(it.id)}" data-n="${a.dano || 0}">−${a.dano || 0}</button>${a.mitad ? `<button type="button" class="ghost" data-mr-area-dano="${esc(it.id)}" data-n="${Math.floor((a.dano || 0) / 2)}">−${Math.floor((a.dano || 0) / 2)}</button>` : ""}`); continue; }
-    let res = null; if (n > 0) try { res = await aplicarDano(OBR, it.id, n); } catch {}
+    let res = null, fallo = false; if (n > 0) try { res = await aplicarDano(OBR, it.id, n); } catch { fallo = true; }
+    if (fallo) { filas.push(`⚠ <b>${esc(quien)}</b>: no pude restar ${n} de daño (¿permisos sobre la ficha?). Réstalo a mano.`); continue; }
     const oculto = v.tipo === "monstruo" && window.__rol !== "GM";
     const estado = !res ? "" : res.pg <= 0 ? " → cae a 0 PG 💀" : oculto ? (res.pg <= res.pgMax / 2 ? " → malherido" : "") : ` → ${res.pg}/${res.pgMax} PG`;
     filas.push(`${supera ? "🛡" : "💥"} <b>${esc(quien)}</b>${txt ? ` (${esc(txt)})` : ""}: ${n} de daño${aj.nota ? ` (${esc(aj.nota)})` : ""}${estado}`);

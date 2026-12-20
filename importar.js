@@ -18,7 +18,9 @@ const AB = ["fue", "des", "con", "int", "sab", "car"];
 const NOMBRE = { barbaro: "Bárbaro", bardo: "Bardo", clerigo: "Clérigo", druida: "Druida", guerrero: "Guerrero", monje: "Monje", paladin: "Paladín", explorador: "Explorador", picaro: "Pícaro", hechicero: "Hechicero", brujo: "Brujo", mago: "Mago" };
 const AB_EN = { strength: 0, dexterity: 1, constitution: 2, intelligence: 3, wisdom: 4, charisma: 5 };
 const DANO = { slashing: "cortante", piercing: "perforante", bludgeoning: "contundente", fire: "fuego", cold: "frío", lightning: "relámpago", thunder: "trueno", acid: "ácido", poison: "veneno", necrotic: "necrótico", radiant: "radiante", force: "fuerza", psychic: "psíquico" };
-const especieDe = (t) => { const k = norm(t); for (const [en, es] of Object.entries(ESPECIES)) if (k.endsWith(en) || k === en) return es; return String(t || "").slice(0, 40); };
+// Primero el nombre exacto; si no, el más largo que coincida al final («Half-Elf» es Semielfo, no Elfo).
+const especieDe = (t) => { const k = norm(t); if (ESPECIES[k]) return ESPECIES[k]; const en = Object.keys(ESPECIES).sort((a, b) => b.length - a.length).find((e) => k.endsWith(e)); return en ? ESPECIES[en] : String(t || "").slice(0, 40); };
+let lecturaPdf = 0;
 const pb = (nv) => 2 + Math.floor((Math.max(1, nv) - 1) / 4);
 const md = (v) => Math.floor((v - 10) / 2);
 const sg = (n) => (n >= 0 ? "+" : "") + n;
@@ -53,7 +55,7 @@ function desdeBeyond(j, edicion) {
     return base + bon + mods.filter((m) => m.type === "bonus" && m.subType === sub).reduce((q, m) => q + (+m.value || 0), 0);
   });
   const sk = mods.filter((m) => m.type === "proficiency" || m.type === "expertise").map((m) => HAB[norm(m.subType)]).filter(Boolean);
-  const clases = (c.classes || []).sort((a, b) => (b.isStartingClass ? 1 : 0) - (a.isStartingClass ? 1 : 0)).map((k) => ({ k: CLASES[norm(k.definition?.name)] || "guerrero", nv: +k.level || 1 }));
+  const clases = (c.classes || []).sort((a, b) => (b.isStartingClass ? 1 : 0) - (a.isStartingClass ? 1 : 0)).map((k) => { const nom = k.definition?.name, cl = CLASES[norm(nom)]; if (!cl) throw new Error(`La clase «${nom || "sin nombre"}» no está en la extensión (solo las 12 del SRD).`); return { k: cl, nv: +k.level || 1 }; });
   const nivel = clases.reduce((q, x) => q + x.nv, 0) || 1, prof = pb(nivel);
   const armas = [], equipo = [];
   for (const it of c.inventory || []) {
@@ -176,10 +178,11 @@ export function iniciarImportar(o = {}) {
   });
   document.addEventListener("change", async (ev) => {
     const f = ev.target.closest?.("[data-mr-imp-pdf]"); if (!f?.files?.[0]) return;
-    estado = "Leyendo el PDF…"; const ed = ED(); pintar();
-    try { previa = desdePdf(await camposPdf(await f.files[0].arrayBuffer()), ed); estado = ""; }
-    catch (e) { previa = null; estado = e.message || "No pude leer ese PDF."; }
-    pintar();
+    estado = "Leyendo el PDF…"; const ed = ED(), turno = ++lecturaPdf; pintar();
+    let r = null, err = "";
+    try { r = desdePdf(await camposPdf(await f.files[0].arrayBuffer()), ed); } catch (e) { err = e.message || "No pude leer ese PDF."; }
+    if (turno !== lecturaPdf) return; // se eligió otro PDF mientras tanto: gana el último
+    previa = r; estado = err; pintar();
   });
 }
 // Para pruebas

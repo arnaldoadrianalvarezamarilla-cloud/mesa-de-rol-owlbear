@@ -6,15 +6,15 @@
 //    y los golpes a 1,5 m contra alguien paralizado o inconsciente son crítico.
 //  · Alcance: mide la distancia a tu objetivo con la escala real del mapa (escala.js). Fuera de alcance avisa
 //    y pide un segundo toque; en alcance largo, desventaja.
-import { condDe } from "./mapa.js?v=0.39.4";
-import { distancia, alcanceDe, escala } from "./escala.js?v=0.39.4";
-import { armaDe } from "./equipo.js?v=0.39.4";
+import { condDe } from "./mapa.js?v=0.39.5";
+import { distancia, alcanceDe, escala } from "./escala.js?v=0.39.5";
+import { armaDe } from "./equipo.js?v=0.39.5";
 let OBR = null, avisar = () => {}, insistir = null, midiendo = false;
 const H = () => window.__hojas;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = (x) => String(Math.round(x * 10) / 10).replace(".", ",");
 const ECO = [["a", "Acción", "⚔"], ["aa", "Adicional", "⚡"], ["r", "Reacción", "↩"]];
-const velocidad = (d) => +d.vel || 9;
+const velocidad = (d) => (d.vel === 0 ? 0 : +d.vel || 9);
 const turnoDe = (d) => d.turno || { a: 0, aa: 0, r: 0, mov: 0, activo: false };
 
 // Qué gasta un tiempo de lanzamiento / uso: "Acción", "Acción adicional", "Reacción"
@@ -100,7 +100,7 @@ export async function antesDeAtacar(opc = {}) {
       distancia_ = !!rango?.dist;
       for (const c of cs) {
         if (["cegado", "apresado", "aturdido", "paralizado", "inconsciente", "petrificado"].includes(c)) { ven++; notas.push(`ventaja: está ${c}`); }
-        if (c === "derribado") { if (dist != null && dist <= 1.5) { ven++; notas.push("ventaja: derribado a 1,5 m"); } else { des++; notas.push("desventaja: derribado y lejos"); } }
+        if (c === "derribado" && dist != null) { if (dist <= 1.5) { ven++; notas.push("ventaja: derribado a 1,5 m"); } else { des++; notas.push("desventaja: derribado y lejos"); } }
         if (c === "invisible") { des++; notas.push("desventaja: es invisible"); }
         if ((c === "paralizado" || c === "inconsciente") && dist != null && dist <= 1.5) critAuto = true;
       }
@@ -119,9 +119,11 @@ export async function antesDeAtacar(opc = {}) {
     } catch {}
   }
   // Ventaja y desventaja se anulan (regla del SRD). Se suma a lo que el jugador eligió a mano.
-  const sel = document.getElementById("mr-ventaja"), mano = +(sel?.value || 0);
+  // Lo que puso la táctica antes (data-auto) no cuenta como elección del jugador.
+  const sel = document.getElementById("mr-ventaja"), mano = sel?.dataset.auto === "1" ? 0 : +(sel?.value || 0);
+  if (sel?.dataset.auto === "1") { sel.value = "0"; sel.dataset.v = "0"; delete sel.dataset.auto; }
   const auto = ven && des ? 0 : ven ? 1 : des ? -1 : 0;
-  if (sel && auto && !mano && !opc.sinVentaja) { sel.value = String(auto); sel.dataset.v = sel.value; }
+  if (sel && auto && !mano && !opc.sinVentaja) { sel.value = String(auto); sel.dataset.v = sel.value; sel.dataset.auto = "1"; }
   if (opc.tiempo !== false) gastar(opc.tiempo || "Acción");
   if (opc.sinVentaja) notas.splice(0, notas.length, ...notas.filter((n) => !/ventaja/.test(n)));
   const nota = notas.length ? `${dist != null ? `A ${num(dist)} m · ` : ""}${notas.join(" · ")}${ven && des ? " (se anulan)" : ""}` : dist != null ? `A ${num(dist)} m` : "";
@@ -140,7 +142,7 @@ export function iniciarTactica(obr, o = {}) {
   });
   document.addEventListener("change", (ev) => {
     const i = ev.target.closest("[data-mr-vel]"); if (!i) return;
-    const d = H().getD(); H().setD({ ...d, vel: Math.max(0, +i.value || 9) });
+    const d = H().getD(), v = i.value === "" ? 9 : Math.max(0, +i.value); H().setD({ ...d, vel: Number.isFinite(v) ? v : 9 });
   });
   try {
     OBR.onReady?.(() => { try { OBR.scene.items.onChange((items) => { medir(items); }); } catch {} });
