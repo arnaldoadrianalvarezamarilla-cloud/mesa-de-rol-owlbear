@@ -3,11 +3,11 @@
 // lo personal (espacio de personajes, descargar .json, estilos, logros extra) depende del nivel de cada quien.
 // Es una barrera de honor: la extensión es una web pública. Lo que protege de verdad el servidor
 // es la nube (límite de personajes) y la firma del permiso de sala.
-import { PREMIUM_ABIERTO, PATREON } from "./config-servidor.js?v=0.39.3";
+import { PREMIUM_ABIERTO, PATREON } from "./config-servidor.js?v=0.39.4";
 
 export const REGLAS = {
   nivelGratis: 10,                                   // hasta aquí, todas las mesas
-  nivelContenido: 10,                                // hasta dónde hay reglas cargadas hoy (subir al añadir contenido)
+  nivelContenido: 20,                                // hasta dónde hay reglas cargadas hoy (subir al añadir contenido)
   personajes: { aventurero: 3, heroe: 25, leyenda: 200 },
   descargarJson: ["heroe", "leyenda"],               // personal
   estilosExtra: ["heroe", "leyenda"],                // personal

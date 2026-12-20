@@ -2,7 +2,7 @@
 // Sin cookies: la extensión inventa un secreto, abre Patreon con su huella (sha256) y espera
 // a que el servidor active la sesión. El secreto se guarda solo en este navegador.
 
-import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.39.3";
+import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.39.4";
 
 const CLAVE = "mr-sesion";
 const CLAVE_NUBE = "mr-nube-id";             // id en la nube del personaje cargado

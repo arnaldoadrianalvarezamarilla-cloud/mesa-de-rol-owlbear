@@ -1,11 +1,12 @@
 // Errores y sugerencias desde la extensión (0.29).
 // Se mandan al servidor del proyecto (POST /sugerencias). Si todavía no está activo, se ofrece
 // abrirlo como «issue» en GitHub o copiar el texto.
-import { SERVIDOR } from "./config-servidor.js?v=0.39.3";
+import { SERVIDOR } from "./config-servidor.js?v=0.39.4";
 const REPO = "https://github.com/arnaldoadrianalvarezamarilla-cloud/mesa-de-rol-owlbear/issues/new";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let estado = "", plan = null;
-const version = () => document.querySelector("#mr-menu [data-mr-creditos]")?.textContent.match(/versión\s+([\d.]+)/)?.[1] || "";
+// La versión sale de la URL del propio módulo (?v=…), que pone tools/versionar.py; el texto del menú puede cambiar.
+const version = () => new URL(import.meta.url).searchParams.get("v") || "";
 function capa() {
   let c = document.getElementById("mr-sug-capa");
   if (!c) { c = document.createElement("div"); c.id = "mr-sug-capa"; c.className = "mr-capa"; c.hidden = true; document.body.appendChild(c); }
