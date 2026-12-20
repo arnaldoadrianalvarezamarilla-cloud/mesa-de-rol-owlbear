@@ -6,7 +6,7 @@ const TEMAS = [
   { id: "clasico", n: "Clásico", d: "El aspecto original: verde bosque y dorado, sin texturas.", c: ["#fbfaf6", "#1f4d3a", "#a8740a", "#ffffff"] },
   { id: "forja", n: "Forja de guerra", d: "Acero, cuero y sangre: escudos, remaches y letras grabadas. Vista previa de un estilo del plan pago.", c: ["#15120f", "#3a3a3e", "#8e1b1b", "#c9a24a"], pago: true },
 ];
-import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.40.0";
+import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.40.1";
 const CLAVE = "mr-tema";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 

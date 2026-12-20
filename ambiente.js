@@ -2,7 +2,7 @@
 // para toda la mesa. Los sonidos se generan en el navegador (sin archivos ni licencias de música).
 // El navegador exige un clic antes de reproducir: cada jugador ve «🔈 Activar sonido» la primera vez.
 // Suena mientras la hoja está abierta.
-import { esPremium, salaDesbloqueada, etiquetaPremium } from "./premium.js?v=0.40.0";
+import { esPremium, salaDesbloqueada, etiquetaPremium } from "./premium.js?v=0.40.1";
 
 const CLAVE = "rodeo.mesaderol.hojas/ambiente";
 const AMB = [

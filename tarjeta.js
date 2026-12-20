@@ -4,9 +4,9 @@
 //   forja para Héroe y Leyenda.
 // - Enlace: una copia de solo lectura de la hoja que se abre en cualquier navegador (también el celular).
 //   La hoja viaja comprimida dentro del enlace: no se guarda en ningún servidor y no se actualiza sola.
-import { retratoDe } from "./retrato.js?v=0.40.0";
-import { personal, REGLAS } from "./premium.js?v=0.40.0";
-import { PATREON } from "./config-servidor.js?v=0.40.0";
+import { retratoDe } from "./retrato.js?v=0.40.1";
+import { personal, REGLAS } from "./premium.js?v=0.40.1";
+import { PATREON } from "./config-servidor.js?v=0.40.1";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor(((+v || 10) - 10) / 2), sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);
@@ -36,7 +36,7 @@ export async function dibujar(canvas, est = estilo) {
   const E = ESTILOS[est], x = datos(), W = 1080, H = 1350; canvas.width = W; canvas.height = H;
   const c = canvas.getContext("2d");
   c.fillStyle = E.fondo; c.fillRect(0, 0, W, H);
-  if (est === "cuaderno") { c.strokeStyle = E.linea; c.lineWidth = 2; for (let y = 150; y < H; y += 48) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } c.strokeStyle = "rgba(200,40,47,.45)"; c.beginPath(); c.moveTo(110, 0); c.lineTo(110, H); c.stroke(); }
+  if (est === "cuaderno") { c.strokeStyle = E.linea; c.lineWidth = 2; for (let y = 108; y < H; y += 60) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } c.strokeStyle = "rgba(200,40,47,.45)"; c.beginPath(); c.moveTo(110, 0); c.lineTo(110, H); c.stroke(); }
   else if (est === "pergamino") { const g = c.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 900); g.addColorStop(0, "rgba(255,255,255,.25)"); g.addColorStop(1, "rgba(110,70,20,.45)"); c.fillStyle = g; c.fillRect(0, 0, W, H); c.strokeStyle = "#a77b2c"; c.lineWidth = 6; c.strokeRect(30, 30, W - 60, H - 60); c.lineWidth = 2; c.strokeRect(46, 46, W - 92, H - 92); }
   else { for (let i = 0; i < W; i += 6) { c.fillStyle = E.linea; c.fillRect(i, 0, 2, H); } c.strokeStyle = "#4a4a52"; c.lineWidth = 14; c.strokeRect(7, 7, W - 14, H - 14); c.fillStyle = "#8e1b1b"; c.fillRect(0, 168, W, 8); for (const [a, b] of [[40, 40], [W - 40, 40], [40, H - 40], [W - 40, H - 40]]) { c.fillStyle = "#6a6a72"; c.beginPath(); c.arc(a, b, 12, 0, 7); c.fill(); } }
   // Retrato
@@ -47,7 +47,7 @@ export async function dibujar(canvas, est = estilo) {
   c.restore(); c.lineWidth = 10; c.strokeStyle = E.acento; c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.stroke();
   // Cabecera
   c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = E.acento; c.font = `bold 40px ${E.letra}`;
-  c.fillText(est === "cuaderno" ? "FICHA DE PERSONAJE · CAMPAÑA" : est === "pergamino" ? "❦ Crónica de héroes ❦" : "HOJA DE GUERRA", W / 2, 120);
+  c.fillText(est === "cuaderno" ? "FICHA DE PERSONAJE · CAMPAÑA" : est === "pergamino" ? "❦ Crónica de héroes ❦" : "HOJA DE GUERRA", W / 2, 100);
   // Nombre y clase
   c.fillStyle = E.tinta; let fs = 96; c.font = `${fs}px ${E.titulo}`; while (c.measureText(x.nombre).width > W - 160 && fs > 48) { fs -= 4; c.font = `${fs}px ${E.titulo}`; }
   c.fillText(x.nombre, W / 2, 760);
@@ -59,10 +59,10 @@ export async function dibujar(canvas, est = estilo) {
     c.lineWidth = 4; c.strokeStyle = E.tinta; c.fillStyle = est === "forja" ? "#2b2b30" : "rgba(255,255,255,.35)"; c.beginPath(); c.roundRect ? c.roundRect(bx, by, bw, 150, 18) : c.rect(bx, by, bw, 150); c.fill(); c.stroke();
     c.fillStyle = E.tinta; c.font = `bold 28px ${E.letra}`; c.fillText(s, bx + bw / 2, by + 40); c.font = `bold 54px ${E.letra}`; c.fillText(sg(md(v)), bx + bw / 2, by + 102); c.font = `24px ${E.letra}`; c.fillText(String(v), bx + bw / 2, by + 136); });
   // Frase
-  if (x.frase) { c.fillStyle = E.tinta; c.font = `italic 38px ${E.letra}`; envolver(c, `«${x.frase}»`, W - 200).slice(0, 3).forEach((l, i) => c.fillText(l, W / 2, 1140 + i * 50)); }
+  if (x.frase) { c.fillStyle = E.tinta; c.font = `italic 38px ${E.letra}`; envolver(c, `«${x.frase}»`, W - 200).slice(0, 3).forEach((l, i) => c.fillText(l, W / 2, 1120 + i * 60)); }
   // Pie
   c.fillStyle = E.acento; c.fillRect(W / 2 - 220, H - 110, 440, 3);
-  c.fillStyle = E.tinta; c.globalAlpha = 0.8; c.font = `28px ${E.letra}`; c.fillText("Hecho con Mesa de rol · hojas para Owlbear Rodeo", W / 2, H - 60); c.globalAlpha = 1;
+  c.fillStyle = E.tinta; c.globalAlpha = 0.8; c.font = `28px ${E.letra}`; c.fillText("Hecho con Mesa de rol · hojas para Owlbear Rodeo", W / 2, H - 50); c.globalAlpha = 1;
   return canvas;
 }
 

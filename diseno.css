@@ -117,3 +117,17 @@
 @media (max-width:640px){#mr-maestro-btn span,#mr-dados span{display:none}}
 .mr-acc{flex-wrap:wrap}
 .mr-acc button{font-size:12.5px!important;padding:6px 9px!important}
+
+/* ---------- Renglones del cuaderno alineados con el texto (0.40.1) ----------
+   Antes el rayado era un fondo fijo cada 34 px y las filas no siempre caían sobre él.
+   Ahora cada fila del menú lleva su propio renglón justo debajo del texto, y los campos
+   para escribir tienen renglones al mismo paso que su interlineado (24 px), que se mueven con el texto. */
+:root[data-tema=cuaderno] #mr-menu{background:linear-gradient(90deg,transparent 42px,rgba(200,40,47,.22) 42px 43px,transparent 43px) var(--m-bg)}
+:root[data-tema=cuaderno] #mr-menu .mr-m-grupo>button,
+:root[data-tema=cuaderno] #mr-menu .mr-m-grupo>a,
+:root[data-tema=cuaderno] #mr-menu h4{background-image:linear-gradient(rgba(66,108,170,.24),rgba(66,108,170,.24))!important;background-size:100% 1px!important;background-repeat:no-repeat!important;background-position:0 calc(50% + .62em)!important}
+:root[data-tema=cuaderno] #mr-menu h4{background-position:0 100%!important;padding-bottom:3px}
+:root[data-tema=cuaderno] #mr-menu .mr-m-grupo>button:hover{background-color:var(--m-hover)!important}
+:root[data-tema=cuaderno] textarea{line-height:24px!important;padding-top:4px!important;padding-bottom:4px!important;
+  background-image:repeating-linear-gradient(180deg,transparent 0 23px,rgba(66,108,170,.22) 23px 24px)!important;
+  background-attachment:local!important;background-position:0 4px!important;background-origin:padding-box!important}

@@ -4,8 +4,8 @@
 // La extensión solo trae de serie las reglas abiertas (SRD 5.1 y 5.2.1).
 // Formato documentado en FORMATO-PAQUETES.md.
 
-import * as R24 from "./srd.js?v=0.40.0";
-import * as R14 from "./srd2014.js?v=0.40.0";
+import * as R24 from "./srd.js?v=0.40.1";
+import * as R14 from "./srd2014.js?v=0.40.1";
 
 const CLAVE = "mr-biblioteca";
 const CLAVE_BORRADOR = "mr-borrador-paquete";

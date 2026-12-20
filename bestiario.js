@@ -4,10 +4,10 @@
 // - Encuentro: las fichas de monstruo que hay en la escena, con PG, iniciativa para todos y XP.
 // Las fichas llevan metadata propia y la de «Stat Bubbles for D&D» (barra de PG oculta a jugadores)
 // y la del «Initiative Tracker» oficial, así que funcionan con esas extensiones si el máster las usa.
-import { MONSTRUOS } from "./bestiario-datos.js?v=0.40.0";
-import { paquetes } from "./biblioteca.js?v=0.40.0";
-import { ataqueCompleto } from "./combate.js?v=0.40.0";
-import { aplicarDano, condDe, textoIconos, vidaDe, META_COND, META_PJ } from "./mapa.js?v=0.40.0";
+import { MONSTRUOS } from "./bestiario-datos.js?v=0.40.1";
+import { paquetes } from "./biblioteca.js?v=0.40.1";
+import { ataqueCompleto } from "./combate.js?v=0.40.1";
+import { aplicarDano, condDe, textoIconos, vidaDe, META_COND, META_PJ } from "./mapa.js?v=0.40.1";
 
 export const META_M = "rodeo.mesaderol.hojas/monstruo";
 const BURBUJAS = "com.owlbear-rodeo-bubbles-extension/metadata";
@@ -323,7 +323,7 @@ export function iniciarBestiario(obr, o = {}) {
     if (t.closest("[data-mr-grupo-atacar]")) { if (!libre("grupo")) return; await leerEscena(); await atacarEnGrupo(); await leerEscena(); return repintar("Encuentro"); }
     if (t.closest("[data-mr-enc-botin]")) { // el generador muestra su propio aviso si no es premium
       const vd = Math.max(0, ...enEscena.map((i) => VD_NUM(buscar(i.metadata[META_M].id)?.vd || 0)));
-      const { abrirTesoro } = await import("./generadores.js?v=0.40.0"); o.cerrar?.(); return abrirTesoro(vd <= 4 ? 1 : vd <= 10 ? 2 : vd <= 16 ? 3 : 4); }
+      const { abrirTesoro } = await import("./generadores.js?v=0.40.1"); o.cerrar?.(); return abrirTesoro(vd <= 4 ? 1 : vd <= 10 ? 2 : vd <= 16 ? 3 : 4); }
     if (t.closest("[data-mr-camp-crear]")) { const n = document.querySelector("[data-mr-camp-nueva]")?.value.trim(); if (!n) return; const c = leerCamp(), id = Math.random().toString(36).slice(2, 8); c.lista.push({ id, n: n.slice(0, 50), enc: [] }); c.activa = id; guardarCamp(c); return repintar("Encuentro"); }
     if (t.closest("[data-mr-camp-guardar]")) { await leerEscena(); await guardarEncuentro(document.querySelector("[data-mr-camp-enc]")?.value.trim().slice(0, 60)); avisar("Encuentro guardado en la campaña."); return repintar("Encuentro"); }
     const cp = t.closest("[data-mr-camp-poner]"); if (cp) { const c = leerCamp(), e = c.lista.find((x) => x.id === c.activa)?.enc[+cp.dataset.mrCampPoner]; if (e) { await ponerEncuentro(e); await leerEscena(); repintar("Encuentro"); } return; }
