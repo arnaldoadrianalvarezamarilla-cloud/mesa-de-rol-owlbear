@@ -76,7 +76,8 @@ async function resolver() {
     const aj = def ? ajustarDano(def, a.tipo, n) : { n, nota: "" }; n = aj.n;
     if (!v) { filas.push(`❔ <b>${esc(quien)}</b>${txt ? ` (${esc(txt)})` : ""}: sin PG conocidos, aplica ${n} a mano.`); continue; }
     if (supera === null && a.k) { filas.push(`❔ <b>${esc(quien)}</b>: no sé su salvación. <button type="button" class="ghost" data-mr-area-dano="${esc(it.id)}" data-n="${a.dano || 0}">−${a.dano || 0}</button>${a.mitad ? `<button type="button" class="ghost" data-mr-area-dano="${esc(it.id)}" data-n="${Math.floor((a.dano || 0) / 2)}">−${Math.floor((a.dano || 0) / 2)}</button>` : ""}`); continue; }
-    let res = null; if (n > 0) try { res = await aplicarDano(OBR, it.id, n); } catch {}
+    let res = null, fallo = false; if (n > 0) try { res = await aplicarDano(OBR, it.id, n); } catch { fallo = true; }
+    if (fallo) { filas.push(`⚠ <b>${esc(quien)}</b>: no pude restar ${n} de daño (¿permisos sobre la ficha?). Réstalo a mano.`); continue; }
     const oculto = v.tipo === "monstruo" && window.__rol !== "GM";
     const estado = !res ? "" : res.pg <= 0 ? " → cae a 0 PG 💀" : oculto ? (res.pg <= res.pgMax / 2 ? " → malherido" : "") : ` → ${res.pg}/${res.pgMax} PG`;
     filas.push(`${supera ? "🛡" : "💥"} <b>${esc(quien)}</b>${txt ? ` (${esc(txt)})` : ""}: ${n} de daño${aj.nota ? ` (${esc(aj.nota)})` : ""}${estado}`);

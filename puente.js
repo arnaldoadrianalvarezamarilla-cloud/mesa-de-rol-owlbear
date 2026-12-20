@@ -177,7 +177,7 @@ OBR.onReady(async () => {
   iniciarPersonajes({ rol, obr: OBR, avisar: (m, t = "SUCCESS") => OBR.notification.show(m.slice(0, 200), t) });
   iniciarRecursos({ avisar: (m, t = "SUCCESS") => OBR.notification.show(m.slice(0, 200), t) });
   const selV = $("#mr-ventaja");
-  if (selV) selV.addEventListener("change", () => { selV.dataset.v = selV.value; });
+  if (selV) selV.addEventListener("change", () => { selV.dataset.v = selV.value; delete selV.dataset.auto; });
   iniciarPestanas();
   iniciarNovato();
   iniciarAvance(OBR, { rol, avisar: (m, t = "SUCCESS") => OBR.notification.show(String(m).slice(0, 200), t) });
