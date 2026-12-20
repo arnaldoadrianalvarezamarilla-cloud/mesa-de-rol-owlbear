@@ -4,7 +4,7 @@
 // La mesa elige el avance en Reglas de la mesa: XP o hitos.
 const PREMIO = "rodeo.mesaderol.hojas/premio", OK = "rodeo.mesaderol.hojas/premio-ok";
 const XP_NIVEL = [0, 300, 900, 2700, 6500]; // SRD: XP para nivel 2, 3, 4 y 5
-import { CASA } from "./reglas-mesa.js?v=0.39.0";
+import { CASA } from "./reglas-mesa.js?v=0.39.1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let OBR = null, rol = "PLAYER", yo = { id: "", nombre: "" }, jugadores = [], pendientes = {}, avisar = () => {};
 const H = () => window.__hojas;
@@ -15,16 +15,16 @@ export function avanceHtml(D) {
   const usar = D.edicion === "2014" ? "Usar (ventaja en la próxima tirada)" : "Usar (repite una tirada)";
   let av;
   if (modoAvance() === "hitos") {
-    av = D.hitoPend && (D.nivel || 1) <= D.hitoPend ? `<div class="mr-hito">🏁 ¡Hito alcanzado! <button type="button" data-mr-subir>⬆ Subir de nivel</button> <button type="button" data-mr-hito-listo>Ya subí</button></div>`
+    av = D.hitoPend && (D.nivel || 1) <= D.hitoPend ? `<div class="mr-hito">¡Hito alcanzado! <button type="button" data-mr-subir>Subir de nivel</button> <button type="button" data-mr-hito-listo>Ya subí</button></div>`
       : `<small>La mesa usa hitos: el máster te avisa cuándo subir de nivel.</small>`;
   } else {
     const sig = XP_NIVEL[niv] ?? null, ant = XP_NIVEL[niv - 1] || 0, pct = sig ? Math.min(100, ((xp - ant) / (sig - ant)) * 100) : 100;
     av = `<div class="mr-xp"><span><b>${xp}</b> XP${sig ? ` · nivel ${niv + 1} a los ${sig}` : ""}</span><span class="mr-xp-b"><i style="width:${Math.max(0, pct).toFixed(0)}%"></i></span>
       <form class="mr-xp-f" data-mr-xp-f><input type="number" inputmode="numeric" placeholder="+XP" aria-label="Sumar XP"><button>Sumar</button></form></div>
-      ${sig && xp >= sig ? `<div class="mr-hito">⭐ Tienes XP para el nivel ${niv + 1}. <button type="button" data-mr-subir>⬆ Subir de nivel</button></div>` : ""}`;
+      ${sig && xp >= sig ? `<div class="mr-hito">Tienes XP para el nivel ${niv + 1}. <button type="button" data-mr-subir>Subir de nivel</button></div>` : ""}`;
   }
   return `<div class="card mr-avance"><h3>Inspiración y avance</h3>
-    <div class="mr-rec"><div class="mr-rec-n"><b>✨ Inspiración heroica</b><small>${n ? `Tienes ${n}.` : "No tienes."} Te la da el máster.</small></div>
+    <div class="mr-rec"><div class="mr-rec-n"><b>Inspiración heroica</b><small>${n ? `Tienes ${n}.` : "No tienes."} Te la da el máster.</small></div>
       <div class="mr-rec-v"><span class="mr-insp">${"✨".repeat(Math.min(n, 5))}${n > 5 ? ` ×${n}` : ""}</span><button type="button" data-mr-insp-usar ${n ? "" : "disabled"}>${usar}</button><button type="button" data-mr-insp-mas title="Sumar una a mano">+1</button></div></div>
     ${(() => { const c = (window.__mesa || {}).casa || {}, on = CASA.filter(([k]) => c[k]); return on.length ? `<div class="mr-casa"><b>Reglas de la casa:</b> ${on.map(([, n]) => esc(n)).join(" · ")}</div>` : ""; })()}
     <div class="mr-rec mr-avance-f"><div class="mr-rec-n"><b>${modoAvance() === "hitos" ? "Avance por hitos" : "Experiencia"}</b>${av}</div></div></div>`;
@@ -35,9 +35,9 @@ function cambiar(f) { const D = H().getD(); H().setD(f(D) || D); window.__sesion
 function recibir(p) {
   if (!p || (p.para !== yo.id && p.para !== "todos") || document.body.dataset.sys !== "d20" || !H()) return;
   const D = H().getD(), pj = D.nombre || "tu personaje";
-  if (p.tipo === "insp") { cambiar((d) => ({ ...d, insp: (+d.insp || 0) + (+p.n || 1) })); avisar(`✨ El máster te dio inspiración heroica (${pj}).`); window.__sesion?.anotar?.({ insp: +p.n || 1 }); }
-  if (p.tipo === "xp") { const n = Math.round(+p.n || 0); cambiar((d) => ({ ...d, xp: Math.max(0, (+d.xp || 0) + n) })); avisar(`⭐ ${pj} recibe ${n} XP.`); window.__sesion?.anotar?.({ xp: n }); }
-  if (p.tipo === "hito") { cambiar((d) => ({ ...d, hitoPend: d.nivel || 1 })); avisar(`🏁 ¡Hito alcanzado! ${pj} puede subir de nivel.`); }
+  if (p.tipo === "insp") { cambiar((d) => ({ ...d, insp: (+d.insp || 0) + (+p.n || 1) })); avisar(`El máster te dio inspiración heroica (${pj}).`); window.__sesion?.anotar?.({ insp: +p.n || 1 }); }
+  if (p.tipo === "xp") { const n = Math.round(+p.n || 0); cambiar((d) => ({ ...d, xp: Math.max(0, (+d.xp || 0) + n) })); avisar(`${pj} recibe ${n} XP.`); window.__sesion?.anotar?.({ xp: n }); }
+  if (p.tipo === "hito") { cambiar((d) => ({ ...d, hitoPend: d.nivel || 1 })); avisar(`¡Hito alcanzado! ${pj} puede subir de nivel.`); }
   OBR.broadcast.sendMessage(OK, { id: p.id, de: yo.nombre, pj }, { destination: "REMOTE" }).catch(() => {});
 }
 
@@ -50,14 +50,14 @@ function capa() {
 async function pintar() {
   try { jugadores = (await OBR.party.getPlayers()).filter((p) => p.role !== "GM"); } catch { jugadores = []; }
   const xp = modoAvance() === "xp";
-  capa().innerHTML = `<div class="mr-ventana mr-premios" role="dialog" aria-label="Recompensas"><div class="mr-pj-cab"><h2>🏆 Recompensas</h2><button type="button" data-mr-premios-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-premios" role="dialog" aria-label="Recompensas"><div class="mr-pj-cab"><h2>Recompensas</h2><button type="button" data-mr-premios-cerrar aria-label="Cerrar">✕</button></div>
     <p class="mr-nota">Llegan a la hoja del jugador si la tiene abierta; te aviso cuando la recibe. Avance de la mesa: <b>${xp ? "XP" : "hitos"}</b> (se cambia en Reglas de la mesa).</p>
     ${jugadores.length ? jugadores.map((j) => `<div class="mr-fila mr-premio-j"><b>${esc(j.name)}</b><span>
       <button data-mr-dar="insp" data-para="${esc(j.id)}">✨ +1 inspiración</button>
-      ${xp ? `<input type="number" min="0" step="25" value="100" data-mr-xp-de="${esc(j.id)}" aria-label="XP para ${esc(j.name)}"><button data-mr-dar="xp" data-para="${esc(j.id)}">⭐ Dar XP</button>` : ""}</span></div>`).join("")
+      ${xp ? `<input type="number" min="0" step="25" value="100" data-mr-xp-de="${esc(j.id)}" aria-label="XP para ${esc(j.name)}"><button data-mr-dar="xp" data-para="${esc(j.id)}">Dar XP</button>` : ""}</span></div>`).join("")
       : `<p class="mr-vacio">No hay jugadores conectados en la sala.</p>`}
     <hr><div class="mr-fila"><b>A todos</b><span><button data-mr-dar="insp" data-para="todos">✨ +1 a todos</button>
-      ${xp ? `<input type="number" min="0" step="25" value="300" data-mr-xp-de="todos" aria-label="XP para todos"><button data-mr-dar="xp" data-para="todos">⭐ XP a cada uno</button>` : `<button data-mr-dar="hito" data-para="todos">🏁 Hito: todos suben de nivel</button>`}</span></div></div>`;
+      ${xp ? `<input type="number" min="0" step="25" value="300" data-mr-xp-de="todos" aria-label="XP para todos"><button data-mr-dar="xp" data-para="todos">XP a cada uno</button>` : `<button data-mr-dar="hito" data-para="todos">Hito: todos suben de nivel</button>`}</span></div></div>`;
 }
 function dar(tipo, para, n) {
   const id = Math.random().toString(36).slice(2);
@@ -91,8 +91,8 @@ export function iniciarAvance(obr, o = {}) {
     if (t.closest("[data-mr-insp-usar]")) {
       const D = H().getD(); if (!(+D.insp > 0)) return;
       cambiar((d) => ({ ...d, insp: +d.insp - 1 }));
-      if (D.edicion === "2014") { const v = document.getElementById("mr-ventaja"); if (v) { v.value = "1"; v.dispatchEvent(new Event("change")); } avisar("✨ Usas inspiración: tu próxima tirada de d20 va con ventaja."); }
-      else avisar("✨ Usas inspiración heroica: vuelve a tirar el dado y quédate con el nuevo resultado.");
+      if (D.edicion === "2014") { const v = document.getElementById("mr-ventaja"); if (v) { v.value = "1"; v.dispatchEvent(new Event("change")); } avisar("Usas inspiración: tu próxima tirada de d20 va con ventaja."); }
+      else avisar("Usas inspiración heroica: vuelve a tirar el dado y quédate con el nuevo resultado.");
     }
   });
   // si cambia el avance de la mesa (XP ↔ hitos), repinta la hoja

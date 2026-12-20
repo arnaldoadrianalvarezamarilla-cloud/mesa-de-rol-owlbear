@@ -1,8 +1,8 @@
 // Buscar grupo (0.38, idea del LFG de Roll20): cartelera pública de partidas. Los másters publican
 // (con su cuenta de Patreon, también la gratis) y los jugadores se apuntan dejando su contacto.
 // La misma cartelera se ve en la página pública (index.html) como vitrina del proyecto.
-import { SERVIDOR } from "./config-servidor.js?v=0.39.0";
-import { sesion, api } from "./cuenta.js?v=0.39.0";
+import { SERVIDOR } from "./config-servidor.js?v=0.39.1";
+import { sesion, api } from "./cuenta.js?v=0.39.1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let avisar = () => {}, lista = [], mias = [], vista = "cartelera", msg = "", apuntando = null, cargando = false;
 
@@ -18,7 +18,7 @@ export function partidaHtml(p, { botones = true } = {}) {
     <p class="mr-lfg-meta">${[p.cuando && "🗓 " + esc(p.cuando), p.nivel && "⚔ " + esc(p.nivel), "👥 " + esc(p.plazas) + " plazas", p.idioma && "🗣 " + esc(p.idioma)].filter(Boolean).join(" · ")}</p>
     ${p.descripcion ? `<p>${esc(p.descripcion).replace(/\n/g, "<br>")}</p>` : ""}
     <footer><small>${p.apuntados ? `${p.apuntados} interesado${p.apuntados > 1 ? "s" : ""}${llena ? " (puede haber lista de espera)" : ""}` : "Sé el primero en apuntarte"}${p.contacto ? ` · ${enlace(p.contacto)}` : ""}</small>
-    ${botones ? (p.mia ? `<em>Tu partida</em>` : `<button type="button" data-mr-lfg-apuntar="${esc(p.id)}">✋ Apuntarme</button>`) : ""}</footer></article>`;
+    ${botones ? (p.mia ? `<em>Tu partida</em>` : `<button type="button" data-mr-lfg-apuntar="${esc(p.id)}">Apuntarme</button>`) : ""}</footer></article>`;
 }
 export async function cargarCartelera() {
   if (!SERVIDOR) throw new Error("La cartelera estará disponible pronto.");
@@ -37,14 +37,14 @@ async function cargarMias() {
   pintar();
 }
 function formPublicar() {
-  if (!sesion()) return `<p class="mr-nota">Para publicar una partida inicia sesión con Patreon (gratis) en ☰ → ☁ Cuenta. Así evitamos el spam.</p><div class="mr-fila"><button type="button" data-mr-cuenta>☁ Iniciar sesión</button></div>`;
+  if (!sesion()) return `<p class="mr-nota">Para publicar una partida inicia sesión con Patreon (gratis) en ☰ → ☁ Cuenta. Así evitamos el spam.</p><div class="mr-fila"><button type="button" data-mr-cuenta>Iniciar sesión</button></div>`;
   return `<form data-mr-lfg-form class="mr-lfg-form">
     <label class="mr-campo"><span>Título</span><input name="titulo" maxlength="80" required placeholder="Oneshot: La cripta del pantano"></label>
     <div class="mr-fila"><label class="mr-campo"><span>Sistema</span><input name="sistema" maxlength="40" value="D&D 5e (2024)"></label><label class="mr-campo"><span>Plazas</span><input name="plazas" type="number" min="1" max="10" value="4"></label></div>
-    <div class="mr-fila"><label class="mr-campo"><span>Cuándo</span><input name="cuando" maxlength="80" placeholder="Sábado 21 h (Argentina)"></label><label class="mr-campo"><span>Nivel</span><input name="nivel" maxlength="40" placeholder="Nivel 3, novatos bienvenidos"></label></div>
+    <div class="mr-fila"><label class="mr-campo"><span>Cuándo</span><input name="cuando" maxlength="80" placeholder="Sábado 21 h (Argentina)" value="${esc((() => { try { return localStorage.getItem("mr-agenda-cuando") || ""; } catch { return ""; } })())}"></label><label class="mr-campo"><span>Nivel</span><input name="nivel" maxlength="40" placeholder="Nivel 3, novatos bienvenidos"></label></div>
     <div class="mr-fila"><label class="mr-campo"><span>Idioma</span><input name="idioma" maxlength="30" value="Español"></label><label class="mr-campo"><span>Contacto público</span><input name="contacto" maxlength="120" placeholder="Invitación de Discord o usuario"></label></div>
     <label class="mr-campo"><span>Descripción</span><textarea name="descripcion" rows="4" maxlength="1200" placeholder="Tono, duración, qué se espera de los jugadores, herramientas (Owlbear + Mesa de rol)…"></textarea></label>
-    <div class="mr-fila"><button class="mr-dc-ok">📣 Publicar (30 días)</button></div></form>`;
+    <div class="mr-fila"><button class="mr-dc-ok">Publicar (30 días)</button></div></form>`;
 }
 function pintarMias() {
   return mias.length ? mias.map((p) => `<div class="mr-lfg-mia">${partidaHtml({ ...p, apuntados: p.apuntados?.length || 0, mia: true }, { botones: false })}
@@ -57,10 +57,10 @@ function pintar() {
     : cargando ? `<p class="mr-vacio">Cargando la cartelera…</p>`
     : lista.length ? lista.map((p) => partidaHtml(p)).join("") : `<p class="mr-vacio">${msg ? "" : "No hay partidas publicadas ahora. ¡Publica la tuya!"}</p>`;
   const ap = apuntando && lista.find((p) => p.id === apuntando);
-  capa().innerHTML = `<div class="mr-ventana mr-lfg" role="dialog" aria-label="Buscar grupo"><div class="mr-pj-cab"><h2>📣 Buscar grupo</h2><button type="button" data-mr-lfg-x aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-lfg" role="dialog" aria-label="Buscar grupo"><div class="mr-pj-cab"><h2>Buscar grupo</h2><button type="button" data-mr-lfg-x aria-label="Cerrar">✕</button></div>
     <div class="mr-tabs" role="tablist"><button role="tab" aria-selected="${vista === "cartelera"}" data-mr-lfg-vista="cartelera">Partidas abiertas</button><button role="tab" aria-selected="${vista === "publicar"}" data-mr-lfg-vista="publicar">Publicar la mía</button></div>
     ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}
-    ${ap ? `<form data-mr-lfg-ap class="mr-lfg-form"><h3>✋ Apuntarme a «${esc(ap.titulo)}»</h3>
+    ${ap ? `<form data-mr-lfg-ap class="mr-lfg-form"><h3>Apuntarme a «${esc(ap.titulo)}»</h3>
       <div class="mr-fila"><label class="mr-campo"><span>Tu nombre</span><input name="nombre" maxlength="40" required></label><label class="mr-campo"><span>Contacto (Discord, correo)</span><input name="contacto" maxlength="120" required></label></div>
       <label class="mr-campo"><span>Mensaje al máster (opcional)</span><textarea name="mensaje" rows="2" maxlength="400" placeholder="Experiencia, horarios, personaje que te gustaría…"></textarea></label>
       <p class="mr-nota">Tu nombre y contacto los ve solo el máster de esta partida.</p>
@@ -72,7 +72,7 @@ function pintar() {
 export function iniciarPartidas(o = {}) {
   avisar = o.avisar || avisar;
   window.__menuExtra = window.__menuExtra || [];
-  window.__menuExtra.push(() => `<button data-mr-partidas>📣 Buscar grupo (cartelera)</button>`);
+  window.__menuExtra.push(() => `<button data-mr-partidas>Buscar grupo (cartelera)</button>`);
   document.addEventListener("click", async (ev) => {
     const t = ev.target;
     if (t.closest("[data-mr-partidas]")) { document.getElementById("mr-menu")?.setAttribute("hidden", ""); vista = "cartelera"; apuntando = null; msg = ""; return cargar(); }

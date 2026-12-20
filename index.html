@@ -114,7 +114,7 @@ footer a{color:#ff8a85}
     <h2>Buscar grupo</h2>
     <p>Partidas abiertas publicadas por másters que usan Mesa de rol. Para apuntarte o publicar la tuya: en la extensión, menú ☰ → «📣 Buscar grupo».</p>
     <div id="lfg-lista" class="lfg-lista"><p class="nota">Cargando partidas…</p></div>
-    <p><a class="btn" href="./hojas.html?demo&amp;rol=jugador&amp;movil">📱 Abrir la hoja en el celular (sin Owlbear)</a></p>
+    <p><a class="btn" href="./hojas.html?demo&amp;rol=jugador&amp;movil">Abrir la hoja en el celular (sin Owlbear)</a></p>
   </section>
 
   <section id="instalar">
@@ -148,7 +148,7 @@ footer a{color:#ff8a85}
   </div>
 </footer>
 <script type="module">
-  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.39.0";
+  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.39.1";
   const caja = document.getElementById("lfg-lista");
   cargarCartelera().then((l) => { caja.innerHTML = l.length ? l.slice(0, 12).map((p) => partidaHtml(p, { botones: false })).join("") : `<p class="nota">No hay partidas publicadas ahora mismo. ¡Sé el primer máster en publicar la suya!</p>`; })
     .catch(() => { caja.innerHTML = `<p class="nota">La cartelera abre pronto.</p>`; });

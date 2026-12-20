@@ -73,7 +73,7 @@ export function iniciarDadosSistema({ probar, alCambiar } = {}) {
 
   function pintarBoton() {
     const d = dadoActual();
-    boton.textContent = d ? `🎲 ${d}` : "🎲";
+    boton.innerHTML = `<svg class="mr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16.5 6.5v7L10 17.2 3.5 13.5v-7zM3.5 6.5 10 10l6.5-3.5M10 10v7.2"/></svg>${d ? `<span>${esc(d)}</span>` : ""}`;
     boton.classList.toggle("on", !!d);
     alCambiar && alCambiar(d);
   }

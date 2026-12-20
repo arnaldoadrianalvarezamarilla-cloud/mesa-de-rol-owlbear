@@ -12,16 +12,16 @@ function capa() {
 }
 const cerrar = () => { capa().hidden = true; };
 function ventanaMaestro(msg = "") {
-  capa().innerHTML = `<div class="mr-ventana mr-dg" role="dialog" aria-label="Descanso del grupo"><div class="mr-pj-cab"><h2>🏕 Descanso del grupo</h2><button type="button" data-mr-dg-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-dg" role="dialog" aria-label="Descanso del grupo"><div class="mr-pj-cab"><h2>Descanso del grupo</h2><button type="button" data-mr-dg-cerrar aria-label="Cerrar">✕</button></div>
     <p>Anuncia un descanso a toda la mesa. Cada jugador lo aplica a su hoja con un toque.</p>
-    <div class="mr-dg-bt"><button type="button" data-mr-dg-anunciar="corto"><b>☕ Descanso corto</b><small>Gastan dados de golpe y recuperan lo que vuelve con descanso corto.</small></button>
-      <button type="button" data-mr-dg-anunciar="largo"><b>🌙 Descanso largo</b><small>PG al máximo, espacios de conjuro, recursos y dados de golpe.</small></button></div>
+    <div class="mr-dg-bt"><button type="button" data-mr-dg-anunciar="corto"><b>Descanso corto</b><small>Gastan dados de golpe y recuperan lo que vuelve con descanso corto.</small></button>
+      <button type="button" data-mr-dg-anunciar="largo"><b>Descanso largo</b><small>PG al máximo, espacios de conjuro, recursos y dados de golpe.</small></button></div>
     ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}</div>`;
   capa().hidden = false;
 }
 function ventanaJugador(tipo, de) {
   const D = window.__hojas?.getD?.() || {}, largo = tipo === "largo";
-  capa().innerHTML = `<div class="mr-ventana mr-dg" role="dialog" aria-label="Descanso"><div class="mr-pj-cab"><h2>${largo ? "🌙 Descanso largo" : "☕ Descanso corto"}</h2><button type="button" data-mr-dg-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-dg" role="dialog" aria-label="Descanso"><div class="mr-pj-cab"><h2>${largo ? "Descanso largo" : "Descanso corto"}</h2><button type="button" data-mr-dg-cerrar aria-label="Cerrar">✕</button></div>
     <p><b>${esc(de || "El máster")}</b> anuncia un descanso ${largo ? "largo" : "corto"}.</p>
     <p class="mr-nota">${largo ? "Se recuperan los PG, los espacios de conjuro, los recursos de clase y los dados de golpe." : "Podrás gastar dados de golpe y recuperarás lo que vuelve con descanso corto."}</p>
     <div class="mr-fila"><button type="button" class="mr-dc-ok" data-mr-dg-aplicar="${tipo}">${largo ? "Descansar" : "Empezar el descanso"}${D.nombre ? ` con ${esc(D.nombre)}` : ""}</button><button type="button" data-mr-dg-cerrar>Ahora no</button></div></div>`;

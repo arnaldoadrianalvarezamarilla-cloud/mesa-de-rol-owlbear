@@ -119,7 +119,7 @@ function capa() {
 const ED = () => document.querySelector("[data-mr-imp-ed]")?.value || "2024";
 function pintar() {
   const p = previa?.hoja;
-  capa().innerHTML = `<div class="mr-ventana mr-imp" role="dialog" aria-label="Importar personaje"><div class="mr-pj-cab"><h2>📥 Importar personaje</h2><button type="button" data-mr-imp-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-imp" role="dialog" aria-label="Importar personaje"><div class="mr-pj-cab"><h2>Importar personaje</h2><button type="button" data-mr-imp-cerrar aria-label="Cerrar">✕</button></div>
     <label class="mr-campo"><span>Reglas del personaje</span><select data-mr-imp-ed><option value="2024">2024 (SRD 5.2)</option><option value="2014" ${ED() === "2014" ? "selected" : ""}>2014 (SRD 5.1)</option></select></label>
     <h3>Desde D&amp;D Beyond</h3>
     <p class="mr-nota">El personaje tiene que ser público (en D&amp;D Beyond: Editar → Preferencias → Privacidad → Público).</p>
@@ -149,7 +149,7 @@ async function traerDdb(url) {
 export function iniciarImportar(o = {}) {
   avisar = o.avisar || avisar;
   window.__menuExtra = window.__menuExtra || [];
-  window.__menuExtra.push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-importar>📥 Importar personaje (D&amp;D Beyond, PDF)</button>` : ""));
+  window.__menuExtra.push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-importar>Importar personaje (D&amp;D Beyond, PDF)</button>` : ""));
   document.addEventListener("click", async (ev) => {
     const t = ev.target;
     if (t.closest("[data-mr-importar]")) { document.getElementById("mr-menu")?.setAttribute("hidden", ""); estado = ""; previa = null; return pintar(); }

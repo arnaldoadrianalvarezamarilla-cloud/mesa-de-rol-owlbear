@@ -2,7 +2,7 @@
 // Sin cookies: la extensión inventa un secreto, abre Patreon con su huella (sha256) y espera
 // a que el servidor active la sesión. El secreto se guarda solo en este navegador.
 
-import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.39.0";
+import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.39.1";
 
 const CLAVE = "mr-sesion";
 const CLAVE_NUBE = "mr-nube-id";             // id en la nube del personaje cargado
@@ -116,7 +116,7 @@ function cajaHtml() {
       <button data-mr-cta-cargar="${esc(p.id)}">Cargar</button> <button data-mr-cta-borrar="${esc(p.id)}">Borrar</button></li>`).join("");
   const mejora = yo.nivel !== "leyenda" && PATREON ? `<p><a href="${esc(PATREON)}" target="_blank" rel="noopener">Subir de nivel en Patreon</a> (vuelve a iniciar sesión después para actualizarlo).</p>` : "";
   return `<h3>Cuenta</h3><p>Hola, ${esc(yo.nombre || "aventurero")}. Nivel: <b>${esc(yo.nivelNombre)}</b> · ${yo.personajes}/${yo.limite} personajes en la nube.</p>
-    <button data-mr-cta-guardar class="mr-cta-prim">☁ Guardar el personaje actual</button>
+    <button data-mr-cta-guardar class="mr-cta-prim">Guardar el personaje actual</button>
     ${nota}<ul class="mr-cta-lista">${filas || "<li>Aún no tienes personajes en la nube.</li>"}</ul>
     ${mejora}${amigosHtml()}${avisoLocal}<p><button data-mr-cta-entrar>Actualizar nivel (Patreon)</button> <button data-mr-cta-salir>Cerrar sesión</button></p>`;
 }

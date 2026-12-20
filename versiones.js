@@ -1,7 +1,7 @@
 // Historial de versiones del personaje (0.36, de pago): copias automáticas de la hoja al subir
 // de nivel y cada 15 minutos con cambios, para volver atrás si algo sale mal.
 // Se guardan en este navegador (15 por personaje). La copia en la nube la lleva la cuenta (☁).
-import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.39.0";
+import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.39.1";
 const CLAVE = "mr-versiones", MAX = 15, CADA = 15 * 60 * 1000;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let avisar = () => {}, ultimaFirma = "", ultimaVez = 0, ultimoNivel = null, ultimoPid = null;
@@ -34,16 +34,16 @@ function capa() {
 function pintar() {
   const l = (leer()[pid()] || []).slice().reverse();
   const fecha = (t) => new Date(t).toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  capa().innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Historial de versiones"><div class="mr-pj-cab"><h2>🕘 Historial de versiones ${etiquetaPremium()}</h2><button type="button" data-mr-ver-x aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Historial de versiones"><div class="mr-pj-cab"><h2>Historial de versiones ${etiquetaPremium()}</h2><button type="button" data-mr-ver-x aria-label="Cerrar">✕</button></div>
     ${!esPremium() ? bloqueoPremium("El historial de versiones") + `<p class="mr-nota">Las copias se van guardando igual: al apoyar el proyecto podrás volver a cualquiera de ellas.</p>`
       : l.length ? `<ul class="mr-ver-l">${l.map((v, i) => `<li><span><b>${esc(v.nombre || "Personaje")}</b> · nivel ${esc(v.nivel)} <small>${fecha(v.t)} · ${esc(v.motivo)}</small></span><button type="button" class="ghost" data-mr-ver-volver="${v.t}">Volver a esta</button></li>`).join("")}</ul>`
       : `<p class="mr-vacio">Todavía no hay copias de este personaje.</p>`}
-    <div class="mr-fila"><button type="button" data-mr-ver-ahora>📸 Guardar una copia ahora</button></div>
+    <div class="mr-fila"><button type="button" data-mr-ver-ahora>Guardar una copia ahora</button></div>
     <p class="mr-nota">Se guardan en este navegador: hasta ${MAX} por personaje (al subir de nivel y cada 15 minutos si hubo cambios). Antes de volver atrás se guarda una copia de cómo está ahora.</p></div>`;
 }
 export function iniciarVersiones(o = {}) {
   avisar = o.avisar || avisar;
-  (window.__menuExtra ||= []).push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-versiones>🕘 Historial de versiones ★</button>` : ""));
+  (window.__menuExtra ||= []).push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-versiones>Historial de versiones ★</button>` : ""));
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-mr-versiones],[data-mr-ver-x],[data-mr-ver-volver],[data-mr-ver-ahora]");
     if (!b) { if (ev.target.id === "mr-ver-capa") capa().hidden = true; return; }

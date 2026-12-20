@@ -4,8 +4,8 @@
 // La extensión solo trae de serie las reglas abiertas (SRD 5.1 y 5.2.1).
 // Formato documentado en FORMATO-PAQUETES.md.
 
-import * as R24 from "./srd.js?v=0.39.0";
-import * as R14 from "./srd2014.js?v=0.39.0";
+import * as R24 from "./srd.js?v=0.39.1";
+import * as R14 from "./srd2014.js?v=0.39.1";
 
 const CLAVE = "mr-biblioteca";
 const CLAVE_BORRADOR = "mr-borrador-paquete";
@@ -284,7 +284,7 @@ function vistaCompendio() {
         ${m.acciones.length ? `<p><b>Acciones</b></p>${m.acciones.map((a) => `<p><b>${esc(a.n)}.</b> ${a.ataque != null ? `<button data-mr-bib-tirar="1d20${a.ataque >= 0 ? "+" : ""}${a.ataque}" data-et="${esc(m.n)}: ${esc(a.n)}">🎲 ${sg(a.ataque)}</button>` : ""}${a.dano ? ` <button data-mr-bib-tirar="${esc(a.dano)}" data-et="${esc(m.n)}: daño de ${esc(a.n)}">💥 ${esc(a.dano)}</button>` : ""} ${esc(a.d)}</p>`).join("")}` : ""}
         <p class="mr-bib-autor">${esc(m.paquete)}</p></details>`)
     + bloque("Dotes", de("dotes"), (x) => `<details class="mr-bib-ent"><summary><b>${esc(x.n)}</b> <small>${esc(x.tipo)}${x.req ? " · " + esc(x.req) : ""}</small></summary><p>${esc(x.d)}</p><p class="mr-bib-autor">${esc(x.paquete)}</p></details>`)
-    + bloque("Objetos", de("objetos"), (x) => `<details class="mr-bib-ent"><summary><b>${esc(x.n)}</b> <small>${esc(x.tipo)}</small></summary><p>${esc(x.d)}</p>${x.dano ? `<p><b>Daño</b> ${esc(x.dano)} ${esc(x.dt || "")}</p>` : ""}<div class="mr-fila"><button data-mr-bib-inv="${esc(x.n)}" data-dano="${esc(x.dano || "")}" data-dt="${esc(x.dt || "")}">🎒 A mi inventario</button></div><p class="mr-bib-autor">${esc(x.paquete)}</p></details>`);
+    + bloque("Objetos", de("objetos"), (x) => `<details class="mr-bib-ent"><summary><b>${esc(x.n)}</b> <small>${esc(x.tipo)}</small></summary><p>${esc(x.d)}</p>${x.dano ? `<p><b>Daño</b> ${esc(x.dano)} ${esc(x.dt || "")}</p>` : ""}<div class="mr-fila"><button data-mr-bib-inv="${esc(x.n)}" data-dano="${esc(x.dano || "")}" data-dt="${esc(x.dt || "")}">A mi inventario</button></div><p class="mr-bib-autor">${esc(x.paquete)}</p></details>`);
   return `<label class="mr-campo"><span>Buscar</span><input id="mr-bib-filtro" value="${esc(filtro)}" placeholder="Nombre, tipo, escuela…"></label>
     ${html || `<p class="mr-vacio">${ps.length ? "Nada coincide con la búsqueda." : "Activa un compendio con dotes, conjuros, monstruos u objetos para verlos aquí."}</p>`}`;
 }
@@ -294,7 +294,7 @@ function dibujar() {
   if (!c || c.hidden) return;
   const VISTAS = [["coleccion", "Mi colección"], ["anadir", "Añadir"], ["crear", "Crear"], ["compendio", "Compendio"]];
   const cuerpo = { coleccion: vistaColeccion, anadir: vistaAnadir, crear: vistaCrear, compendio: vistaCompendio }[vista]();
-  c.innerHTML = `<div class="mr-capa-caja mr-bib"><button data-mr-bib-cerrar aria-label="Cerrar">✕</button><h3>📚 Biblioteca</h3>
+  c.innerHTML = `<div class="mr-capa-caja mr-bib"><button data-mr-bib-cerrar aria-label="Cerrar">✕</button><h3>Biblioteca</h3>
     <div class="mr-tabs" role="tablist">${VISTAS.map(([k, n]) => `<button role="tab" aria-selected="${k === vista}" data-mr-bib-vista="${k}">${n}</button>`).join("")}</div>
     <div class="mr-bib-cuerpo">${cuerpo}</div></div>`;
 }
