@@ -2,9 +2,9 @@
 // con cambio rápido entre ellos y exportación/importación en .json.
 // Un personaje = la hoja del prototipo (D) + los datos de la extensión para d20 (rasgos, armas, conjuros…).
 
-import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.37.4";
-import { puedeDescargarJson, limitePersonajes, personal, REGLAS } from "./premium.js?v=0.37.4";
-import { retratoDe, ponerRetrato } from "./retrato.js?v=0.37.4";
+import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.38.0";
+import { puedeDescargarJson, limitePersonajes, personal, REGLAS } from "./premium.js?v=0.38.0";
+import { retratoDe, ponerRetrato } from "./retrato.js?v=0.38.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const LISTA = "mr-personajes", ACTIVO = "mr-activo";
@@ -206,6 +206,8 @@ export function iniciarPersonajes(o = {}) {
       if (antes) cargar(antes);
       return { nombres, ids: nuevos };
     },
+    // Importar de D&D Beyond o PDF (importar.js): crea un personaje nuevo y lo deja activo.
+    importarHoja: (hoja, extra) => importar(JSON.stringify({ formato: FORMATO, version: 1, tipo: "pj", hoja, extra })),
     invitar: async (id) => { const p = lista().find((x) => x.id === id); return p ? crearInvitacion(p) : null; },
   };
   // Autoguardado de la hoja en pantalla en su ficha (solo escribe si cambió).

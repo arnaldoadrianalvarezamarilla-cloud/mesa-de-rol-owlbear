@@ -27,6 +27,45 @@ export const CONDICIONES = [
 ];
 const ICONO = Object.fromEntries(CONDICIONES.map(([k, , i]) => [k, i]));
 
+// ---------- Defensas de un monstruo (0.38): resistencias, vulnerabilidades, inmunidades y salvaciones ----------
+import { MONSTRUOS } from "./bestiario-datos.js?v=0.38.0";
+const TIPOS_DANO = ["ácido", "contundente", "cortante", "frío", "fuego", "fuerza", "necrótico", "perforante", "psíquico", "radiante", "relámpago", "trueno", "veneno"];
+const INGLES = { acid: "ácido", bludgeoning: "contundente", slashing: "cortante", cold: "frío", fire: "fuego", force: "fuerza", necrotic: "necrótico", piercing: "perforante", psychic: "psíquico", radiant: "radiante", lightning: "relámpago", thunder: "trueno", poison: "veneno" };
+const sinTilde = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+// "Cortante", "fuego y radiante", "Slashing" → "cortante" (el primero que se reconoce).
+export function tipoDano(t) {
+  const x = sinTilde(t); if (!x) return "";
+  for (const [en, es] of Object.entries(INGLES)) if (x.includes(en)) return es;
+  let mejor = "", pos = 1e9;
+  for (const k of TIPOS_DANO) { const i = x.indexOf(sinTilde(k)); if (i >= 0 && i < pos) { pos = i; mejor = k; } }
+  return mejor;
+}
+const AB_SV = ["fue", "des", "con", "int", "sab", "car"];
+export function defensasDe(it) {
+  const mo = it?.metadata?.[META_M]; if (!mo) return null;
+  const m = (mo.id && MONSTRUOS.find((x) => x.id === mo.id)) || mo.def || null;
+  if (!m) return null;
+  const ab = Array.isArray(m.ab) ? m.ab : m.ab && typeof m.ab === "object" ? AB_SV.map((k) => +m.ab[k] || 10) : null;
+  const salv = {}; for (const x of String(m.salv || "").split(",")) { const r = /(FUE|DES|CON|INT|SAB|CAR)\s*([+\-−]\s*\d+)/i.exec(x); if (r) salv[r[1].toLowerCase()] = +r[2].replace(/[−\s]/g, (c) => (c === "−" ? "-" : "")); }
+  return { vul: sinTilde(m.vul), resi: sinTilde(m.resi), inm: sinTilde(m.inm), ab, salv };
+}
+// Bonificador de salvación del monstruo para una característica ("des").
+export function salvacionDe(def, k) {
+  if (!def) return null; if (def.salv[k] != null) return def.salv[k];
+  const i = AB_SV.indexOf(k); return def.ab && i >= 0 ? Math.floor((def.ab[i] - 10) / 2) : null;
+}
+// Daño ajustado por defensas: inmune → 0, resistente → mitad, vulnerable → doble.
+export function ajustarDano(def, tipo, n) {
+  const t = sinTilde(tipoDano(tipo));
+  if (!def || !t || !n) return { n, nota: "" };
+  const esta = (s) => new RegExp(`(^|[^a-z])${t}`).test(s || "");
+  const es = tipoDano(tipo);
+  if (esta(def.inm)) return { n: 0, nota: `inmune a ${es}` };
+  if (esta(def.resi)) return { n: Math.floor(n / 2), nota: `resistente a ${es}${/no magic/.test(def.resi) && ["contundente", "perforante", "cortante"].includes(es) ? " (si el arma no es mágica)" : ""}` };
+  if (esta(def.vul)) return { n: n * 2, nota: `vulnerable a ${es}` };
+  return { n, nota: "" };
+}
+
 let sdkMod = null;
 async function sdk() {
   if (sdkMod) return sdkMod;

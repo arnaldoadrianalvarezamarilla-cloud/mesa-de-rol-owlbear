@@ -228,6 +228,25 @@ function poderesEspecie(D) {
   const k = Object.keys(tabla).find((n) => esp.startsWith(n));
   return k ? tabla[k].filter((p) => !p.min || D.nivel >= p.min) : [];
 }
+// Conjuros propios (homebrew) de los compendios activos de la Biblioteca (0.38): se suman a la lista
+// de las clases que nombran y se lanzan igual que los del SRD.
+(function sumarHomebrew() {
+  let ps = []; try { ps = JSON.parse(localStorage.getItem("mr-biblioteca") || "[]"); } catch { return; }
+  const llave = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+  const CLS = { bardo: BA, brujo: BR, clerigo: CL, druida: DR, explorador: EX, hechicero: HE, mago: MA, paladin: PA };
+  for (const p of Array.isArray(ps) ? ps : []) {
+    if (p?.activo === false) continue;
+    for (const c of Array.isArray(p?.conjuros) ? p.conjuros : []) {
+      if (!c?.n || CONJUROS.some((x) => x.n === c.n)) continue;
+      const cl = (c.clases || []).map((x) => CLS[llave(x)]).filter(Boolean);
+      if (!cl.length) continue;
+      const ti = ["ataque", "salv", "cura", "efecto"].includes(c.ti) ? c.ti : c.salv ? "salv" : "efecto";
+      CONJUROS.push({ n: String(c.n).slice(0, 80), lv: Math.max(0, Math.min(9, +c.nivel || 0)), cl, t: c.tiempo || "Acción", al: c.alcance || "—", du: c.duracion || "—",
+        ...(c.conc ? { c: 1 } : {}), ti, ...(c.salv ? { sv: c.salv } : {}), ...(/^\d+d\d+([+-]\d+)?$/i.test(c.tirada || "") ? { d: c.tirada } : {}),
+        ...(c.dt ? { dt: String(c.dt).slice(0, 30) } : {}), ...(c.mitad ? { mitad: 1 } : {}), desc: String(c.d || "").slice(0, 600), hb: p.nombre || "Compendio" });
+    }
+  }
+})();
 const conjuro = (n) => CONJUROS.find((c) => c.n === n);
 function usosMax(p, D, pb) { return p.usos === "pb" ? pb : p.usos ? 1 : 0; }
 
@@ -404,13 +423,13 @@ export async function lanzar(id, k, x, { tirar, avisar }) {
       if (d) { const t = await tirar(conMod(r.valores[0] === 20 ? d.replace(/^(\d+)d/, (m, n) => `${2 * n}d`) : d), `${titulo} · daño${r.valores[0] === 20 ? " (crítico)" : ""}`); suma += +t?.total || 0; txt.push(`${r.total}: impacta${r.valores[0] === 20 ? " (crítico)" : ""}, ${t?.total ?? "?"} de daño`); }
       else txt.push(`${r.total}: impacta`);
     }
-    if (obj?.actual?.()) { const o = obj.actual(); obj.mostrar({ titulo, texto: `Contra CA ${o.ca} de ${o.name} · ${txt.join(" · ")}.`, dano: suma }); }
+    if (obj?.actual?.()) { const o = obj.actual(); obj.mostrar({ titulo, texto: `Contra CA ${o.ca} de ${o.name} · ${txt.join(" · ")}.`, dano: suma, tipo: c.dt || "" }); }
   } else if (ti === "auto" && d) {
     const base = /^(\d+)d(\d+)\+?(\d+)?$/.exec(d), veces = c.x || 1;
     await tirar(base ? `${veces * base[1]}d${base[2]}${base[3] ? `+${veces * base[3]}` : ""}` : d, `${titulo} · daño (${veces} dardos)`);
   } else if (ti === "salv") {
     avisar(`${titulo}: salvación de ${ABN[c.sv]} CD ${cdv}${c.mitad ? " (mitad del daño si la supera)" : ""}.`);
-    if (d) { const t = await tirar(d, `${titulo} · daño (CD ${cdv} ${ABN[c.sv]})`); if (obj?.actual?.()) obj.mostrar({ titulo, texto: `${obj.actual().name} hace una salvación de ${ABN[c.sv]} CD ${cdv}. Daño: ${t?.total ?? "?"}.`, dano: +t?.total || 0, mitad: !!c.mitad }); }
+    if (d) { const t = await tirar(d, `${titulo} · daño (CD ${cdv} ${ABN[c.sv]})`); if (obj?.actual?.()) obj.mostrar({ titulo, texto: `${obj.actual().name} hace una salvación de ${ABN[c.sv]} CD ${cdv}. Daño: ${t?.total ?? "?"}.`, dano: +t?.total || 0, mitad: !!c.mitad, tipo: c.dt || "", salv: { k: c.sv, cd: cdv, n: ABN[c.sv] } }); }
   } else if (ti === "cura" && d) await tirar(conMod(d), `${titulo} · curación`);
   else if (d) await tirar(d, titulo);
   else avisar(`${titulo} lanzado.`);

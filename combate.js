@@ -28,7 +28,7 @@ export async function ataqueCompleto(ataque, dano, nombre, opts = {}) {
   const d20 = /^1d20/i.test(ataque.replace(/\s+/g, "")) ? a.valores?.[0] : null;
   // Objetivo elegido en la hoja (token.js): se compara con su CA y, si falla, no se tira el daño.
   const obj = opts.sinObjetivo ? null : window.__objetivo?.resolver?.(a.total, d20), contra = obj ? ` contra CA ${obj.ca} de ${obj.nombre}` : "";
-  const fin = (r) => { if (obj) window.__objetivo.mostrar({ titulo: nombre, texto: r.texto, dano: r.dano || 0 }); return r; };
+  const fin = (r) => { if (obj) window.__objetivo.mostrar({ titulo: nombre, texto: r.texto, dano: r.dano || 0, tipo: opts.tipo || "" }); return r; };
   if (d20 === 1) { window.__sesion?.anotar?.({ fallo: 1 }); return fin({ texto: `Ataque ${a.total}${contra}: 1 natural, falla.`, ataque: a.total, dano: 0, critico: false }); }
   if (obj && !obj.impacta) return fin({ texto: `Ataque ${a.total}${contra}: falla.`, ataque: a.total, dano: 0, critico: false, falla: true });
   const crit = d20 === 20, regla = reglaCritico();

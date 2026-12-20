@@ -175,6 +175,11 @@ export function iniciarRecursos({ avisar = () => {} } = {}) {
   });
   const H = () => window.__hojas;
   const mc = () => H().info().mcNiv;
+  // Descanso pedido por el máster para toda la mesa (descanso-grupo.js).
+  window.__descanso = {
+    largo() { const D = H().getD(); H().setD({ ...D, ...descansoLargo(D, mc()) }); window.__extra?.descanso?.("Descanso largo"); avisar("Descanso largo: PG, espacios de conjuro, recursos y rasgos recuperados."); },
+    corto() { pintarCorto(H().info()); },
+  };
   document.addEventListener("click", async (ev) => {
     const b = ev.target.closest("[data-mr-rec],[data-mr-rec-menos],[data-mr-rec-cura],[data-mr-dcorto],[data-mr-dlargo],[data-mr-dg],[data-mr-dc-fin],[data-mr-dc-cancelar],[data-mr-muerte],[data-mr-muerte-reset],[data-mr-conc-fin]");
     if (!b) { if (ev.target.id === "mr-descanso-capa") capa().hidden = true; return; }

@@ -4,10 +4,10 @@
 // - Encuentro: las fichas de monstruo que hay en la escena, con PG, iniciativa para todos y XP.
 // Las fichas llevan metadata propia y la de «Stat Bubbles for D&D» (barra de PG oculta a jugadores)
 // y la del «Initiative Tracker» oficial, así que funcionan con esas extensiones si el máster las usa.
-import { MONSTRUOS } from "./bestiario-datos.js?v=0.37.4";
-import { paquetes } from "./biblioteca.js?v=0.37.4";
-import { ataqueCompleto } from "./combate.js?v=0.37.4";
-import { aplicarDano, condDe, textoIconos, vidaDe, META_COND } from "./mapa.js?v=0.37.4";
+import { MONSTRUOS } from "./bestiario-datos.js?v=0.38.0";
+import { paquetes } from "./biblioteca.js?v=0.38.0";
+import { ataqueCompleto } from "./combate.js?v=0.38.0";
+import { aplicarDano, condDe, textoIconos, vidaDe, META_COND, META_PJ } from "./mapa.js?v=0.38.0";
 
 export const META_M = "rodeo.mesaderol.hojas/monstruo";
 const BURBUJAS = "com.owlbear-rodeo-bubbles-extension/metadata";
@@ -31,7 +31,8 @@ function deCompendios() {
     const pg = /(\d+)/.exec(m.pg || "")?.[1], dg = /(\d+d\d+(?:\s*[+-]\s*\d+)?)/i.exec(m.pg || "")?.[1]?.replace(/\s+/g, "");
     return { id: `paq-${p.id || p.nombre}-${i}`, n: m.n, tipo: m.tipo || "Criatura", tam: "", celdas: 1, ca: m.ca, pg: +pg || 10, dg: dg || "", vel: m.vel, ab: ABK.map((k) => m.ab?.[k] ?? 10),
       vd: m.vd || "?", xp: XP_VD[VD_NUM(m.vd)] || 0, rasgos: m.rasgos || [], desc: m.d, paquete: p.nombre,
-      acc: (m.acciones || []).map((a) => ({ n: a.n, at: a.ataque, dano: a.dano ? [[a.dano, ""]] : [], x: a.d, cac: 1 })) };
+      vul: m.vul || "", resi: m.resi || "", inm: m.inm || "", salv: m.salv || "",
+      acc: (m.acciones || []).map((a) => ({ n: a.n, at: a.ataque, dano: a.dano ? [[a.dano, a.tipo || ""]] : [], x: a.d, cac: 1 })) };
   }));
 }
 export const todos = () => [...MONSTRUOS, ...deCompendios()];
@@ -67,7 +68,7 @@ function ficha(m) {
     ${acc.length ? `<h4>Acciones</h4>${acc.map(accion).join("")}` : ""}${reac.length ? `<h4>Reacciones</h4>${reac.map(accion).join("")}` : ""}
     <div class="mr-bes-mapa"><label>Cantidad <input type="number" min="1" max="12" value="1" data-mr-bes-cant></label>
       <label><input type="checkbox" data-mr-bes-tirarpg> PG al azar</label><label><input type="checkbox" data-mr-bes-oculto> Oculta a los jugadores</label>
-      <button class="mr-prim" data-mr-bes-poner="${esc(m.id)}">📍 Poner en el mapa</button></div>
+      <button class="mr-prim" data-mr-bes-poner="${esc(m.id)}">📍 Poner en el mapa</button><button data-mr-plan-add="${esc(m.id)}" title="Sumar al plan del encuentro sin ponerlo en el mapa">🧮 Al plan</button></div>
     <div id="mr-bes-salida" class="mr-ultimo" aria-live="polite">${salida}</div></div>`;
 }
 export const pantallaBestiario = () => (abierto && buscar(abierto) ? fichaEnMapa() + ficha(buscar(abierto)) : lista());
@@ -80,7 +81,9 @@ function tirarLocal(n) { // dados del máster en secreto (PG al azar, iniciativa
 }
 // Ficha de monstruo para el mapa (con el marco del estilo de fichas elegido por el máster).
 function fichaItem(s, m, nombre, pg, pos, oculto, dpi) {
-  const meta = { [META_M]: { id: m.id, n: m.n, pg, pgMax: pg, ca: m.ca, des: md(m.ab[1]), xp: m.xp || 0 },
+  // Criaturas de compendios: sus defensas viajan en la ficha (las del SRD se buscan por id).
+  const def = m.paquete ? { vul: m.vul || "", resi: m.resi || "", inm: m.inm || "", salv: m.salv || "", ab: m.ab } : undefined;
+  const meta = { [META_M]: { id: m.id, n: m.n, pg, pgMax: pg, ca: m.ca, des: md(m.ab[1]), xp: m.xp || 0, ...(def ? { def } : {}) },
     [BURBUJAS]: { health: pg, "max health": pg, "temporary health": 0, "armor class": m.ca, hide: true } };
   if (!s) return { id: Math.random().toString(36).slice(2), name: nombre, layer: "CHARACTER", position: pos, visible: !oculto, metadata: meta }; // modo demo
   const sk = window.__skinFichas?.() || "", url = new URL(`./img/fichas/${sk ? sk + "/" : ""}${FICHA[m.tipo] || "otro"}.png`, location.href).href;
@@ -131,12 +134,44 @@ export function turnoHtml() {
   return `<div class="mr-turno">${act ? `<span>▶ Turno de <b>${esc(act.i.name)}</b>${vida(act.i)}</span>${sig && sig !== act ? `<span>Después: <b>${esc(sig.i.name)}</b></span>` : ""}` : `<span>Orden listo (${o.length}). Marca el turno activo en el Initiative Tracker.</span>`}
     <details><summary>Orden</summary><ol>${o.map((x) => `<li class="${x.act ? "on" : ""}">${esc(x.n)} · ${esc(x.i.name)}</li>`).join("")}</ol></details></div>`;
 }
-const nivelGrupo = () => (window.__grupoMaestro?.() || []).map((r) => (String(r.clases || "").match(/\d+/g) || ["1"]).reduce((a, b) => a + +b, 0));
-function dificultad(xp) {
-  const nv = nivelGrupo(); if (!nv.length) return `<small>Para la dificultad hacen falta las hojas de los jugadores (pestaña Jugadores).</small>`;
+// Niveles del grupo (0.38): escritos a mano por el máster > hojas compartidas > fichas unidas a una hoja.
+const NIV_MANUAL = "mr-enc-niveles";
+const nivelesManual = () => { try { return (localStorage.getItem(NIV_MANUAL) || "").match(/\d+/g)?.map(Number).filter((n) => n >= 1 && n <= 20) || []; } catch { return []; } };
+function nivelGrupo() {
+  const man = nivelesManual(); if (man.length) return { nv: man, de: "escritos a mano" };
+  const hojas = (window.__grupoMaestro?.() || []).map((r) => (String(r.clases || "").match(/\d+/g) || ["1"]).reduce((a, b) => a + +b, 0));
+  if (hojas.length) return { nv: hojas, de: "hojas compartidas" };
+  const fichas = escena.filter((i) => i.metadata?.[META_PJ]).map((i) => +i.metadata[META_PJ].nv || 1);
+  return { nv: fichas, de: fichas.length ? "fichas del mapa" : "" };
+}
+// Presupuesto de XP por personaje del SRD 5.2.1 (baja, moderada, alta).
+export function dificultadDe(xp, nv) {
   const b = nv.reduce((q, n) => { const p = PRESUPUESTO[Math.max(1, Math.min(20, n))]; return [q[0] + p[0], q[1] + p[1], q[2] + p[2]]; }, [0, 0, 0]);
-  const txt = xp <= b[0] ? "Fácil" : xp <= b[1] ? "Baja" : xp <= b[2] ? "Moderada" : xp <= b[2] * 1.5 ? "Alta" : "Mortal";
-  return `<span class="mr-dif mr-dif-${txt.toLowerCase()}">Dificultad: <b>${txt}</b></span> <small>${xp} XP contra ${nv.length} PJ (nivel ${nv.join(", ")}). Baja ${b[0]} · Moderada ${b[1]} · Alta ${b[2]}. Aproximado.</small>`;
+  const txt = xp < b[0] / 2 ? "Trivial" : xp <= b[0] ? "Baja" : xp <= b[1] ? "Moderada" : xp <= b[2] ? "Alta" : "Mortal";
+  return { txt, b };
+}
+function dificultad(xp) {
+  const { nv, de } = nivelGrupo(), man = nivelesManual().join(", ");
+  const campo = `<label class="mr-enc-nv">Niveles del grupo <input data-mr-enc-niveles value="${esc(man)}" placeholder="${nv.length && !man ? esc(nv.join(", ")) : "3, 3, 2, 4"}" size="12" aria-label="Niveles de los personajes, separados por comas"></label>`;
+  if (!nv.length) return `${campo}<small>Escribe los niveles de los personajes (o pide que compartan sus hojas) para calcular la dificultad.</small>`;
+  const { txt, b } = dificultadDe(xp, nv), tope = Math.max(b[2] * 1.25, xp, 1), pc = (x) => Math.min(100, (x / tope) * 100).toFixed(1);
+  const aviso = { Trivial: "apenas un trámite", Baja: "pocos riesgos", Moderada: "gasta recursos, algún susto", Alta: "puede caer alguien", Mortal: "pasa el presupuesto alto: puede morir el grupo" }[txt];
+  return `<div class="mr-dif-caja"><span class="mr-dif mr-dif-${txt.toLowerCase()}">Dificultad: <b>${txt}</b> <small>· ${aviso}</small></span>
+    <div class="mr-dif-barra" role="img" aria-label="${xp} XP; baja ${b[0]}, moderada ${b[1]}, alta ${b[2]}"><i style="width:${pc(xp)}%"></i><b style="left:${pc(b[0])}%" title="Baja ${b[0]}"></b><b style="left:${pc(b[1])}%" title="Moderada ${b[1]}"></b><b style="left:${pc(b[2])}%" title="Alta ${b[2]}"></b></div>
+    <small>${xp} XP contra ${nv.length} PJ (nivel ${nv.join(", ")}, ${de}). Presupuesto: baja ${b[0]} · moderada ${b[1]} · alta ${b[2]} (SRD 5.2.1).</small> ${campo}</div>`;
+}
+// Plan del encuentro: monstruos elegidos sin ponerlos aún en el mapa (para medir la dificultad antes).
+const PLAN = "mr-enc-plan";
+const leerPlan = () => { try { const p = JSON.parse(localStorage.getItem(PLAN) || "[]"); return Array.isArray(p) ? p : []; } catch { return []; } };
+const guardarPlan = (p) => { try { localStorage.setItem(PLAN, JSON.stringify(p)); } catch {} };
+function bloquePlan() {
+  const p = leerPlan().map((x) => ({ ...x, m: buscar(x.id) })).filter((x) => x.m);
+  const xp = p.reduce((q, x) => q + (x.m.xp || 0) * x.c, 0), { nv } = nivelGrupo();
+  return `<div class="mr-enc-bloque"><h4>🧮 Planear el encuentro</h4>
+    ${p.length ? `<ul class="mr-camp-l">${p.map((x) => `<li><span><b>${x.c} × ${esc(x.m.n)}</b><small>VD ${esc(x.m.vd)} · ${(x.m.xp || 0) * x.c} XP</small></span><span><button data-mr-plan-mas="${esc(x.id)}" aria-label="Uno más">+</button><button data-mr-plan-menos="${esc(x.id)}" aria-label="Uno menos">−</button></span></li>`).join("")}</ul>
+      <p>${nv.length ? (() => { const d = dificultadDe(xp, nv); return `<span class="mr-dif mr-dif-${d.txt.toLowerCase()}">Con el plan: <b>${d.txt}</b></span> <small>${xp} XP</small>`; })() : `<small>${xp} XP. Escribe los niveles del grupo arriba para ver la dificultad.</small>`}</p>
+      <div class="mr-fila"><button class="mr-prim" data-mr-plan-poner>📍 Poner todo en el mapa</button><button data-mr-plan-vaciar>Vaciar plan</button></div>`
+    : `<small>En el Bestiario, «🧮 Al plan» suma criaturas aquí para ver la dificultad antes de ponerlas en el mapa.</small>`}</div>`;
 }
 function bloqueGrupo() {
   if (!libre("grupo")) return candado("Ataque en grupo");
@@ -161,7 +196,7 @@ export function pantallaEncuentro() {
   const xp = enEscena.reduce((s, i) => s + (+i.metadata[META_M].xp || 0), 0), vivos = enEscena.filter((i) => i.metadata[META_M].pg > 0).length;
   const grupo = libre("grupo");
   const tabla = !enEscena.length ? `<p class="mr-vacio">No hay monstruos en el mapa. Ponlos desde la pestaña Bestiario con «📍 Poner en el mapa» o carga un encuentro guardado.</p>` : `<div class="mr-fila"><button class="mr-prim" data-mr-enc-ini>🎲 Iniciativa para todos</button><small>${enEscena.length} en el mapa · ${vivos} en pie · ${xp} XP</small></div>
-    <p class="mr-enc-dif">${libre("campanas") ? dificultad(xp) : ""}</p>
+    <div class="mr-enc-dif">${dificultad(xp)}</div>
     <div class="mr-mae-tabla-w"><table class="mr-tabla mr-enc"><thead><tr>${grupo ? `<th title="Elegir para el ataque en grupo"><input type="checkbox" data-mr-grupo-todos ${grupoSel.size && grupoSel.size === enEscena.length ? "checked" : ""} aria-label="Todos"></th>` : ""}<th>Monstruo</th><th>CA</th><th>PG</th><th>Inic.</th><th></th></tr></thead><tbody>
     ${enEscena.map((i) => { const d = i.metadata[META_M], ini = i.metadata[INICIATIVA]?.count ?? "—", caido = d.pg <= 0, act = i.metadata[INICIATIVA]?.active;
       return `<tr class="${caido ? "mr-enc-caido" : d.pg <= d.pgMax / 4 ? "mr-mae-bajo" : ""}${act ? " mr-enc-act" : ""}">${grupo ? `<td><input type="checkbox" data-mr-grupo="${esc(i.id)}" ${grupoSel.has(i.id) ? "checked" : ""} ${caido ? "disabled" : ""} aria-label="Elegir"></td>` : ""}<td><b>${act ? "▶ " : ""}${caido ? "💀 " : ""}${esc(i.name)}</b>${textoIconos(condDe(i)) ? `<small>${esc(textoIconos(condDe(i)))}</small>` : ""}${i.visible === false ? "<small>🙈 oculto</small>" : ""}</td><td>${esc(d.ca)}</td>
@@ -170,7 +205,7 @@ export function pantallaEncuentro() {
     </tbody></table></div>`;
   const extras = `<div class="mr-fila mr-enc-op">${libre("turnoFicha") ? `<label><input type="checkbox" data-mr-turno-ficha ${localStorage.getItem("mr-turno-ficha") === "1" ? "checked" : ""}> Abrir la ficha del monstruo en su turno ★</label>` : `<small>⭐ Abrir la ficha sola en su turno: Héroe o Leyenda.</small>`}
     ${enEscena.length ? `<button data-mr-enc-botin title="Botín según los monstruos del mapa">🎲 Botín del combate ★</button>` : ""}</div>`;
-  return tabla + (enEscena.length ? bloqueGrupo() : "") + extras + bloqueCampanas()
+  return (enEscena.length ? "" : `<div class="mr-enc-dif">${dificultad(0)}</div>`) + tabla + bloquePlan() + (enEscena.length ? bloqueGrupo() : "") + extras + bloqueCampanas()
     + `<p class="mr-nota">Los PG viven en la ficha del mapa: si usas «Stat Bubbles for D&D», su barra se mueve sola (oculta a los jugadores). La iniciativa va al orden de turnos de Owlbear.</p>`;
 }
 export const fichaEnMapa = () => { const it = fichaMapa && enEscena.find((i) => i.id === fichaMapa); if (!it) return ""; const d = it.metadata[META_M]; return `<p class="mr-turno-ficha">▶ En su turno: <b>${esc(it.name)}</b> · PG ${d.pg}/${d.pgMax} · CA ${d.ca}</p>`; };
@@ -243,6 +278,7 @@ export function iniciarBestiario(obr, o = {}) {
   });
   document.addEventListener("change", (ev) => {
     const el = ev.target;
+    if (el.matches?.("[data-mr-enc-niveles]")) { try { localStorage.setItem(NIV_MANUAL, el.value); } catch {} setTimeout(() => repintar("Encuentro"), 0); }
     if (el.matches?.("[data-mr-bes-vd]")) { filtro.vd = el.value; repintar("Bestiario"); }
     if (el.matches?.("[data-mr-bes-tipo]")) { filtro.tipo = el.value; repintar("Bestiario"); }
     if (el.matches?.("[data-mr-grupo]")) { el.checked ? grupoSel.add(el.dataset.mrGrupo) : grupoSel.delete(el.dataset.mrGrupo); repintar("Encuentro"); }
@@ -262,13 +298,21 @@ export function iniciarBestiario(obr, o = {}) {
     if (r) { const x = await window.__tirarNotacion(r.dataset.mrBesTirar, r.dataset.l); return pintarSalida(r.dataset.l, x.texto); }
     const g = t.closest("[data-mr-bes-golpe]");
     if (g) { const m = buscar(g.dataset.mrBesGolpe), a = m?.acc.find((x) => x.n === g.dataset.a); if (!a) return;
-      const x = await ataqueCompleto(nota("1d20", a.at), a.dano.map(([d]) => d).join("+"), `${m.n} · ${a.n}`); return pintarSalida(`${m.n} · ${a.n}`, x.texto + (a.dano.length > 1 ? ` (${a.dano.map(([d, tp]) => `${d} ${tp}`).join(" + ")})` : a.dano[0]?.[1] ? ` de ${a.dano[0][1]}` : "")); }
+      const x = await ataqueCompleto(nota("1d20", a.at), a.dano.map(([d]) => d).join("+"), `${m.n} · ${a.n}`, { tipo: a.dano[0]?.[1] || "" }); return pintarSalida(`${m.n} · ${a.n}`, x.texto + (a.dano.length > 1 ? ` (${a.dano.map(([d, tp]) => `${d} ${tp}`).join(" + ")})` : a.dano[0]?.[1] ? ` de ${a.dano[0][1]}` : "")); }
     const p = t.closest("[data-mr-bes-poner]");
     if (p) { const m = buscar(p.dataset.mrBesPoner); if (!m) return;
       const cant = Math.max(1, Math.min(12, +document.querySelector("[data-mr-bes-cant]")?.value || 1));
       try { await poner(m, cant, document.querySelector("[data-mr-bes-tirarpg]")?.checked, document.querySelector("[data-mr-bes-oculto]")?.checked); await leerEscena(); pintarSalida("Mapa", `${cant} × ${m.n} colocad${cant > 1 ? "as" : "a"} en el centro de tu vista.`); }
       catch (e) { pintarSalida("Mapa", e.message || String(e)); }
       return; }
+    const pa = t.closest("[data-mr-plan-add],[data-mr-plan-mas],[data-mr-plan-menos]");
+    if (pa) { const id = pa.dataset.mrPlanAdd || pa.dataset.mrPlanMas || pa.dataset.mrPlanMenos, p = leerPlan(), x = p.find((y) => y.id === id);
+      const d = pa.dataset.mrPlanMenos ? -1 : 1; if (x) x.c = Math.max(0, x.c + d); else if (d > 0) p.push({ id, c: 1 });
+      guardarPlan(p.filter((y) => y.c > 0));
+      if (pa.dataset.mrPlanAdd) { const m = buscar(id); pintarSalida("Plan", `${m?.n || "Criatura"} sumada al plan (pestaña Encuentro).`); return; }
+      return repintar("Encuentro"); }
+    if (t.closest("[data-mr-plan-vaciar]")) { guardarPlan([]); return repintar("Encuentro"); }
+    if (t.closest("[data-mr-plan-poner]")) { const p = leerPlan(); try { for (const x of p) { const m = buscar(x.id); if (m) await poner(m, x.c, false, false); } guardarPlan([]); } catch (e) { avisar(e.message || String(e)); } await leerEscena(); return repintar("Encuentro"); }
     if (t.closest("[data-mr-enc-ini]")) { await leerEscena(); await iniciativaTodos(); await leerEscena(); return repintar("Encuentro"); }
     const dn = t.closest("[data-mr-enc-dano],[data-mr-enc-cura]");
     if (dn) { const id = dn.dataset.mrEncDano || dn.dataset.mrEncCura, n = +document.querySelector(`[data-mr-enc-n="${CSS.escape(id)}"]`)?.value || 0; if (!n) return;
@@ -279,7 +323,7 @@ export function iniciarBestiario(obr, o = {}) {
     if (t.closest("[data-mr-grupo-atacar]")) { if (!libre("grupo")) return; await leerEscena(); await atacarEnGrupo(); await leerEscena(); return repintar("Encuentro"); }
     if (t.closest("[data-mr-enc-botin]")) { // el generador muestra su propio aviso si no es premium
       const vd = Math.max(0, ...enEscena.map((i) => VD_NUM(buscar(i.metadata[META_M].id)?.vd || 0)));
-      const { abrirTesoro } = await import("./generadores.js?v=0.37.4"); o.cerrar?.(); return abrirTesoro(vd <= 4 ? 1 : vd <= 10 ? 2 : vd <= 16 ? 3 : 4); }
+      const { abrirTesoro } = await import("./generadores.js?v=0.38.0"); o.cerrar?.(); return abrirTesoro(vd <= 4 ? 1 : vd <= 10 ? 2 : vd <= 16 ? 3 : 4); }
     if (t.closest("[data-mr-camp-crear]")) { const n = document.querySelector("[data-mr-camp-nueva]")?.value.trim(); if (!n) return; const c = leerCamp(), id = Math.random().toString(36).slice(2, 8); c.lista.push({ id, n: n.slice(0, 50), enc: [] }); c.activa = id; guardarCamp(c); return repintar("Encuentro"); }
     if (t.closest("[data-mr-camp-guardar]")) { await leerEscena(); await guardarEncuentro(document.querySelector("[data-mr-camp-enc]")?.value.trim().slice(0, 60)); avisar("Encuentro guardado en la campaña."); return repintar("Encuentro"); }
     const cp = t.closest("[data-mr-camp-poner]"); if (cp) { const c = leerCamp(), e = c.lista.find((x) => x.id === c.activa)?.enc[+cp.dataset.mrCampPoner]; if (e) { await ponerEncuentro(e); await leerEscena(); repintar("Encuentro"); } return; }
