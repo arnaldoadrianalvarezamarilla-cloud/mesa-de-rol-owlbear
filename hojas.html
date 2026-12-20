@@ -684,6 +684,7 @@ function rD(){
     ${sl.length?`<div class="slots">${sl.map((n,i)=>`<div>Espacios nv ${i+1}${Array.from({length:n},(_,j)=>`<i class="${j<D.usados[i]?'used':''}"></i>`).join('')}</div>`).join('')}</div><p class="hint">CD de conjuros ${cd()} · ataque de conjuro ${sg(p+cm())}</p>`:''}
     ${acts().map(actCard).join('')}
    </div>
+   ${window.__accionesHtml?window.__accionesHtml(D,p,!!castCl()):''}
    <div class="card"><h3>Registro de tiradas</h3>${logHtml()}</div>
   </div>
  </div>`;

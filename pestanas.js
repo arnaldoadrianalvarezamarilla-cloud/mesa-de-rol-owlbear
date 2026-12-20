@@ -22,7 +22,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 // Bloques sin grupo y con título forman su propia pestaña; "siempre" se ve en todas.
 const CONF = {
   d20: { sec: "#d20", bloques: ".dg > .abs, .dg > .col > *",
-    grupos: [["Principal", ["", "Puntos de golpe", "Recursos de clase", "En el mapa", "Tiradas de salvación"]], ["Habilidades", ["Habilidades"]], ["Acciones", ["Conjuros y acciones", "Acciones y rasgos"]]],
+    grupos: [["Principal", ["", "Puntos de golpe", "Recursos de clase", "En el mapa", "Tiradas de salvación"]], ["Habilidades", ["Habilidades"]], ["Acciones", ["Conjuros y acciones", "Acciones y rasgos", "Acciones en combate"]]],
     siempre: [], ocultar: ["Registro de tiradas"] },
   pf: { sec: "#pf", bloques: ".pg > .col > *",
     grupos: [["Principal", ["Modificadores de atributo", "Puntos de golpe", "Salvaciones"]], ["Habilidades", ["Habilidades"]], ["Acciones", ["Acciones"]]],

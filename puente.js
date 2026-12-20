@@ -202,6 +202,7 @@ OBR.onReady(async () => {
   iniciarSugerencias({ avisar: (m) => OBR.notification.show(String(m).slice(0, 200), "SUCCESS") });
   iniciarTurno(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
   iniciarToken(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarAcciones();
   iniciarEfectos(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
   iniciarAmbiente(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
   iniciarApoyo(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
