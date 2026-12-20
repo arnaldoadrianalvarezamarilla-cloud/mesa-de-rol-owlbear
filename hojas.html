@@ -527,8 +527,8 @@ body[data-sys=print]{background:#d9d6d0;color:#111;--barbg:#1b1a1f}
   <button id="mr-grande" type="button" title="Abrir en una ventana grande" aria-label="Abrir en una ventana grande"><svg class="mr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 3.5h5v5M16.5 3.5 11 9M8.5 16.5h-5v-5M3.5 16.5 9 11"/></svg></button>
   <span id="mr-guardado" aria-live="polite"></span>
 </div>
-<link rel="stylesheet" href="./extension.css?v=0.39.1">
-<script type="module" src="./puente.js?v=0.39.1"></script>
+<link rel="stylesheet" href="./extension.css?v=0.39.2">
+<script type="module" src="./puente.js?v=0.39.2"></script>
 
 <header class="bar"><div class="w">
   <button class="brand" data-go="inicio">Mesa de rol · Catálogo de hojas</button>
@@ -684,6 +684,7 @@ function rD(){
     ${sl.length?`<div class="slots">${sl.map((n,i)=>`<div>Espacios nv ${i+1}${Array.from({length:n},(_,j)=>`<i class="${j<D.usados[i]?'used':''}"></i>`).join('')}</div>`).join('')}</div><p class="hint">CD de conjuros ${cd()} · ataque de conjuro ${sg(p+cm())}</p>`:''}
     ${acts().map(actCard).join('')}
    </div>
+   ${window.__accionesHtml?window.__accionesHtml(D,p,!!castCl()):''}
    <div class="card"><h3>Registro de tiradas</h3>${logHtml()}</div>
   </div>
  </div>`;
