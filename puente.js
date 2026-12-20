@@ -39,6 +39,7 @@ import { iniciarBotin } from "./botin.js?v=0.40.1";
 import { iniciarCompaneros } from "./companeros.js?v=0.40.1";
 import { iniciarTurno } from "./turno.js?v=0.40.1";
 import { iniciarToken } from "./token.js?v=0.40.1";
+import { iniciarAcciones } from "./acciones.js?v=0.40.1";
 import { iniciarApoyo } from "./apoyo.js?v=0.40.1";
 import { iniciarDiario } from "./diario.js?v=0.40.1";
 import { iniciarGeneradores } from "./generadores.js?v=0.40.1";
