@@ -1,9 +1,9 @@
 // Pantalla del máster: pestañas con las hojas de los jugadores, bestiario (fichas al mapa), encuentro,
 // reglas rápidas del SRD (resumidas con palabras propias) y herramientas del máster.
-import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.38.0";
-import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.38.0";
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.38.0";
-import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.38.0";
+import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.38.1";
+import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.38.1";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.38.1";
+import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.38.1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CONDICIONES = [
   ["Agarrado", "Velocidad 0. Desventaja al atacar a quien no sea su captor (reglas 2024). Termina si el captor queda incapacitado o lo alejan."],
@@ -133,7 +133,7 @@ const pedir = () => pedirParaMaestro((h) => { hojas = h; repintar("Jugadores"); 
 // Botón «📜 Máster» en la barra, solo para el máster.
 function botonBarra() {
   if (window.__rol !== "GM" || document.getElementById("mr-maestro-btn")) return;
-  const b = document.createElement("button"); b.id = "mr-maestro-btn"; b.type = "button"; b.title = "Pantalla del máster"; b.textContent = "📜 Máster"; b.dataset.mrMaestro = "";
+  const b = document.createElement("button"); b.id = "mr-maestro-btn"; b.type = "button"; b.title = "Pantalla del máster"; b.innerHTML = '<svg class="mr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5 7.5 4l5 1.5 5-1.5v10.5l-5 1.5-5-1.5-5 1.5zM7.5 4v10.5M12.5 5.5V16"/></svg><span>Máster</span>'; b.dataset.mrMaestro = "";
   const barra = document.getElementById("mr-barra"); if (barra) barra.insertBefore(b, document.getElementById("mr-grande"));
 }
 // Estilos propios de la pantalla del máster (aquí para no tocar extension.css).

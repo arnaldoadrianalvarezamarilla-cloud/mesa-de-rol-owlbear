@@ -136,7 +136,7 @@ function pintarCorto(info) {
   const max = info.pgMax, cur = Math.max(0, max - (D.dano || 0)), con = md(D.ab?.con);
   const dg = dadosDeGolpe(D, mc);
   capa().innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Descanso corto">
-    <h2>☕ Descanso corto</h2>
+    <h2>Descanso corto</h2>
     <p>Al menos una hora de descanso. Puedes gastar dados de golpe: cada uno cura su tirada + tu Constitución (${con >= 0 ? "+" : ""}${con}).</p>
     <p class="mr-dc-pg">PG: <b>${cur}</b> / ${max}</p>
     ${dg.map((d) => `<div class="mr-fila"><span>d${d.c}: quedan <b>${d.total - d.gast}</b> de ${d.total}</span><button type="button" data-mr-dg="${d.c}" ${d.total - d.gast && cur < max ? "" : "disabled"}>Tirar 1d${d.c}${con ? (con > 0 ? "+" : "") + con : ""}</button></div>`).join("")}
@@ -211,7 +211,7 @@ export function iniciarRecursos({ avisar = () => {} } = {}) {
       avisar(`${r.n}: recuperas ${t.total} PG.`); return;
     }
     if (d.mrDlargo !== undefined) {
-      if (!b.dataset.armado) { b.dataset.armado = 1; b.textContent = "¿Descanso largo? Pulsa otra vez"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armado; b.textContent = "🌙 Descanso largo"; } }, 4000); return; }
+      if (!b.dataset.armado) { b.dataset.armado = 1; b.textContent = "¿Descanso largo? Pulsa otra vez"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armado; b.textContent = "Descanso largo"; } }, 4000); return; }
       H().setD({ ...D, ...descansoLargo(D, mc()) });
       window.__extra?.descanso?.("Descanso largo");
       avisar("Descanso largo: PG, espacios de conjuro, recursos y rasgos recuperados."); return;

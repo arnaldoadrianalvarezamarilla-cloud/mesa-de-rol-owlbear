@@ -6,7 +6,7 @@ const TEMAS = [
   { id: "clasico", n: "Clásico", d: "El aspecto original: verde bosque y dorado, sin texturas.", c: ["#fbfaf6", "#1f4d3a", "#a8740a", "#ffffff"] },
   { id: "forja", n: "Forja de guerra", d: "Acero, cuero y sangre: escudos, remaches y letras grabadas. Vista previa de un estilo del plan pago.", c: ["#15120f", "#3a3a3e", "#8e1b1b", "#c9a24a"], pago: true },
 ];
-import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.38.0";
+import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.38.1";
 const CLAVE = "mr-tema";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -22,8 +22,10 @@ function cargarRecursos() {
   const q = new URL(import.meta.url).search;
   const l = document.createElement("link"); l.id = "mr-tema-css"; l.rel = "stylesheet"; l.href = new URL("./tema.css" + q, import.meta.url).href;
   document.head.appendChild(l);
+  const d = document.createElement("link"); d.id = "mr-diseno-css"; d.rel = "stylesheet"; d.href = new URL("./diseno.css" + q, import.meta.url).href;
+  document.head.appendChild(d);
   const f = document.createElement("link"); f.rel = "stylesheet";
-  f.href = "https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Baskerville:wght@400;700&family=EB+Garamond:wght@400;600;700&display=swap";
+  f.href = "https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,0..100,0..1&family=EB+Garamond:wght@400;600;700&display=swap";
   document.head.appendChild(f);
 }
 
