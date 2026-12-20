@@ -5,6 +5,7 @@
 
 import { CLASES as CLASES_2024 } from "./srd.js?v=0.40.1";
 import { N10_2014 } from "./niveles10.js?v=0.40.1";
+import { N20_2014 } from "./niveles20.js?v=0.40.1";
 
 // ---------- Razas ----------
 // bon: bonificadores fijos de característica; libres: cuántos +1 eliges tú (semielfo);
@@ -102,4 +103,4 @@ const N14 = {
     3: [["Conjuros de nivel 2", "Accedes a conjuros de nivel 2."]] },
 };
 
-export const CLASES = Object.fromEntries(Object.entries(CLASES_2024).map(([k, c]) => [k, { ...c, niveles: { ...N14[k], ...(N10_2014[k] || {}) } }]));
+export const CLASES = Object.fromEntries(Object.entries(CLASES_2024).map(([k, c]) => [k, { ...c, niveles: { ...N14[k], ...(N10_2014[k] || {}), ...(N20_2014[k] || {}) } }]));

@@ -7,7 +7,7 @@ import { PREMIUM_ABIERTO, PATREON } from "./config-servidor.js?v=0.40.1";
 
 export const REGLAS = {
   nivelGratis: 10,                                   // hasta aquí, todas las mesas
-  nivelContenido: 10,                                // hasta dónde hay reglas cargadas hoy (subir al añadir contenido)
+  nivelContenido: 20,                                // hasta dónde hay reglas cargadas hoy (subir al añadir contenido)
   personajes: { aventurero: 3, heroe: 25, leyenda: 200 },
   descargarJson: ["heroe", "leyenda"],               // personal
   estilosExtra: ["heroe", "leyenda"],                // personal
