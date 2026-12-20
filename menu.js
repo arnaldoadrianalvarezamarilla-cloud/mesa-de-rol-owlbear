@@ -51,7 +51,7 @@ const MAPA = {
   "mr-crear": ["pj", "nuevo"], "mr-subir": ["pj", "subir"], "mr-quitar-nivel": ["pj", "bajar"], "mr-pj": ["pj", "gente"],
   "mr-importar": ["pj", "importar"], "mr-imprimir": ["pj", "imprimir"], "mr-versiones": ["pj", "reloj"],
   "mr-mesa": ["mesa", "ojo"], "mr-botin": ["mesa", "bolsa"], "mr-diario": ["mesa", "libro"], "mr-handouts": ["mesa", "pergamino"],
-  "mr-sesion": ["mesa", "reloj"], "mr-logros": ["mesa", "medalla"], "mr-plantillas": ["mesa", "area"], "mr-partidas": ["mesa", "cartel"], "mr-agenda": ["mesa", "calendario"], "mr-stats": ["mesa", "grafico"],
+  "mr-sesion": ["mesa", "grafico"], "mr-logros": ["mesa", "medalla"], "mr-plantillas": ["mesa", "area"], "mr-partidas": ["mesa", "cartel"], "mr-agenda": ["mesa", "calendario"], "mr-stats": ["mesa", "dado"],
   "mr-maestro": ["gm", "pantalla"], "mr-oneshot": ["gm", "caja"], "mr-premios": ["gm", "copa"], "mr-reglas": ["gm", "regla"],
   "mr-amb": ["gm", "musica"], "mr-gen": ["gm", "mascara"], "mr-desc-grupo": ["gm", "fogata"],
   "mr-tema": ["ajustes", "pincel"], "mr-novato": ["ajustes", "birrete"], "mr-efectos": ["ajustes", "chispa"], "mr-biblioteca": ["ajustes", "estante"],
