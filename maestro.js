@@ -1,9 +1,11 @@
 // Pantalla del máster: pestañas con las hojas de los jugadores, bestiario (fichas al mapa), encuentro,
 // reglas rápidas del SRD (resumidas con palabras propias) y herramientas del máster.
-import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.39.1";
-import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.39.1";
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.39.1";
-import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.39.1";
+import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.40.0";
+import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.40.0";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.40.0";
+import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.40.0";
+import { mesaHtml, notasSinLeer } from "./mesa.js?v=0.40.0";
+import { mundoHtml } from "./mundo.js?v=0.40.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CONDICIONES = [
   ["Agarrado", "Velocidad 0. Desventaja al atacar a quien no sea su captor (reglas 2024). Termina si el captor queda incapacitado o lo alejan."],
@@ -113,7 +115,7 @@ const TABS = {
   Torre: ["torre", torreHtml],
   Herramientas: ["herramientas", () => herramientas() + estilos()],
 };
-const NOMBRE_TAB = { Jugadores: "Jugadores", Bestiario: "Bestiario", Encuentro: "Encuentro", Reglas: "Reglas", Torre: "Torre", Herramientas: "Más" };
+const NOMBRE_TAB = { Jugadores: "Jugadores", Bestiario: "Bestiario", Encuentro: "Encuentro", Mesa: "Mesa", Mundo: "Mundo", Reglas: "Reglas", Torre: "Torre", Herramientas: "Más" };
 function capa() {
   let c = document.getElementById("mr-maestro-capa");
   if (!c) { c = document.createElement("div"); c.id = "mr-maestro-capa"; c.className = "mr-capa"; c.hidden = true; document.body.appendChild(c); }
@@ -122,7 +124,7 @@ function capa() {
 function pintar() {
   const [clave, f] = TABS[tabActiva], sc = document.querySelector(".mr-maestro")?.scrollTop || 0;
   capa().innerHTML = `<div class="mr-ventana mr-maestro" data-mskin="${skinActual()}" role="dialog" aria-label="Pantalla del máster"><div class="mr-mae-top"><div class="mr-mae-cab"><h2>Pantalla del máster</h2><button type="button" data-mr-maestro-cerrar aria-label="Cerrar">✕</button></div>
-    <div class="mr-tabs mr-mae-tabs" role="tablist">${Object.keys(TABS).map((t) => `<button role="tab" data-mr-maestro-tab="${esc(t)}" aria-selected="${t === tabActiva}">${NOMBRE_TAB[t]}</button>`).join("")}</div>
+    <div class="mr-tabs mr-mae-tabs" role="tablist">${Object.keys(TABS).map((t) => `<button role="tab" data-mr-maestro-tab="${esc(t)}" aria-selected="${t === tabActiva}">${NOMBRE_TAB[t]}${t === "Mesa" && notasSinLeer() && t !== tabActiva ? ` <b class="mr-badge">${notasSinLeer()}</b>` : ""}</button>`).join("")}</div>
     ${turnoHtml()}</div><div class="mr-mae-cuerpo">${maestroLibre(clave) ? f() : bloqueoPremium(`La pestaña ${tabActiva}`)}</div><p class="mr-nota">Reglas y criaturas del SRD 5.1 y 5.2.1 (Wizards of the Coast, CC-BY-4.0), resumidas con palabras propias.</p></div>`;
   const v = document.querySelector(".mr-maestro"); if (v) v.scrollTop = sc;
 }

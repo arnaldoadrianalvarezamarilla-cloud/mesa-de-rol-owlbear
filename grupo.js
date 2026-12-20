@@ -37,7 +37,7 @@ function contactos() {
 function cofre() {
   const co = datos.co, total = MONEDAS.reduce((s, [k], i) => s + (+co.mo[k] || 0) * [0.01, 0.1, 0.5, 1, 10][i], 0);
   return `<div class="mr-cofre-mo">${MONEDAS.map(([k, n]) => `<label><span>${n}</span><b>${+co.mo[k] || 0}</b></label>`).join("")}<small>≈ ${Math.round(total * 100) / 100} po</small></div>
-    <form class="mr-fila" data-mr-g-mon><select name="k">${MONEDAS.map(([k, n]) => `<option value="${k}" ${k === "po" ? "selected" : ""}>${n}</option>`).join("")}</select><input name="n" type="number" min="1" placeholder="Cantidad" required style="width:90px"><button name="op" value="1">➕ Poner</button><button name="op" value="-1">➖ Sacar</button></form>
+    <form class="mr-fila" data-mr-g-mon><select name="k">${MONEDAS.map(([k, n]) => `<option value="${k}" ${k === "po" ? "selected" : ""}>${n}</option>`).join("")}</select><input name="n" type="number" min="1" placeholder="Cantidad" required style="width:90px"><button name="op" value="1">Poner</button><button name="op" value="-1">Sacar</button></form>
     <h3>Objetos</h3><form class="mr-fila" data-mr-g-obj><input name="n" maxlength="50" placeholder="Raciones, cuerda, poción…" required style="flex:1"><input name="c" type="number" min="1" value="1" style="width:60px" aria-label="Cantidad"><button>Guardar en el cofre</button></form>
     ${co.o.length ? `<ul class="mr-grupo-l">${co.o.map((o) => `<li><div><b>${esc(o.c)} × ${esc(o.n)}</b><small>dejó ${esc(o.de || "?")}</small></div><div class="mr-fila"><button data-mr-g-osacar="${o.id}" title="Sacar uno">−1</button><button data-mr-g-omas="${o.id}" title="Uno más">+1</button><button class="ghost" data-mr-g-otodo="${o.id}">Sacar todo</button></div></li>`).join("")}</ul>` : `<p class="mr-vacio">El cofre está vacío.</p>`}
     ${co.h.length ? `<details><summary>Movimientos (${co.h.length})</summary><ul class="mr-g-hist">${co.h.slice().reverse().map((h) => `<li>${esc(h)}</li>`).join("")}</ul></details>` : ""}
@@ -53,11 +53,11 @@ function seguridad() {
       <datalist id="mr-seg-sug">${SUGERENCIAS.map((s) => `<option value="${esc(s)}">`).join("")}</datalist></form>
     <p class="mr-nota">Conviene armarlas en la sesión cero. ${gm() ? "Como máster, puedes quitar entradas." : "Solo el máster puede quitar entradas."}</p>`;
 }
-const TABS = { Misiones: ["📜 Misiones", misiones], Contactos: ["👥 Contactos", contactos], Cofre: ["🧰 Cofre", cofre], Seguridad: ["🛡 Seguridad", seguridad] };
+const TABS = { Misiones: ["Misiones", misiones], Contactos: ["Contactos", contactos], Cofre: ["Cofre", cofre], Seguridad: ["Seguridad", seguridad] };
 function pintar() {
   const c = capa(); if (c.hidden) return;
   const foco = document.activeElement?.closest?.("#mr-grupo-capa") ? document.activeElement.name : null;
-  c.innerHTML = `<div class="mr-ventana mr-grupo" role="dialog" aria-label="Grupo"><div class="mr-pj-cab"><h2>🤝 Grupo</h2><button type="button" data-mr-g-x aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana mr-grupo" role="dialog" aria-label="Grupo"><div class="mr-pj-cab"><h2>Grupo</h2><button type="button" data-mr-g-x aria-label="Cerrar">✕</button></div>
     <div class="mr-tabs" role="tablist">${Object.entries(TABS).map(([k, [n]]) => `<button role="tab" data-mr-g-tab="${k}" aria-selected="${k === pestana}">${n}</button>`).join("")}</div>
     <div class="mr-grupo-cuerpo">${TABS[pestana][1]()}</div><p class="mr-nota">Se guarda en la sala y lo ve toda la mesa.</p></div>`;
   if (foco) c.querySelector(`[name="${foco}"]`)?.focus();
@@ -84,14 +84,14 @@ function mostrarX() {
 }
 function botonBarra() {
   if (document.getElementById("mr-x-btn")) return;
-  const b = document.createElement("button"); b.id = "mr-x-btn"; b.type = "button"; b.title = "Carta X: algo me incomoda (anónimo)"; b.setAttribute("aria-label", "Carta X"); b.textContent = "✋"; b.dataset.mrCartaX = "";
+  const b = document.createElement("button"); b.id = "mr-x-btn"; b.type = "button"; b.title = "Carta X: algo me incomoda (anónimo)"; b.setAttribute("aria-label", "Carta X"); b.textContent = "X"; b.dataset.mrCartaX = "";
   const barra = document.getElementById("mr-barra"); if (barra) barra.insertBefore(b, document.getElementById("mr-estado"));
 }
 export function abrirGrupo(tab) { const m = document.getElementById("mr-menu"); if (m) m.hidden = true; if (tab) pestana = tab; capa().hidden = false; pintar(); }
 
 export function iniciarGrupo(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar; window.__abrirGrupo = abrirGrupo;
-  (window.__menuExtra ||= []).push(() => `<button data-mr-grupo>🤝 Grupo: misiones, contactos y cofre</button><button data-mr-grupo="Seguridad">🛡 Seguridad de la mesa (carta X)</button>`);
+  (window.__menuExtra ||= []).push(() => `<button data-mr-grupo>Grupo: misiones, contactos y cofre</button><button data-mr-seguridad>Seguridad de la mesa (carta X)</button>`);
   botonBarra();
   OBR.onReady(async () => {
     try { yo = await OBR.player.getId(); miNombre = await OBR.player.getName(); } catch {}
@@ -120,6 +120,7 @@ export function iniciarGrupo(obr, o = {}) {
   document.addEventListener("click", (ev) => {
     const t = ev.target;
     const ab = t.closest("[data-mr-grupo]"); if (ab) return abrirGrupo(ab.dataset.mrGrupo || null);
+    if (t.closest("[data-mr-seguridad]")) return abrirGrupo("Seguridad");
     if (t.closest("[data-mr-carta-x]")) { mostrarX(); OBR.broadcast.sendMessage(CARTA_X, { t: Date.now() }, { destination: "REMOTE" }).catch(() => {}); return; }
     if (t.closest("[data-mr-x-ok]")) { document.getElementById("mr-x-aviso").hidden = true; return; }
     if (!t.closest("#mr-grupo-capa")) return;

@@ -51,12 +51,12 @@ async function pintar() {
   const D = window.__hojas?.getD?.() || {}, prest = D.__prestamo;
   const otros = Object.entries(sala).filter(([id]) => id !== yo);
   const mia = sala[yo];
-  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Jugador ausente"><div class="mr-pj-cab"><h2>🪑 Jugador ausente</h2><button type="button" data-mr-aus-x aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Jugador ausente"><div class="mr-pj-cab"><h2>Jugador ausente</h2><button type="button" data-mr-aus-x aria-label="Cerrar">✕</button></div>
     ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}
-    ${prest ? `<div class="mr-enc-bloque"><h4>Estás manejando la hoja de ${esc(prest.jug)}</h4><p>Cuando termine la sesión, devuélvesela: le llegan los cambios (PG, recursos, objetos, XP) la próxima vez que abra la extensión.</p><button class="mr-prim" data-mr-aus-devolver>↩ Devolver la hoja a ${esc(prest.jug)}</button></div>` : ""}
+    ${prest ? `<div class="mr-enc-bloque"><h4>Estás manejando la hoja de ${esc(prest.jug)}</h4><p>Cuando termine la sesión, devuélvesela: le llegan los cambios (PG, recursos, objetos, XP) la próxima vez que abra la extensión.</p><button class="mr-prim" data-mr-aus-devolver>Devolver la hoja a ${esc(prest.jug)}</button></div>` : ""}
     <h3>Si falto yo</h3><label class="mr-check-l"><input type="checkbox" data-mr-aus-on ${dejando() ? "checked" : ""}> Dejar una copia de mi hoja en la sala para que la manejen si no vengo</label>
     <p class="mr-nota">Se actualiza sola mientras juegas. ${mia ? `Última copia: ${new Date(mia.t).toLocaleString("es", { dateStyle: "short", timeStyle: "short" })}${mia.por ? ` · la tiene ${esc(mia.por)}` : ""}.` : "Todavía no hay copia."}</p>
-    ${mia?.dev ? `<div class="mr-enc-bloque"><h4>📬 ${esc(mia.por || "Alguien")} te devolvió tu hoja</h4><p>Se usó mientras faltabas. ¿Pasar esos cambios a tu personaje «${esc(mia.n)}»?</p><div class="mr-fila"><button class="mr-prim" data-mr-aus-aplicar>Aplicar los cambios</button><button class="ghost" data-mr-aus-ignorar>Quedarme con mi versión</button></div></div>` : ""}
+    ${mia?.dev ? `<div class="mr-enc-bloque"><h4>${esc(mia.por || "Alguien")} te devolvió tu hoja</h4><p>Se usó mientras faltabas. ¿Pasar esos cambios a tu personaje «${esc(mia.n)}»?</p><div class="mr-fila"><button class="mr-prim" data-mr-aus-aplicar>Aplicar los cambios</button><button class="ghost" data-mr-aus-ignorar>Quedarme con mi versión</button></div></div>` : ""}
     <h3>Hojas de quien falta</h3>
     ${otros.length ? `<ul class="mr-grupo-l">${otros.map(([id, e]) => `<li><div><b>${esc(e.n)}</b> <small>de ${esc(e.jug)}${conectados.includes(id) ? " · 🟢 conectado" : " · ausente"}${e.por ? ` · la tiene ${esc(e.por)}` : ""}${e.dev ? " · devuelta" : ""}</small></div>
       ${e.dev ? "" : `<button data-mr-aus-tomar="${esc(id)}" ${conectados.includes(id) ? "title=\"Está conectado: pregúntale antes\"" : ""}>Manejar esta hoja</button>`}</li>`).join("")}</ul>` : `<p class="mr-vacio">Nadie dejó su hoja en la sala.</p>`}
@@ -89,7 +89,7 @@ async function aplicar() {
 
 export function iniciarAusente(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
-  (window.__menuExtra ||= []).push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-ausente>🪑 Jugador ausente (prestar hojas)</button>` : ""));
+  (window.__menuExtra ||= []).push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-ausente>Jugador ausente (prestar hojas)</button>` : ""));
   OBR.onReady(async () => {
     try { yo = await OBR.player.getId(); miNombre = await OBR.player.getName(); } catch {}
     const leer = (m) => { const n = m?.[CLAVE] || {}; const avisarDev = n[yo]?.dev && n[yo].tdev !== sala[yo]?.tdev; sala = n; if (avisarDev) avisar(`📬 ${n[yo].por || "Alguien"} te devolvió tu hoja: ☰ → Jugador ausente para aplicar los cambios.`, "WARNING"); if (!capa().hidden) pintar(); };

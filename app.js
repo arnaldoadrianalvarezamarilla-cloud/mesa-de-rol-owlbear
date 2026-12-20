@@ -1,6 +1,6 @@
 import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
-import { EJEMPLO, TEMAS, MOTORES, fixTemplate, value, formula, numericItems, uid } from "./sheet.js?v=0.39.1";
-import { createDiceBridge } from "./dice.js?v=0.39.1";
+import { EJEMPLO, TEMAS, MOTORES, fixTemplate, value, formula, numericItems, uid } from "./sheet.js?v=0.40.0";
+import { createDiceBridge } from "./dice.js?v=0.40.0";
 
 const KEY = "mesaderol-hojas-v1";
 const ROOM_KEY = "rodeo.mesaderol.hojas/datos";

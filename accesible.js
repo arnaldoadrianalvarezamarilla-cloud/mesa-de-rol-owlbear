@@ -43,7 +43,7 @@ function capa(id) {
 }
 function pintar() {
   const c = capa("mr-acc-capa"); if (c.hidden) return;
-  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Accesibilidad"><div class="mr-pj-cab"><h2>♿ Accesibilidad</h2><button type="button" data-mr-acc-x aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Accesibilidad"><div class="mr-pj-cab"><h2>Accesibilidad</h2><button type="button" data-mr-acc-x aria-label="Cerrar">✕</button></div>
     <div class="mr-acc-op">
       <label>Tamaño de letra <input type="range" min="85" max="150" step="5" value="${cfg.tam}" data-mr-acc="tam" aria-valuetext="${cfg.tam}%"> <b>${cfg.tam}%</b></label>
       <label><input type="checkbox" data-mr-acc="contraste" ${cfg.contraste ? "checked" : ""}> Alto contraste (fondo blanco, texto negro, bordes marcados)</label>
@@ -52,12 +52,12 @@ function pintar() {
       <label><input type="checkbox" data-mr-acc="movimiento" ${cfg.movimiento ? "checked" : ""}> Menos movimiento (sin animaciones)</label>
       <label><input type="checkbox" data-mr-acc="atajos" ${cfg.atajos ? "checked" : ""}> Atajos de teclado</label>
     </div>
-    <button data-mr-acc-ayuda>⌨ Ver los atajos</button> <button class="ghost" data-mr-acc-reset>Volver a lo normal</button>
+    <button data-mr-acc-ayuda>Ver los atajos</button> <button class="ghost" data-mr-acc-reset>Volver a lo normal</button>
     <p class="mr-nota">Se guarda en este navegador. Los colores también llevan símbolos (✔ ✘ 💀) para no depender solo del color.</p></div>`;
 }
 function ayuda() {
   const c = capa("mr-acc-ayuda");
-  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Atajos de teclado"><div class="mr-pj-cab"><h2>⌨ Atajos de teclado</h2><button type="button" data-mr-acc-ayuda-x aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Atajos de teclado"><div class="mr-pj-cab"><h2>Atajos de teclado</h2><button type="button" data-mr-acc-ayuda-x aria-label="Cerrar">✕</button></div>
     <ul>${ATAJOS.map(([k, d]) => `<li><kbd>${k}</kbd>${d}</li>`).join("")}</ul><p class="mr-nota">Funcionan cuando no estás escribiendo en un campo. Se apagan en ☰ → Accesibilidad.</p></div>`;
   c.hidden = false;
 }
@@ -86,7 +86,7 @@ function atajo(ev) {
 export function iniciarAccesible() {
   if (!document.getElementById("mr-acc-css")) { const s = document.createElement("style"); s.id = "mr-acc-css"; s.textContent = CSS; document.head.appendChild(s); }
   aplicar();
-  (window.__menuExtra ||= []).push(() => `<button data-mr-accesible>♿ Accesibilidad y atajos</button>`);
+  (window.__menuExtra ||= []).push(() => `<button data-mr-accesible>Accesibilidad y atajos</button>`);
   document.addEventListener("keydown", atajo);
   document.addEventListener("input", (ev) => { const el = ev.target.closest?.('[data-mr-acc="tam"]'); if (el) { cfg.tam = +el.value; guardar(); const b = el.parentElement.querySelector("b"); if (b) b.textContent = `${cfg.tam}%`; } });
   document.addEventListener("change", (ev) => { const el = ev.target.closest?.("[data-mr-acc]"); if (el && el.type === "checkbox") { cfg[el.dataset.mrAcc] = el.checked; guardar(); } });

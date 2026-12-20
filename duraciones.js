@@ -34,7 +34,7 @@ async function pasar(rondas) {
 export function duracionesHtml() {
   const gm = window.__rol === "GM";
   return `<form class="mr-fila mr-dur-form" data-mr-dur-add><select name="p" aria-label="Qué dura">${PRESETS.map(([n, r], i) => `<option value="${i}">${n} · ${texto(r)}</option>`).join("")}<option value="x">Otra (escribe nombre y minutos)…</option></select>
-      <input name="n" maxlength="40" placeholder="Nombre (opcional)" style="width:130px"><input name="min" type="number" min="1" placeholder="min" style="width:58px" aria-label="Minutos"><button>➕ Empezar</button></form>
+      <input name="n" maxlength="40" placeholder="Nombre (opcional)" style="width:130px"><input name="min" type="number" min="1" placeholder="min" style="width:58px" aria-label="Minutos"><button>Empezar</button></form>
     ${lista.length ? `<ul class="mr-dur-l">${lista.map((x) => `<li class="mr-dur-${x.t}${x.q <= 10 ? " poco" : ""}"><span><b>${esc(x.n)}</b><small>${x.por ? esc(x.por) + " · " : ""}quedan ${texto(x.q)}</small></span><i style="--p:${Math.max(3, Math.min(100, (x.q / x.max) * 100))}%"></i><button class="ghost" data-mr-dur-quitar="${esc(x.id)}" aria-label="Quitar">✕</button></li>`).join("")}</ul>` : `<p class="mr-vacio">Nada en marcha. Enciende una antorcha o empieza un conjuro con duración.</p>`}
     ${gm ? `<div class="mr-fila mr-dur-tiempo"><b>Pasar el tiempo:</b>${[[1, "+1 ronda"], [10, "+1 min"], [100, "+10 min"], [600, "+1 h"], [4800, "+8 h"]].map(([r, n]) => `<button data-mr-dur-pasar="${r}">${n}</button>`).join("")}</div>
       <p class="mr-nota">En combate se descuenta una ronda sola cada vez que el orden de turnos (Initiative Tracker) vuelve al primero. Solo cuenta con tu pantalla abierta.</p>` : `<p class="mr-nota">El tiempo lo lleva el máster: en combate baja una ronda por vuelta de iniciativa.</p>`}`;
@@ -46,7 +46,7 @@ function capa() {
 }
 function pintarTodo() {
   const c = capa();
-  if (!c.hidden) c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Duraciones y luz"><div class="mr-pj-cab"><h2>⏳ Duraciones y luz</h2><button type="button" data-mr-dur-x aria-label="Cerrar">✕</button></div>${duracionesHtml()}</div>`;
+  if (!c.hidden) c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Duraciones y luz"><div class="mr-pj-cab"><h2>Duraciones y luz</h2><button type="button" data-mr-dur-x aria-label="Cerrar">✕</button></div>${duracionesHtml()}</div>`;
   window.__repintarMaestro?.("Mundo");
   // Pastilla en la barra con lo que está por acabarse.
   let p = document.getElementById("mr-dur-pill");
@@ -69,7 +69,7 @@ function revisarRonda(items) {
 export function iniciarDuraciones(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
   window.__duracionesHtml = duracionesHtml;
-  (window.__menuExtra ||= []).push(() => `<button data-mr-duraciones>⏳ Duraciones y luz${lista.length ? ` (${lista.length})` : ""}</button>`);
+  (window.__menuExtra ||= []).push(() => `<button data-mr-duraciones>Duraciones y luz${lista.length ? ` (${lista.length})` : ""}</button>`);
   OBR.onReady(async () => {
     try { miNombre = await OBR.player.getName(); } catch {}
     const leer = (m) => { const n = Array.isArray(m?.[CLAVE]) ? m[CLAVE] : []; if (JSON.stringify(n) !== JSON.stringify(lista)) { lista = n; pintarTodo(); } };

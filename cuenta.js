@@ -2,7 +2,7 @@
 // Sin cookies: la extensión inventa un secreto, abre Patreon con su huella (sha256) y espera
 // a que el servidor active la sesión. El secreto se guarda solo en este navegador.
 
-import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.39.1";
+import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.40.0";
 
 const CLAVE = "mr-sesion";
 const CLAVE_NUBE = "mr-nube-id";             // id en la nube del personaje cargado
@@ -125,8 +125,8 @@ function cajaHtml() {
 function amigosHtml() {
   if (!amigos) return "";
   const hasta = amigos.heroe_hasta && new Date(amigos.heroe_hasta) > new Date() ? new Date(amigos.heroe_hasta).toLocaleDateString("es") : "";
-  return `<div class="mr-cta-amigos"><h3>🎁 Invitá a un amigo</h3>
-    ${amigos.codigo ? `<p>Tu código: <b class="mr-cta-codigo">${esc(amigos.codigo)}</b> <button data-mr-cta-copiar-cod>📋 Copiar invitación</button></p>` : ""}
+  return `<div class="mr-cta-amigos"><h3>Invitá a un amigo</h3>
+    ${amigos.codigo ? `<p>Tu código: <b class="mr-cta-codigo">${esc(amigos.codigo)}</b> <button data-mr-cta-copiar-cod>Copiar invitación</button></p>` : ""}
     <p>Cuando un amigo entra con tu código y apoya en Patreon (Héroe o Leyenda), ganas <b>${esc(amigos.dias || 30)} días de Héroe gratis</b>. Se suma por cada amigo.</p>
     <p><small>Amigos que entraron con tu código: ${amigos.invitados || 0} · ya apoyan: ${amigos.premiados || 0}${hasta ? ` · Héroe de regalo hasta el ${esc(hasta)}` : ""}</small></p>
     ${amigos.tengoPadrino ? "" : `<form class="mr-fila" data-mr-cta-canjear><input name="c" maxlength="8" placeholder="¿Te invitó alguien? Su código" style="width:190px;text-transform:uppercase" autocomplete="off"><button>Usar código</button></form>`}</div>`;

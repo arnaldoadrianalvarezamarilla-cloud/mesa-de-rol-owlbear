@@ -30,7 +30,7 @@ function pasivas() {
   const hs = window.__grupoMaestro?.() || [];
   if (!hs.length) return `<p class="mr-vacio">Las pasivas aparecen cuando los jugadores tienen la hoja abierta (pestaña Jugadores → ↻).</p>`;
   const pas = (r, nombre, i) => 10 + md(r.ab?.[i]) + ((r.sk || []).some((s) => s === nombre) ? r.pb || 2 : 0);
-  return `<div class="mr-mae-tabla-w"><table class="mr-tabla"><thead><tr><th>Personaje</th><th title="Percepción pasiva">👁 Percepción</th><th title="Investigación pasiva">🔎 Investigación</th><th title="Perspicacia pasiva">💭 Perspicacia</th></tr></thead><tbody>
+  return `<div class="mr-mae-tabla-w"><table class="mr-tabla"><thead><tr><th>Personaje</th><th title="Percepción pasiva">Percepción</th><th title="Investigación pasiva">Investigación</th><th title="Perspicacia pasiva">Perspicacia</th></tr></thead><tbody>
     ${hs.map((r) => `<tr><td><b>${esc(r.pj || "Sin nombre")}</b><small>${esc(r.jugador)}</small></td><td><b>${r.pas ?? pas(r, "Percepción", 4)}</b></td><td>${pas(r, "Investigación", 3)}</td><td>${pas(r, "Perspicacia", 4)}</td></tr>`).join("")}</tbody></table></div>
     <p class="mr-nota">Nadie se entera de que miraste. Útil para trampas, emboscadas y mentiras de PNJ.</p>`;
 }
@@ -42,9 +42,9 @@ function resultado() {
     ? pedido.grupo ? `<b class="${pasan * 2 >= rs.length ? "mr-ok" : "mr-mal"}">${pasan * 2 >= rs.length ? "✔ El grupo pasa la prueba" : "✘ El grupo falla la prueba"}</b> <small>(${pasan} de ${rs.length} superan CD ${cd}; hace falta la mitad)</small>` : `<small>${pasan} de ${rs.length} superan CD ${cd}.</small>`
     : `<small>${rs.length} respuesta${rs.length > 1 ? "s" : ""}.</small>`;
   const orden = rs.slice().sort((a, b) => b.n - a.n);
-  return `<div class="mr-enc-bloque"><h4>🎲 ${esc(pedido.l)}${cd ? ` · CD ${cd}` : ""}${pedido.secreta ? " · 🙈 secreta" : ""}</h4>${resumen}
+  return `<div class="mr-enc-bloque"><h4>${esc(pedido.l)}${cd ? ` · CD ${cd}` : ""}${pedido.secreta ? " · 🙈 secreta" : ""}</h4>${resumen}
     ${orden.length ? `<ul class="mr-camp-l">${orden.map((x) => `<li><span><b>${esc(x.pj || x.jug)}</b><small>${esc(x.jug)} · ${esc(x.x || "")}</small></span><b class="${cd ? (x.n >= cd ? "mr-ok" : "mr-mal") : ""}">${esc(x.n)}</b></li>`).join("")}</ul>` : ""}
-    <div class="mr-fila"><button data-mr-mesa-otra>↻ Pedirla otra vez</button><button class="ghost" data-mr-mesa-limpiar>Limpiar</button></div></div>`;
+    <div class="mr-fila"><button data-mr-mesa-otra>Pedirla otra vez</button><button class="ghost" data-mr-mesa-limpiar>Limpiar</button></div></div>`;
 }
 function notasHtml() {
   if (!notasGm.length) return `<p class="mr-vacio">Sin notas. Los jugadores te escriben desde ☰ → 🤫 Nota secreta al máster.</p>`;
@@ -56,15 +56,15 @@ export function mesaHtml() {
   for (const n of notasGm) n.leida = true; lsSet("mr-notas-gm", notasGm);
   const u = pedido || {}, sel = (v) => (u.l === v ? "selected" : "");
   const ops = `<optgroup label="Habilidades">${HABILIDADES.map(([n]) => `<option ${sel(n)}>${n}</option>`).join("")}</optgroup><optgroup label="Salvaciones">${SALVACIONES.map((n) => `<option value="Salvación de ${n}" ${sel("Salvación de " + n)}>Salvación de ${n}</option>`).join("")}</optgroup><option ${sel("Iniciativa")}>Iniciativa</option>`;
-  return `<h3>🎲 Pedir una tirada a todos</h3>
+  return `<h3>Pedir una tirada a todos</h3>
     <form class="mr-mesa-pedir" data-mr-mesa-pedir><select name="l" aria-label="Qué tirar">${ops}</select>
       <label>CD <input name="cd" type="number" min="1" max="40" placeholder="—" style="width:56px" value="${u.cd || ""}"></label>
       <label><input type="checkbox" name="grupo" ${u.grupo ? "checked" : ""}> Prueba de grupo</label><label><input type="checkbox" name="secreta" ${u.secreta ? "checked" : ""}> Que no vean el resultado</label>
       <button class="mr-prim">Pedir a la mesa</button></form>
     <p class="mr-nota">A cada jugador con la hoja abierta le aparece un botón para tirar desde su hoja. Prueba de grupo: pasa si al menos la mitad supera la CD.</p>
     ${resultado()}
-    <h3>🙈 Pasivas en secreto</h3>${pasivas()}
-    <h3>🤫 Notas de los jugadores</h3>${notasHtml()}`;
+    <h3>Pasivas en secreto</h3>${pasivas()}
+    <h3>Notas de los jugadores</h3>${notasHtml()}`;
 }
 export const notasSinLeer = () => notasGm.filter((n) => !n.leida).length;
 
@@ -115,7 +115,7 @@ function capaNota() {
 }
 function pintarNota() {
   const c = capaNota(); if (c.hidden) return;
-  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Nota secreta al máster"><div class="mr-pj-cab"><h2>🤫 Nota secreta al máster</h2><button type="button" data-mr-nota-x aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Nota secreta al máster"><div class="mr-pj-cab"><h2>Nota secreta al máster</h2><button type="button" data-mr-nota-x aria-label="Cerrar">✕</button></div>
     <form data-mr-nota-env><textarea name="t" rows="3" maxlength="400" placeholder="«Le robo la bolsa al mercader mientras los demás hablan»" style="width:100%"></textarea>
     <div class="mr-fila"><button class="mr-prim">Enviar solo al máster</button><small>El resto de la mesa no la ve.</small></div></form>
     ${misNotas.length ? `<h3>Enviadas</h3><ul class="mr-notas-gm">${misNotas.slice().reverse().map((n) => `<li><small>${esc(n.h)}</small><p>${esc(n.t)}</p>${n.resp ? `<p><b>Máster:</b> ${esc(n.resp)}</p>` : ""}</li>`).join("")}</ul>` : ""}</div>`;
@@ -123,7 +123,7 @@ function pintarNota() {
 
 export function iniciarMesa(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
-  (window.__menuExtra ||= []).push(() => (window.__rol !== "GM" ? `<button data-mr-nota>🤫 Nota secreta al máster</button>` : ""));
+  (window.__menuExtra ||= []).push(() => (window.__rol !== "GM" ? `<button data-mr-nota>Nota secreta al máster</button>` : ""));
   OBR.onReady(async () => {
     try { yo = await OBR.player.getId(); miNombre = await OBR.player.getName(); } catch {}
     OBR.broadcast.onMessage(PEDIR, async ({ data }) => {

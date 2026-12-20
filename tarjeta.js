@@ -4,9 +4,9 @@
 //   forja para Héroe y Leyenda.
 // - Enlace: una copia de solo lectura de la hoja que se abre en cualquier navegador (también el celular).
 //   La hoja viaja comprimida dentro del enlace: no se guarda en ningún servidor y no se actualiza sola.
-import { retratoDe } from "./retrato.js?v=0.39.0";
-import { personal, REGLAS } from "./premium.js?v=0.39.0";
-import { PATREON } from "./config-servidor.js?v=0.39.0";
+import { retratoDe } from "./retrato.js?v=0.40.0";
+import { personal, REGLAS } from "./premium.js?v=0.40.0";
+import { PATREON } from "./config-servidor.js?v=0.40.0";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor(((+v || 10) - 10) / 2), sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);
@@ -74,11 +74,11 @@ function capa(id) {
 async function pintarTarjeta() {
   const c = capa("mr-tarjeta-capa"); if (c.hidden) return;
   if (!puedeEstilo(estilo)) estilo = "cuaderno";
-  c.innerHTML = `<div class="mr-ventana mr-tarjeta" role="dialog" aria-label="Tarjeta del héroe"><div class="mr-pj-cab"><h2>🖼 Tarjeta del héroe</h2><button type="button" data-mr-tj-x aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana mr-tarjeta" role="dialog" aria-label="Tarjeta del héroe"><div class="mr-pj-cab"><h2>Tarjeta del héroe</h2><button type="button" data-mr-tj-x aria-label="Cerrar">✕</button></div>
     <div class="mr-tj-estilos">${Object.entries(ESTILOS).map(([k, e]) => `<button data-mr-tj-estilo="${k}" aria-pressed="${k === estilo}" class="${k === estilo ? "on" : ""}">${e.n}${e.pago ? (puedeEstilo(k) ? " ★" : " 🔒") : ""}</button>`).join("")}</div>
     <label class="mr-campo"><span>Frase del personaje</span><input data-mr-tj-frase maxlength="120" value="${esc(frase || window.__hojas?.getD?.().frase || "")}" placeholder="«Nadie se queda atrás.»"></label>
     <canvas id="mr-tj-canvas" aria-label="Vista previa de la tarjeta"></canvas>
-    <div class="mr-fila"><button class="mr-prim" data-mr-tj-bajar>⬇ Descargar imagen</button><button data-mr-tj-copiar>📋 Copiar imagen</button></div>
+    <div class="mr-fila"><button class="mr-prim" data-mr-tj-bajar>Descargar imagen</button><button data-mr-tj-copiar>Copiar imagen</button></div>
     ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}
     <p class="mr-nota">Para el retrato usa el de la ficha (☰ → retrato). Los estilos con ★ son para Héroe y Leyenda${personal(REGLAS.estilosExtra) ? "" : ` (<a href="${esc(PATREON)}" target="_blank" rel="noopener">apoyar en Patreon</a>)`}.</p></div>`;
   await dibujar(document.getElementById("mr-tj-canvas"));
@@ -101,16 +101,16 @@ export async function enlaceHoja() {
 async function pintarEnlace() {
   const c = capa("mr-enlace-capa"); if (c.hidden) return;
   let url = ""; try { url = await enlaceHoja(); } catch (e) { msg = e.message; }
-  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Hoja por enlace"><div class="mr-pj-cab"><h2>🔗 Hoja por enlace</h2><button type="button" data-mr-en-x aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Hoja por enlace"><div class="mr-pj-cab"><h2>Hoja por enlace</h2><button type="button" data-mr-en-x aria-label="Cerrar">✕</button></div>
     <p>Un enlace para ver tu hoja fuera de Owlbear, por ejemplo desde el celular o para pasarla por Discord.</p>
     <textarea readonly rows="4" style="width:100%" data-mr-en-url>${esc(url)}</textarea>
-    <div class="mr-fila"><button class="mr-prim" data-mr-en-copiar>📋 Copiar enlace</button><a href="${esc(url)}" target="_blank" rel="noopener">Abrir</a></div>
+    <div class="mr-fila"><button class="mr-prim" data-mr-en-copiar>Copiar enlace</button><a href="${esc(url)}" target="_blank" rel="noopener">Abrir</a></div>
     <p class="mr-nota">Es una foto de la hoja de ahora: si cambias algo, genera un enlace nuevo. Va comprimida dentro del enlace, no se sube a ningún servidor. Quien lo abra puede tocar la copia pero no tu hoja.</p></div>`;
 }
 
 export function iniciarTarjeta(o = {}) {
   const avisar = o.avisar || (() => {});
-  (window.__menuExtra ||= []).push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-tarjeta>🖼 Tarjeta del héroe (para compartir)</button><button data-mr-enlace>🔗 Hoja por enlace (solo lectura)</button>` : ""));
+  (window.__menuExtra ||= []).push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-tarjeta>Tarjeta del héroe (para compartir)</button><button data-mr-enlace>Hoja por enlace (solo lectura)</button>` : ""));
   document.addEventListener("input", (ev) => {
     if (!ev.target.matches?.("[data-mr-tj-frase]")) return;
     frase = ev.target.value.slice(0, 120);

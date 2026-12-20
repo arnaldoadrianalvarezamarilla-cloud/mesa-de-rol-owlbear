@@ -1,8 +1,8 @@
 // Mundo (0.39), en la pantalla del máster: encuentros al azar por terreno, trampas y peligros,
 // y viajes con clima. Textos propios; mecánicas inspiradas en el SRD 5.2.1 (CC-BY-4.0).
-import { todos, dificultadDe } from "./bestiario.js?v=0.39.0";
-import { pedirTiradaDirecta } from "./mesa.js?v=0.39.0";
-import { guardarGrupo, datosGrupo } from "./grupo.js?v=0.39.0";
+import { todos, dificultadDe } from "./bestiario.js?v=0.40.0";
+import { pedirTiradaDirecta } from "./mesa.js?v=0.40.0";
+import { guardarGrupo, datosGrupo } from "./grupo.js?v=0.40.0";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const azar = (xs) => xs[Math.floor(Math.random() * xs.length)];
@@ -56,11 +56,11 @@ export function generarEncuentro(terreno, dif, nv = niveles()) {
 function encuentros() {
   const r = enc.res;
   return `<form class="mr-fila" data-mr-mun-enc><select name="t" aria-label="Terreno">${Object.keys(TERRENOS).map((t) => `<option ${t === enc.terreno ? "selected" : ""}>${t}</option>`).join("")}</select>
-      <select name="d" aria-label="Dificultad">${["Baja", "Moderada", "Alta"].map((n, i) => `<option value="${i}" ${i === enc.dif ? "selected" : ""}>${n}</option>`).join("")}</select><button class="mr-prim">🎲 Generar</button></form>
+      <select name="d" aria-label="Dificultad">${["Baja", "Moderada", "Alta"].map((n, i) => `<option value="${i}" ${i === enc.dif ? "selected" : ""}>${n}</option>`).join("")}</select><button class="mr-prim">Generar</button></form>
     <small>Grupo: nivel ${esc(niveles().join(", "))} (se toma de las hojas abiertas o de los niveles escritos en Encuentro).</small>
     ${r ? `<div class="mr-enc-bloque"><h4>${esc(r.terreno)} · <span class="mr-dif mr-dif-${r.dificultad.toLowerCase()}"><b>${esc(r.dificultad)}</b></span> · ${r.xp} XP</h4>
       <ul class="mr-camp-l">${r.el.map((x) => `<li><span><b>${x.c} × ${esc(x.n)}</b><small>VD ${esc(x.vd)} · ${x.xp * x.c} XP</small></span></li>`).join("")}</ul>
-      <p>💡 ${esc(r.sit)}</p><div class="mr-fila"><button class="mr-prim" data-mr-mun-mapa>📍 Poner en el mapa</button><button data-mr-mun-plan>🧮 Llevar al plan</button><button class="ghost" data-mr-mun-otro>↻ Otro</button></div></div>`
+      <p>💡 ${esc(r.sit)}</p><div class="mr-fila"><button class="mr-prim" data-mr-mun-mapa>Poner en el mapa</button><button data-mr-mun-plan>Llevar al plan</button><button class="ghost" data-mr-mun-otro>Otro</button></div></div>`
       : `<p class="mr-vacio">Elige terreno y dificultad. Usa las criaturas del SRD que hay en el bestiario.</p>`}`;
 }
 function alPlan() {
@@ -110,20 +110,20 @@ function trampas() {
   return `<div class="mr-fila"><label>Para <select data-mr-mun-escalon>${ESCALON.map(([n], i) => `<option value="${i}" ${i === escalon ? "selected" : ""}>${n}</option>`).join("")}</select></label><small>La CD y el daño se ajustan al nivel.</small></div>
     ${trSalida ? `<div class="mr-ultimo">${esc(trSalida)}</div>` : ""}
     ${enMapa.length ? `<div class="mr-enc-bloque"><h4>En el mapa</h4><ul class="mr-camp-l">${enMapa.map((it) => { const m = it.metadata[META_T], t = TRAMPAS.find((x) => x.id === m.id); if (!t) return ""; const x = datosTrampa(t, m.e);
-      return `<li><span><b>${t.i} ${esc(t.n)}</b>${it.visible === false ? " <small>🙈 oculta</small>" : " <small>👁 a la vista</small>"}<small>${quienLaVe(x.det)}</small></span><span class="mr-fila"><button data-mr-tr-activar="${esc(it.id)}">💥 Activar</button>${it.visible === false ? `<button data-mr-tr-revelar="${esc(it.id)}">Mostrar</button>` : ""}<button class="ghost" data-mr-tr-quitar="${esc(it.id)}" aria-label="Quitar">✕</button></span></li>`; }).join("")}</ul></div>` : ""}
+      return `<li><span><b>${t.i} ${esc(t.n)}</b>${it.visible === false ? " <small>🙈 oculta</small>" : " <small>👁 a la vista</small>"}<small>${quienLaVe(x.det)}</small></span><span class="mr-fila"><button data-mr-tr-activar="${esc(it.id)}">Activar</button>${it.visible === false ? `<button data-mr-tr-revelar="${esc(it.id)}">Mostrar</button>` : ""}<button class="ghost" data-mr-tr-quitar="${esc(it.id)}" aria-label="Quitar">✕</button></span></li>`; }).join("")}</ul></div>` : ""}
     <div class="mr-trampas">${TRAMPAS.map((t) => { const x = datosTrampa(t, escalon); return `<div class="mr-trampa"><b>${t.i} ${esc(t.n)}</b>
       <small>Detectar: Percepción o Investigación CD ${x.det} · Salvación de ${x.sv[0]} CD ${x.sv[1]}${x.dano ? ` · ${x.dano} de ${x.tipo} (mitad si la supera)` : ""}</small>
-      <p>${esc(t.fx)} <i>Desactivar: ${esc(t.des)}</i></p><button data-mr-tr-poner="${t.id}">📍 Esconder en el mapa</button></div>`; }).join("")}</div>
+      <p>${esc(t.fx)} <i>Desactivar: ${esc(t.des)}</i></p><button data-mr-tr-poner="${t.id}">Esconder en el mapa</button></div>`; }).join("")}</div>
     <p class="mr-nota">La trampa queda oculta: solo tú la ves en el mapa. «Activar» pide la salvación a la mesa y tira el daño.</p>`;
 }
 
 // ---------- Viaje y clima ----------
 const RITMO = { rapido: ["Rápido", 30, "−5 a la Percepción pasiva"], normal: ["Normal", 24, ""], lento: ["Lento", 18, "Pueden avanzar con sigilo"] };
 const CLIMA = {
-  Templado: [["☀ Despejado", ""], ["⛅ Nublado", ""], ["🌧 Lluvia", "Desventaja en Percepción con el oído y la vista lejana; fuegos al aire libre se apagan."], ["🌫 Niebla", "Zona ligeramente oscura más allá de 9 m."], ["⛈ Tormenta", "Viento fuerte: desventaja en ataques a distancia; sin vuelo no mágico."], ["💨 Viento fuerte", "Desventaja en ataques a distancia y en Percepción con el oído."]],
-  Frío: [["☀ Despejado y helado", "Sin abrigo: salvación de CON CD 10 cada hora o 1 nivel de agotamiento."], ["❄ Nevada", "Terreno difícil; zona ligeramente oscura."], ["🌨 Ventisca", "Terreno difícil, zona muy oscura más allá de 9 m, desventaja a distancia."], ["⛅ Gris y frío", ""], ["🌬 Viento helado", "Desventaja en ataques a distancia."]],
-  Cálido: [["☀ Calor", "Con armadura pesada o sin agua: salvación de CON CD 5 (+1 por hora) o agotamiento."], ["🌧 Lluvia tropical", "Terreno embarrado: difícil."], ["⛅ Bochorno", ""], ["⛈ Tormenta eléctrica", "Desventaja a distancia; rayos lejanos."]],
-  Desierto: [["☀ Sol abrasador", "Sin agua: salvación de CON CD 5 (+1 por hora) o agotamiento."], ["🌪 Tormenta de arena", "Zona muy oscura; desventaja en Percepción; terreno difícil."], ["🌙 Noche helada", "Sin abrigo: salvación de CON CD 10 o agotamiento."], ["⛅ Calma", ""]],
+  Templado: [["Despejado", ""], ["Nublado", ""], ["Lluvia", "Desventaja en Percepción con el oído y la vista lejana; fuegos al aire libre se apagan."], ["Niebla", "Zona ligeramente oscura más allá de 9 m."], ["Tormenta", "Viento fuerte: desventaja en ataques a distancia; sin vuelo no mágico."], ["Viento fuerte", "Desventaja en ataques a distancia y en Percepción con el oído."]],
+  Frío: [["Despejado y helado", "Sin abrigo: salvación de CON CD 10 cada hora o 1 nivel de agotamiento."], ["Nevada", "Terreno difícil; zona ligeramente oscura."], ["Ventisca", "Terreno difícil, zona muy oscura más allá de 9 m, desventaja a distancia."], ["Gris y frío", ""], ["Viento helado", "Desventaja en ataques a distancia."]],
+  Cálido: [["Calor", "Con armadura pesada o sin agua: salvación de CON CD 5 (+1 por hora) o agotamiento."], ["Lluvia tropical", "Terreno embarrado: difícil."], ["Bochorno", ""], ["Tormenta eléctrica", "Desventaja a distancia; rayos lejanos."]],
+  Desierto: [["Sol abrasador", "Sin agua: salvación de CON CD 5 (+1 por hora) o agotamiento."], ["Tormenta de arena", "Zona muy oscura; desventaja en Percepción; terreno difícil."], ["Noche helada", "Sin abrigo: salvación de CON CD 10 o agotamiento."], ["Calma", ""]],
 };
 let viaje = { km: 72, ritmo: "normal", extra: 0, clima: "Templado", gente: 0, res: null };
 const gente = () => viaje.gente || (window.__grupoMaestro?.() || []).length || 4;
@@ -138,13 +138,13 @@ function viajes() {
       <label>Ritmo <select name="ritmo">${Object.entries(RITMO).map(([k, [n, km]]) => `<option value="${k}" ${k === viaje.ritmo ? "selected" : ""}>${n} (${km} km/día)</option>`).join("")}</select></label>
       <label>Marcha forzada <select name="extra">${[0, 1, 2, 3, 4].map((h) => `<option value="${h}" ${h === viaje.extra ? "selected" : ""}>${h ? `+${h} h al día` : "No"}</option>`).join("")}</select></label>
       <label>Clima <select name="clima">${Object.keys(CLIMA).map((c) => `<option ${c === viaje.clima ? "selected" : ""}>${c}</option>`).join("")}</select></label>
-      <label>Viajeros <input name="gente" type="number" min="1" max="20" value="${gente()}" style="width:52px"></label><button class="mr-prim">🗺 Planear</button></form>
+      <label>Viajeros <input name="gente" type="number" min="1" max="20" value="${gente()}" style="width:52px"></label><button class="mr-prim">Planear</button></form>
     ${r ? `<div class="mr-enc-bloque"><h4>${r.dias} día${r.dias > 1 ? "s" : ""} de viaje · ${r.porDia} km por día</h4>
       <p>🍞 Hacen falta <b>${r.raciones} raciones</b> (${gente()} viajeros). En el cofre del grupo: <b>${rac ? rac.c : 0}</b>${rac && rac.c < r.raciones ? " — ⚠ no alcanzan" : ""}.</p>
       ${RITMO[viaje.ritmo][2] ? `<p>🚶 ${esc(RITMO[viaje.ritmo][2])}.</p>` : ""}
       ${r.cd ? `<p>🥵 Marcha forzada: al final de cada día, salvación de Constitución CD ${r.cd} o 1 nivel de agotamiento. <button data-mr-mun-pedir-con>Pedir la salvación a la mesa</button></p>` : ""}
       <ol class="mr-clima">${r.climas.map(([c, e], i) => `<li><b>Día ${i + 1}:</b> ${esc(c)}${e ? ` <small>${esc(e)}</small>` : ""}</li>`).join("")}</ol>
-      <div class="mr-fila"><button class="mr-prim" data-mr-mun-viajar>✔ Hacer el viaje</button><small>Avanza el calendario del diario, anota el viaje y gasta raciones del cofre.</small></div></div>` : ""}`;
+      <div class="mr-fila"><button class="mr-prim" data-mr-mun-viajar>Hacer el viaje</button><small>Avanza el calendario del diario, anota el viaje y gasta raciones del cofre.</small></div></div>` : ""}`;
 }
 async function hacerViaje() {
   const r = viaje.res; if (!r) return;
@@ -163,7 +163,7 @@ async function hacerViaje() {
 }
 
 export function mundoHtml() {
-  const S = { Encuentros: ["🎲 Encuentro al azar", encuentros], Trampas: ["🕳 Trampas", trampas], Viaje: ["🗺 Viaje y clima", viajes], Duraciones: ["⏳ Duraciones y luz", () => window.__duracionesHtml?.() || ""] };
+  const S = { Encuentros: ["Encuentro al azar", encuentros], Trampas: ["Trampas", trampas], Viaje: ["Viaje y clima", viajes], Duraciones: ["Duraciones y luz", () => window.__duracionesHtml?.() || ""] };
   return `<div class="mr-mae-sub">${Object.entries(S).map(([k, [n]]) => `<button data-mr-mun-sub="${k}" class="${k === sub ? "on" : ""}" aria-pressed="${k === sub}">${n}</button>`).join("")}</div>${S[sub][1]()}`;
 }
 
