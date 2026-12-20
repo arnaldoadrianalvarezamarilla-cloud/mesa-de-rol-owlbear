@@ -41,6 +41,7 @@ const P = {
   lapiz: "M12.5 4 16 7.5 7.5 16H4v-3.5zM11 5.5l3.5 3.5",
   listo: "M4 10.5 8 14.5 16 5.5",
   retrato: "M3.5 4h13v12h-13zM3.5 13.5l4-4 3 3 2-2 4 4M13 8a1.3 1.3 0 1 0 0-.1Z",
+  calendario: "M3.5 5h13v11.5h-13zM3.5 8.5h13M7 3v3.5M13 3v3.5M7 12h1.5M11.5 12H13",
   punto: "M10 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
 };
 export const icono = (n) => `<svg class="mr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="${P[n] || P.punto}"/></svg>`;
@@ -50,7 +51,7 @@ const MAPA = {
   "mr-crear": ["pj", "nuevo"], "mr-subir": ["pj", "subir"], "mr-quitar-nivel": ["pj", "bajar"], "mr-pj": ["pj", "gente"],
   "mr-importar": ["pj", "importar"], "mr-imprimir": ["pj", "imprimir"], "mr-versiones": ["pj", "reloj"],
   "mr-mesa": ["mesa", "ojo"], "mr-botin": ["mesa", "bolsa"], "mr-diario": ["mesa", "libro"], "mr-handouts": ["mesa", "pergamino"],
-  "mr-sesion": ["mesa", "grafico"], "mr-logros": ["mesa", "medalla"], "mr-plantillas": ["mesa", "area"], "mr-partidas": ["mesa", "cartel"],
+  "mr-sesion": ["mesa", "reloj"], "mr-logros": ["mesa", "medalla"], "mr-plantillas": ["mesa", "area"], "mr-partidas": ["mesa", "cartel"], "mr-agenda": ["mesa", "calendario"], "mr-stats": ["mesa", "grafico"],
   "mr-maestro": ["gm", "pantalla"], "mr-oneshot": ["gm", "caja"], "mr-premios": ["gm", "copa"], "mr-reglas": ["gm", "regla"],
   "mr-amb": ["gm", "musica"], "mr-gen": ["gm", "mascara"], "mr-desc-grupo": ["gm", "fogata"],
   "mr-tema": ["ajustes", "pincel"], "mr-novato": ["ajustes", "birrete"], "mr-efectos": ["ajustes", "chispa"], "mr-biblioteca": ["ajustes", "estante"],
@@ -73,6 +74,8 @@ function limpiar(b) {
   if (textos[0]) textos[0].nodeValue = textos[0].nodeValue.replace(/^\s*[^\p{L}\p{N}(«"¿¡]+\s*/u, "");
   let premium = false;
   for (const n of textos) if (/\s*★\s*/.test(n.nodeValue)) { premium = true; n.nodeValue = n.nodeValue.replace(/\s*★\s*/g, " ").trimEnd(); }
+  // Emojis sueltos al final (📌, ✔): fuera.
+  if (textos.length) { const u = textos[textos.length - 1]; u.nodeValue = u.nodeValue.replace(/\s*[\p{Extended_Pictographic}\u2714\uFE0F]+\s*$/u, ""); }
   // «… (máster)» sobra dentro de la sección Máster.
   if (textos.length) { const u = textos[textos.length - 1]; u.nodeValue = u.nodeValue.replace(/\s*\(máster\)\s*$/, ""); }
   // «Modo novato: activado» / «Efectos…: sí» → interruptor visual.

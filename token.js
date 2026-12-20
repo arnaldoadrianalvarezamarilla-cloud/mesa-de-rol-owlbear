@@ -5,7 +5,7 @@
 //  · Condiciones con iconos, desde la hoja (las tuyas) o desde el menú contextual de cualquier ficha.
 //  · Objetivo: eliges una ficha; los ataques dicen si impactan contra su CA y el daño se resta
 //    con un clic (barra de resultado, fuera de <main> para no despertar el redibujo).
-import { CONDICIONES, META_PJ, META_COND, BURBUJAS, vidaDe, condDe, aplicarDano, pintarIconos, defensasDe, ajustarDano, salvacionDe, tipoDano } from "./mapa.js?v=0.38.1";
+import { CONDICIONES, META_PJ, META_COND, BURBUJAS, vidaDe, condDe, aplicarDano, pintarIconos, defensasDe, ajustarDano, salvacionDe, tipoDano } from "./mapa.js?v=0.39.0";
 // Owl Trackers (otra extensión de Owlbear): barras y números sobre la ficha. Escribimos solo los nuestros (id "mr-…").
 const OWL = "com.owl-trackers/trackers";
 const pref = (k, def) => { try { const v = localStorage.getItem(k); return v == null ? def : v; } catch { return def; } };
@@ -42,6 +42,7 @@ function tarjeta(d) {
     <label class="mr-campo"><span>Barras sobre mi ficha</span><select data-mr-barras>${[["bubbles", "Stat Bubbles for D&D"], ["owl", "Owl Trackers"], ["ambas", "Las dos"]].map(([k, n]) => `<option value="${k}" ${barrasModo() === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <p class="mr-nota">Activa en la sala la extensión que elijas (Stat Bubbles o Owl Trackers) para ver las barras. El orden de turnos usa Initiative Tracker y los dados, Dice+.</p></details>`;
   return `<div class="card mr-mapa"><h3>En el mapa</h3>${union}
+    ${window.__tacticaHtml ? window.__tacticaHtml(d) : ""}
     <div class="mr-conds">${chips}${agot}</div>
     ${otras.length ? sel + `<button type="button" class="ghost mr-obj-sel" data-mr-obj-sel>🎯 Usar la ficha seleccionada</button>` : `<p class="mr-nota">Cuando haya fichas con CA en la escena (del bestiario, de otras hojas o con Stat Bubbles) podrás elegir un objetivo y tus ataques dirán si impactan.</p>`}
     ${opciones}</div>`;
@@ -132,6 +133,7 @@ function barra() {
   if (!b) { b = document.createElement("div"); b.id = "mr-golpe"; b.hidden = true; b.setAttribute("role", "status"); document.body.appendChild(b); }
   return b;
 }
+let pendienteSalv = null;
 // Muestra el resultado con botones para restar el daño al objetivo. Con criaturas del bestiario
 // (o de un compendio) aplica sus resistencias, vulnerabilidades e inmunidades y tira su salvación.
 export function mostrar({ titulo, texto, dano = 0, mitad = false, tipo = "", salv = null }) {
@@ -152,6 +154,11 @@ export function mostrar({ titulo, texto, dano = 0, mitad = false, tipo = "", sal
   if (o && dano > 0) {
     if (supera !== null || def) botones = `<button type="button" data-mr-aplicar="${n}">− ${n} PG a ${esc(o.name)}</button>`;
     else botones = `<button type="button" data-mr-aplicar="${dano}">− ${dano} PG a ${esc(o.name)}</button>${mitad ? `<button type="button" class="ghost" data-mr-aplicar="${Math.floor(dano / 2)}">− ${Math.floor(dano / 2)} (superó la salvación)</button>` : ""}`;
+  }
+  pendienteSalv = null;
+  if (o && salv?.k && !def && o.item?.metadata?.[META_PJ] && o.id !== D().token && window.__area) {
+    pendienteSalv = { it: o.item, d: { titulo, k: salv.k, cd: salv.cd, dano, mitad: !!mitad, tipo } };
+    botones = `<button type="button" data-mr-pedir-salv>🛡 Pedir su salvación</button>` + botones;
   }
   b.innerHTML = `<div><b>${esc(titulo)}</b> ${esc(texto)}${tp && dano > 0 ? ` <small>${esc(tp)}</small>` : ""}${esc(extra)}</div><div class="mr-golpe-bt">${botones}<button type="button" class="ghost" data-mr-golpe-x aria-label="Cerrar">✕</button></div>`;
   b.hidden = false;
@@ -207,6 +214,7 @@ export function iniciarToken(obr, o = {}) {
   window.__objetivo = { actual: objetivoActual, resolver, mostrar };
   document.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-mr-obj-sel]")) { usarSeleccion(true); return; }
+    if (ev.target.closest("[data-mr-pedir-salv]") && pendienteSalv) { const p = pendienteSalv; pendienteSalv = null; window.__area.pedirSalvacion(p.it, p.d).then(() => { barra().querySelector(".mr-golpe-bt").innerHTML = `<span>🛡 Se le pidió la salvación a ${esc(p.it.name)}; su hoja resta el daño.</span><button type="button" class="ghost" data-mr-golpe-x aria-label="Cerrar">✕</button>`; }).catch((e) => avisar(String(e.message || e))); return; }
     const t = ev.target.closest("[data-mr-cond],[data-mr-agot],[data-mr-unir],[data-mr-desunir],[data-mr-aplicar],[data-mr-golpe-x]"); if (!t) return;
     const ds = t.dataset;
     if (ds.mrCond !== undefined) { const d = D(), c = condHoja(d), l = c.l.includes(ds.mrCond) ? c.l.filter((k) => k !== ds.mrCond) : [...c.l, ds.mrCond]; H().setD({ ...d, cond: { ...c, l } }); }
