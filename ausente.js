@@ -66,8 +66,8 @@ async function pintar() {
 async function tomar(id) {
   const e = sala[id]; if (!e) return;
   const f = JSON.parse(await gunz(e.z));
+  await escribir((p) => { if (p[id]) p[id].por = miNombre; }); // si falla, no se carga nada
   window.__personajes?.importarHoja?.({ ...f.hoja, nombre: f.hoja.nombre, __prestamo: { de: id, jug: e.jug } }, f.extra || {});
-  await escribir((p) => { if (p[id]) p[id].por = miNombre; });
   msg = `Ahora manejas a «${e.n}». Devuélvela desde aquí al terminar.`; avisar(msg);
 }
 async function devolver() {
@@ -100,7 +100,7 @@ export function iniciarAusente(obr, o = {}) {
   document.addEventListener("change", async (ev) => {
     if (!ev.target.matches?.("[data-mr-aus-on]")) return;
     al().setItem("mr-prestamo-on", ev.target.checked ? "1" : "0");
-    try { if (ev.target.checked) { await subir(true); msg = "Copia dejada en la sala."; } else { await escribir((p) => { delete p[yo]; }); msg = "Copia quitada de la sala."; } }
+    try { if (ev.target.checked) { await subir(true); msg = "Copia dejada en la sala."; } else { await escribir((p) => { if (p[yo]?.dev) delete p[yo].z; else delete p[yo]; }); msg = sala[yo]?.dev ? "Copia quitada (la hoja que te devolvieron sigue esperando)." : "Copia quitada de la sala."; } }
     catch (e) { msg = e.message; al().setItem("mr-prestamo-on", "0"); }
     pintar();
   });

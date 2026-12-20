@@ -17,14 +17,14 @@ export const ESTILOS = {
   pergamino: { n: "Pergamino", pago: true, fondo: "#efdfb6", tinta: "#3b2a14", acento: "#8e1b1b", linea: "rgba(120,80,30,.18)", letra: "Georgia, 'Times New Roman', serif", titulo: "Georgia, serif" },
   forja: { n: "Forja de guerra", pago: true, fondo: "#1d1d21", tinta: "#e6dcc8", acento: "#ff7a1a", linea: "rgba(255,255,255,.05)", letra: "'Courier New', monospace", titulo: "Impact, 'Arial Black', sans-serif" },
 };
-let estilo = "cuaderno", frase = "", msg = "";
+let estilo = "cuaderno", frase = null, msg = "";
 const puedeEstilo = (k) => !ESTILOS[k].pago || personal(REGLAS.estilosExtra);
 
 function datos() {
   const H = window.__hojas, D = H.getD(), info = H.info?.() || {};
   const n = {}; for (const k of (Array.isArray(D.mcNiv) && D.mcNiv.length ? D.mcNiv : Array(D.nivel || 1).fill(D.clase))) n[k] = (n[k] || 0) + 1;
   return { nombre: D.nombre || "Sin nombre", especie: D.especie || "", clases: Object.entries(n).map(([k, v]) => `${NOMBRE_CLASE[k] || k} ${v}`).join(" / "), nivel: Object.values(n).reduce((a, b) => a + b, 0) || D.nivel || 1,
-    ca: info.ca ?? "—", pg: info.pgMax ?? "—", ab: AB.map(([k, s]) => [s, D.ab?.[k] ?? 10]), frase: frase || D.frase || "" };
+    ca: info.ca ?? "—", pg: info.pgMax ?? "—", ab: AB.map(([k, s]) => [s, D.ab?.[k] ?? 10]), frase: frase ?? D.frase ?? "" };
 }
 const cargarImg = (src) => new Promise((ok) => { if (!src) return ok(null); const i = new Image(); if (/^https:/.test(src)) i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 function envolver(ctx, txt, ancho) {
@@ -76,7 +76,7 @@ async function pintarTarjeta() {
   if (!puedeEstilo(estilo)) estilo = "cuaderno";
   c.innerHTML = `<div class="mr-ventana mr-tarjeta" role="dialog" aria-label="Tarjeta del héroe"><div class="mr-pj-cab"><h2>Tarjeta del héroe</h2><button type="button" data-mr-tj-x aria-label="Cerrar">✕</button></div>
     <div class="mr-tj-estilos">${Object.entries(ESTILOS).map(([k, e]) => `<button data-mr-tj-estilo="${k}" aria-pressed="${k === estilo}" class="${k === estilo ? "on" : ""}">${e.n}${e.pago ? (puedeEstilo(k) ? " ★" : " 🔒") : ""}</button>`).join("")}</div>
-    <label class="mr-campo"><span>Frase del personaje</span><input data-mr-tj-frase maxlength="120" value="${esc(frase || window.__hojas?.getD?.().frase || "")}" placeholder="«Nadie se queda atrás.»"></label>
+    <label class="mr-campo"><span>Frase del personaje</span><input data-mr-tj-frase maxlength="120" value="${esc(frase ?? window.__hojas?.getD?.().frase ?? "")}" placeholder="«Nadie se queda atrás.»"></label>
     <canvas id="mr-tj-canvas" aria-label="Vista previa de la tarjeta"></canvas>
     <div class="mr-fila"><button class="mr-prim" data-mr-tj-bajar>Descargar imagen</button><button data-mr-tj-copiar>Copiar imagen</button></div>
     ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}
@@ -96,6 +96,8 @@ export async function enlaceHoja() {
   try { const ex = JSON.parse(window.__almacen.getItem("mr-extra") || "{}").d20; if (ex) datos["mr-extra"] = JSON.stringify({ d20: ex }); } catch {}
   let z = await gz(JSON.stringify(datos));
   if (z.length > 24000) { delete datos["mr-extra"]; z = await gz(JSON.stringify(datos)); }
+  if (z.length > 12000) msg = "La hoja es grande: el enlace es largo y algunas apps (Discord, WhatsApp) pueden cortarlo. Si no abre, usa la hoja imprimible.";
+  else msg = "";
   return new URL(`hojas.html?demo&ver=${Date.now().toString(36)}&p=${encodeURIComponent(z)}#d20`, location.href).href;
 }
 async function pintarEnlace() {
@@ -105,7 +107,7 @@ async function pintarEnlace() {
     <p>Un enlace para ver tu hoja fuera de Owlbear, por ejemplo desde el celular o para pasarla por Discord.</p>
     <textarea readonly rows="4" style="width:100%" data-mr-en-url>${esc(url)}</textarea>
     <div class="mr-fila"><button class="mr-prim" data-mr-en-copiar>Copiar enlace</button><a href="${esc(url)}" target="_blank" rel="noopener">Abrir</a></div>
-    <p class="mr-nota">Es una foto de la hoja de ahora: si cambias algo, genera un enlace nuevo. Va comprimida dentro del enlace, no se sube a ningún servidor. Quien lo abra puede tocar la copia pero no tu hoja.</p></div>`;
+    ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}<p class="mr-nota">Es una foto de la hoja de ahora: si cambias algo, genera un enlace nuevo. Va comprimida dentro del enlace, no se sube a ningún servidor. Quien lo abra puede tocar la copia pero no tu hoja.</p></div>`;
 }
 
 export function iniciarTarjeta(o = {}) {

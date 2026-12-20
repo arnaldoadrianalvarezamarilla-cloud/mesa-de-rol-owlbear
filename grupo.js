@@ -44,7 +44,7 @@ function cofre() {
     <p class="mr-nota">El cofre es de todos: cualquiera pone o saca y queda anotado. Las raciones del cofre se gastan solas al viajar (pantalla del máster → Mundo).</p>`;
 }
 function seguridad() {
-  const fila = (k, xs, t) => `<h3>${t}</h3>${xs.length ? `<ul class="mr-chips">${xs.map((x, i) => `<li>${esc(x)}${gm() ? ` <button class="ghost" data-mr-g-squitar="${k}" data-i="${i}" aria-label="Quitar">✕</button>` : ""}</li>`).join("")}</ul>` : `<p class="mr-vacio">Nada anotado.</p>`}`;
+  const fila = (k, xs, t) => `<h3>${t}</h3>${xs.length ? `<ul class="mr-chips">${xs.map((x, i) => `<li>${esc(x)}${gm() ? ` <button class="ghost" data-mr-g-squitar="${k}" data-v="${esc(x)}" aria-label="Quitar">✕</button>` : ""}</li>`).join("")}</ul>` : `<p class="mr-vacio">Nada anotado.</p>`}`;
   return `<p>Herramientas para que todos la pasen bien. Lo que anotes es <b>anónimo</b>.</p>
     <button class="mr-carta-x-grande" data-mr-carta-x>✋ Tocar la carta X</button>
     <p class="mr-nota">Si algo te incomoda durante la partida, toca la X (también está en la barra de arriba). Se avisa a toda la mesa sin decir quién fue, y la escena se cambia o se salta, sin preguntas ni explicaciones.</p>
@@ -68,7 +68,9 @@ export async function guardarGrupo(cambio) {
   cambio(d);
   d.co.h = d.co.h.slice(-30);
   while (JSON.stringify(d).length > LIMITE && d.co.h.length) d.co.h.shift();
-  while (JSON.stringify(d).length > LIMITE && d.m.some((x) => x.e !== "activa")) d.m.splice(d.m.findIndex((x) => x.e !== "activa"), 1);
+  let quitadas = 0;
+  while (JSON.stringify(d).length > LIMITE && d.m.some((x) => x.e !== "activa")) { d.m.splice(d.m.findIndex((x) => x.e !== "activa"), 1); quitadas++; }
+  if (quitadas) avisar(`La sala se llenó: se quitaron ${quitadas} misiones terminadas.`, "WARNING");
   if (JSON.stringify(d).length > LIMITE) throw new Error("No queda espacio en la sala para el grupo: borra misiones o contactos viejos.");
   await OBR.room.setMetadata({ [CLAVE]: d });
   datos = d; pintar();
@@ -133,6 +135,6 @@ export function iniciarGrupo(obr, o = {}) {
     const os = t.closest("[data-mr-g-osacar],[data-mr-g-omas],[data-mr-g-otodo]");
     if (os) { const id = os.dataset.mrGOsacar || os.dataset.mrGOmas || os.dataset.mrGOtodo;
       return guardar((x) => { const o = x.co.o.find((y) => y.id === id); if (!o) return; const d = os.dataset.mrGOmas ? 1 : os.dataset.mrGOtodo ? -o.c : -1; o.c += d; x.co.h.push(`${hora()} · ${quien()} ${d > 0 ? "guardó" : "sacó"} ${Math.abs(d)} × ${o.n}`); x.co.o = x.co.o.filter((y) => y.c > 0); }); }
-    const sq = t.closest("[data-mr-g-squitar]"); if (sq && gm()) return guardar((x) => { x.s[sq.dataset.mrGSquitar].splice(+sq.dataset.i, 1); });
+    const sq = t.closest("[data-mr-g-squitar]"); if (sq && gm()) return guardar((x) => { const k = sq.dataset.mrGSquitar; x.s[k] = x.s[k].filter((v) => v !== sq.dataset.v); });
   });
 }
