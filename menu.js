@@ -71,7 +71,7 @@ const GRUPOS = [["pj", "Personaje"], ["mesa", "En la mesa"], ["gm", "Máster"], 
 function limpiar(b) {
   const t = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
   const textos = []; while (t.nextNode()) textos.push(t.currentNode);
-  if (textos[0]) textos[0].nodeValue = textos[0].nodeValue.replace(/^\s*[^\p{L}\p{N}(«"¿¡]+\s*/u, "");
+  if (textos[0]) textos[0].nodeValue = textos[0].nodeValue.replace(/^\s*[^\p{L}\p{N}(«"¿¡★]+\s*/u, "");
   let premium = false;
   for (const n of textos) if (/\s*★\s*/.test(n.nodeValue)) { premium = true; n.nodeValue = n.nodeValue.replace(/\s*★\s*/g, " ").trimEnd(); }
   // Emojis sueltos al final (📌, ✔): fuera.
@@ -99,10 +99,10 @@ export function agruparMenu(html) {
     let [g, ic] = MAPA[attr] || ["mas", "punto"];
     if (attr === "mr-gen") ic = ICONO_GEN[el.dataset.mrGen] || ic;
     if (CORTO[attr]) {
-      const largo = el.textContent.replace(/^\s*[^\p{L}\p{N}(«"¿¡]+\s*/u, "").replace(/\s*★\s*/g, " ").trim();
+      const largo = el.textContent.replace(/^\s*[^\p{L}\p{N}(«"¿¡★]+\s*/u, "").replace(/\s*★\s*/g, " ").trim();
       if (!el.title) el.title = largo;
       const t = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const n = t.nextNode();
-      if (n) n.nodeValue = n.nodeValue.replace(/^(\s*[^\p{L}\p{N}(«"¿¡]*\s*)(.*?)((?::\s*(?:activado|desactivado|sí|no))?\s*(?:★|✔|\(\d+\))?\s*)$/u, (m, a, b, c) => a + CORTO[attr] + c);
+      if (n) n.nodeValue = n.nodeValue.replace(/^(\s*[^\p{L}\p{N}(«"¿¡★]*\s*)(.*?)((?::\s*(?:activado|desactivado|sí|no))?\s*(?:★|✔|\(\d+\))?\s*)$/u, (m, a, b, c) => a + CORTO[attr] + c);
     }
     if (attr === "mr-creditos") el.textContent = el.textContent.replace(/·\s*versión\s*/, "· v");
     limpiar(el);
@@ -113,8 +113,12 @@ export function agruparMenu(html) {
   const det = f.querySelector("details");
   const out = document.createElement("div");
   if (cabeza) {
-    const c = document.createElement("div"); c.className = "mr-m-cab";
-    c.innerHTML = `<small>Sistema</small><span>${cabeza.textContent.replace(/\s*\(hoja[^)]*\)/, "")}</span>`;
+    // Sigue siendo un botón con data-go: desde otro sistema, tocarlo vuelve a la hoja de 5.ª edición.
+    const c = document.createElement("button"); c.type = "button"; c.className = "mr-m-cab"; c.dataset.go = cabeza.dataset.go;
+    if (cabeza.getAttribute("aria-current")) c.setAttribute("aria-current", cabeza.getAttribute("aria-current"));
+    const s1 = document.createElement("small"), s2 = document.createElement("span");
+    s1.textContent = "Sistema"; s2.textContent = cabeza.textContent.replace(/\s*\(hoja[^)]*\)/, "");
+    c.append(s1, s2);
     out.append(c);
   }
   const cuerpo = document.createElement("div"); cuerpo.className = "mr-m-cuerpo";

@@ -42,7 +42,7 @@
 :root[data-tema=cuaderno] #mr-menu{
   /* renglones y margen rojo de cuaderno, muy suaves */
   background:linear-gradient(90deg,transparent 30px,rgba(200,40,47,.22) 30px 31px,transparent 31px),repeating-linear-gradient(180deg,transparent 0 33px,rgba(66,108,170,.09) 33px 34px) var(--m-bg)}
-#mr-menu .mr-m-cab{display:flex;flex-direction:column;padding:6px 14px 10px 42px;border-bottom:1px solid var(--m-line)}
+#mr-menu .mr-m-cab{display:flex!important;flex-direction:column;align-items:flex-start;width:100%;text-align:left;cursor:pointer;border-radius:0!important;padding:6px 14px 10px 42px;border-bottom:1px solid var(--m-line)}
 #mr-menu .mr-m-cab small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--m-mut)}
 #mr-menu .mr-m-cab span{font:600 17px/1.2 var(--m-tit);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--m-fg)}
 #mr-menu .mr-m-grupo{padding:4px 6px 6px}
@@ -117,3 +117,8 @@
 @media (max-width:640px){#mr-maestro-btn span,#mr-dados span{display:none}}
 .mr-acc{flex-wrap:wrap}
 .mr-acc button{font-size:12.5px!important;padding:6px 9px!important}
+#mr-menu .mr-m-cab{padding:6px 14px 10px 42px!important;border-bottom:1px solid var(--m-line)!important}
+#mr-menu .mr-m-cab[aria-current="true"]{background:none!important;cursor:default}
+#mr-menu .mr-m-cab:not([aria-current="true"]):hover{background:var(--m-hover)!important}
+#mr-menu .mr-m-cab:not([aria-current="true"]) span::after{content:" · volver";font:12px var(--m-font);color:var(--m-acc)}
+#mr-menu .mr-m-otros [aria-current="true"]{background:var(--m-hover)!important;color:var(--m-fg)!important;font-weight:700!important}

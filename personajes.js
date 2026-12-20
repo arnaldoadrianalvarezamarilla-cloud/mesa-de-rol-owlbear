@@ -2,9 +2,9 @@
 // con cambio rápido entre ellos y exportación/importación en .json.
 // Un personaje = la hoja del prototipo (D) + los datos de la extensión para d20 (rasgos, armas, conjuros…).
 
-import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.39.2";
-import { puedeDescargarJson, limitePersonajes, personal, REGLAS } from "./premium.js?v=0.39.2";
-import { retratoDe, ponerRetrato } from "./retrato.js?v=0.39.2";
+import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.39.3";
+import { puedeDescargarJson, limitePersonajes, personal, REGLAS } from "./premium.js?v=0.39.3";
+import { retratoDe, ponerRetrato } from "./retrato.js?v=0.39.3";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const LISTA = "mr-personajes", ACTIVO = "mr-activo";
@@ -184,7 +184,7 @@ function pintar() {
     ${pnjs.length || gm ? `<h3>PNJ${gm ? " del máster" : ""}</h3><ul class="mr-pj-lista">${pnjs.map((p) => fila(p, act)).join("") || `<li class="mr-vacio">Crea PNJ con «Nuevo PNJ»: usan la misma hoja y el mismo creador.</li>`}</ul>` : ""}
     <h3>Código de invitación</h3>${invMsg ? `<p class="mr-cta-msg">${esc(invMsg)}</p>` : ""}
     <div class="mr-fila"><input data-mr-inv-cod placeholder="Código (ej.: K7P2Q)" maxlength="8" autocomplete="off" style="flex:1;min-height:32px;text-transform:uppercase"><button type="button" data-mr-inv-usar>Entrar con mi personaje</button></div>
-    <p class="mr-nota">${opts.rol === "GM" ? "Pulsa «🎟 Código» en un personaje para que un jugador lo cargue en esta sala." : "Si tu máster te preparó un personaje, escribe aquí su código."}</p>
+    <p class="mr-nota">${opts.rol === "GM" ? "Pulsa «Código» en un personaje para que un jugador lo cargue en esta sala." : "Si tu máster te preparó un personaje, escribe aquí su código."}</p>
     <h3>Personajes prearmados</h3><div class="mr-fila mr-pre"><select data-mr-pre-id aria-label="Personaje prearmado">${PREARMADOS.map((p) => `<option value="${p.id}">${esc(p.n)} · ${esc(p.r)}</option>`).join("")}</select>
       <select data-mr-pre-nv aria-label="Nivel"><option value="1">Nivel 1</option><option value="2">Nivel 2</option><option value="3" selected>Nivel 3</option></select><button type="button" data-mr-pre-crear>Crear</button></div>
     <p class="mr-nota">Listos para jugar (reglas 2024). Después puedes cambiarlo todo con «Editar hoja», Rasgos y Trasfondo.</p>
