@@ -21,6 +21,7 @@ function revisar(items) {
   banner(on, act?.text?.plainText || act?.name || "");
   if (on && !activoAntes) {
     avisar(`⚔ ¡Es tu turno! (${act.name || "tu ficha"})`);
+    window.__tactica?.nuevoTurno(true); // acción, adicional, reacción y movimiento de nuevo (tactica.js)
     // lleva a la pestaña Principal, donde está «En tu turno»
     const tab = [...document.querySelectorAll("[data-mr-tab]")].find((b) => b.dataset.mrTab === "Principal");
     if (tab && document.body.dataset.sys === "d20") tab.click();

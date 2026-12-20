@@ -393,6 +393,14 @@ export async function lanzar(id, k, x, { tirar, avisar }) {
   } else c = conjuro(id);
   if (!c) return;
   titulo ||= c.n;
+  // Táctica (tactica.js), antes de gastar el espacio: alcance hasta el objetivo, ventaja/desventaja por
+  // condiciones (solo ataques de conjuro) y marca la acción, adicional o reacción del turno.
+  const tac = window.__tactica, tiPre = tipoDe(c, D);
+  let t0 = null;
+  if (tac && window.__objetivo?.actual?.() && (tiPre === "ataque" || (tiPre === "salv" && !window.__area?.areaDe(c)))) {
+    t0 = await tac.antesDeAtacar({ nombre: titulo, conjuro: true, alcance: c.al, tiempo: c.t || "Acción", conjuroToque: /toque/i.test(c.al || ""), sinVentaja: tiPre !== "ataque" });
+    if (!t0.ok) { if (sinEspacio && x.usosEsp?.[titulo]) x.usosEsp[titulo]--; return; }
+  } else tac?.gastar(c.t || "Acción");
   if (c.lv && !sinEspacio) {
     nivelEspacio = gastarEspacio(c.lv);
     const nv = nivelEspacio;
@@ -416,6 +424,7 @@ export async function lanzar(id, k, x, { tirar, avisar }) {
   if (ti === "ataque") {
     const veces = rayos(c, D) || 1;
     let suma = 0, txt = [];
+    if (t0?.nota) txt.push(t0.nota);
     for (let i = 0; i < veces; i++) {
       const r = await tirar(`1d20+${atk}`.replace("+-", "-"), `${titulo} · ataque${veces > 1 ? ` ${i + 1}` : ""}`);
       const ob = obj?.resolver?.(r.total, r.valores?.[0]);
@@ -427,12 +436,18 @@ export async function lanzar(id, k, x, { tirar, avisar }) {
   } else if (ti === "auto" && d) {
     const base = /^(\d+)d(\d+)\+?(\d+)?$/.exec(d), veces = c.x || 1;
     await tirar(base ? `${veces * base[1]}d${base[2]}${base[3] ? `+${veces * base[3]}` : ""}` : d, `${titulo} · daño (${veces} dardos)`);
+  } else if (ti === "salv" && window.__area?.areaDe(c) && window.__area.disponible()) {
+    // Conjuro de área (★): plantilla en el mapa, salvaciones de todos los que queden dentro y daño (area.js).
+    const t = d ? await tirar(d, `${titulo} · daño (CD ${cdv} ${ABN[c.sv]})`) : null;
+    await window.__area.lanzar({ titulo, area: window.__area.areaDe(c), cd: cdv, k: c.sv, dano: +t?.total || 0, mitad: !!c.mitad, tipo: c.dt || "" });
   } else if (ti === "salv") {
-    avisar(`${titulo}: salvación de ${ABN[c.sv]} CD ${cdv}${c.mitad ? " (mitad del daño si la supera)" : ""}.`);
+    avisar(`${titulo}: salvación de ${ABN[c.sv]} CD ${cdv}${c.mitad ? " (mitad del daño si la supera)" : ""}${window.__area?.areaDe(c) ? " · ★ Con premium, el área se pone en el mapa y se resuelve sola" : ""}.`);
     if (d) { const t = await tirar(d, `${titulo} · daño (CD ${cdv} ${ABN[c.sv]})`); if (obj?.actual?.()) obj.mostrar({ titulo, texto: `${obj.actual().name} hace una salvación de ${ABN[c.sv]} CD ${cdv}. Daño: ${t?.total ?? "?"}.`, dano: +t?.total || 0, mitad: !!c.mitad, tipo: c.dt || "", salv: { k: c.sv, cd: cdv, n: ABN[c.sv] } }); }
   } else if (ti === "cura" && d) await tirar(conMod(d), `${titulo} · curación`);
   else if (d) await tirar(d, titulo);
   else avisar(`${titulo} lanzado.`);
+  // Invocaciones (invocaciones.js): elegir la bestia y ponerla en el mapa.
+  if (/^conjurar animales$|familiar|montura|corcel/i.test(c.n) && window.__invocar) window.__invocar.ofrecer(c.n);
 }
 
 export function descansoLargoConjuros(x) {

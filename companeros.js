@@ -1,6 +1,6 @@
 // Compañeros: familiares, monturas y animales con mini hoja (bloques de estadísticas del SRD 5.1,
 // CC-BY-4.0; descripciones con palabras propias). PG propios, ataque y daño con un toque.
-import { ataqueCompleto } from "./combate.js?v=0.38.0";
+import { ataqueCompleto } from "./combate.js?v=0.39.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor((v - 10) / 2), sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);
 // [id, nombre, grupo, CA, PG, dado PG, velocidad, [FUE,DES,CON,INT,SAB,CAR], habilidades/sentidos, rasgos, ataques [[nombre, bonif, daño, tipo, nota]]]
@@ -32,7 +32,7 @@ export function pantallaCompaneros() {
   return `<div class="mr-pag mr-leer"><div class="mr-cab"><h2>Compañeros</h2></div>
     <p class="mr-nota">Familiares, monturas y animales que acompañan a tu personaje, con su propia mini hoja.</p>
     ${l.length ? l.map((c) => { const b = base(c.base); if (!b) return ""; const pgMax = +c.pgMax || b[4], cur = Math.max(0, pgMax - (+c.dano || 0));
-      return `<div class="card mr-comp"><div class="mr-comp-cab"><input class="mr-comp-n" data-mr-comp-n="${esc(c.id)}" value="${esc(c.nombre || b[1])}" aria-label="Nombre"><small>${esc(b[1])} · ${esc(b[2])}</small><button data-mr-comp-quitar="${esc(c.id)}" title="Quitar">✕</button></div>
+      return `<div class="card mr-comp"><div class="mr-comp-cab"><input class="mr-comp-n" data-mr-comp-n="${esc(c.id)}" value="${esc(c.nombre || b[1])}" aria-label="Nombre"><small>${esc(b[1])} · ${esc(b[2])}</small><button type="button" class="ghost" data-mr-comp-mapa="${esc(c.id)}" title="Poner su ficha en el mapa, junto a la tuya">📍 ${c.token ? "En el mapa" : "Al mapa"}</button><button data-mr-comp-quitar="${esc(c.id)}" title="Quitar">✕</button></div>
         <div class="mr-comp-st"><span>CA <b>${b[3]}</b></span><span>PG <b>${cur}</b>/${pgMax}</span><span>Vel. <b>${esc(b[6])}</b></span></div>
         <div class="mr-comp-pg"><button data-mr-comp-pg="${esc(c.id)}" data-n="-1">−1</button><button data-mr-comp-pg="${esc(c.id)}" data-n="-5">−5</button><button data-mr-comp-pg="${esc(c.id)}" data-n="1">+1</button><button data-mr-comp-pg="${esc(c.id)}" data-n="99">Curar todo</button></div>
         <div class="mr-comp-ab">${b[7].map((v, i) => `<button data-mr-comp-tirar="1d20${md(v) ? sg(md(v)).replace("−", "-") : ""}" data-l="${esc((c.nombre || b[1]) + " · " + AB[i])}"><small>${AB[i]}</small><b>${sg(md(v))}</b><i>${v}</i></button>`).join("")}</div>
@@ -59,6 +59,6 @@ export function iniciarCompaneros() {
     const r = t.closest("[data-mr-comp-tirar]");
     if (r) { const x = await window.__tirarNotacion(r.dataset.mrCompTirar, r.dataset.l); salida(r.dataset.l, x.texto); return; }
     const g = t.closest("[data-mr-comp-golpe]");
-    if (g) { const x = await ataqueCompleto(g.dataset.mrCompGolpe, g.dataset.dano, g.dataset.l); salida(g.dataset.l, x.texto + (g.dataset.fijo ? ` Daño fijo: ${g.dataset.fijo}${x.critico ? " (crítico: el doble)" : ""}.` : "")); }
+    if (g) { const x = await ataqueCompleto(g.dataset.mrCompGolpe, g.dataset.dano, g.dataset.l, { tactica: false }); salida(g.dataset.l, x.texto + (g.dataset.fijo ? ` Daño fijo: ${g.dataset.fijo}${x.critico ? " (crítico: el doble)" : ""}.` : "")); }
   });
 }
