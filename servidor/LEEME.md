@@ -172,7 +172,7 @@ la función sola la primera vez y vive en la tabla `claves_firma` (solo accesibl
 Mientras `PREMIUM_ABIERTO = true` en `config-servidor.js` todo es gratis para todos (período de prueba).
 Es una barrera de honor: la extensión es una web pública. Lo que protege de verdad el servidor es la nube y la firma.
 
-**Al actualizar el servidor:** ejecutar en el SQL Editor las migraciones nuevas (`20261216170000_sugerencias.sql`,
+**Al actualizar el servidor:** ejecutar en el SQL Editor las migraciones nuevas (`20261216170000_sugerencias.sql`, `20261220120000_amigos.sql`,
 `20261217000000_firma_sala.sql`) y volver a publicar la función `api` (ahora son tres archivos: `index.ts`,
 `niveles.ts`, `firma.ts`).
 

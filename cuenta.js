@@ -2,7 +2,7 @@
 // Sin cookies: la extensión inventa un secreto, abre Patreon con su huella (sha256) y espera
 // a que el servidor active la sesión. El secreto se guarda solo en este navegador.
 
-import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.38.0";
+import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.39.0";
 
 const CLAVE = "mr-sesion";
 const CLAVE_NUBE = "mr-nube-id";             // id en la nube del personaje cargado
@@ -12,7 +12,7 @@ const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let opts = { avisar: () => {} };
 let enMemoria = null; // si el navegador no deja guardar, la sesión vive solo mientras esté abierta
-let yo = null, lista = [], esperando = null, msg = "";
+let yo = null, lista = [], esperando = null, msg = "", amigos = null;
 window.__cuentaNivel = () => yo?.nivel || null;
 // Para sala.js (permiso de sala premium).
 export const sesion = () => !!token();
@@ -49,7 +49,7 @@ async function nuevoInicio() {
 async function refrescar() {
   if (!token()) { yo = null; lista = []; }
   else {
-    try { yo = await api("yo"); lista = (await api("personajes")).personajes; }
+    try { yo = await api("yo"); lista = (await api("personajes")).personajes; amigos = await api("amigos").catch(() => null); }
     catch (e) { if (e.status === 401) { ponerToken(null); yo = null; lista = []; } else msg = "Sin conexión con el servidor: " + e.message; }
   }
   window.dispatchEvent(new Event("mr-cuenta")); // otros módulos (premium, sala) se enteran del nivel
@@ -118,7 +118,18 @@ function cajaHtml() {
   return `<h3>Cuenta</h3><p>Hola, ${esc(yo.nombre || "aventurero")}. Nivel: <b>${esc(yo.nivelNombre)}</b> · ${yo.personajes}/${yo.limite} personajes en la nube.</p>
     <button data-mr-cta-guardar class="mr-cta-prim">☁ Guardar el personaje actual</button>
     ${nota}<ul class="mr-cta-lista">${filas || "<li>Aún no tienes personajes en la nube.</li>"}</ul>
-    ${mejora}${avisoLocal}<p><button data-mr-cta-entrar>Actualizar nivel (Patreon)</button> <button data-mr-cta-salir>Cerrar sesión</button></p>`;
+    ${mejora}${amigosHtml()}${avisoLocal}<p><button data-mr-cta-entrar>Actualizar nivel (Patreon)</button> <button data-mr-cta-salir>Cerrar sesión</button></p>`;
+}
+
+// «Invitá a un amigo» (0.39): tu código; si un amigo entra con él y apoya en Patreon, sumas días de Héroe.
+function amigosHtml() {
+  if (!amigos) return "";
+  const hasta = amigos.heroe_hasta && new Date(amigos.heroe_hasta) > new Date() ? new Date(amigos.heroe_hasta).toLocaleDateString("es") : "";
+  return `<div class="mr-cta-amigos"><h3>🎁 Invitá a un amigo</h3>
+    ${amigos.codigo ? `<p>Tu código: <b class="mr-cta-codigo">${esc(amigos.codigo)}</b> <button data-mr-cta-copiar-cod>📋 Copiar invitación</button></p>` : ""}
+    <p>Cuando un amigo entra con tu código y apoya en Patreon (Héroe o Leyenda), ganas <b>${esc(amigos.dias || 30)} días de Héroe gratis</b>. Se suma por cada amigo.</p>
+    <p><small>Amigos que entraron con tu código: ${amigos.invitados || 0} · ya apoyan: ${amigos.premiados || 0}${hasta ? ` · Héroe de regalo hasta el ${esc(hasta)}` : ""}</small></p>
+    ${amigos.tengoPadrino ? "" : `<form class="mr-fila" data-mr-cta-canjear><input name="c" maxlength="8" placeholder="¿Te invitó alguien? Su código" style="width:190px;text-transform:uppercase" autocomplete="off"><button>Usar código</button></form>`}</div>`;
 }
 
 function pintar() {
@@ -137,8 +148,19 @@ export async function abrirCuenta() {
 export function iniciarCuenta(o = {}) {
   opts = { ...opts, ...o };
   if (SERVIDOR) refrescar(); // conocer el nivel desde el arranque, sin abrir el panel (avisa a premium y sala)
+  document.addEventListener("submit", async (ev) => {
+    const f = ev.target; if (!f.matches?.("[data-mr-cta-canjear]")) return; ev.preventDefault();
+    try { await api("amigos", { metodo: "POST", cuerpo: { codigo: f.c.value } }); msg = "¡Listo! Entraste con el código de tu amigo."; await refrescar(); }
+    catch (e) { msg = e.message; }
+    pintar();
+  });
   document.addEventListener("click", async (ev) => {
     const t = ev.target;
+    if (t.closest("[data-mr-cta-copiar-cod]") && amigos?.codigo) {
+      const txt = `Te invito a «Mesa de rol», hojas de personaje para Owlbear Rodeo. Al iniciar sesión (☰ → Cuenta), usa mi código ${amigos.codigo}.`;
+      try { await navigator.clipboard.writeText(txt); opts.avisar("Invitación copiada: pégala en Discord."); } catch { msg = txt; pintar(); }
+      return;
+    }
     if (t.closest("[data-mr-cuenta]")) { $("#mr-menu") && ($("#mr-menu").hidden = true); abrirCuenta(); return; }
     if (!t.closest("#mr-cuenta-capa")) return;
     if (t.closest("[data-mr-cta-cerrar]") || t.id === "mr-cuenta-capa") { $("#mr-cuenta-capa").hidden = true; return; }

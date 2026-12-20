@@ -19,6 +19,8 @@
 //   POST   /partidas                     → publicar una partida (con sesión, máx. 3 activas)
 //   GET    /partidas/mias                → mis partidas con la lista de apuntados
 //   DELETE /partidas/:id                 → cerrar una partida propia
+//   GET    /amigos                       → mi código de invitación y cuántos amigos entraron
+//   POST   /amigos {codigo}              → entrar con el código de un amigo (cuentas nuevas)
 //
 // Inicio de sesión sin cookies (la extensión vive en un iframe de Owlbear):
 // la extensión inventa un secreto S, abre /login con estado = sha256(S) y espera.
@@ -69,15 +71,18 @@ async function sha256Hex(texto: string): Promise<string> {
 const fin = (params: Record<string, string>) => redirigir(`${PAGINA_FIN}?${new URLSearchParams(params)}`);
 
 // ---------- Sesión ----------
-interface Usuario { id: string; nombre: string; nivel: Nivel; patreon_id: string }
+interface Usuario { id: string; nombre: string; nivel: Nivel; patreon_id: string; heroe_hasta?: string | null; creado?: string; regalo?: boolean }
 async function usuarioDeSesion(req: Request): Promise<Usuario | null> {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
   if (token.length < 32 || token.length > 128) return null;
   const { data } = await db.from("sesiones")
-    .select("expira, usuarios(id, nombre, nivel, patreon_id)")
+    .select("expira, usuarios(id, nombre, nivel, patreon_id, heroe_hasta, creado)")
     .eq("token_hash", await sha256Hex(token)).maybeSingle();
   if (!data || new Date(data.expira) < new Date()) return null;
-  return data.usuarios as unknown as Usuario;
+  const u = data.usuarios as unknown as Usuario;
+  // Días de Héroe ganados invitando amigos: valen mientras no pague un nivel mayor.
+  if (u.nivel === "aventurero" && u.heroe_hasta && new Date(u.heroe_hasta) > new Date()) { u.nivel = "heroe"; u.regalo = true; }
+  return u;
 }
 
 // ---------- Patreon: inicio de sesión ----------
@@ -128,6 +133,7 @@ async function callback(url: URL): Promise<Response> {
   }, { onConflict: "patreon_id" }).select("id").single();
   if (e1 || !u) { console.error(e1); return fin({ ok: "0", motivo: "Error guardando la cuenta." }); }
 
+  if (nivel !== "aventurero") await premiarPadrino(u.id);
   const { error: e2 } = await db.from("sesiones").insert({ token_hash: estado, usuario_id: u.id });
   if (e2) { console.error(e2); return fin({ ok: "0", motivo: "Este enlace de inicio ya se usó. Vuelve a intentarlo desde la extensión." }); }
   return fin({ ok: "1", nombre: nombre.split(" ")[0] || "", nivel: NIVELES[nivel].nombre });
@@ -155,7 +161,53 @@ async function webhook(req: Request): Promise<Response> {
     actualizado: new Date().toISOString(),
   }).eq("patreon_id", patreonId);
   await db.from("eventos_patreon").insert({ evento, patreon_id: patreonId, nivel });
+  if (nivel !== "aventurero") {
+    const { data: q } = await db.from("usuarios").select("id").eq("patreon_id", patreonId).maybeSingle();
+    if (q) await premiarPadrino(q.id);
+  }
   return json({ ok: true });
+}
+
+// ---------- Invitá a un amigo ----------
+const DIAS_PREMIO = 30;
+const LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+// La primera vez que un invitado paga, quien lo invitó suma 30 días de Héroe (una sola vez por invitado).
+async function premiarPadrino(referidoId: string) {
+  const { data: r } = await db.from("referidos").update({ premiado: new Date().toISOString() })
+    .eq("referido_id", referidoId).is("premiado", null).select("referente_id").maybeSingle();
+  if (!r) return;
+  const { data: p } = await db.from("usuarios").select("heroe_hasta").eq("id", r.referente_id).maybeSingle();
+  const desde = Math.max(Date.now(), p?.heroe_hasta ? new Date(p.heroe_hasta).getTime() : 0);
+  await db.from("usuarios").update({ heroe_hasta: new Date(desde + DIAS_PREMIO * 864e5).toISOString() }).eq("id", r.referente_id);
+}
+async function amigos(req: Request, u: Usuario): Promise<Response> {
+  if (req.method === "GET") {
+    let { data: yo } = await db.from("usuarios").select("codigo_amigo, heroe_hasta").eq("id", u.id).single();
+    for (let i = 0; !yo?.codigo_amigo && i < 5; i++) {
+      const c = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => LETRAS[b % 32]).join("");
+      const { data } = await db.from("usuarios").update({ codigo_amigo: c }).eq("id", u.id).is("codigo_amigo", null).select("codigo_amigo, heroe_hasta").maybeSingle();
+      if (data) yo = data;
+    }
+    const { data: lista } = await db.from("referidos").select("premiado").eq("referente_id", u.id);
+    const { count } = await db.from("referidos").select("referido_id", { count: "exact", head: true }).eq("referido_id", u.id);
+    return json({ codigo: yo?.codigo_amigo || null, invitados: lista?.length || 0, premiados: (lista || []).filter((x) => x.premiado).length,
+      heroe_hasta: yo?.heroe_hasta || null, dias: DIAS_PREMIO, tengoPadrino: (count || 0) > 0 });
+  }
+  if (req.method === "POST") {
+    const b = await req.json().catch(() => null);
+    const codigo = String(b?.codigo || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!/^[A-Z2-9]{6}$/.test(codigo)) return error("Ese código no es válido.", 400);
+    // Solo cuentas nuevas (menos de 14 días) que aún no tienen padrino.
+    if (u.creado && Date.now() - new Date(u.creado).getTime() > 14 * 864e5) return error("El código de un amigo solo se puede usar en las primeras dos semanas de tu cuenta.", 400);
+    const { data: padrino } = await db.from("usuarios").select("id").eq("codigo_amigo", codigo).maybeSingle();
+    if (!padrino) return error("No encuentro ese código.", 404);
+    if (padrino.id === u.id) return error("Ese es tu propio código.", 400);
+    const { error: e } = await db.from("referidos").insert({ referido_id: u.id, referente_id: padrino.id });
+    if (e) return error("Tu cuenta ya entró con el código de alguien.", 409);
+    if (u.nivel !== "aventurero" && !u.regalo) await premiarPadrino(u.id);
+    return json({ ok: true });
+  }
+  return error("Ruta no encontrada", 404);
 }
 
 // ---------- Personajes ----------
@@ -296,9 +348,10 @@ Deno.serve(async (req) => {
     const u = await usuarioDeSesion(req);
     if (!u) return error("Sin sesión", 401);
     if (ruta === "partidas") return await partidasPropias(req, u, id);
+    if (ruta === "amigos") return await amigos(req, u);
     if (req.method === "GET" && ruta === "yo") {
       const { count } = await db.from("personajes").select("id", { count: "exact", head: true }).eq("usuario_id", u.id);
-      return json({ nombre: u.nombre, nivel: u.nivel, nivelNombre: NIVELES[u.nivel].nombre, limite: NIVELES[u.nivel].personajesNube, personajes: count || 0 });
+      return json({ nombre: u.nombre, nivel: u.nivel, nivelNombre: NIVELES[u.nivel].nombre + (u.regalo ? " (regalo por invitar amigos)" : ""), limite: NIVELES[u.nivel].personajesNube, personajes: count || 0, heroe_hasta: u.heroe_hasta || null });
     }
     if (req.method === "POST" && ruta === "sala") {
       // El máster (Héroe o Leyenda) pide el permiso de su sala; los jugadores lo comprueban con la clave pública.
