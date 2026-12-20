@@ -150,7 +150,7 @@ async function hacerViaje() {
   const r = viaje.res; if (!r) return;
   // Primero las raciones: si no se puede guardar el cofre, no se avanza el calendario.
   let gastadas = 0;
-  await guardarGrupo((x) => { const o = x.co.o.find((y) => /raci/i.test(y.n)); if (o) { gastadas = Math.min(o.c, r.raciones); o.c -= gastadas; x.co.o = x.co.o.filter((y) => y.c > 0); x.co.h.push(`Viaje: se comieron ${gastadas} raciones`); } });
+  await guardarGrupo((x) => { const o = x.co.o.find((y) => /raci/i.test(y.n)); if (o) { gastadas = Math.min(o.c, r.raciones); o.c -= gastadas; if (o.c <= 0) x.co.o = x.co.o.filter((y) => y !== o); x.co.h.push(`Viaje: se comieron ${gastadas} raciones`); } });
   const m = await OBR.room.getMetadata(), dia = { dia: 1, mes: 0, anio: 1, e: [], ...(m[DIARIO] || {}) };
   const nm = (dia.meses || []).length || 12; let total = (dia.anio * nm + dia.mes) * 30 + (dia.dia - 1) + r.dias;
   dia.dia = (total % 30) + 1; total = Math.floor(total / 30); dia.mes = total % nm; dia.anio = Math.floor(total / nm);
@@ -158,7 +158,12 @@ async function hacerViaje() {
   const f = `${dia.dia} de ${(dia.meses || MESES)[dia.mes] || "?"}, año ${dia.anio}`;
   dia.e.push({ id: Math.random().toString(36).slice(2, 8), t: `Viaje de ${viaje.km} km en ${r.dias} día${r.dias > 1 ? "s" : ""}. Clima: ${r.climas.map((c) => c[0]).join(", ")}.`, a: "Máster", id_a: "", f });
   while (JSON.stringify(dia).length > 6000 && dia.e.length) dia.e.shift();
-  await OBR.room.setMetadata({ [DIARIO]: dia });
+  try { await OBR.room.setMetadata({ [DIARIO]: dia }); }
+  catch (e) {
+    // El diario no se pudo guardar: devolver las raciones para que reintentar no las gaste dos veces.
+    if (gastadas) await guardarGrupo((x) => { const o = x.co.o.find((y) => /raci/i.test(y.n)); if (o) o.c += gastadas; else x.co.o.push({ id: Math.random().toString(36).slice(2, 8), n: "Raciones", c: gastadas, de: "Máster" }); x.co.h.push(`Viaje cancelado: vuelven ${gastadas} raciones`); }).catch(() => {});
+    throw e;
+  }
   avisar(`Viaje hecho: ${r.dias} días. Hoy es ${f}. Raciones gastadas del cofre: ${gastadas}${gastadas < r.raciones ? ` (faltaron ${r.raciones - gastadas})` : ""}.`);
   viaje.res = null;
 }

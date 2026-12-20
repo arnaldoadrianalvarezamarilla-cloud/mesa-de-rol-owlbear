@@ -17,11 +17,12 @@ export const ESTILOS = {
   pergamino: { n: "Pergamino", pago: true, fondo: "#efdfb6", tinta: "#3b2a14", acento: "#8e1b1b", linea: "rgba(120,80,30,.18)", letra: "Georgia, 'Times New Roman', serif", titulo: "Georgia, serif" },
   forja: { n: "Forja de guerra", pago: true, fondo: "#1d1d21", tinta: "#e6dcc8", acento: "#ff7a1a", linea: "rgba(255,255,255,.05)", letra: "'Courier New', monospace", titulo: "Impact, 'Arial Black', sans-serif" },
 };
-let estilo = "cuaderno", frase = null, msg = "";
+let estilo = "cuaderno", frase = null, frasePj = null, msg = "";
 const puedeEstilo = (k) => !ESTILOS[k].pago || personal(REGLAS.estilosExtra);
 
 function datos() {
   const H = window.__hojas, D = H.getD(), info = H.info?.() || {};
+  if (frasePj !== (D.id ?? D.nombre)) { frase = null; frasePj = D.id ?? D.nombre; } // otro personaje: su propia frase
   const n = {}; for (const k of (Array.isArray(D.mcNiv) && D.mcNiv.length ? D.mcNiv : Array(D.nivel || 1).fill(D.clase))) n[k] = (n[k] || 0) + 1;
   return { nombre: D.nombre || "Sin nombre", especie: D.especie || "", clases: Object.entries(n).map(([k, v]) => `${NOMBRE_CLASE[k] || k} ${v}`).join(" / "), nivel: Object.values(n).reduce((a, b) => a + b, 0) || D.nivel || 1,
     ca: info.ca ?? "—", pg: info.pgMax ?? "—", ab: AB.map(([k, s]) => [s, D.ab?.[k] ?? 10]), frase: frase ?? D.frase ?? "" };
@@ -115,7 +116,7 @@ export function iniciarTarjeta(o = {}) {
   (window.__menuExtra ||= []).push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-tarjeta>Tarjeta del héroe (para compartir)</button><button data-mr-enlace>Hoja por enlace (solo lectura)</button>` : ""));
   document.addEventListener("input", (ev) => {
     if (!ev.target.matches?.("[data-mr-tj-frase]")) return;
-    frase = ev.target.value.slice(0, 120);
+    frase = ev.target.value.slice(0, 120); frasePj = window.__hojas?.getD?.().id ?? window.__hojas?.getD?.().nombre;
     clearTimeout(ev.target._t); ev.target._t = setTimeout(() => dibujar(document.getElementById("mr-tj-canvas")), 250);
   });
   document.addEventListener("click", async (ev) => {
