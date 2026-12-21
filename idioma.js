@@ -16,9 +16,15 @@ function detectar() {
   if (q === "en" || q === "es") return q;
   const g = guardado();
   if (g === "en" || g === "es") return g;
-  // Primera vez: si el navegador no está en español, arranca en inglés.
-  const nav = (navigator.languages && navigator.languages[0]) || navigator.language || "es";
-  return /^es\b/i.test(nav) ? "es" : "en";
+  // Primera vez: idioma del navegador; si no está en español, la zona horaria decide
+  // (países hispanohablantes → español). No se consulta ningún servidor.
+  const navs = navigator.languages?.length ? navigator.languages : [navigator.language || "es"];
+  if (navs.some((l) => /^es\b/i.test(l))) return "es";
+  return zonaHispana() ? "es" : "en";
+}
+const ZONAS_ES = /^(America\/(Argentina\/.*|Buenos_Aires|Cordoba|Mendoza|Asuncion|Montevideo|Santiago|Punta_Arenas|La_Paz|Lima|Guayaquil|Bogota|Caracas|Panama|Costa_Rica|Managua|Tegucigalpa|El_Salvador|Guatemala|Mexico_City|Monterrey|Merida|Cancun|Chihuahua|Ciudad_Juarez|Hermosillo|Mazatlan|Matamoros|Ojinaga|Bahia_Banderas|Tijuana|Havana|Santo_Domingo|Puerto_Rico)|Europe\/Madrid|Atlantic\/Canary|Africa\/(Ceuta|Malabo)|Pacific\/Galapagos|Pacific\/Easter)$/;
+function zonaHispana() {
+  try { return ZONAS_ES.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); } catch { return false; }
 }
 
 export const IDIOMA = detectar();
