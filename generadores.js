@@ -1,8 +1,8 @@
 // Generadores de pago (0.36): PNJ en un clic (nombre, oficio, rasgo, voz, deseo y secreto) y
 // botín al azar por nivel del encuentro (monedas, gemas y objetos de arte, objetos mágicos del SRD
 // y, a veces, un mapa del tesoro). Tablas propias; los objetos mágicos son del SRD 5.1 (CC BY 4.0).
-import { nombreAlAzar } from "./generador.js?v=0.42.0";
-import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.42.0";
+import { nombreAlAzar } from "./generador.js?v=0.42.1";
+import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.42.1";
 
 const al = (xs) => xs[Math.floor(Math.random() * xs.length)];
 const d = (n, c = 1) => Array.from({ length: c }, () => 1 + Math.floor(Math.random() * n)).reduce((a, b) => a + b, 0);
@@ -35,13 +35,13 @@ const ORDEN = { guerrero: ["fue", "con", "des", "sab", "car", "int"], picaro: ["
 const HABIL = { guerrero: ["atle", "inti", "perc"], picaro: ["sigi", "enga", "mano", "perc"], clerigo: ["medi", "reli", "insi"], bardo: ["pers", "enga", "inte"], mago: ["arca", "hist", "inve"], druida: ["natu", "supe", "medi"] };
 const EQUIPO = { guerrero: ["Cota de malla", "Escudo", "Espada larga"], picaro: ["Armadura de cuero", "Espada corta", "Daga"], clerigo: ["Cota de escamas", "Escudo", "Maza"],
   bardo: ["Armadura de cuero", "Estoque", "Laúd"], mago: ["Bastón", "Daga", "Libro de conjuros"], druida: ["Armadura de cuero", "Escudo de madera", "Bastón"] };
-export const claseParaOficio = (oficio) => (CLASE_OFICIO.find(([re]) => re.test(oficio)) || [null, "guerrero"])[1];
+export const claseParaOficio = (oficio) => (CLASE_OFICIO.find(([re]) => re.test(oficio)) || [null, "picaro"])[1] // sin pista: gente común con oficio, no guerreros;
 export function hojaPnj(p, nv = 1) {
   const clase = claseParaOficio(p.oficio), ab = {};
   ORDEN[clase].forEach((k, i) => { ab[k] = SERIE[i]; });
   const uid = () => Math.random().toString(36).slice(2, 8);
   return { formato: "mesa-de-rol.personaje", version: 1, sistema: "5e-srd", edicion: "2024", tipo: "pnj",
-    hoja: { nombre: p.nombre, especie: p.especie, clase, nivel: Math.max(1, Math.min(10, +nv || 1)), edicion: "2024", ab, sk: HABIL[clase].filter((k) => k !== "inte"), dano: 0, usados: [0, 0, 0], rec: [], log: [] },
+    hoja: { nombre: p.nombre, especie: p.especie, clase, nivel: Math.max(1, Math.min(10, +nv || 1)), edicion: "2024", ab, sk: HABIL[clase], dano: 0, usados: [0, 0, 0], rec: [], log: [] },
     extra: { trasfondo: { trasfondo: p.oficio, personalidad: `${p.rasgo}. Voz: ${p.voz}.`, ideales: `Quiere ${p.deseo}.`, defectos: `Secreto: ${p.secreto}.`, apariencia: `Actitud: ${p.actitud.toLowerCase()}.` },
       inventario: { equipo: EQUIPO[clase].map((n) => ({ id: uid(), nombre: n, cant: 1, nota: "", equipado: true })), otras: "" }, armas: [], grupos: [] } };
 }

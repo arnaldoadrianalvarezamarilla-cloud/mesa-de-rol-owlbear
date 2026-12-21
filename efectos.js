@@ -1,7 +1,7 @@
 // Efectos visuales en el mapa (0.36, de pago): al atacar o lanzar un conjuro contra un objetivo,
 // un proyectil sale de tu ficha hacia la del objetivo y, si hay daño, estalla con el color del
 // tipo de daño. Son formas temporales que se borran solas (~1,5 s) y todos los ven.
-import { esPremium, salaDesbloqueada } from "./premium.js?v=0.42.0";
+import { esPremium, salaDesbloqueada } from "./premium.js?v=0.42.1";
 
 let OBR = null, avisar = () => {};
 const CLAVE = "mr-efectos";
@@ -123,7 +123,7 @@ export async function efectoArea(idPlantilla, tipo) {
       const s = 0.5 + k * 0.14;
       await OBR.scene.items.updateItems(ids, (l) => { for (const i of l) {
         if (i.id === destello.id) { if (i.style) i.style.fillOpacity = parpadeo; }
-        else { i.scale = { x: s, y: s }; i.position = { x: i.position.x - dpi * 0.07, y: i.position.y - dpi * (0.07 + (/🔥|💨|✨/.test(e) ? 0.05 : 0)) }; }
+        else { i.scale = { x: s, y: s }; }
       } });
     }
   } finally { await OBR.scene.items.deleteItems(ids).catch(() => {}); }

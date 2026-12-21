@@ -77,19 +77,35 @@ async function pedir() {
   setTimeout(async () => { esperando = false; try { meta = await OBR.room.getMetadata(); } catch { meta = {}; } texto = armar(meta); pintar(); }, 2500);
 }
 
+// Quién manda cada mensaje: solo se acepta el pedido de un máster y las respuestas de gente de la sala
+// (cada conexión responde una vez). Los textos se recortan y se les quitan menciones de Discord.
+async function jugadores() { try { return await OBR.party.getPlayers(); } catch { return []; } }
+async function esDeMaster(cid) { if (!cid) return OBR.isAvailable === false; /* demo sin Owlbear */ return (await jugadores()).some((p) => p.connectionId === cid && p.role === "GM"); }
+async function enLaSala(cid) { if (!cid) return OBR.isAvailable === false; return (await jugadores()).some((p) => p.connectionId === cid); }
+const corto = (t, n = 60) => String(t ?? "").replace(/[@`*_~|<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
+const num = (x) => Math.max(0, Math.min(99999, Math.round(+x || 0)));
+function limpiar(d) {
+  const s = d.s || {};
+  return { pj: corto(d.pj, 40) || "Sin nombre", jugador: corto(d.jugador, 40),
+    s: { tiradas: num(s.tiradas), n20: num(s.n20), n1: num(s.n1), danoHecho: num(s.danoHecho), criticos: num(s.criticos), recibido: num(s.recibido), curado: num(s.curado), insp: num(s.insp), xp: num(s.xp), niveles: num(s.niveles), derrotas: num(s.derrotas),
+      mejor: s.mejor ? { n: num(s.mejor.n), t: corto(s.mejor.t, 50) } : null },
+    momentos: (Array.isArray(d.momentos) ? d.momentos : []).slice(0, 5).map((m) => corto(m, 80)) };
+}
+
 export function iniciarResumenMesa(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
   window.__resumenMesa = { pedir };
   (window.__menuExtra ||= []).push(() => (window.__rol === "GM" ? `<button data-mr-rmesa>Resumen de la mesa (para Discord)</button>` : ""));
   OBR.onReady?.(() => {
     try {
-      OBR.broadcast.onMessage(PIDE, async ({ data }) => {
+      OBR.broadcast.onMessage(PIDE, async ({ data, connectionId }) => {
+        if (!(await esDeMaster(connectionId))) return; // solo el máster puede pedir el resumen
         const r = miResumen(); dispatchEvent(new Event("mr-fin-sesion")); // fin de la sesión: copia en la nube
         if (!r) return;
         let jugador = ""; try { jugador = await OBR.player.getName(); } catch {}
         OBR.broadcast.sendMessage(RESP, { id: data?.id, ...r, jugador }, { destination: "REMOTE" }).catch(() => {});
       });
-      OBR.broadcast.onMessage(RESP, ({ data, connectionId }) => { if (window.__rol !== "GM" || !data?.pj || data.id !== pedido) return; respuestas[connectionId || data.pj] = data; if (!esperando) { texto = armar(meta); pintar(); } });
+      OBR.broadcast.onMessage(RESP, async ({ data, connectionId }) => { if (window.__rol !== "GM" || !data?.pj || data.id !== pedido || !(await enLaSala(connectionId))) return; respuestas[connectionId || data.pj] = limpiar(data); if (!esperando) { texto = armar(meta); pintar(); } });
     } catch {}
   });
   document.addEventListener("click", async (ev) => {

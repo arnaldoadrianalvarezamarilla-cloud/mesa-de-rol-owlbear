@@ -3,7 +3,7 @@
 // mapa, y deja una misión, un contacto y algo en el cofre del grupo. Nada se borra: los personajes quedan
 // en «Mis personajes» (se reparten con un código de invitación) y las fichas se borran como cualquier otra.
 // Fuera de Owlbear, hojas.html?demo&prueba la arma sola para probar sin instalar nada.
-import { ponerMonstruo } from "./bestiario.js?v=0.42.0";
+import { ponerMonstruo } from "./bestiario.js?v=0.42.1";
 const FORMATO = "mesa-de-rol.personaje", GRUPO = "rodeo.mesaderol.hojas/grupo", META_M = "rodeo.mesaderol.hojas/monstruo";
 const HECHO = "mr-prueba-hecha";
 const uid = () => Math.random().toString(36).slice(2, 8);
@@ -50,7 +50,8 @@ async function grupo() {
   if ((g.m || []).length || (g.c || []).length) return false; // la mesa ya tiene lo suyo: no se toca
   g.m = [{ id: uid(), t: "Rescatar al herrero de la mina", d: "Los goblins se lo llevaron anoche. Su hija ofrece 50 po.", e: "activa" }];
   g.c = [{ id: uid(), n: "Marta la herrera", r: "aliado", d: "Hija del herrero. Paga si vuelve su padre." }];
-  g.co = { mo: { po: 25 }, o: [{ id: uid(), n: "Antorcha", c: 6, de: "Máster" }, { id: uid(), n: "Poción de curación", c: 1, de: "Máster" }], h: ["Mesa de prueba: 25 po, antorchas y una poción."] };
+  const co = g.co || {};
+  if (!(co.o || []).length && !Object.values(co.mo || {}).some((v) => +v > 0)) g.co = { mo: { po: 25 }, o: [{ id: uid(), n: "Antorcha", c: 6, de: "Máster" }, { id: uid(), n: "Poción de curación", c: 1, de: "Máster" }], h: ["Mesa de prueba: 25 po, antorchas y una poción."] };
   await OBR.room.setMetadata({ [GRUPO]: g });
   return true;
 }
