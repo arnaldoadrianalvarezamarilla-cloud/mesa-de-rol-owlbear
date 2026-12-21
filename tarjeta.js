@@ -4,11 +4,11 @@
 //   forja para Héroe y Leyenda.
 // - Enlace: una copia de solo lectura de la hoja que se abre en cualquier navegador (también el celular).
 //   La hoja viaja comprimida dentro del enlace: no se guarda en ningún servidor y no se actualiza sola.
-import { retratoDe } from "./retrato.js?v=0.41.1";
-import { personal, REGLAS } from "./premium.js?v=0.41.1";
-import { PATREON } from "./config-servidor.js?v=0.41.1";
-import { estiloTarjeta } from "./skins.js?v=0.41.1";
-import { skinActiva } from "./tema.js?v=0.41.1";
+import { retratoDe } from "./retrato.js?v=0.42.0";
+import { personal, REGLAS } from "./premium.js?v=0.42.0";
+import { PATREON } from "./config-servidor.js?v=0.42.0";
+import { estiloTarjeta } from "./skins.js?v=0.42.0";
+import { skinActiva } from "./tema.js?v=0.42.0";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor(((+v || 10) - 10) / 2), sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);

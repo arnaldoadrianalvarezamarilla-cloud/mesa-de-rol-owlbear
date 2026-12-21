@@ -1,11 +1,11 @@
 // Pantalla del máster: pestañas con las hojas de los jugadores, bestiario (fichas al mapa), encuentro,
 // reglas rápidas del SRD (resumidas con palabras propias) y herramientas del máster.
-import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.41.1";
-import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.41.1";
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.41.1";
-import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.41.1";
-import { mesaHtml, notasSinLeer } from "./mesa.js?v=0.41.1";
-import { mundoHtml } from "./mundo.js?v=0.41.1";
+import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.42.0";
+import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.42.0";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.42.0";
+import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.42.0";
+import { mesaHtml, notasSinLeer } from "./mesa.js?v=0.42.0";
+import { mundoHtml } from "./mundo.js?v=0.42.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CONDICIONES = [
   ["Agarrado", "Velocidad 0. Desventaja al atacar a quien no sea su captor (reglas 2024). Termina si el captor queda incapacitado o lo alejan."],
@@ -79,7 +79,10 @@ const HERRAMIENTAS = [["data-mr-premios", "Recompensas", "Reparte XP, hitos e in
   ["data-mr-handout-m", "Handouts", "Manda cartas, mapas o pistas a la hoja de los jugadores."], ["data-mr-desc-grupo", "Descanso del grupo", "Descanso corto o largo para toda la mesa con un toque."],
   ["data-mr-partidas", "Buscar grupo", "Publica tu partida en la cartelera y recibe jugadores."],
   ["data-mr-agenda", "Próxima sesión", "Propón fechas, la mesa vota y confirmas el día."], ["data-mr-discord", "Discord", "Manda tiradas y el resumen de la sesión a tu canal."],
-  ["data-mr-stats", "Estadísticas de dados", "Cómo ruedan los d20 de cada uno."]];
+  ["data-mr-stats", "Estadísticas de dados", "Cómo ruedan los d20 de cada uno."],
+  ["data-mr-prueba", "Mesa de prueba", "Cuatro personajes de nivel 3, goblins y un lobo en el mapa, y una misión: para enseñar la extensión."],
+  ["data-mr-rmesa", "Resumen de la mesa", "Junta las tiradas, el daño, los críticos y el botín de todos para pegarlo en Discord."],
+  ["data-mr-gen=\"pnj\"", "PNJ en un clic ★", "Nombre, rasgo, voz y secreto, y su hoja lista con un toque."]];
 const herramientas = () => `<h3>Tirada secreta</h3><form class="mr-fila" data-mr-maestro-secreta><input name="n" placeholder="1d20+5" autocomplete="off" aria-label="Tirada secreta" style="width:120px"><button type="submit">Tirar solo para mí</button></form>
   <div id="mr-mae-secreta" class="mr-ultimo" aria-live="polite"></div>
   <h3>Herramientas</h3><div class="mr-mae-herr">${HERRAMIENTAS.map(([a, n, d]) => `<button ${a}><b>${n}</b><small>${d}</small></button>`).join("")}</div>`;

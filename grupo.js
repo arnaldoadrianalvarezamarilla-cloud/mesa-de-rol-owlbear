@@ -93,6 +93,7 @@ export function abrirGrupo(tab) { const m = document.getElementById("mr-menu"); 
 
 export function iniciarGrupo(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar; window.__abrirGrupo = abrirGrupo;
+  window.__grupoContacto = (c) => guardarGrupo((x) => x.c.push({ id: uid(), n: String(c.n).slice(0, 40), r: c.r || "neutral", d: String(c.d || "").slice(0, 160), img: "", por: "Máster" }));
   (window.__menuExtra ||= []).push(() => `<button data-mr-grupo>Grupo: misiones, contactos y cofre</button><button data-mr-seguridad>Seguridad de la mesa (carta X)</button>`);
   botonBarra();
   OBR.onReady(async () => {

@@ -56,6 +56,8 @@ h2{font:400 26px "Special Elite",monospace;text-transform:uppercase;letter-spaci
 .plan .precio small{font:14px "Courier Prime",monospace;color:var(--mut)}
 .plan ul{padding-left:18px;margin:10px 0 0;font-size:14.5px}
 .nota{font-size:14px;color:var(--mut)}
+.muestra{margin:0;background:#fff;padding:8px;border:1px solid var(--linea);box-shadow:3px 3px 0 rgba(30,36,51,.15)}.muestra img{width:100%;height:auto;display:block}
+.hero .btn{margin:0 6px 8px 0}
 footer{margin-top:60px;background:#14151c;color:#cfc8b4;padding:28px 0 40px;font-size:13.5px}
 footer a{color:#ff8a85}
 @media (max-width:760px){.hero{grid-template-columns:1fr}.hero .fotos{min-height:360px}.w{padding:0 16px 0 38px}nav a:not(.btn){display:none}}
@@ -64,12 +66,13 @@ footer a{color:#ff8a85}
 <body>
 <header>
   <div class="w">
-    <nav><b>MESA DE ROL</b><a href="#funciones">Funciones</a><a href="#instalar">Instalar</a><a href="#planes">Apoyar</a></nav>
+    <nav><b>MESA DE ROL</b><a href="#funciones">Funciones</a><a href="#skins">Estilos</a><a href="#instalar">Instalar</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a></nav>
     <div class="hero">
       <div>
         <h1>Tu hoja de personaje, dentro de la mesa.</h1>
-        <p>Una extensión en español para Owlbear Rodeo. Creas tu personaje paso a paso, tiras desde la hoja con Dice+ y el máster tiene sus herramientas a mano. Compatible con la 5.ª edición (SRD), del nivel 1 al 3.</p>
+        <p>Una extensión en español para Owlbear Rodeo. Creas tu personaje paso a paso, tiras desde la hoja con Dice+ y el máster tiene sus herramientas a mano. Compatible con la 5.ª edición (SRD): gratis hasta el nivel 10.</p>
         <a class="btn pri" href="#instalar">Instalar gratis</a>
+        <a class="btn sec" href="./hojas.html?demo&amp;prueba" target="_blank" rel="noopener">Probar sin instalar</a>
         <a class="btn sec" href="https://www.patreon.com/c/Mesaderol" target="_blank" rel="noopener">Apoyar en Patreon</a>
       </div>
       <div class="fotos" aria-hidden="true">
@@ -96,6 +99,11 @@ footer a{color:#ff8a85}
       <div class="ficha"><span class="ico">⚖</span><h3>Encuentros a medida</h3><p>El máster ve si el combate es bajo, moderado, alto o mortal para su grupo antes de ponerlo en el mapa.</p></div>
       <div class="ficha"><span class="ico">📥</span><h3>Trae tu personaje</h3><p>Impórtalo de D&amp;D Beyond o de un PDF rellenado y sigue jugando sin rehacerlo.</p></div>
       <div class="ficha"><span class="ico">📱</span><h3>En el celular</h3><p>Hoja adaptada al teléfono para la mesa física, con la pantalla siempre encendida. Se instala como una app.</p></div>
+      <div class="ficha"><span class="ico">🧭</span><h3>Guía de primera vez</h3><p>Un recorrido de un minuto que muestra dónde está cada cosa. Ideal para quien nunca jugó.</p></div>
+      <div class="ficha"><span class="ico">🧪</span><h3>Mesa de prueba</h3><p>Un botón y el máster tiene cuatro personajes, goblins en el mapa y una misión: perfecto para enseñar la extensión a tu grupo.</p></div>
+      <div class="ficha"><span class="ico">🔥</span><h3>Conjuros que se ven</h3><p>La bola de fuego se pone en el mapa, cada uno tira su salvación y el área se enciende con fuego, hielo o rayo.</p></div>
+      <div class="ficha"><span class="ico">📶</span><h3>Funciona sin internet</h3><p>Si se corta la conexión en la mesa física, la hoja sigue abriendo y guardando. Con cuenta, se copia sola a la nube al volver.</p></div>
+      <div class="ficha"><span class="ico">📋</span><h3>Resumen para Discord</h3><p>Al terminar, el máster junta tiradas, daño, críticos, botín y momentos de rol de toda la mesa en un texto listo para pegar.</p></div>
       <div class="ficha"><span class="ico">🏅</span><h3>Y un poco de humor</h3><p>Logros con medallas, resumen de la sesión para compartir en Discord y un modo novato que explica cada número.</p></div>
     </div>
   </section>
@@ -110,6 +118,11 @@ footer a{color:#ff8a85}
     </div>
   </section>
 
+  <section id="skins">
+    <h2>25 estilos para tu hoja</h2>
+    <p>Del cuaderno ochentero al grimorio del nigromante, la gran ola o una terminal de nave. Cada estilo cambia colores, letras, fondo y hasta la torre de dados. Cuaderno y Clásico son gratis; los demás se prueban gratis 24 horas.</p>
+    <figure class="muestra"><img src="./img/skins-muestra.jpg" alt="Ocho de los veinticinco estilos de hoja: noche estrellada, la gran ola, dorado, nigromante, dragón, bosque élfico, neón y terminal" loading="lazy" width="1260" height="596"></figure>
+  </section>
   <section id="buscar-grupo">
     <h2>Buscar grupo</h2>
     <p>Partidas abiertas publicadas por másters que usan Mesa de rol. Para apuntarte o publicar la tuya: en la extensión, menú ☰ → «📣 Buscar grupo».</p>
@@ -132,12 +145,21 @@ footer a{color:#ff8a85}
   <section id="planes">
     <h2>Apoyar el proyecto</h2>
     <div class="planes">
-      <div class="plan"><h3>Aventurero</h3><div class="precio">Gratis</div><ul><li>Toda la hoja, el creador y las tiradas</li><li>Herramientas del máster</li><li>3 personajes en la nube</li></ul></div>
-      <div class="plan dest"><h3>Héroe</h3><div class="precio">3 USD <small>/ mes</small></div><ul><li>Todo lo anterior</li><li>25 personajes en la nube</li><li>Funciones premium: plantillas de área en el mapa, paquetes de oneshot y estilos de hoja como «forja de guerra»</li></ul></div>
+      <div class="plan"><h3>Aventurero</h3><div class="precio">Gratis</div><ul><li>Toda la hoja, el creador y las tiradas con Dice+</li><li>Niveles 1 a 10</li><li>Pantalla del máster: bestiario, encuentro, mesa y mundo</li><li>Compendios propios sin límite</li><li>3 personajes en la nube, con copia automática</li><li>Estilos Cuaderno y Clásico</li></ul></div>
+      <div class="plan dest"><h3>Héroe</h3><div class="precio">3 USD <small>/ mes</small></div><ul><li>Todo lo anterior</li><li>Niveles 11 a 20, y si eres máster, para toda tu mesa</li><li>25 personajes en la nube y descarga en .json</li><li>Los 25 estilos de hoja</li><li>Plantillas de área y efectos en el mapa</li><li>PNJ con hoja, botín al azar y paquetes de oneshot</li><li>Logros extra</li></ul></div>
       <div class="plan"><h3>Leyenda</h3><div class="precio">6 USD <small>/ mes</small></div><ul><li>Todo lo anterior</li><li>200 personajes en la nube</li><li>Para quien juega muchas campañas o dirige varias mesas</li></ul></div>
     </div>
     <p><a class="btn pri" href="https://www.patreon.com/c/Mesaderol" target="_blank" rel="noopener">Ir a Patreon</a></p>
-    <p class="nota">Después de suscribirte, entra en la extensión: menú ☰ → «Cuenta y personajes en la nube» → iniciar sesión con Patreon.</p>
+    <p class="nota">Después de suscribirte, entra en la extensión: menú ☰ → «Cuenta y nube» → iniciar sesión con Patreon.</p>
+  </section>
+  <section id="preguntas">
+    <h2>Preguntas</h2>
+    <div class="grid">
+      <div class="ficha"><h3>¿Necesito pagar para jugar?</h3><p>No. Todo lo necesario para jugar hasta el nivel 10 es gratis, para jugadores y másters.</p></div>
+      <div class="ficha"><h3>¿Cada jugador tiene que pagar?</h3><p>No. Si el máster apoya, su mesa se desbloquea para todos sus jugadores mientras juegan con él.</p></div>
+      <div class="ficha"><h3>¿Dónde se guarda mi personaje?</h3><p>En tu navegador, siempre. Con una cuenta (gratis, con Patreon) también en la nube, y se copia solo.</p></div>
+      <div class="ficha"><h3>¿Qué reglas trae?</h3><p>Las reglas abiertas de la 5.ª edición (SRD 5.1 y 5.2.1, licencia CC BY 4.0), resumidas en español. Puedes sumar las tuyas con compendios.</p></div>
+    </div>
   </section>
 </main>
 
@@ -148,7 +170,7 @@ footer a{color:#ff8a85}
   </div>
 </footer>
 <script type="module">
-  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.41.1";
+  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.42.0";
   const caja = document.getElementById("lfg-lista");
   cargarCartelera().then((l) => { caja.innerHTML = l.length ? l.slice(0, 12).map((p) => partidaHtml(p, { botones: false })).join("") : `<p class="nota">No hay partidas publicadas ahora mismo. ¡Sé el primer máster en publicar la suya!</p>`; })
     .catch(() => { caja.innerHTML = `<p class="nota">La cartelera abre pronto.</p>`; });
