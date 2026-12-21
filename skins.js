@@ -3,7 +3,7 @@
 // Los dibujos salen de skins-arte.js (SVG hecho con código). El CSS común está en skins.css y
 // usa las variables --s-* que define cada skin; aquí solo van los valores y algún detalle propio.
 // Cada skin se puede probar gratis 24 h (una vez por skin y navegador).
-import { ARTE } from "./skins-arte.js?v=0.41.0";
+import { ARTE } from "./skins-arte.js?v=0.41.1";
 
 // c: [página, tarjeta, tinta, tinta suave, acento, texto sobre acento, línea, acento 2]
 // b: barra [fondo, texto, control, borde, acento]
@@ -19,9 +19,9 @@ export const SKINS = [
     c: ["#efe5cd", "#f8f2e2", "#1c2a44", "#5f6a7a", "#1f3f6e", "#f8f2e2", "#c9bfa5", "#b4302a"], b: ["#1f3f6e", "#f8f2e2", "#2b5286", "#4a6c9c", "#f4c7a1"],
     f: ["Shippori Mincho", "Shippori Mincho"], gf: ["Shippori+Mincho:wght@400;700;800"], m: ["2px", "1px solid #1f3f6e", "none"],
     x: `& .card h3::before,& .mr-extra h3::before{content:"";display:inline-block;width:.7em;height:.7em;background:#b4302a;margin-right:.45em;vertical-align:-.05em}& .card h3,& .mr-extra h3,& .mr-gtit{font-weight:800!important;letter-spacing:.12em}` },
-  { id: "klimt", g: "arte", n: "Dorado", d: "Pan de oro, mosaicos y espirales con un árbol de la vida. Inspirada en Klimt.",
+  { id: "klimt", u: "Federo", g: "arte", n: "Dorado", d: "Pan de oro, mosaicos y espirales con un árbol de la vida. Inspirada en Klimt.",
     c: ["#a87b25", "#f6edd6", "#2a1d0c", "#6b5530", "#1b1712", "#f3d98a", "#d6c089", "#b48a2c"], b: ["#1b1712", "#f3d98a", "#2a241c", "#5a4520", "#e2c15e"],
-    f: ["Poiret One", "Cormorant Garamond"], gf: ["Poiret+One", "Cormorant+Garamond:wght@500;700"], m: ["0", "3px double #b48a2c", "0 0 0 4px #1b1712,0 8px 18px -6px #000c"],
+    f: ["Poiret One", "Cormorant Garamond"], gf: ["Poiret+One", "Cormorant+Garamond:wght@500;700", "Federo"], m: ["0", "3px double #b48a2c", "0 0 0 4px #1b1712,0 8px 18px -6px #000c"],
     x: `&{font-size:16.5px;font-weight:500}& .card h3,& .mr-extra h3,& .mr-gtit{font-size:20px!important;font-weight:400!important;letter-spacing:.16em;text-transform:uppercase}` },
   { id: "mucha", g: "arte", n: "Art Nouveau", d: "Halo circular, arcos, curvas de cabello y guirnaldas en tonos pastel. Inspirada en Mucha.",
     c: ["#f2e6cc", "#fbf4e3", "#3d2a1d", "#7a6550", "#5f7a52", "#ffffff", "#dcc9a2", "#c89b4a"], b: ["#5b3b28", "#f6ead2", "#6e4a33", "#8a6a4f", "#e7b8b5"],
@@ -30,11 +30,11 @@ export const SKINS = [
   { id: "bosco", g: "arte", n: "Jardín de las delicias", d: "Tríptico con un edén, fuentes rosadas y un infierno al costado. Inspirada en El Bosco.",
     c: ["#e3e8d2", "#f6f3e6", "#2a2418", "#6b6450", "#8a4a5a", "#ffffff", "#cfc8ad", "#c8a456"], b: ["#3a2b1c", "#f3ead6", "#4a3826", "#6b5236", "#e9a8b8"],
     f: ["MedievalSharp", "Alegreya"], gf: ["MedievalSharp", "Alegreya:wght@400;700"], m: ["40px 40px 4px 4px/16px 16px 4px 4px", "3px solid #3a2b1c", "inset 0 0 0 2px #c8a456"] },
-  { id: "monet", g: "arte", num: 1, n: "Nenúfares", d: "Acuarela suave, hojas de nenúfar y un puente japonés sobre el agua. Inspirada en Monet.",
+  { id: "monet", u: "Cormorant Infant", g: "arte", num: 1, n: "Nenúfares", d: "Acuarela suave, hojas de nenúfar y un puente japonés sobre el agua. Inspirada en Monet.",
     c: ["#d6e6e0", "rgba(255,255,255,.74)", "#24413f", "#5d7a76", "#3f7a4a", "#ffffff", "#b8d0c8", "#c97b9a"], b: ["#2f5a52", "#eef6f2", "#3d6c63", "#5d8a80", "#f2a7b8"],
     f: ["Great Vibes", "Cormorant Infant"], gf: ["Great+Vibes", "Cormorant+Infant:wght@500;700"], m: ["16px", "0", "0 8px 26px -12px rgba(36,65,63,.55)"],
     x: `&{font-size:16.5px;font-weight:500}& .card,& .st{backdrop-filter:blur(3px)}& .card h3,& .mr-extra h3,& .mr-gtit{font-size:27px!important;text-transform:none;letter-spacing:0;font-weight:400!important}` },
-  { id: "davinci", g: "arte", num: 1, n: "Cuaderno de Da Vinci", d: "Papel sepia con geometría, máquinas voladoras, engranajes y notas en espejo.",
+  { id: "davinci", u: "IM Fell English", g: "arte", num: 1, n: "Cuaderno de Da Vinci", d: "Papel sepia con geometría, máquinas voladoras, engranajes y notas en espejo.",
     c: ["#e9d6ae", "#f1e3c2", "#3b2510", "#7a5a35", "#6b4421", "#f1e3c2", "#cdb27c", "#a8342a"], b: ["#3b2510", "#f1e3c2", "#4d321a", "#7a5a35", "#e3c07a"],
     f: ["Pinyon Script", "IM Fell English"], gf: ["Pinyon+Script", "IM+Fell+English:ital@0;1"], m: ["1px", "1px solid #6b4421", "2px 3px 0 rgba(107,68,33,.18)"],
     x: `&{font-size:16px}& .card h3,& .mr-extra h3,& .mr-gtit{font-size:25px!important;text-transform:none;letter-spacing:0;font-weight:400!important}` },
@@ -42,13 +42,13 @@ export const SKINS = [
     c: ["#ecdcb4", "#f4e8c8", "#2a1d10", "#6a5532", "#b3362a", "#fff6e0", "#d4bf8a", "#2d4a7a"], b: ["#2d4a7a", "#f4e8c8", "#3a5a8c", "#5a76a6", "#e2b33c"],
     f: ["Uncial Antiqua", "Spectral"], gf: ["Uncial+Antiqua", "Spectral:wght@400;700"], m: ["2px", "2px solid #2a1d10", "inset 0 0 0 3px #f4e8c8,inset 0 0 0 5px #b3362a"],
     x: `& .card h3::first-letter,& .mr-extra h3::first-letter{font-size:1.7em;color:#2d4a7a;text-shadow:2px 2px 0 #e2b33c}& .card h3,& .mr-extra h3,& .mr-gtit{text-transform:none;letter-spacing:.02em}` },
-  { id: "vitral", g: "arte", n: "Vitral gótico", d: "Vidrios de colores unidos con plomo negro y un rosetón que deja pasar la luz.", o: 1,
+  { id: "vitral", u: "Grenze", g: "arte", n: "Vitral gótico", d: "Vidrios de colores unidos con plomo negro y un rosetón que deja pasar la luz.", o: 1,
     c: ["#0f0d12", "#1a1720", "#f2ecdf", "#b2a9c0", "#e8c24a", "#120f16", "#3a3346", "#8c1c2a"], b: ["#0a090c", "#f2ecdf", "#1d1a24", "#3a3346", "#e8c24a"],
-    f: ["Grenze Gotisch", "Crimson Pro"], gf: ["Grenze+Gotisch:wght@500;700", "Crimson+Pro:wght@400;700"], m: ["0", "3px solid #050405", "0 0 0 2px #8c1c2a,0 0 0 5px #050405,0 0 0 7px #1f3f8c"],
+    f: ["Grenze Gotisch", "Crimson Pro"], gf: ["Grenze+Gotisch:wght@500;700", "Crimson+Pro:wght@400;700", "Grenze:wght@500;700"], m: ["0", "3px solid #050405", "0 0 0 2px #8c1c2a,0 0 0 5px #050405,0 0 0 7px #1f3f8c"],
     x: `&{font-size:16.5px}& .card,& .st{margin:7px}` },
-  { id: "durero", g: "arte", n: "Grabado de Durero", d: "Tinta negra, rayado cruzado, un sol de rayos y un poliedro misterioso.",
+  { id: "durero", u: "Cormorant SC", g: "arte", n: "Grabado de Durero", d: "Tinta negra, rayado cruzado, un sol de rayos y un poliedro misterioso.",
     c: ["#f2eee4", "#fbf9f3", "#141414", "#555555", "#141414", "#fbf9f3", "#c8c2b2", "#7a1d14"], b: ["#141414", "#f2eee4", "#262626", "#444444", "#f2eee4"],
-    f: ["UnifrakturCook", "EB Garamond"], gf: ["UnifrakturCook:wght@700", "EB+Garamond:wght@400;700"], m: ["0", "1px solid #141414", "inset 0 0 0 3px #fbf9f3,inset 0 0 0 4px #141414"],
+    f: ["UnifrakturCook", "EB Garamond"], gf: ["UnifrakturCook:wght@700", "EB+Garamond:wght@400;700", "Cormorant+SC:wght@600;700"], m: ["0", "1px solid #141414", "inset 0 0 0 3px #fbf9f3,inset 0 0 0 4px #141414"],
     x: `&{font-size:16.5px}& .card h3,& .mr-extra h3,& .mr-gtit{font-size:20px!important;text-transform:none;letter-spacing:.02em}` },
   // ---------- Fantasía ----------
   { id: "nigromante", g: "fantasia", n: "Grimorio del nigromante", d: "Niebla verde, círculo ritual, velas de hueso y runas que brillan.", o: 1,
@@ -63,9 +63,9 @@ export const SKINS = [
     c: ["#2b2926", "#35322e", "#efe6d8", "#b3a693", "#ff8a2a", "#1a1008", "#55504a", "#b0793a"], b: ["#141312", "#efe6d8", "#2a2724", "#55504a", "#ff9a3c"],
     f: ["Cinzel", "Vollkorn"], gf: ["Cinzel:wght@600;800", "Vollkorn:wght@400;700"], m: ["3px", "2px solid #8a6a3a", "inset 0 1px 0 rgba(255,255,255,.06),0 4px 0 #141312"], fx: "brasas",
     x: `& .card h3,& .mr-extra h3,& .mr-gtit{font-weight:800!important;letter-spacing:.1em}` },
-  { id: "dragon", g: "fantasia", n: "Escamas de dragón", d: "Escamas rojas y oro y un ojo de reptil que te mira desde la cabecera.", o: 1,
+  { id: "dragon", u: "Almendra", g: "fantasia", n: "Escamas de dragón", d: "Escamas rojas y oro y un ojo de reptil que te mira desde la cabecera.", o: 1,
     c: ["#2a0a08", "#1f0d0b", "#f5e1c8", "#c9a88a", "#ffb02e", "#2a0a08", "#5d1a11", "#c9963a"], b: ["#140403", "#f5e1c8", "#2a0d0a", "#5d1a11", "#ffb02e"],
-    f: ["Almendra Display", "Alegreya"], gf: ["Almendra+Display", "Alegreya:wght@400;700"], m: ["6px", "2px solid #c9963a", "inset 0 0 22px rgba(255,90,30,.14),0 4px 14px -4px #000"], fx: "brasas" },
+    f: ["Almendra Display", "Alegreya"], gf: ["Almendra+Display", "Alegreya:wght@400;700", "Almendra:wght@400;700"], m: ["6px", "2px solid #c9963a", "inset 0 0 22px rgba(255,90,30,.14),0 4px 14px -4px #000"], fx: "brasas" },
   { id: "infernal", g: "fantasia", n: "Pacto infernal", d: "Grietas de lava, un sello de siete puntas, llamas y lacre.", o: 1,
     c: ["#130605", "#1c0c0a", "#f0d7c2", "#b8907a", "#e0462a", "#fff0e6", "#4a1a12", "#8e1b12"], b: ["#0b0302", "#f0d7c2", "#220c0a", "#4a1a12", "#ff7a3a"],
     f: ["Pirata One", "Crimson Pro"], gf: ["Pirata+One", "Crimson+Pro:wght@400;700"], m: ["2px", "1px solid #7a1d12", "0 0 0 1px #000,0 0 18px -4px rgba(224,70,42,.5)"], fx: "brasas",
@@ -101,7 +101,7 @@ export const SKINS = [
     c: ["#f4e9cf", "#fff8e6", "#264653", "#5f7a80", "#e4572e", "#ffffff", "#e3d3ab", "#2a9d8f"], b: ["#264653", "#fff8e6", "#2f5a68", "#4a7480", "#e9b44c"],
     f: ["Righteous", "Josefin Sans"], gf: ["Righteous", "Josefin+Sans:wght@400;700"], m: ["18px", "3px solid #2a9d8f", "5px 5px 0 #e9b44c"],
     x: `&{font-size:16px}& .card h3,& .mr-extra h3,& .mr-gtit{text-transform:none;letter-spacing:.02em;font-size:19px!important}` },
-  { id: "orbital", g: "scifi", n: "Bitácora orbital", d: "Blanco y naranja de misión espacial, rejilla técnica, órbitas y un parche.",
+  { id: "orbital", u: "Space Mono", g: "scifi", n: "Bitácora orbital", d: "Blanco y naranja de misión espacial, rejilla técnica, órbitas y un parche.",
     c: ["#f3f4f1", "#ffffff", "#111111", "#5a5a5a", "#f26a21", "#ffffff", "#d5d7d1", "#111111"], b: ["#111111", "#f6f6f3", "#222222", "#444444", "#f26a21"],
     f: ["Michroma", "Space Grotesk"], gf: ["Michroma", "Space+Grotesk:wght@400;700", "Space+Mono"], m: ["0", "1px solid #111", "inset 4px 0 0 #111"],
     x: `& .card h3,& .mr-extra h3,& .mr-gtit{font-size:12px!important;letter-spacing:.2em}& .st span,& .abn,& .hint{font-family:"Space Mono",monospace!important}` },
@@ -146,11 +146,11 @@ function variables(s) {
   const a = arteDe(s.id), [p, card, ink, mut, acc, accInk, line, acc2] = s.c, [bb, bf, bc, bl, ba] = s.b, [rad, borde, sombra] = s.m;
   const velo = `linear-gradient(90deg,${p}f2 0,${p}d0 36%,${p}44 70%,${p}00)`;
   return `:root[data-skin]{--s-p:${p};--s-card:${card};--s-ink:${ink};--s-mut:${mut};--s-acc:${acc};--s-acc-ink:${accInk};--s-line:${line};--s-acc2:${acc2};
---s-cab-ink:${s.ci || ink};--s-tit:"${s.f[0]}",Georgia,serif;--s-txt:"${s.f[1]}",Georgia,serif;--s-num:${s.num ? "var(--s-txt)" : "var(--s-tit)"};--s-rad:${rad};--s-borde:${borde};--s-sombra:${sombra};
+--s-cab-ink:${s.ci || ink};--s-tit:"${s.f[0]}",Georgia,serif;--s-txt:"${s.f[1]}",Georgia,serif;--s-num:${s.num ? "var(--s-txt)" : "var(--s-tit)"};--s-ui:"${s.u || s.f[0]}",${s.u ? "Georgia,serif" : `"${s.f[1]}",Georgia,serif`};--s-rad:${rad};--s-borde:${borde};--s-sombra:${sombra};
 --s-fondo:${a.fondo};--s-fw:${a.fw}px;--s-fh:${a.fh}px;--s-cab:${a.cab};--s-velo:${velo};--s-esq:${a.esq ? a.esq.join(",") : "none"};
 --b-bg:${bb};--b-fg:${bf};--b-ctl:${bc};--b-line:${bl};--b-acc:${ba};
 --m-bg:${s.o ? bb : p};--m-fg:${s.o ? bf : ink};--m-mut:${mut};--m-line:${s.o ? bl : line};--m-hover:color-mix(in srgb,${s.o ? ba : acc} 18%,transparent);--m-acc:${s.o ? ba : acc};--m-cab:${s.o ? ba : acc};
---m-font:var(--s-txt);--m-tit:var(--s-tit);color-scheme:${s.o ? "dark" : "light"}}
+--m-font:var(--s-ui);--m-tit:var(--s-tit);color-scheme:${s.o ? "dark" : "light"}}
 ${(s.x || "").replace(/&/g, SCOPE)}`;
 }
 export function aplicarSkin(id) {
@@ -171,6 +171,6 @@ export function estiloTarjeta(id) {
   const s = skinDe(id); if (!s) return null;
   const a = arteDe(id);
   return { n: s.n, pago: true, fondo: s.c[0], tarjeta: s.c[1], tinta: s.c[2], acento: s.c[4], linea: s.c[6], oscuro: !!s.o,
-    letra: `'${s.f[1]}', Georgia, serif`, titulo: `'${s.f[0]}', Georgia, serif`, fuentes: s.f,
+    letra: `'${s.f[1]}', Georgia, serif`, titulo: `'${s.f[0]}', Georgia, serif`, fuentes: [...s.f, s.u].filter(Boolean),
     fondoSvg: a.fondoSvg, fw: a.fw, fh: a.fh, cabSvg: a.cabSvg };
 }

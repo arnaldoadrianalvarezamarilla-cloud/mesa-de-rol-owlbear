@@ -113,3 +113,16 @@
 .mr-skin-tx em{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:4px;color:#8a5a00}
 .mr-skin-acc{display:flex;gap:6px;padding:0 9px 9px}
 .mr-skin-acc button{font-size:12px!important;padding:3px 8px!important;min-height:auto!important}
+
+/* ---------- letra de la skin en botones, pestañas, rótulos y menú (0.41.1) ----------
+   El texto largo sigue en la letra de lectura (--s-txt); todo lo corto usa la letra de la skin. */
+:root[data-skin] body[data-sys=d20] button,:root[data-skin] body[data-sys=d20] .mr-tabs button,:root[data-skin] body[data-sys=d20] .abn,
+:root[data-skin] body[data-sys=d20] .st span,:root[data-skin] body[data-sys=d20] label>span,:root[data-skin] body[data-sys=d20] .dh label span,
+:root[data-skin] body[data-sys=d20] h4,:root[data-skin] body[data-sys=d20] summary,:root[data-skin] body[data-sys=d20] .mr-pill,:root[data-skin] body[data-sys=d20] .mr-cond,
+:root[data-skin] body[data-sys=d20] .mr-guardado-l,:root[data-skin] body[data-sys=d20] .card b,:root[data-skin] body[data-sys=d20] th,
+:root[data-skin] #mr-barra,:root[data-skin] #mr-barra>*,:root[data-skin] #mr-menu,:root[data-skin] #mr-menu button,:root[data-skin] #mr-menu a,:root[data-skin] #mr-menu h4{font-family:var(--s-ui)!important}
+:root[data-skin] body[data-sys=d20] .dh input,:root[data-skin] body[data-sys=d20] .dh select{font-family:var(--s-ui)!important}
+:root[data-skin] body[data-sys=d20] .dh .nm input{font-family:var(--s-tit)!important}
+:root[data-skin] body[data-sys=d20] .mr-ventana h2,:root[data-skin] body[data-sys=d20] .mr-ventana h3,:root[data-skin] body[data-sys=d20] .mr-ventana h4{font-family:var(--s-tit)!important}
+:root[data-skin=monet] body[data-sys=d20] button,:root[data-skin=monet] body[data-sys=d20] .abn,:root[data-skin=davinci] body[data-sys=d20] button,:root[data-skin=davinci] body[data-sys=d20] .abn{font-style:italic}
+:root[data-skin=terminal] body[data-sys=d20] button,:root[data-skin=terminal] #mr-barra,:root[data-skin=terminal] #mr-menu,:root[data-skin=terminal] body[data-sys=d20] .abn,:root[data-skin=terminal] body[data-sys=d20] .st span{font-size:1.18em!important;letter-spacing:.02em}

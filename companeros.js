@@ -1,6 +1,6 @@
 // Compañeros: familiares, monturas y animales con mini hoja (bloques de estadísticas del SRD 5.1,
 // CC-BY-4.0; descripciones con palabras propias). PG propios, ataque y daño con un toque.
-import { ataqueCompleto } from "./combate.js?v=0.41.0";
+import { ataqueCompleto } from "./combate.js?v=0.41.1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor((v - 10) / 2), sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);
 // [id, nombre, grupo, CA, PG, dado PG, velocidad, [FUE,DES,CON,INT,SAB,CAR], habilidades/sentidos, rasgos, ataques [[nombre, bonif, daño, tipo, nota]]]
