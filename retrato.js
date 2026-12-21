@@ -24,7 +24,7 @@ export function retratoCabecera(w) {
   if (!w) return;
   let b = w.querySelector(":scope > .mr-retrato");
   if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "mr-retrato"; b.dataset.mrRetrato = ""; b.title = "Retrato del personaje"; w.prepend(b); }
-  const src = retratoDe(), html = src ? `<img src="${src}" alt="">` : "🖼";
+  const src = retratoDe(), html = src ? `<img src="${src}" alt="">` : `<svg class="mr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 9.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM4 17c.6-3.2 3-5 6-5s5.4 1.8 6 5"/></svg>`;
   if (b.dataset.html !== html) { b.innerHTML = html; b.dataset.html = html; }
 }
 
@@ -36,7 +36,7 @@ function capa() {
 function pintar() {
   const c = capa(); if (c.hidden) return;
   const src = retratoDe(), u = enlaceDe();
-  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Retrato"><div class="mr-pj-cab"><h2>🖼 Retrato</h2><button type="button" data-mr-ret-cerrar aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Retrato"><div class="mr-pj-cab"><h2>Retrato</h2><button type="button" data-mr-ret-cerrar aria-label="Cerrar">✕</button></div>
     <div class="mr-ret-prev">${src ? `<img src="${src}" alt="Retrato">` : `<span>Sin retrato</span>`}</div>
     <div class="mr-fila"><label class="mr-pj-imp">Subir imagen<input type="file" accept="image/*" data-mr-ret-archivo hidden></label>${src ? `<button type="button" data-mr-ret-quitar>Quitar</button>` : ""}</div>
     <p class="mr-nota">Se reduce a una imagen pequeña y se guarda solo en este navegador (no ocupa espacio en la sala). También va dentro del .json del personaje.</p>

@@ -2,7 +2,7 @@
 // Gratis: tus números (esta sesión y desde siempre), media, veintes y unos, con un gráfico de 1 a 20.
 // ★ Premium: la comparación con el resto de la mesa y el «dado maldito» (y el bendito) de la sesión.
 // Lo tuyo queda en este navegador; a la sala solo va el resumen de la sesión (unos pocos números).
-import { esPremium } from "./premium.js?v=0.39.0";
+import { esPremium } from "./premium.js?v=0.39.5";
 const LOCAL = "mr-stats", SALA = "rodeo.mesaderol.hojas/dados", SESION_MS = 6 * 3600 * 1000;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const vacio = () => Array(21).fill(0);
@@ -59,7 +59,7 @@ function capa() {
 }
 function pintar() {
   const s = leer();
-  capa().innerHTML = `<div class="mr-ventana mr-st-v" role="dialog" aria-label="Estadísticas de dados"><div class="mr-pj-cab"><h2>📊 Tus dados</h2><button type="button" data-mr-st-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-st-v" role="dialog" aria-label="Estadísticas de dados"><div class="mr-pj-cab"><h2>Tus dados</h2><button type="button" data-mr-st-cerrar aria-label="Cerrar">✕</button></div>
     ${bloque("Esta sesión", s.ses.c)}${bloque("Desde siempre", s.total)}${mesa()}
     <div class="mr-fila"><button type="button" class="ghost" data-mr-st-borrar>Borrar mis estadísticas</button></div>
     <p class="mr-nota">Cuenta el d20 que queda (con ventaja, el mayor). Una sesión nueva empieza tras 6 horas sin tirar.</p></div>`;
@@ -70,7 +70,7 @@ export function iniciarEstadisticas(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
   window.__d20 = anotarD20;
   window.__menuExtra = window.__menuExtra || [];
-  window.__menuExtra.push(() => `<button data-mr-stats>📊 Estadísticas de dados</button>`);
+  window.__menuExtra.push(() => `<button data-mr-stats>Estadísticas de dados</button>`);
   document.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-mr-stats]")) { document.getElementById("mr-menu")?.setAttribute("hidden", ""); pintar(); return; }
     if (ev.target.closest("[data-mr-st-cerrar]")) { capa().hidden = true; return; }

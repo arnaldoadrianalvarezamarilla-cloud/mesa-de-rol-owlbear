@@ -1,7 +1,7 @@
 // Efectos visuales en el mapa (0.36, de pago): al atacar o lanzar un conjuro contra un objetivo,
 // un proyectil sale de tu ficha hacia la del objetivo y, si hay daño, estalla con el color del
 // tipo de daño. Son formas temporales que se borran solas (~1,5 s) y todos los ven.
-import { esPremium, salaDesbloqueada } from "./premium.js?v=0.39.0";
+import { esPremium, salaDesbloqueada } from "./premium.js?v=0.39.5";
 
 let OBR = null, avisar = () => {};
 const CLAVE = "mr-efectos";
@@ -77,7 +77,7 @@ export function iniciarEfectos(obr, o = {}) {
     };
     obj.__efectos = true;
   }
-  (window.__menuExtra ||= []).push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-efectos>✨ Efectos de ataques y conjuros en el mapa: ${activo() ? "sí" : "no"} ★</button>` : ""));
+  (window.__menuExtra ||= []).push(() => (document.body.dataset.sys === "d20" ? `<button data-mr-efectos>Efectos de ataques y conjuros en el mapa: ${activo() ? "sí" : "no"} ★</button>` : ""));
   document.addEventListener("click", (ev) => {
     if (!ev.target.closest("[data-mr-efectos]")) return;
     const mn = document.getElementById("mr-menu"); if (mn) mn.hidden = true;

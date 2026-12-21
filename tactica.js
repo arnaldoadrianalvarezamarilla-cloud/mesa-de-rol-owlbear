@@ -6,9 +6,9 @@
 //    y los golpes a 1,5 m contra alguien paralizado o inconsciente son crítico.
 //  · Alcance: mide la distancia a tu objetivo con la escala real del mapa (escala.js). Fuera de alcance avisa
 //    y pide un segundo toque; en alcance largo, desventaja.
-import { condDe } from "./mapa.js?v=0.39.0";
-import { distancia, alcanceDe, escala } from "./escala.js?v=0.39.0";
-import { armaDe } from "./equipo.js?v=0.39.0";
+import { condDe } from "./mapa.js?v=0.39.5";
+import { distancia, alcanceDe, escala } from "./escala.js?v=0.39.5";
+import { armaDe } from "./equipo.js?v=0.39.5";
 let OBR = null, avisar = () => {}, insistir = null, midiendo = false;
 const H = () => window.__hojas;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -43,7 +43,7 @@ async function nuevoTurno(auto) {
 export function tacticaHtml(d) {
   const tu = turnoDe(d), v = velocidad(d);
   const chips = ECO.map(([k, n, i]) => `<button type="button" class="mr-eco ${tu[k] ? "usada" : ""}" data-mr-eco="${k}" aria-pressed="${!!tu[k]}" title="${tu[k] ? "Usada (toca para devolverla)" : "Disponible (toca para marcarla)"}">${i} ${n}</button>`).join("");
-  const mov = `<span class="mr-eco-mov ${tu.mov > v ? "excede" : ""}" id="mr-eco-mov">🦶 ${num(tu.mov || 0)} / ${num(v)} m</span>`;
+  const mov = `<span class="mr-eco-mov ${tu.mov > v ? "excede" : ""}" id="mr-eco-mov">${num(tu.mov || 0)} / ${num(v)} m</span>`;
   return `<div class="mr-eco-caja"><div class="mr-eco-cab"><b>Tu turno</b>${tu.activo ? "" : ` <small>(fuera de combate)</small>`}
     <button type="button" class="ghost" data-mr-eco-nuevo>↻ Nuevo turno</button></div>
     <div class="mr-eco-fila">${chips}${mov}</div>

@@ -6,14 +6,15 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { pantallaConjuros, lanzar, descansoLargoConjuros, prepAbierta } from "./conjuros.js?v=0.39.0";
-import { pantallaNotas, iniciarNotas } from "./notas.js?v=0.39.0";
-import { novatoActivo } from "./novato.js?v=0.39.0";
-import { ataqueCompleto } from "./combate.js?v=0.39.0";
-import { pantallaCompaneros } from "./companeros.js?v=0.39.0";
-import { botonesConsumible, gastarMunicion, beber } from "./consumibles.js?v=0.39.0";
-import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS, pesoSRD } from "./equipo.js?v=0.39.0";
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.39.0";
+import { agruparMenu, icono } from "./menu.js?v=0.39.5";
+import { pantallaConjuros, lanzar, descansoLargoConjuros, prepAbierta } from "./conjuros.js?v=0.39.5";
+import { pantallaNotas, iniciarNotas } from "./notas.js?v=0.39.5";
+import { novatoActivo } from "./novato.js?v=0.39.5";
+import { ataqueCompleto } from "./combate.js?v=0.39.5";
+import { pantallaCompaneros } from "./companeros.js?v=0.39.5";
+import { botonesConsumible, gastarMunicion, beber } from "./consumibles.js?v=0.39.5";
+import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS, pesoSRD } from "./equipo.js?v=0.39.5";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.39.5";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -21,7 +22,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 // Bloques sin grupo y con título forman su propia pestaña; "siempre" se ve en todas.
 const CONF = {
   d20: { sec: "#d20", bloques: ".dg > .abs, .dg > .col > *",
-    grupos: [["Principal", ["", "Puntos de golpe", "Recursos de clase", "En el mapa", "Tiradas de salvación"]], ["Habilidades", ["Habilidades"]], ["Acciones", ["Conjuros y acciones", "Acciones y rasgos"]]],
+    grupos: [["Principal", ["", "Puntos de golpe", "Recursos de clase", "En el mapa", "Tiradas de salvación"]], ["Habilidades", ["Habilidades"]], ["Acciones", ["Conjuros y acciones", "Acciones y rasgos", "Acciones en combate"]]],
     siempre: [], ocultar: ["Registro de tiradas"] },
   pf: { sec: "#pf", bloques: ".pg > .col > *",
     grupos: [["Principal", ["Modificadores de atributo", "Puntos de golpe", "Salvaciones"]], ["Habilidades", ["Habilidades"]], ["Acciones", ["Acciones"]]],
@@ -220,7 +221,7 @@ function pantallaRasgos() {
   return `<div class="mr-pag ${ed ? "" : "mr-leer"}">${cabecera("Rasgos", "Rasgos")}
     ${!ed && gs.length ? panelTurno(gs) : ""}
     ${gs.length ? gs.map(ed ? edicion : lectura).join("") : `<p class="mr-vacio">Aún no hay rasgos. Pulsa «Editar» y crea un grupo por cada origen: tu especie, tu clase, tu subclase, tus dotes.</p>`}
-    ${ed ? `<button class="mr-pri" data-mr-nuevo-g>+ Grupo de rasgos</button>` : hayUsos ? `<div class="mr-fila mr-desc"><button type="button" data-mr-dcorto>☕ Descanso corto</button><button type="button" data-mr-dlargo>🌙 Descanso largo</button></div>` : ""}
+    ${ed ? `<button class="mr-pri" data-mr-nuevo-g>+ Grupo de rasgos</button>` : hayUsos ? `<div class="mr-fila mr-desc"><button type="button" data-mr-dcorto>Descanso corto</button><button type="button" data-mr-dlargo>Descanso largo</button></div>` : ""}
   </div>`;
 }
 
@@ -321,7 +322,7 @@ function pantallaArmas() {
         return `<tr><td><b>${esc(a.nombre || "Arma")}</b>${a.props ? `<small>${esc(a.props)}</small>` : ""}${a.auto ? `<small class="mr-srd">${a.inv ? "Del inventario · " : ""}calculado${a.comp === false ? " · sin competencia" : ""}</small>` : ""}</td>
           <td>${esc(bon)}</td>
           <td>${esc(a.dano || "—")}${a.tipo ? `<small>${esc(a.tipo)}</small>` : ""}</td>
-          <td class="mr-tirar">${okA ? `<button class="mr-golpe" data-mr-golpe="${esc(at)}" data-dano="${okD ? esc(a.dano) : ""}" data-tipo="${esc(a.tipo || "")}" data-props="${esc(a.props || "")}" data-l="${esc(a.nombre || "Arma")}" title="Tira ataque y daño a la vez; con 20 natural aplica el crítico de la mesa">⚔ Atacar</button>` : ""}${okA ? `<button data-mr-tirar="${esc(at)}" data-l="${esc((a.nombre || "Arma") + " · ataque")}">Solo ataque</button>` : ""}${okD ? `<button data-mr-tirar="${esc(a.dano)}" data-l="${esc((a.nombre || "Arma") + " · daño")}">Daño</button>` : ""}</td></tr>`;
+          <td class="mr-tirar">${okA ? `<button class="mr-golpe" data-mr-golpe="${esc(at)}" data-dano="${okD ? esc(a.dano) : ""}" data-tipo="${esc(a.tipo || "")}" data-props="${esc(a.props || "")}" data-l="${esc(a.nombre || "Arma")}" title="Tira ataque y daño a la vez; con 20 natural aplica el crítico de la mesa">Atacar</button>` : ""}${okA ? `<button data-mr-tirar="${esc(at)}" data-l="${esc((a.nombre || "Arma") + " · ataque")}">Solo ataque</button>` : ""}${okD ? `<button data-mr-tirar="${esc(a.dano)}" data-l="${esc((a.nombre || "Arma") + " · daño")}">Daño</button>` : ""}</td></tr>`;
       }).join("")}</tbody></table>`
       : `<p class="mr-vacio">Añade armas a tu personaje para ver aquí el resumen de tus ataques y tirarlos con Dice+.</p>`}
     <div id="mr-ultimo" class="mr-ultimo" aria-live="polite"></div></div>`;
@@ -359,7 +360,7 @@ function aplicar() {
 
   if (s === "d20" && !$(".mr-acc", sec)) {
     const acc = document.createElement("div"); acc.className = "mr-acc";
-    acc.innerHTML = `<button data-mr-pj>👥 Personajes</button><button data-mr-subir>⬆ Subir de nivel</button><button data-mr-quitar-nivel title="Quitar el último nivel subido (lo aprueba el máster)">⬇ Quitar nivel</button>`;
+    acc.innerHTML = `<button data-mr-pj>${icono("gente")}Personajes</button><button data-mr-subir>${icono("subir")}Subir de nivel</button><button data-mr-quitar-nivel title="Quitar el último nivel subido (lo aprueba el máster)">${icono("bajar")}Quitar nivel</button>`;
     grid.before(acc);
   }
   if (s === "d20") cabeceraD20(sec);
@@ -367,11 +368,11 @@ function aplicar() {
     const acc = $(".mr-acc", sec);
     let eb = $("[data-mr-editar-hoja]", acc);
     if (!eb) { eb = document.createElement("button"); eb.dataset.mrEditarHoja = ""; acc.append(eb); }
-    const et = editandoHoja ? "✓ Guardar" : "✎ Editar personaje";
-    if (eb.textContent !== et) eb.textContent = et;
+    const et = editandoHoja ? "Guardar" : "Editar personaje";
+    if (eb.dataset.l !== et) { eb.dataset.l = et; eb.innerHTML = icono(editandoHoja ? "listo" : "lapiz") + et; }
     eb.classList.toggle("mr-activo", editandoHoja);
     let cb = $("[data-mr-cancelar-hoja]", acc);
-    if (editandoHoja && !cb) { cb = document.createElement("button"); cb.dataset.mrCancelarHoja = ""; cb.textContent = "✕ Cancelar"; eb.after(cb); }
+    if (editandoHoja && !cb) { cb = document.createElement("button"); cb.dataset.mrCancelarHoja = ""; cb.textContent = "Cancelar"; eb.after(cb); }
     if (!editandoHoja) cb?.remove();
   }
   if (s === "d20") {
@@ -484,16 +485,18 @@ window.__menuNovato = () => { $("#mr-menu").hidden = true; menu(); };
 function menu() {
   const nav = [...document.querySelectorAll("#nav [data-go]")];
   const cur = nav.find((b) => b.getAttribute("aria-current") === "true");
-  $("#mr-sis-nombre").textContent = cur ? (cur.dataset.go === "d20" ? "5.ª edición (SRD)" : cur.textContent) : "Catálogo";
+  const sis = cur ? (cur.dataset.go === "d20" ? "5.ª edición (SRD)" : cur.textContent) : "Catálogo";
+  if ($("#mr-sis-nombre").textContent !== "Menú") $("#mr-sis-nombre").textContent = "Menú";
+  if ($("#mr-sis").title !== "Menú · " + sis) $("#mr-sis").title = "Menú · " + sis;
   const item = (b) => `<button data-go="${esc(b.dataset.go)}" ${b === cur ? 'aria-current="true"' : ""}>${esc(b.dataset.go === "d20" ? "5.ª edición · SRD (hoja D20 Heroico)" : b.textContent)}</button>`;
   const otros = nav.filter((b) => !PRINCIPALES.includes(b.dataset.go));
   const abierto = cur && !PRINCIPALES.includes(cur.dataset.go);
   const menuHtml = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
-    + `<button data-mr-crear>✚ Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>⬆ Subir de nivel</button><button data-mr-quitar-nivel>⬇ Quitar último nivel</button>` : ""}`
-    + (document.body.dataset.sys === "d20" ? `<button data-mr-imprimir>🖨 Hoja imprimible (PDF)</button><button data-mr-novato>🎓 Modo novato: ${novatoActivo() ? "activado" : "desactivado"}</button><button data-mr-tema>🎨 Estilo de la hoja</button>` : "")
-    + `<button data-mr-pj>👥 Mis personajes y PNJ</button><button data-mr-mesa>👁 Hojas de la mesa (compartir)</button><button data-mr-botin>💰 Botín del grupo</button>${document.body.dataset.sys === "d20" ? `<button data-mr-sesion>📊 Resumen de la sesión</button><button data-mr-logros>🏅 Logros</button><button data-mr-plantillas>🎯 Plantillas de área ★</button>` : ""}${window.__rol === "GM" ? `<button data-mr-maestro>📜 Pantalla del máster</button><button data-mr-oneshot>📦 Paquete de oneshot ★</button><button data-mr-premios>🏆 Recompensas (máster)</button><button data-mr-reglas>⚙ Reglas de la mesa (máster)</button>` : ""}${(window.__menuExtra || []).map((f) => { try { return f() || ""; } catch { return ""; } }).join("")}<button data-mr-biblioteca>📚 Biblioteca de compendios</button><button data-mr-cuenta>☁ Cuenta y personajes en la nube</button><hr><button data-mr-sug>✉ Errores y sugerencias</button><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./simples.html?v=0.39.0">Mis hojas simples</a></details>`;
+    + `<button data-mr-crear>Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>Subir de nivel</button><button data-mr-quitar-nivel>Quitar último nivel</button>` : ""}`
+    + (document.body.dataset.sys === "d20" ? `<button data-mr-imprimir>Hoja imprimible (PDF)</button><button data-mr-novato>Modo novato: ${novatoActivo() ? "activado" : "desactivado"}</button><button data-mr-tema>Estilo de la hoja</button>` : "")
+    + `<button data-mr-pj>Mis personajes y PNJ</button><button data-mr-mesa>Hojas de la mesa (compartir)</button><button data-mr-botin>Botín del grupo</button>${document.body.dataset.sys === "d20" ? `<button data-mr-sesion>Resumen de la sesión</button><button data-mr-logros>Logros</button><button data-mr-plantillas>Plantillas de área ★</button>` : ""}${window.__rol === "GM" ? `<button data-mr-maestro>Pantalla del máster</button><button data-mr-oneshot>Paquete de oneshot ★</button><button data-mr-premios>Recompensas (máster)</button><button data-mr-reglas>Reglas de la mesa (máster)</button>` : ""}${(window.__menuExtra || []).map((f) => { try { return f() || ""; } catch { return ""; } }).join("")}<button data-mr-biblioteca>Biblioteca de compendios</button><button data-mr-cuenta>Cuenta y personajes en la nube</button><hr><button data-mr-sug>Errores y sugerencias</button><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./simples.html?v=0.39.5">Mis hojas simples</a></details>`;
   const mn = $("#mr-menu");
-  if (mn.dataset.html !== menuHtml) { mn.innerHTML = menuHtml; mn.dataset.html = menuHtml; }
+  if (mn.dataset.html !== menuHtml) { mn.innerHTML = agruparMenu(menuHtml); mn.dataset.html = menuHtml; }
 }
 
 export function iniciarPestanas() {

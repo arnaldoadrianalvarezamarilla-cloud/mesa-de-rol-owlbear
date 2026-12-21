@@ -2,8 +2,8 @@
 // Stat Bubbles y sincronizados en los dos sentidos (el daño en el mapa baja los PG de la mini hoja y al revés).
 // Al lanzar Conjurar animales (o un conjuro de compendio que invoque un familiar o una montura) se ofrece
 // elegir la bestia y aparece en el mapa.
-import { BESTIAS } from "./companeros.js?v=0.39.0";
-import { META_M, BURBUJAS, vidaDe } from "./mapa.js?v=0.39.0";
+import { BESTIAS } from "./companeros.js?v=0.39.5";
+import { META_M, BURBUJAS, vidaDe } from "./mapa.js?v=0.39.5";
 const META_C = "rodeo.mesaderol.hojas/companero"; // { de: id del jugador, c: id del compañero }
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor((v - 10) / 2);
@@ -44,7 +44,7 @@ async function ponerEnMapa(c) {
   }
   await OBR.scene.items.addItems([it]);
   poner(lista().map((x) => (x.id === c.id ? { ...x, token: it.id } : x)));
-  avisar(`📍 ${nombre} en el mapa, junto a ${mio ? mio.name : "el centro de la vista"}.`);
+  avisar(`${nombre} en el mapa, junto a ${mio ? mio.name : "el centro de la vista"}.`);
 }
 
 // Mini hoja → ficha: cuando cambian los PG en la pestaña Compañeros.
@@ -82,7 +82,7 @@ function ofrecer(conjuro) {
   const g = /familiar/i.test(conjuro) ? "Familiar" : /montura|corcel/i.test(conjuro) ? "Montura" : "Animal";
   let c = document.getElementById("mr-inv-capa");
   if (!c) { c = document.createElement("div"); c.id = "mr-inv-capa"; c.className = "mr-capa"; c.hidden = true; document.body.appendChild(c); }
-  c.innerHTML = `<div class="mr-ventana mr-inv-v" role="dialog" aria-label="Invocar"><div class="mr-pj-cab"><h2>🐾 ${esc(conjuro)}</h2><button type="button" data-mr-inv-cerrar aria-label="Cerrar">✕</button></div>
+  c.innerHTML = `<div class="mr-ventana mr-inv-v" role="dialog" aria-label="Invocar"><div class="mr-pj-cab"><h2>${esc(conjuro)}</h2><button type="button" data-mr-inv-cerrar aria-label="Cerrar">✕</button></div>
     <p>¿Qué aparece? Se suma a tus compañeros y su ficha va al mapa junto a la tuya.</p>
     <div class="mr-inv-l">${BESTIAS.filter((b) => b[2] === g).map((b) => `<button type="button" data-mr-inv="${b[0]}"><b>${esc(b[1])}</b><small>CA ${b[3]} · ${b[4]} PG · ${esc(b[6])}</small></button>`).join("")}</div>
     <p class="mr-nota">En 2024, Conjurar animales crea una manada de espíritus (un área): en ese caso usa las plantillas de área.</p></div>`;

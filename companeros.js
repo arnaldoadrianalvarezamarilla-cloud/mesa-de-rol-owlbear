@@ -1,6 +1,6 @@
 // Compañeros: familiares, monturas y animales con mini hoja (bloques de estadísticas del SRD 5.1,
 // CC-BY-4.0; descripciones con palabras propias). PG propios, ataque y daño con un toque.
-import { ataqueCompleto } from "./combate.js?v=0.39.0";
+import { ataqueCompleto } from "./combate.js?v=0.39.5";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor((v - 10) / 2), sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);
 // [id, nombre, grupo, CA, PG, dado PG, velocidad, [FUE,DES,CON,INT,SAB,CAR], habilidades/sentidos, rasgos, ataques [[nombre, bonif, daño, tipo, nota]]]
@@ -32,12 +32,12 @@ export function pantallaCompaneros() {
   return `<div class="mr-pag mr-leer"><div class="mr-cab"><h2>Compañeros</h2></div>
     <p class="mr-nota">Familiares, monturas y animales que acompañan a tu personaje, con su propia mini hoja.</p>
     ${l.length ? l.map((c) => { const b = base(c.base); if (!b) return ""; const pgMax = +c.pgMax || b[4], cur = Math.max(0, pgMax - (+c.dano || 0));
-      return `<div class="card mr-comp"><div class="mr-comp-cab"><input class="mr-comp-n" data-mr-comp-n="${esc(c.id)}" value="${esc(c.nombre || b[1])}" aria-label="Nombre"><small>${esc(b[1])} · ${esc(b[2])}</small><button type="button" class="ghost" data-mr-comp-mapa="${esc(c.id)}" title="Poner su ficha en el mapa, junto a la tuya">📍 ${c.token ? "En el mapa" : "Al mapa"}</button><button data-mr-comp-quitar="${esc(c.id)}" title="Quitar">✕</button></div>
+      return `<div class="card mr-comp"><div class="mr-comp-cab"><input class="mr-comp-n" data-mr-comp-n="${esc(c.id)}" value="${esc(c.nombre || b[1])}" aria-label="Nombre"><small>${esc(b[1])} · ${esc(b[2])}</small><button type="button" class="ghost" data-mr-comp-mapa="${esc(c.id)}" title="Poner su ficha en el mapa, junto a la tuya">${c.token ? "En el mapa" : "Al mapa"}</button><button data-mr-comp-quitar="${esc(c.id)}" title="Quitar">✕</button></div>
         <div class="mr-comp-st"><span>CA <b>${b[3]}</b></span><span>PG <b>${cur}</b>/${pgMax}</span><span>Vel. <b>${esc(b[6])}</b></span></div>
         <div class="mr-comp-pg"><button data-mr-comp-pg="${esc(c.id)}" data-n="-1">−1</button><button data-mr-comp-pg="${esc(c.id)}" data-n="-5">−5</button><button data-mr-comp-pg="${esc(c.id)}" data-n="1">+1</button><button data-mr-comp-pg="${esc(c.id)}" data-n="99">Curar todo</button></div>
         <div class="mr-comp-ab">${b[7].map((v, i) => `<button data-mr-comp-tirar="1d20${md(v) ? sg(md(v)).replace("−", "-") : ""}" data-l="${esc((c.nombre || b[1]) + " · " + AB[i])}"><small>${AB[i]}</small><b>${sg(md(v))}</b><i>${v}</i></button>`).join("")}</div>
         ${b[8] ? `<p class="mr-comp-tx">${esc(b[8])}</p>` : ""}${b[9] ? `<p class="mr-comp-tx">${esc(b[9])}</p>` : ""}
-        ${b[10].map(([n, bo, d, t, x]) => `<div class="mr-comp-at"><span><b>${esc(n)}</b> ${sg(bo)} · ${esc(d)} ${esc(t)}${x ? ` <small>${esc(x)}</small>` : ""}</span><button class="mr-golpe" data-mr-comp-golpe="1d20${bo ? sg(bo).replace("−", "-") : ""}" data-dano="${/d/.test(d) ? esc(d) : ""}" data-fijo="${/d/.test(d) ? "" : esc(d)}" data-l="${esc((c.nombre || b[1]) + " · " + n)}">⚔ Atacar</button></div>`).join("")}
+        ${b[10].map(([n, bo, d, t, x]) => `<div class="mr-comp-at"><span><b>${esc(n)}</b> ${sg(bo)} · ${esc(d)} ${esc(t)}${x ? ` <small>${esc(x)}</small>` : ""}</span><button class="mr-golpe" data-mr-comp-golpe="1d20${bo ? sg(bo).replace("−", "-") : ""}" data-dano="${/d/.test(d) ? esc(d) : ""}" data-fijo="${/d/.test(d) ? "" : esc(d)}" data-l="${esc((c.nombre || b[1]) + " · " + n)}">Atacar</button></div>`).join("")}
       </div>`; }).join("") : `<p class="mr-vacio">Aún no tienes compañeros.</p>`}
     <div class="mr-srd-sel"><select data-mr-comp-sel aria-label="Compañero del SRD">${grupos}</select><button data-mr-comp-add>Añadir</button></div>
     <div id="mr-ultimo" class="mr-ultimo" aria-live="polite"></div></div>`;

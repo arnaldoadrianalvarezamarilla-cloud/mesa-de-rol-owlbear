@@ -1,6 +1,6 @@
 // Logros: medallas graciosas por personaje. Se guardan en la hoja (D.logros), así viajan con el .json.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.39.0";
+import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.39.5";
 // [clave, icono, nombre, descripción, condición (t = totales del personaje, s = sesión actual, e = evento)]
 // Logros extra: solo se ganan con Héroe o Leyenda (los ya ganados se conservan).
 const EXTRA = new Set(["crit10", "dano500", "recib100", "sinflechas", "tiradas100", "maraton"]);
@@ -33,7 +33,7 @@ export function revisar(e) {
   if (!nuevos.length) return;
   const l = { ...ya }; for (const [k] of nuevos) l[k] = Date.now();
   H().setD({ ...D, logros: l });
-  for (const [, i, n, d] of nuevos) avisar(`🏅 Logro: ${i} ${n}. ${d}`);
+  for (const [, i, n, d] of nuevos) avisar(`Logro: ${i} ${n}. ${d}`);
 }
 
 function capa() {
@@ -43,7 +43,7 @@ function capa() {
 }
 function pintar() {
   const D = H()?.getD() || {}, ya = D.logros || {}, n = LOGROS.filter(([k]) => ya[k]).length;
-  capa().innerHTML = `<div class="mr-ventana mr-logros" role="dialog" aria-label="Logros"><div class="mr-pj-cab"><h2>🏅 Logros de ${esc(D.nombre || "tu personaje")}</h2><button type="button" data-mr-logros-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-logros" role="dialog" aria-label="Logros"><div class="mr-pj-cab"><h2>Logros de ${esc(D.nombre || "tu personaje")}</h2><button type="button" data-mr-logros-cerrar aria-label="Cerrar">✕</button></div>
     <p class="mr-nota">${n} de ${LOGROS.length} medallas. Viajan con el .json del personaje.</p>
     <div class="mr-logros-g">${LOGROS.map(([k, i, nom, d]) => ya[k]
       ? `<div class="mr-logro on"><span>${i}</span><b>${esc(nom)}</b><small>${esc(d)}</small><i>${new Date(ya[k]).toLocaleDateString("es")}</i></div>`

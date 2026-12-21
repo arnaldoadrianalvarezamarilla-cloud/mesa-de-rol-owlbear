@@ -3,9 +3,9 @@
 // se ve quién quedó dentro: los monstruos tiran su salvación y reciben el daño con sus defensas, y a cada
 // jugador alcanzado su propia hoja le pide la salvación (la tira él, con sus dados) y se resta sola.
 // También sirve para conjuros de un objetivo con salvación contra otro jugador («Pedir su salvación»).
-import { colocarArea, quienDentro, borrarPlantilla } from "./plantillas.js?v=0.39.0";
-import { esPremium } from "./premium.js?v=0.39.0";
-import { META_PJ, META_M, BURBUJAS, vidaDe, defensasDe, salvacionDe, ajustarDano, aplicarDano, tipoDano } from "./mapa.js?v=0.39.0";
+import { colocarArea, quienDentro, borrarPlantilla } from "./plantillas.js?v=0.39.5";
+import { esPremium } from "./premium.js?v=0.39.5";
+import { META_PJ, META_M, BURBUJAS, vidaDe, defensasDe, salvacionDe, ajustarDano, aplicarDano, tipoDano } from "./mapa.js?v=0.39.5";
 const CANAL = "rodeo.mesaderol.hojas/salvacion";
 const CANAL_R = "rodeo.mesaderol.hojas/salvacion-r";
 const ABN = { fue: "Fuerza", des: "Destreza", con: "Constitución", int: "Inteligencia", sab: "Sabiduría", car: "Carisma" };
@@ -50,7 +50,7 @@ export async function lanzarArea(opc) {
   actual = { ...opc, id }; respuestas = [];
   pintar(`<div><b>${esc(opc.titulo)}</b> · ${esc({ circulo: "esfera", cono: "cono", linea: "línea", cubo: "cubo" }[opc.area.forma])} de ${String(opc.area.metros).replace(".", ",")} m${opc.dano ? ` · ${opc.dano} de daño${opc.tipo ? ` de ${esc(tipoDano(opc.tipo) || opc.tipo)}` : ""}` : ""}${opc.k ? ` · salvación de ${ABN[opc.k]} CD ${opc.cd}` : ""}</div>
     <small>Mueve o gira la plantilla en el mapa hasta cubrir lo que quieras y pulsa Resolver.</small>
-    <div class="mr-golpe-bt"><button type="button" data-mr-area-resolver>💥 Resolver</button><button type="button" class="ghost" data-mr-area-cancelar>Cancelar</button></div>`);
+    <div class="mr-golpe-bt"><button type="button" data-mr-area-resolver>Resolver</button><button type="button" class="ghost" data-mr-area-cancelar>Cancelar</button></div>`);
   return true;
 }
 
@@ -94,10 +94,10 @@ function pedido(d) {
   let c = document.getElementById("mr-salv-capa");
   if (!c) { c = document.createElement("div"); c.id = "mr-salv-capa"; c.className = "mr-capa"; c.hidden = true; document.body.appendChild(c); }
   const sv = window.__hojas.info().sv?.[d.k] ?? 0;
-  c.innerHTML = `<div class="mr-ventana mr-salv" role="dialog" aria-label="Salvación"><div class="mr-pj-cab"><h2>🛡 ¡${esc(d.titulo)}!</h2></div>
+  c.innerHTML = `<div class="mr-ventana mr-salv" role="dialog" aria-label="Salvación"><div class="mr-pj-cab"><h2>¡${esc(d.titulo)}!</h2></div>
     <p><b>${esc(d.de)}</b> te alcanza con <b>${esc(d.titulo)}</b>.${d.k ? ` Haz una salvación de <b>${ABN[d.k]}</b> CD <b>${d.cd}</b> (tu bonificador: ${sv >= 0 ? "+" : ""}${sv}).` : ""}</p>
     ${d.dano ? `<p>Daño: <b>${d.dano}</b>${d.tipo ? ` de ${esc(tipoDano(d.tipo) || d.tipo)}` : ""}${d.mitad ? " (mitad si la superas)" : " (nada si la superas)"}.</p>` : ""}
-    <div class="mr-fila"><button type="button" class="mr-dc-ok" data-mr-salv-tirar>🎲 Tirar la salvación</button></div>
+    <div class="mr-fila"><button type="button" class="mr-dc-ok" data-mr-salv-tirar>Tirar la salvación</button></div>
     <p class="mr-nota">Si tienes resistencia o algún rasgo que cambie el daño, ajusta tus PG después.</p></div>`;
   c.hidden = false; c._pedido = d;
 }
@@ -111,7 +111,7 @@ async function tirarPedido() {
   const tk = window.__hojas.getD().token;
   if (n > 0 && tk) { try { await aplicarDano(OBR, tk, n); } catch {} }
   else if (n > 0) { const D = window.__hojas.getD(); window.__hojas.setD({ ...D, dano: Math.min(window.__hojas.info().pgMax, (D.dano || 0) + n) }); }
-  avisar(`${supera ? "🛡 Superas" : "💥 Fallas"} la salvación (${r.total}): recibes ${n} de daño.`);
+  avisar(`${supera ? "Superas" : "Fallas"} la salvación (${r.total}): recibes ${n} de daño.`);
   try { await OBR.broadcast.sendMessage(CANAL_R, { ref: d.ref, nombre: window.__hojas.getD().nombre || "Jugador", total: r.total, supera, n }, { destination: "REMOTE" }); } catch {}
 }
 

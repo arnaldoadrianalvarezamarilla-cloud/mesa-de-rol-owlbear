@@ -68,14 +68,14 @@ function capa() {
 }
 async function pintar() {
   const c = cfg(), res = await resumen();
-  capa().innerHTML = `<div class="mr-ventana mr-dc-v" role="dialog" aria-label="Discord"><div class="mr-pj-cab"><h2>💬 Discord</h2><button type="button" data-mr-dc-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-dc-v" role="dialog" aria-label="Discord"><div class="mr-pj-cab"><h2>Discord</h2><button type="button" data-mr-dc-cerrar aria-label="Cerrar">✕</button></div>
     <form data-mr-dc-form>
       <label class="mr-campo"><span>Webhook del canal</span><input name="url" type="password" autocomplete="off" value="${esc(c.url)}" placeholder="https://discord.com/api/webhooks/…"></label>
       <label class="mr-campo"><span>Qué tiradas mandar</span><select name="modo">${[["todas", "Todas las públicas"], ["criticos", "Solo críticos y pifias"], ["nada", "Ninguna (solo el resumen)"]].map(([k, n]) => `<option value="${k}" ${c.modo === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
       <div class="mr-fila"><button class="mr-dc-ok">Guardar</button><button type="button" data-mr-dc-probar>Probar</button></div>
     </form>
     <h3>Resumen de la sesión</h3><pre class="mr-dc-res">${esc(res)}</pre>
-    <div class="mr-fila"><button type="button" data-mr-dc-resumen>📤 Mandar el resumen</button><button type="button" class="ghost" data-mr-dc-reiniciar>Empezar sesión nueva</button></div>
+    <div class="mr-fila"><button type="button" data-mr-dc-resumen>Mandar el resumen</button><button type="button" class="ghost" data-mr-dc-reiniciar>Empezar sesión nueva</button></div>
     ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}
     <p class="mr-nota">En Discord: Ajustes del canal → Integraciones → Webhooks → Nuevo webhook → Copiar URL. El enlace se guarda solo en este navegador y nunca se comparte con la mesa. Las tiradas ocultas del máster no se mandan.</p></div>`;
   capa().hidden = false;
@@ -87,7 +87,7 @@ export function iniciarDiscord(obr, o = {}) {
   document.addEventListener("click", async (ev) => {
     if (ev.target.closest("[data-mr-discord]")) { document.getElementById("mr-menu")?.setAttribute("hidden", ""); if (rol !== "GM") return avisar("El Discord lo configura el máster.", "WARNING"); msg = ""; pintar(); return; }
     if (ev.target.closest("[data-mr-dc-cerrar]")) { capa().hidden = true; return; }
-    if (ev.target.closest("[data-mr-dc-probar]")) { const u = capa().querySelector("[name=url]").value.trim(); msg = urlOk(u) ? (await mandar("✅ La mesa de rol está conectada a este canal.", u), "Mensaje de prueba mandado. Si en unos segundos no aparece en el canal, revisa el enlace del webhook.") : "Ese enlace no parece un webhook de Discord."; pintar(); return; }
+    if (ev.target.closest("[data-mr-dc-probar]")) { const u = capa().querySelector("[name=url]").value.trim(); msg = urlOk(u) ? (await mandar("La mesa de rol está conectada a este canal.", u), "Mensaje de prueba mandado. Si en unos segundos no aparece en el canal, revisa el enlace del webhook.") : "Ese enlace no parece un webhook de Discord."; pintar(); return; }
     if (ev.target.closest("[data-mr-dc-resumen]")) { msg = (await mandar(await resumen())) ? "Resumen enviado." : "Primero guarda el webhook."; pintar(); return; }
     if (ev.target.closest("[data-mr-dc-reiniciar]")) { guardarTally({ desde: Date.now(), j: {} }); msg = "Cuenta reiniciada: empieza una sesión nueva."; pintar(); }
   });

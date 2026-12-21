@@ -1,0 +1,160 @@
+/* Diseño 0.39.1: barra superior, menú ☰ por secciones y ajustes finos del cuaderno.
+   Se carga después de tema.css (lo pide tema.js). Los colores salen de variables para que
+   cada estilo (cuaderno, clásico, forja) solo cambie los valores. */
+
+/* ---------- Valores por estilo ---------- */
+:root{
+  --m-bg:#1b1d25;--m-fg:#ecebe6;--m-mut:#9a9aa3;--m-line:#2e313c;--m-hover:#262935;--m-acc:#8fb0ff;--m-cab:#8f93a3;
+  --b-bg:#15161b;--b-fg:#ecebe6;--b-ctl:#23252d;--b-line:#3a3d48;--b-acc:#8fb0ff;
+  --m-font:system-ui,sans-serif;--m-tit:system-ui,sans-serif;
+}
+:root[data-tema=cuaderno]{
+  /* tapa del cuaderno (barra) y hoja suelta (menú) */
+  --b-bg:#191b23;--b-fg:#efe8d6;--b-ctl:#232631;--b-line:#3b3f4d;--b-acc:#ff6a5f;
+  --m-bg:#f7f2e4;--m-fg:#1e2433;--m-mut:#6d6656;--m-line:#e2d8bd;--m-hover:rgba(255,206,64,.42);--m-acc:#c8282f;--m-cab:#c8282f;
+  --m-font:"Courier Prime","Courier New",monospace;--m-tit:"Fraunces",Georgia,serif;
+}
+:root[data-tema=forja]{
+  --b-bg:#0d0b09;--b-fg:#ece2cb;--b-ctl:#1d1813;--b-line:#5a4630;--b-acc:#c9a24a;
+  --m-bg:#1c1712;--m-fg:#ece2cb;--m-mut:#a8987c;--m-line:#3b3024;--m-hover:#2a2219;--m-acc:#c9a24a;--m-cab:#c9a24a;
+  --m-font:"EB Garamond",Georgia,serif;--m-tit:Cinzel,serif;
+}
+
+/* ---------- Iconos de trazo ---------- */
+.mr-ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+
+/* ---------- Barra superior ---------- */
+#mr-barra,:root[data-tema] body[data-sys] #mr-barra{background:var(--b-bg);color:var(--b-fg);border-bottom:1px solid var(--b-line);font:12.5px/1.3 var(--m-font);gap:6px;padding:6px 8px}
+:root[data-tema=cuaderno] body #mr-barra{box-shadow:inset 0 -2px 0 var(--b-acc)}
+#mr-barra>select,#mr-barra>button,#mr-barra>form>*{font:inherit;background:var(--b-ctl);color:var(--b-fg);border:1px solid var(--b-line);border-radius:4px;padding:4px 8px;min-height:28px;display:inline-flex;align-items:center;gap:5px}
+#mr-barra>button:hover,#mr-barra>select:hover{border-color:color-mix(in srgb,var(--b-fg) 45%,transparent)}
+#mr-barra button:focus-visible,#mr-barra select:focus-visible,#mr-menu button:focus-visible,#mr-menu a:focus-visible{outline:2px solid var(--b-acc);outline-offset:1px}
+#mr-sis{font-weight:700!important;letter-spacing:.02em;padding-inline:9px 11px!important}
+#mr-sis[aria-expanded=true],#mr-barra #mr-sis:has(+ #mr-menu:not([hidden])){background:var(--b-fg);color:var(--b-bg);border-color:var(--b-fg)}
+#mr-barra .mr-pill{border-radius:4px;border-color:var(--b-line);padding:3px 8px;font-size:11.5px;color:color-mix(in srgb,var(--b-fg) 70%,transparent)}
+#mr-barra .mr-pill.on{border-color:var(--b-acc);color:var(--b-fg)}
+#mr-barra .mr-pill.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#5fd38d;margin-right:6px;vertical-align:1px}
+#mr-guardado{font-size:11.5px;color:color-mix(in srgb,var(--b-fg) 60%,transparent);opacity:1}
+
+/* ---------- Menú ☰ ---------- */
+#mr-menu{left:8px;top:calc(100% + 4px);width:min(330px,calc(100vw - 16px));min-width:0;display:block;padding:6px 0 0;
+  background:var(--m-bg);color:var(--m-fg);border:1px solid var(--m-line);border-radius:6px;box-shadow:0 22px 48px -16px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.18);font:13.5px/1.25 var(--m-font)}
+:root[data-tema=cuaderno] #mr-menu{
+  /* renglones y margen rojo de cuaderno, muy suaves */
+  background:linear-gradient(90deg,transparent 30px,rgba(200,40,47,.22) 30px 31px,transparent 31px),repeating-linear-gradient(180deg,transparent 0 33px,rgba(66,108,170,.09) 33px 34px) var(--m-bg)}
+#mr-menu .mr-m-cab{display:flex!important;flex-direction:column;align-items:flex-start;width:100%;text-align:left;cursor:pointer;border-radius:0!important;padding:6px 14px 10px 42px;border-bottom:1px solid var(--m-line)}
+#mr-menu .mr-m-cab small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--m-mut)}
+#mr-menu .mr-m-cab span{font:600 17px/1.2 var(--m-tit);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--m-fg)}
+#mr-menu .mr-m-grupo{padding:4px 6px 6px}
+#mr-menu .mr-m-grupo+.mr-m-grupo{border-top:1px dashed var(--m-line)}
+#mr-menu h4{margin:8px 0 2px;padding:0 8px 0 36px;font:700 10.5px/1.4 var(--m-font);letter-spacing:.16em;text-transform:uppercase;color:var(--m-cab)}
+#mr-menu .mr-m-grupo>button,#mr-menu .mr-m-grupo>a,#mr-menu .mr-m-pie>button{display:flex!important;align-items:center;gap:11px;width:100%;box-sizing:border-box;min-height:34px;
+  padding:6px 8px!important;border-radius:4px;color:var(--m-fg)!important;font:inherit!important;text-align:left;cursor:pointer}
+#mr-menu .mr-m-grupo>button .mr-ic{color:var(--m-mut);margin-left:2px}
+#mr-menu .mr-m-grupo>button:hover,#mr-menu .mr-m-pie>button:hover,#mr-menu details button:hover,#mr-menu details a:hover{background:var(--m-hover)!important}
+#mr-menu .mr-m-grupo>button:hover .mr-ic{color:var(--m-acc)}
+#mr-menu .mr-m-tx{flex:1;min-width:0}
+#mr-menu .mr-m-plan{flex:none;font:700 9.5px/1 var(--m-font);letter-spacing:.1em;text-transform:uppercase;color:var(--m-acc);border:1px solid currentColor;border-radius:3px;padding:3px 5px 2px}
+#mr-menu .mr-m-sw{flex:none;width:28px;height:16px;border-radius:9px;background:color-mix(in srgb,var(--m-fg) 22%,transparent);position:relative;transition:background .15s}
+#mr-menu .mr-m-sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--m-bg);transition:transform .15s}
+#mr-menu .mr-m-sw.on{background:var(--m-acc)}
+#mr-menu .mr-m-sw.on::after{transform:translateX(12px)}
+#mr-menu .mr-m-otros{border-top:1px dashed var(--m-line);padding:2px 6px}
+#mr-menu .mr-m-otros summary{padding:8px 8px 8px 36px;font:12px var(--m-font);color:var(--m-mut);cursor:pointer;list-style-position:inside}
+#mr-menu .mr-m-otros>button,#mr-menu .mr-m-otros>a{display:block;width:100%;padding:6px 8px 6px 36px!important;color:var(--m-fg)!important;font:12.5px var(--m-font)!important;border-radius:4px}
+#mr-menu .mr-m-pie{display:flex;gap:2px;padding:6px;border-top:1px solid var(--m-line);background:color-mix(in srgb,var(--m-fg) 4%,transparent)}
+#mr-menu .mr-m-pie>button{flex:1;justify-content:center;gap:6px;font-size:11.5px!important;color:var(--m-mut)!important;min-height:30px}
+#mr-menu .mr-m-pie>button .mr-ic{width:15px;height:15px}
+/* Con ventana ancha (Owlbear a 600 px o más) el menú usa dos columnas para no tener que bajar tanto. */
+@media (min-width:560px){
+  #mr-menu{width:min(560px,calc(100vw - 16px))}
+  #mr-menu .mr-m-cuerpo{display:grid;grid-template-columns:1fr 1fr}
+  #mr-menu .mr-m-cuerpo>.mr-m-grupo+.mr-m-grupo{border-top:0}
+  #mr-menu .mr-m-cuerpo>.mr-m-grupo:nth-child(n+3){border-top:1px dashed var(--m-line)}
+  #mr-menu .mr-m-cuerpo>.mr-m-grupo:nth-child(even){border-left:1px dashed var(--m-line)}
+  :root[data-tema=cuaderno] #mr-menu{background:repeating-linear-gradient(180deg,transparent 0 33px,rgba(66,108,170,.08) 33px 34px) var(--m-bg)}
+}
+@media (prefers-reduced-motion:reduce){#mr-menu .mr-m-sw,#mr-menu .mr-m-sw::after{transition:none}}
+
+/* ---------- Cuaderno: ajustes finos de la hoja ---------- */
+:root[data-tema=cuaderno] body[data-sys=d20]{font-variation-settings:normal}
+:root[data-tema=cuaderno] body[data-sys=d20] .dh .nm input,
+:root[data-tema=cuaderno] body[data-sys=d20] .ab b,:root[data-tema=cuaderno] body[data-sys=d20] .st b,:root[data-tema=cuaderno] body[data-sys=d20] .hpt b,
+:root[data-tema=cuaderno] body[data-sys=d20] .mr-anillo-t b,:root[data-tema=cuaderno] body[data-sys=d20] .roll b{font-variation-settings:"SOFT" 100,"WONK" 1;font-weight:600}
+/* nombre: tinta roja sobre la tapa, sin brillo de neón difuso */
+:root[data-tema=cuaderno] body[data-sys=d20] .dh .nm input{color:#ff7468!important;text-shadow:none!important;font-weight:650;letter-spacing:.005em}
+/* lo que escribe el jugador va en «tinta de bolígrafo» azul; lo impreso queda en negro */
+:root[data-tema=cuaderno] body[data-sys=d20] .mr-campo input,:root[data-tema=cuaderno] body[data-sys=d20] .mr-campo textarea,
+:root[data-tema=cuaderno] body[data-sys=d20] main textarea{color:var(--boli)}
+/* características: ficha de cartulina sin cinta, número grande */
+:root[data-tema=cuaderno] body[data-sys=d20] .ab{border-width:1px!important;border-color:#2a2f3e!important}
+:root[data-tema=cuaderno] body[data-sys=d20] .abn{font-family:var(--f-maq)!important;font-weight:700;font-size:11px!important;letter-spacing:.14em}
+/* títulos de tarjeta: subrayado de rotulador más fino */
+:root[data-tema=cuaderno] body[data-sys=d20] .card h3,:root[data-tema=cuaderno] body[data-sys=d20] .mr-extra h3,:root[data-tema=cuaderno] body[data-sys=d20] .mr-gtit{font-weight:700;font-size:13px!important;letter-spacing:.12em;
+  background:linear-gradient(transparent 58%,var(--resalte) 58% 90%,transparent 90%)}
+/* pestañas: separadores de archivador */
+:root[data-tema=cuaderno] body[data-sys=d20] .mr-tabs button{font-family:var(--f-maq)!important;font-weight:700!important;font-size:12.5px!important;letter-spacing:.02em}
+:root[data-tema=cuaderno] body[data-sys=d20] .mr-tabs button[aria-selected="true"]{background:var(--tinta)!important;border-color:var(--tinta)!important;color:#f3eddd!important;box-shadow:inset 0 3px 0 var(--neon)}
+/* botones: tinta plana, sin sombra desplazada */
+:root[data-tema=cuaderno] body[data-sys=d20] .mr-acc button,:root[data-tema=cuaderno] body[data-sys=d20] .ghost,:root[data-tema=cuaderno] body[data-sys=d20] .mr-rapidos button,
+:root[data-tema=cuaderno] body[data-sys=d20] .mr-descansos button,:root[data-tema=cuaderno] body[data-sys=d20] .mr-guardado-l button{border-color:#bfb495!important;font-family:var(--f-maq)}
+:root[data-tema=cuaderno] body[data-sys=d20] .mr-acc button:hover,:root[data-tema=cuaderno] body[data-sys=d20] .ghost:hover{border-color:var(--tinta)!important;background:#fffbea!important}
+
+/* ---------- Barra: controles que no se apretujan ---------- */
+:root[data-tema] body #mr-barra>select,:root[data-tema] body #mr-barra>button,:root[data-tema] body #mr-barra>form>*{background:var(--b-ctl)!important;color:var(--b-fg)!important;border:1px solid var(--b-line)!important;border-radius:4px!important;font:inherit!important;box-shadow:none!important}
+:root[data-tema] body #mr-barra #mr-sis:has(+ #mr-menu:not([hidden])){background:var(--b-fg)!important;color:var(--b-bg)!important}
+#mr-barra>select,#mr-barra>button,#mr-barra>.mr-pill{flex:none}
+#mr-barra select{max-width:none;width:auto}
+#mr-dados span{max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:480px){#mr-sis-nombre{display:none}}
+@media (max-width:640px){#mr-barra .mr-pill{font-size:0;padding:3px 6px}#mr-barra .mr-pill.on::before{margin:0}#mr-barra .mr-pill::after{content:"";}#mr-barra .mr-pill:not(.on)::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#e0a91f}}
+
+/* ---------- Fila de acciones con icono ---------- */
+.mr-acc button{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.mr-acc button .mr-ic{width:16px;height:16px}
+.mr-guardado-l .mr-m-plan{font:700 9px/1 var(--m-font,system-ui);letter-spacing:.1em;text-transform:uppercase;color:#c8282f;border:1px solid currentColor;border-radius:3px;padding:2px 4px 1px;margin-left:4px}
+.mr-retrato .mr-ic{width:26px;height:26px;opacity:.75}
+@media (max-width:640px){#mr-maestro-btn span,#mr-dados span{display:none}}
+.mr-acc{flex-wrap:wrap}
+.mr-acc button{font-size:12.5px!important;padding:6px 9px!important}
+#mr-menu .mr-m-cab{padding:6px 14px 10px 42px!important;border-bottom:1px solid var(--m-line)!important}
+#mr-menu .mr-m-cab[aria-current="true"]{background:none!important;cursor:default}
+#mr-menu .mr-m-cab:not([aria-current="true"]):hover{background:var(--m-hover)!important}
+#mr-menu .mr-m-cab:not([aria-current="true"]) span::after{content:" · volver";font:12px var(--m-font);color:var(--m-acc)}
+#mr-menu .mr-m-otros [aria-current="true"]{background:var(--m-hover)!important;color:var(--m-fg)!important;font-weight:700!important}
+
+/* ---------- Cuaderno: creador de personaje y «Editar personaje» a pantalla completa ----------
+   Antes eran oscuros con letra del sistema y dorado; ahora son hojas del mismo cuaderno. */
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente,:root[data-tema=cuaderno] body[data-sys] #mr-editor{
+  --c-papel:#f4eedd;--c-carta:#fbf8ef;--c-tinta:#1e2433;--c-linea:#d9cfb3;--c-mut:#6d6656;--c-rojo:#c8282f;--c-boli:#23408e;
+  background:repeating-linear-gradient(180deg,transparent 0 27px,rgba(66,108,170,.10) 27px 28px) var(--c-papel);color:var(--c-tinta);font:14px/1.45 "Courier Prime","Courier New",monospace}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-wcab,:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-wpie,:root[data-tema=cuaderno] body[data-sys] #mr-editor .mr-ed-cab{background:#191b23;color:#efe8d6;border-bottom:0;box-shadow:inset 0 -2px 0 var(--c-rojo)}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-wpie{box-shadow:inset 0 2px 0 var(--c-rojo)}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-wcab b,:root[data-tema=cuaderno] body[data-sys] #mr-editor .mr-ed-cab h2{font:600 17px/1.2 "Fraunces",Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-barrap{background:#d9cfb3}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-barrap i{background:var(--c-rojo)}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-wcuerpo h2,:root[data-tema=cuaderno] body[data-sys] #mr-editor h3,:root[data-tema=cuaderno] body[data-sys] #mr-asistente h3{
+  color:var(--c-tinta)!important;font:700 13px/1.4 "Courier Prime",monospace!important;letter-spacing:.12em;text-transform:uppercase;display:inline-block;padding:0 5px;
+  background:linear-gradient(transparent 58%,rgba(255,206,64,.55) 58% 90%,transparent 90%)!important}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-op,:root[data-tema=cuaderno] body[data-sys] #mr-editor section,:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-detalle{
+  background:var(--c-carta);border:1px solid var(--c-linea);border-radius:4px;color:var(--c-tinta);box-shadow:0 1px 0 rgba(30,36,51,.05),0 2px 6px -2px rgba(30,36,51,.16)}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-op .mr-opn{font:600 15px/1.25 "Fraunces",Georgia,serif;font-variation-settings:"SOFT" 100}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-op .mr-opd{opacity:.85;color:var(--c-mut)}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-op.on{border-color:var(--c-tinta);box-shadow:inset 0 0 0 1px var(--c-tinta),0 2px 6px -2px rgba(30,36,51,.2);background:#fffbea}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-op [style*="color"],:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-op small{color:var(--c-boli)!important}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-detalle{border-left:3px solid var(--c-rojo)}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente input,:root[data-tema=cuaderno] body[data-sys] #mr-asistente select,:root[data-tema=cuaderno] body[data-sys] #mr-asistente textarea,
+:root[data-tema=cuaderno] body[data-sys] #mr-editor input,:root[data-tema=cuaderno] body[data-sys] #mr-editor select,:root[data-tema=cuaderno] body[data-sys] #mr-editor textarea,:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-num{
+  background:#fffdf6!important;color:var(--c-boli)!important;border:1px solid #bfb495!important;border-radius:4px!important;font-family:"Courier Prime",monospace!important}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente button:not(.mr-op):not(.mr-pri),:root[data-tema=cuaderno] body[data-sys] #mr-editor button:not(.mr-pri){background:#fbf8ef;color:var(--c-tinta);border:1px solid #bfb495;border-radius:4px}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-wcab button,:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-wpie button:not(.mr-pri),:root[data-tema=cuaderno] body[data-sys] #mr-editor .mr-ed-cab button:not(.mr-pri){background:transparent;color:#efe8d6;border-color:#4a4e5c}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-pri,:root[data-tema=cuaderno] body[data-sys] #mr-editor .mr-pri{background:var(--c-rojo)!important;border-color:var(--c-rojo)!important;color:#fff!important;border-radius:4px!important}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-aviso{color:var(--c-rojo)}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-ayuda,:root[data-tema=cuaderno] body[data-sys] #mr-editor .mr-nota{color:var(--c-mut);opacity:1}
+:root[data-tema=cuaderno] body[data-sys] #mr-editor summary{border-color:#bfb495}
+:root[data-tema=cuaderno] body[data-sys] #mr-editor .mr-tabla td,:root[data-tema=cuaderno] body[data-sys] #mr-editor .mr-tabla th{border-top-color:var(--c-linea)!important}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-step button{background:#fbf8ef;border-color:#bfb495;color:var(--c-tinta)}
+
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente h3.mr-sub{display:block;margin:16px 0 6px;color:var(--c-rojo)!important;font:700 11px/1.4 "Courier Prime",monospace!important;letter-spacing:.16em;text-transform:uppercase;background:none!important;padding:0}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-op .mr-opm{color:var(--c-boli);border-top-color:var(--c-linea);opacity:1}
+:root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-wcab b{color:#efe8d6}

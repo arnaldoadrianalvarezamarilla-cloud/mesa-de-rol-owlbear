@@ -93,14 +93,14 @@ export function recursosHtml(D, mcNiv) {
 // ---------- A 0 PG: salvaciones de muerte ----------
 export function muerteHtml(D) {
   const m = D.muerte || { e: 0, f: 0 }, e = Math.min(3, m.e || 0), f = Math.min(3, m.f || 0);
-  const est = f >= 3 ? "💀 Tres fallos: tu personaje ha muerto (salvo magia o reglas especiales)." : e >= 3 ? "Estable: sigues inconsciente a 0 PG, pero ya no tiras. Recuperas 1 PG en 1d4 horas." : "Inconsciente a 0 PG. Al inicio de cada turno tira 1d20: 10 o más es un éxito; 1 cuenta como dos fallos; 20 te devuelve 1 PG.";
+  const est = f >= 3 ? "Tres fallos: tu personaje ha muerto (salvo magia o reglas especiales)." : e >= 3 ? "Estable: sigues inconsciente a 0 PG, pero ya no tiras. Recuperas 1 PG en 1d4 horas." : "Inconsciente a 0 PG. Al inicio de cada turno tira 1d20: 10 o más es un éxito; 1 cuenta como dos fallos; 20 te devuelve 1 PG.";
   const pips = (n, cls) => Array.from({ length: 3 }, (_, i) => `<i class="${cls}${i < n ? " on" : ""}"></i>`).join("");
   return `<div class="mr-muerte"><div class="mr-muerte-cab"><b>Salvaciones de muerte</b>
     <span class="mr-muerte-p">Éxitos ${pips(e, "ok")}</span><span class="mr-muerte-p">Fallos ${pips(f, "ko")}</span></div>
-    <p>${est}</p>${e < 3 && f < 3 ? `<button type="button" data-mr-muerte>🎲 Tirar salvación de muerte</button>` : `<button type="button" data-mr-muerte-reset>Reiniciar</button>`}</div>`;
+    <p>${est}</p>${e < 3 && f < 3 ? `<button type="button" data-mr-muerte>Tirar salvación de muerte</button>` : `<button type="button" data-mr-muerte-reset>Reiniciar</button>`}</div>`;
 }
 export function concHtml(D) {
-  return `<div class="mr-conc"><span>🔮 Concentrado en <b>${esc(D.conc)}</b></span><button type="button" data-mr-conc-fin>Terminar</button>
+  return `<div class="mr-conc"><span>Concentrado en <b>${esc(D.conc)}</b></span><button type="button" data-mr-conc-fin>Terminar</button>
     <small>Si recibes daño, se tira solo una salvación de Constitución (CD 10 o la mitad del daño, la mayor).</small></div>`;
 }
 
@@ -138,7 +138,7 @@ function pintarCorto(info) {
   const max = info.pgMax, cur = Math.max(0, max - (D.dano || 0)), con = md(D.ab?.con);
   const dg = dadosDeGolpe(D, mc);
   capa().innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Descanso corto">
-    <h2>☕ Descanso corto</h2>
+    <h2>Descanso corto</h2>
     <p>Al menos una hora de descanso. Puedes gastar dados de golpe: cada uno cura su tirada + tu Constitución (${con >= 0 ? "+" : ""}${con}).</p>
     <p class="mr-dc-pg">PG: <b>${cur}</b> / ${max}</p>
     ${dg.map((d) => `<div class="mr-fila"><span>d${d.c}: quedan <b>${d.total - d.gast}</b> de ${d.total}</span><button type="button" data-mr-dg="${d.c}" ${d.total - d.gast && cur < max ? "" : "disabled"}>Tirar 1d${d.c}${con ? (con > 0 ? "+" : "") + con : ""}</button></div>`).join("")}
@@ -213,7 +213,7 @@ export function iniciarRecursos({ avisar = () => {} } = {}) {
       avisar(`${r.n}: recuperas ${t.total} PG.`); return;
     }
     if (d.mrDlargo !== undefined) {
-      if (!b.dataset.armado) { b.dataset.armado = 1; b.textContent = "¿Descanso largo? Pulsa otra vez"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armado; b.textContent = "🌙 Descanso largo"; } }, 4000); return; }
+      if (!b.dataset.armado) { b.dataset.armado = 1; b.textContent = "¿Descanso largo? Pulsa otra vez"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armado; b.textContent = "Descanso largo"; } }, 4000); return; }
       H().setD({ ...D, ...descansoLargo(D, mc()) });
       window.__extra?.descanso?.("Descanso largo");
       avisar("Descanso largo: PG, espacios de conjuro, recursos y rasgos recuperados."); return;

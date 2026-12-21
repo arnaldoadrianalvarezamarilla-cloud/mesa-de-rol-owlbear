@@ -1,8 +1,8 @@
 // Generadores de pago (0.36): PNJ en un clic (nombre, oficio, rasgo, voz, deseo y secreto) y
 // botín al azar por nivel del encuentro (monedas, gemas y objetos de arte, objetos mágicos del SRD
 // y, a veces, un mapa del tesoro). Tablas propias; los objetos mágicos son del SRD 5.1 (CC BY 4.0).
-import { nombreAlAzar } from "./generador.js?v=0.39.0";
-import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.39.0";
+import { nombreAlAzar } from "./generador.js?v=0.39.5";
+import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.39.5";
 
 const al = (xs) => xs[Math.floor(Math.random() * xs.length)];
 const d = (n, c = 1) => Array.from({ length: c }, () => 1 + Math.floor(Math.random() * n)).reduce((a, b) => a + b, 0);
@@ -22,7 +22,7 @@ function pnj() {
   const e = al(ESPECIES);
   return { tipo: "pnj", nombre: nombreAlAzar(e), especie: e, oficio: al(OFICIO), rasgo: al(RASGO), voz: al(VOZ), deseo: al(DESEO), secreto: al(SECRETO), actitud: al(ACTITUD) };
 }
-const textoPnj = (p) => `🎭 ${p.nombre} (${p.especie}, ${p.oficio}). Actitud: ${p.actitud.toLowerCase()}. Rasgo: ${p.rasgo}. Voz: ${p.voz}. Quiere ${p.deseo}. Secreto: ${p.secreto}.`;
+const textoPnj = (p) => `${p.nombre} (${p.especie}, ${p.oficio}). Actitud: ${p.actitud.toLowerCase()}. Rasgo: ${p.rasgo}. Voz: ${p.voz}. Quiere ${p.deseo}. Secreto: ${p.secreto}.`;
 
 // ---------- Botín ----------
 // Monedas aproximadas por nivel de desafío (tabla propia, no la de la guía del máster).
@@ -42,11 +42,11 @@ function tesoro(n) {
   Object.assign(mon, coin);
   const obj = [];
   const nG = d(4) - 1 + (k > 2 ? 1 : 0); for (let i = 0; i < nG; i++) obj.push(al(Math.random() < 0.6 ? GEMAS[k] : ARTE[k]));
-  const nM = Math.random() < 0.35 + 0.15 * k ? d(k > 2 ? 3 : 2) : 0; for (let i = 0; i < nM; i++) obj.push(`✨ ${al(MAGIA[k])}`);
-  if (Math.random() < 0.15) obj.push(`🗺 Mapa del tesoro: ${al(MAPA)}`);
+  const nM = Math.random() < 0.35 + 0.15 * k ? d(k > 2 ? 3 : 2) : 0; for (let i = 0; i < nM; i++) obj.push(`${al(MAGIA[k])}`);
+  if (Math.random() < 0.15) obj.push(`Mapa del tesoro: ${al(MAPA)}`);
   return { tipo: "tesoro", nivel: k, mon, obj };
 }
-const textoTesoro = (t) => `💰 Botín (${NIVELES[t.nivel - 1][1]}): ${Object.entries(t.mon).map(([k, v]) => `${v} ${k}`).join(", ")}${t.obj.length ? `; ${t.obj.join("; ")}` : ""}.`;
+const textoTesoro = (t) => `Botín (${NIVELES[t.nivel - 1][1]}): ${Object.entries(t.mon).map(([k, v]) => `${v} ${k}`).join(", ")}${t.obj.length ? `; ${t.obj.join("; ")}` : ""}.`;
 
 // ---------- Ventana ----------
 function capa() {
@@ -58,14 +58,14 @@ function pintar() {
   const c = capa(), r = ultimo;
   const cuerpo = !esPremium() ? bloqueoPremium(modo === "pnj" ? "El generador de PNJ" : "El botín al azar")
     : modo === "pnj" ? (r ? `<div class="mr-gen-res"><h3>${esc(r.nombre)}</h3><p><small>${esc(r.especie)} · ${esc(r.oficio)} · actitud ${esc(r.actitud.toLowerCase())}</small></p>
-        <p><b>Rasgo:</b> ${esc(r.rasgo)}</p><p><b>🗣 Voz:</b> ${esc(r.voz)}</p><p><b>Quiere:</b> ${esc(r.deseo)}</p><p><b>🤫 Secreto:</b> ${esc(r.secreto)}</p></div>` : "")
+        <p><b>Rasgo:</b> ${esc(r.rasgo)}</p><p><b>Voz:</b> ${esc(r.voz)}</p><p><b>Quiere:</b> ${esc(r.deseo)}</p><p><b>Secreto:</b> ${esc(r.secreto)}</p></div>` : "")
       : `<div class="mr-fila">${NIVELES.map(([k, n]) => `<button type="button" class="${k === nivel ? "on" : "ghost"}" data-mr-gen-nv="${k}">${n}</button>`).join("")}</div>
         ${r ? `<div class="mr-gen-res"><p><b>Monedas:</b> ${Object.entries(r.mon).map(([k, v]) => `${v} ${k}`).join(", ")}</p>${r.obj.length ? `<ul>${r.obj.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>` : "<p>Sin objetos esta vez.</p>"}</div>` : ""}`;
   c.innerHTML = `<div class="mr-ventana mr-gen" role="dialog" aria-label="Generadores">
-    <div class="mr-pj-cab"><h2>${modo === "pnj" ? "🎭 PNJ en un clic" : "🎲 Botín al azar"} ${etiquetaPremium()}</h2><button type="button" data-mr-gen-x aria-label="Cerrar">✕</button></div>
-    <div class="mr-fila"><button type="button" class="${modo === "pnj" ? "on" : "ghost"}" data-mr-gen-modo="pnj">🎭 PNJ</button><button type="button" class="${modo === "tesoro" ? "on" : "ghost"}" data-mr-gen-modo="tesoro">🎲 Botín</button></div>
+    <div class="mr-pj-cab"><h2>${modo === "pnj" ? "PNJ en un clic" : "Botín al azar"} ${etiquetaPremium()}</h2><button type="button" data-mr-gen-x aria-label="Cerrar">✕</button></div>
+    <div class="mr-fila"><button type="button" class="${modo === "pnj" ? "on" : "ghost"}" data-mr-gen-modo="pnj">PNJ</button><button type="button" class="${modo === "tesoro" ? "on" : "ghost"}" data-mr-gen-modo="tesoro">Botín</button></div>
     ${cuerpo}
-    ${esPremium() ? `<div class="mr-fila"><button type="button" data-mr-gen-otro>🎲 ${r ? "Otro" : modo === "pnj" ? "Generar PNJ" : "Generar botín"}</button>${r ? `<button type="button" class="ghost" data-mr-gen-copiar>📋 Copiar</button><button type="button" class="ghost" data-mr-gen-diario>📖 Al diario</button>${r.tipo === "tesoro" ? `<button type="button" class="ghost" data-mr-gen-botin>💰 Al botín del grupo</button>` : ""}` : ""}</div>` : ""}
+    ${esPremium() ? `<div class="mr-fila"><button type="button" data-mr-gen-otro>🎲 ${r ? "Otro" : modo === "pnj" ? "Generar PNJ" : "Generar botín"}</button>${r ? `<button type="button" class="ghost" data-mr-gen-copiar>Copiar</button><button type="button" class="ghost" data-mr-gen-diario>Al diario</button>${r.tipo === "tesoro" ? `<button type="button" class="ghost" data-mr-gen-botin>Al botín del grupo</button>` : ""}` : ""}</div>` : ""}
     <p class="mr-nota">${modo === "pnj" ? "Ideas para improvisar: cámbialas a tu gusto." : "Cantidades orientativas (tabla propia). Los objetos mágicos son del SRD."}</p></div>`;
 }
 const texto = () => (ultimo?.tipo === "pnj" ? textoPnj(ultimo) : ultimo ? textoTesoro(ultimo) : "");
@@ -78,12 +78,12 @@ async function alDiario() {
 async function alBotin() {
   const m = await OBR.room.getMetadata(), b = m[BOTIN] && typeof m[BOTIN] === "object" ? { mon: { ...(m[BOTIN].mon || {}) }, obj: [...(m[BOTIN].obj || [])] } : { mon: {}, obj: [] };
   for (const [k, v] of Object.entries(ultimo.mon)) b.mon[k] = (+b.mon[k] || 0) + v;
-  for (const o of ultimo.obj) if (b.obj.length < 40) b.obj.push({ id: Math.random().toString(36).slice(2, 8), n: o.replace(/^✨ |^🗺 /, "").slice(0, 60), c: 1, de: "Máster" });
+  for (const o of ultimo.obj) if (b.obj.length < 40) b.obj.push({ id: Math.random().toString(36).slice(2, 8), n: o.slice(0, 60), c: 1, de: "Máster" });
   await OBR.room.setMetadata({ [BOTIN]: b }); avisar("Puesto en el botín del grupo.");
 }
 export function iniciarGeneradores(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
-  (window.__menuExtra ||= []).push(() => (window.__rol === "GM" ? `<button data-mr-gen="pnj">🎭 PNJ en un clic ★</button><button data-mr-gen="tesoro">🎲 Botín al azar ★</button>` : ""));
+  (window.__menuExtra ||= []).push(() => (window.__rol === "GM" ? `<button data-mr-gen="pnj">PNJ en un clic ★</button><button data-mr-gen="tesoro">Botín al azar ★</button>` : ""));
   document.addEventListener("click", async (ev) => {
     const b = ev.target.closest("[data-mr-gen],[data-mr-gen-x],[data-mr-gen-modo],[data-mr-gen-otro],[data-mr-gen-nv],[data-mr-gen-copiar],[data-mr-gen-diario],[data-mr-gen-botin]");
     if (!b) { if (ev.target.id === "mr-gen-capa") capa().hidden = true; return; }

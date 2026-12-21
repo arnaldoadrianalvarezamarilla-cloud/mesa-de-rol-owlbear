@@ -1,8 +1,8 @@
 // Menú contextual «Condiciones» de cualquier ficha del mapa (lo registra fondo.js).
 // Marca condiciones (con iconos sobre la ficha), cansancio y, si la ficha tiene PG, daño o curación.
 import OBRreal from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
-import { OBRdemo } from "./obr-demo.js?v=0.39.0";
-import { CONDICIONES, condDe, vidaDe, ponerCondiciones, aplicarDano } from "./mapa.js?v=0.39.0";
+import { OBRdemo } from "./obr-demo.js?v=0.39.5";
+import { CONDICIONES, condDe, vidaDe, ponerCondiciones, aplicarDano } from "./mapa.js?v=0.39.5";
 const OBR = new URLSearchParams(location.search).has("demo") ? OBRdemo : OBRreal;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const app = document.getElementById("app");

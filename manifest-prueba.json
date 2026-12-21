@@ -1,0 +1,15 @@
+{
+  "name": "Mesa de rol: hojas (prueba de diseño)",
+  "version": "0.39.5",
+  "manifest_version": 1,
+  "author": "Mesa de rol",
+  "description": "Hojas de personaje de cualquier sistema, armadas con tu editor. Tira los dados desde la hoja con Dice+.",
+  "background_url": "./fondo.html?v=0.39.5",
+  "action": {
+    "title": "Hojas de personaje",
+    "icon": "./icon.svg",
+    "popover": "./hojas.html?v=0.39.5",
+    "height": 860,
+    "width": 600
+  }
+}

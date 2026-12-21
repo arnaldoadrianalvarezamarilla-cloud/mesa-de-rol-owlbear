@@ -12,7 +12,7 @@ const MUNICION = [[/arco/, /flecha/, "flechas"], [/ballesta/, /virote/, "virotes
 export const municionDe = (arma) => MUNICION.find(([r]) => r.test(sin(arma))) || null;
 
 export function botonesConsumible(o, i) {
-  if (curaPocion(o.nombre)) { const aa = (window.__mesa || {}).casa?.pocionAA; return `<button class="mr-consumo" data-mr-beber="${i}" title="Tira ${curaPocion(o.nombre)} y cura tu hoja">🧪 Beber (${aa ? "acción adicional" : "acción"})</button>`; }
+  if (curaPocion(o.nombre)) { const aa = (window.__mesa || {}).casa?.pocionAA; return `<button class="mr-consumo" data-mr-beber="${i}" title="Tira ${curaPocion(o.nombre)} y cura tu hoja">Beber (${aa ? "acción adicional" : "acción"})</button>`; }
   if (esConsumible(o.nombre)) return `<button class="mr-consumo" data-mr-gastar="${i}" ${+o.cant > 0 ? "" : "disabled"} title="Gastar uno">−1</button>`;
   return "";
 }
@@ -39,5 +39,5 @@ export async function beber(i, avisar) {
   const n = (+o.cant || 1) - 1;
   if (n <= 0) window.__extra.quitarObjeto(i); else window.__extra.ponerCantidad(i, n);
   window.__sesion?.anotar?.({ pociones: 1 });
-  avisar?.(`🧪 ${o.nombre}: recuperas ${r.total} PG.`);
+  avisar?.(`${o.nombre}: recuperas ${r.total} PG.`);
 }

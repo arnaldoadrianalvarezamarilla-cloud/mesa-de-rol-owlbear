@@ -517,18 +517,18 @@ body[data-sys=print]{background:#d9d6d0;color:#111;--barbg:#1b1a1f}
 </head>
 <body data-sys="inicio">
 <div id="mr-barra">
-  <button id="mr-sis" type="button" aria-haspopup="true" title="Elegir sistema">☰ <span id="mr-sis-nombre">Sistema</span> ▾</button>
+  <button id="mr-sis" type="button" aria-haspopup="true" title="Menú"><svg class="mr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h9"/></svg><span id="mr-sis-nombre">Menú</span></button>
   <div id="mr-menu" hidden></div>
   <select id="mr-target" aria-label="Quién ve la tirada" title="Quién ve la tirada"><option value="everyone">Toda la mesa</option><option value="dm">Máster y yo</option><option value="self">Solo yo</option></select>
   <select id="mr-ventaja" aria-label="Ventaja o desventaja" title="Ventaja o desventaja en la próxima tirada de d20 (vuelve a normal después)"><option value="0">Normal</option><option value="1">Ventaja</option><option value="-1">Desventaja</option></select>
-  <button id="mr-libre-btn" type="button" title="Tirada libre (por ejemplo 2d6+3)">🎲+</button>
+  <button id="mr-libre-btn" type="button" title="Tirada libre (por ejemplo 2d6+3)" aria-label="Tirada libre"><svg class="mr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 3 14 6.2v6.3L8.5 15.7 3 12.5V6.2zM3 6.2l5.5 3.2L14 6.2M8.5 9.4v6.3M16 12.5v5M13.5 15h5"/></svg></button>
   <form id="mr-libre" hidden><input id="mr-libre-n" placeholder="Tirada libre: 2d6+3" autocomplete="off" aria-label="Tirada libre"><button type="submit">Tirar</button></form>
   <span id="mr-estado" class="mr-pill" title="Con qué se tiran los dados">…</span>
-  <button id="mr-grande" type="button" title="Abrir en una ventana grande">⤢</button>
+  <button id="mr-grande" type="button" title="Abrir en una ventana grande" aria-label="Abrir en una ventana grande"><svg class="mr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 3.5h5v5M16.5 3.5 11 9M8.5 16.5h-5v-5M3.5 16.5 9 11"/></svg></button>
   <span id="mr-guardado" aria-live="polite"></span>
 </div>
-<link rel="stylesheet" href="./extension.css?v=0.39.0">
-<script type="module" src="./puente.js?v=0.39.0"></script>
+<link rel="stylesheet" href="./extension.css?v=0.39.5">
+<script type="module" src="./puente.js?v=0.39.5"></script>
 
 <header class="bar"><div class="w">
   <button class="brand" data-go="inicio">Mesa de rol · Catálogo de hojas</button>
@@ -662,7 +662,7 @@ function rD(){
   <div class="col">
    <div class="stats">
     <div class="st shield"><span>Clase de armadura</span><b>${caF(c,dm)}</b></div>
-    <button type="button" class="st mr-ini" data-a="tirar" data-l="Iniciativa" data-m="${dm}" data-ini="1" title="Tirar iniciativa y ponerla en el orden de turnos"><span>Iniciativa 🎲</span><b>${sg(dm)}</b></button>
+    <button type="button" class="st mr-ini" data-a="tirar" data-l="Iniciativa" data-m="${dm}" data-ini="1" title="Tirar iniciativa y ponerla en el orden de turnos"><span>Iniciativa</span><b>${sg(dm)}</b></button>
     <div class="st"><span>Competencia</span><b>${sg(p)}</b></div>
     <div class="st"><span>Dado de golpe</span><b>d${c.dg}</b></div>
    </div>
@@ -671,7 +671,7 @@ function rD(){
     <div class="mr-vida-ctl">
      <div class="hpc"><input id="d-hpn" type="number" min="1" value="5" aria-label="Cantidad"><button data-a="dano">Daño</button><button data-a="cura">Curar</button><button class="ghost" data-a="tmp" title="Puntos de golpe temporales: se pierden primero y no se suman entre sí">PG temp.</button></div>
      <div class="mr-rapidos"><button class="ghost" data-a="dano" data-n="1">−1</button><button class="ghost" data-a="dano" data-n="5">−5</button><button class="ghost" data-a="cura" data-n="1">+1</button><button class="ghost" data-a="cura" data-n="5">+5</button></div>
-     <div class="mr-descansos"><button class="ghost" type="button" data-mr-dcorto>☕ Descanso corto</button><button class="ghost" type="button" data-mr-dlargo>🌙 Descanso largo</button></div>
+     <div class="mr-descansos"><button class="ghost" type="button" data-mr-dcorto>Descanso corto</button><button class="ghost" type="button" data-mr-dlargo>Descanso largo</button></div>
     </div></div>
     ${cur<=0&&window.__muerteHtml?window.__muerteHtml(D):''}${D.conc&&window.__concHtml?window.__concHtml(D):''}${window.__apoyosHtml?window.__apoyosHtml(D):''}
    </div>
@@ -684,6 +684,7 @@ function rD(){
     ${sl.length?`<div class="slots">${sl.map((n,i)=>`<div>Espacios nv ${i+1}${Array.from({length:n},(_,j)=>`<i class="${j<D.usados[i]?'used':''}"></i>`).join('')}</div>`).join('')}</div><p class="hint">CD de conjuros ${cd()} · ataque de conjuro ${sg(p+cm())}</p>`:''}
     ${acts().map(actCard).join('')}
    </div>
+   ${window.__accionesHtml?window.__accionesHtml(D,p,!!castCl()):''}
    <div class="card"><h3>Registro de tiradas</h3>${logHtml()}</div>
   </div>
  </div>`;

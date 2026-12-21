@@ -43,8 +43,8 @@ export function iniciarMovil(o = {}) {
   window.__menuExtra.push(() => {
     const movil = raiz.classList.contains("mr-movil");
     raiz.dataset.despierto = bloqueo ? "1" : "0";
-    return (movil && "wakeLock" in navigator ? `<button data-mr-despierto>${bloqueo ? "💡 Pantalla siempre encendida ✔" : "💡 Mantener la pantalla encendida"}</button>` : "")
-      + (instalar ? `<button data-mr-instalar>📲 Instalar la hoja en este teléfono</button>` : "")
-      + (!solo ? `<button data-mr-celular>📱 Usar la hoja en el celular (copiar enlace)</button>` : "");
+    return (movil && "wakeLock" in navigator ? `<button data-mr-despierto>${bloqueo ? "Pantalla siempre encendida ✔" : "Mantener la pantalla encendida"}</button>` : "")
+      + (instalar ? `<button data-mr-instalar>Instalar la hoja en este teléfono</button>` : "")
+      + (!solo ? `<button data-mr-celular>Usar la hoja en el celular (copiar enlace)</button>` : "");
   });
 }

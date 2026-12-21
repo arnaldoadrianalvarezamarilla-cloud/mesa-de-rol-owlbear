@@ -305,9 +305,9 @@ function usosMax(p, D, pb) { return p.usos === "pb" ? pb : p.usos ? 1 : 0; }
 function lineaDados(c, D, atk, cdv, modv) {
   const d = dadosDe(c, D), ti = tipoDe(c, D), dt = c.dt ? ` de ${c.dt}` : "";
   const dmg = d ? `${rayos(c, D) > 1 ? `${rayos(c, D)} × ` : ""}${d}${c.mod ? sg(modv) : ""}${dt}` : "";
-  if (ti === "ataque") return `🎲 Ataque de conjuro 1d20${sg(atk)}${dmg ? ` · daño ${dmg}` : ""}`;
-  if (ti === "salv") return `🎲 Salvación de ${ABN[c.sv]} CD ${cdv}${dmg ? ` · ${dmg}${c.mitad ? " (mitad si la supera)" : ""}` : ""}`;
-  if (ti === "cura") return `🎲 Cura ${d}${c.mod ? sg(modv) : ""} PG`;
+  if (ti === "ataque") return `Ataque de conjuro 1d20${sg(atk)}${dmg ? ` · daño ${dmg}` : ""}`;
+  if (ti === "salv") return `Salvación de ${ABN[c.sv]} CD ${cdv}${dmg ? ` · ${dmg}${c.mitad ? " (mitad si la supera)" : ""}` : ""}`;
+  if (ti === "cura") return `Cura ${d}${c.mod ? sg(modv) : ""} PG`;
   if (ti === "auto") return `🎲 ${c.x} dardos de ${d}${dt}, impactan siempre`;
   return d ? `🎲 ${d}${dt}` : "";
 }

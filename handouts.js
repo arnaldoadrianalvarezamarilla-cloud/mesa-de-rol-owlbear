@@ -25,14 +25,14 @@ function tarjeta(h, grande) {
 }
 function pintarJugador() {
   const l = leer();
-  capa().innerHTML = `<div class="mr-ventana mr-ho-v" role="dialog" aria-label="Handouts"><div class="mr-pj-cab"><h2>📜 Handouts</h2><button type="button" data-mr-ho-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-ho-v" role="dialog" aria-label="Handouts"><div class="mr-pj-cab"><h2>Handouts</h2><button type="button" data-mr-ho-cerrar aria-label="Cerrar">✕</button></div>
     ${viendo ? tarjeta(viendo, true) + `<div class="mr-fila"><button type="button" data-mr-ho-lista>← Todos los handouts</button></div>`
     : l.length ? `<ul class="mr-ho-l">${l.map((h, i) => `<li><button type="button" data-mr-ho-ver="${i}"><b>${esc(h.t)}</b><small>${esc(h.de || "")} · ${new Date(h.h).toLocaleDateString("es")}</small></button><button type="button" class="ghost" data-mr-ho-borrar="${i}" aria-label="Borrar">✕</button></li>`).join("")}</ul>`
     : `<p class="mr-vacio">Todavía no recibiste handouts. Cuando el máster mande una carta, un mapa o una pista, aparecerá aquí.</p>`}</div>`;
   capa().hidden = false;
 }
 function pintarMaestro() {
-  capa().innerHTML = `<div class="mr-ventana mr-ho-v" role="dialog" aria-label="Mandar handout"><div class="mr-pj-cab"><h2>📜 Mandar un handout</h2><button type="button" data-mr-ho-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-ho-v" role="dialog" aria-label="Mandar handout"><div class="mr-pj-cab"><h2>Mandar un handout</h2><button type="button" data-mr-ho-cerrar aria-label="Cerrar">✕</button></div>
     <form data-mr-ho-form>
       <label class="mr-campo"><span>Título</span><input name="t" maxlength="80" required placeholder="Carta sellada del alcalde"></label>
       <label class="mr-campo"><span>Texto</span><textarea name="x" rows="5" maxlength="1500" placeholder="«Quien lea esto…»"></textarea></label>
@@ -48,7 +48,7 @@ function recibir(h, avisarlo = true) {
   if (!h?.id || !paraMi(h)) return;
   const l = leer(); if (l.some((x) => x.id === h.id)) return;
   l.unshift(h); escribir(l);
-  if (avisarlo) { avisar(`📜 Nuevo handout: ${h.t}`); viendo = h; pintarJugador(); }
+  if (avisarlo) { avisar(`Nuevo handout: ${h.t}`); viendo = h; pintarJugador(); }
 }
 async function sincronizarSala() {
   try { const m = await OBR.room.getMetadata(); for (const h of (m[SALA] || []).slice().reverse()) recibir(h, false); } catch {}
@@ -57,7 +57,7 @@ async function sincronizarSala() {
 export function iniciarHandouts(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
   window.__menuExtra = window.__menuExtra || [];
-  window.__menuExtra.push(() => `<button data-mr-handouts>📜 Handouts${leer().length ? ` (${leer().length})` : ""}</button>`);
+  window.__menuExtra.push(() => `<button data-mr-handouts>Handouts${leer().length ? ` (${leer().length})` : ""}</button>`);
   OBR.onReady(async () => {
     try { rol = await OBR.player.getRole(); yo = await OBR.player.getId(); } catch {}
     try { jugadores = await OBR.party.getPlayers(); OBR.party.onChange((p) => { jugadores = p; }); } catch {}
