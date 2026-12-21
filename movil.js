@@ -23,7 +23,7 @@ export function iniciarMovil(o = {}) {
     raiz.classList.add("mr-solo");
     const l = document.createElement("link"); l.rel = "manifest"; l.href = "./app.webmanifest"; document.head.append(l);
     const t = document.createElement("meta"); t.name = "theme-color"; t.content = "#1b1d24"; document.head.append(t);
-    document.title = "Mesa de rol · Hoja";
+    document.title = "Rolario · Hoja";
   }
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); instalar = e; });
   // Al cambiar de pestaña en el celular, volver arriba de la página.
