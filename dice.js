@@ -3,7 +3,7 @@
 // 2) Si no, tira con el dado interno y avisa a la sala por un canal propio.
 // Recibe el objeto OBR por parámetro para poder probarlo con un simulador.
 
-import { notation, interpret, localDice, diceFromDicePlus, uid } from "./sheet.js?v=0.42.2";
+import { notation, interpret, localDice, diceFromDicePlus, uid } from "./sheet.js?v=0.42.3";
 
 export const SOURCE = "rodeo.mesaderol.hojas";
 const CH_LOG = `${SOURCE}/tirada`;
