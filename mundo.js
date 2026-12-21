@@ -1,8 +1,8 @@
 // Mundo (0.39), en la pantalla del máster: encuentros al azar por terreno, trampas y peligros,
 // y viajes con clima. Textos propios; mecánicas inspiradas en el SRD 5.2.1 (CC-BY-4.0).
-import { todos, dificultadDe } from "./bestiario.js?v=0.42.1";
-import { pedirTiradaDirecta } from "./mesa.js?v=0.42.1";
-import { guardarGrupo, datosGrupo } from "./grupo.js?v=0.42.1";
+import { todos, dificultadDe } from "./bestiario.js?v=0.42.3";
+import { pedirTiradaDirecta } from "./mesa.js?v=0.42.3";
+import { guardarGrupo, datosGrupo } from "./grupo.js?v=0.42.3";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const azar = (xs) => xs[Math.floor(Math.random() * xs.length)];
