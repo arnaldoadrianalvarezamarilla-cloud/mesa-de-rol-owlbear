@@ -1,8 +1,8 @@
 // Buscar grupo (0.38, idea del LFG de Roll20): cartelera pública de partidas. Los másters publican
 // (con su cuenta de Patreon, también la gratis) y los jugadores se apuntan dejando su contacto.
 // La misma cartelera se ve en la página pública (index.html) como vitrina del proyecto.
-import { SERVIDOR } from "./config-servidor.js?v=0.42.2";
-import { sesion, api } from "./cuenta.js?v=0.42.2";
+import { SERVIDOR } from "./config-servidor.js?v=0.42.3";
+import { sesion, api } from "./cuenta.js?v=0.42.3";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let avisar = () => {}, lista = [], mias = [], vista = "cartelera", msg = "", apuntando = null, cargando = false;
 
