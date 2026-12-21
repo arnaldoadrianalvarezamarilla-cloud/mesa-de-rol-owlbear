@@ -527,11 +527,11 @@ body[data-sys=print]{background:#d9d6d0;color:#111;--barbg:#1b1a1f}
   <button id="mr-grande" type="button" title="Abrir en una ventana grande" aria-label="Abrir en una ventana grande"><svg class="mr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 3.5h5v5M16.5 3.5 11 9M8.5 16.5h-5v-5M3.5 16.5 9 11"/></svg></button>
   <span id="mr-guardado" aria-live="polite"></span>
 </div>
-<link rel="stylesheet" href="./extension.css?v=0.42.0">
-<script type="module" src="./puente.js?v=0.42.0"></script>
+<link rel="stylesheet" href="./extension.css?v=0.42.1">
+<script type="module" src="./puente.js?v=0.42.1"></script>
 
 <header class="bar"><div class="w">
-  <button class="brand" data-go="inicio">Mesa de rol · Catálogo de hojas</button>
+  <button class="brand" data-go="inicio">Rolario · Catálogo de hojas</button>
   <nav id="nav" aria-label="Sistemas jugables"></nav>
   <button class="prbtn" id="prbtn" data-go="imprimir-d20" hidden>Imprimir</button>
 </div></header>
@@ -1275,7 +1275,7 @@ function rPr(){
  const M=PRM[prSys](),fmt=PR.fmt,img=PR.img[prSys];
  const head=`<header class="phd"><div><p class="pfam">${esc(M.fam)}</p><h1>${esc(M.title)}</h1><p class="psub">${esc(M.sub)}</p></div><dl>${M.meta.map(([l,v])=>`<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></header>`;
  const mini=`<header class="phd mini"><h1>${esc(M.title)}</h1><p class="psub">${esc(M.sub)}</p></header>`;
- const foot=n=>`<footer class="pfo"><span>Mesa de rol · ${esc(M.fam)}</span><span>${n}</span></footer>`;
+ const foot=n=>`<footer class="pfo"><span>Rolario · ${esc(M.fam)}</span><span>${n}</span></footer>`;
  const port=`<section class="pg-portrait"><h3>Apariencia</h3><div class="pimg">${img&&/^data:image\//.test(img)?`<img src="${img}" alt="Retrato del personaje">`:'<span>Retrato</span>'}</div></section>`;
  const cols=(pg,n)=>Array.from({length:n},(_,i)=>{const gs=M.g.filter(g=>g.pg===pg&&!g.wide&&(g.col||1)===i+1);if(!gs.length||gs[gs.length-1].k!=='lines')gs.push(L_('Apuntes','fill'+pg+i,2,pg,i+1));return `<div class="pcol">${pg===2&&i===0?port:''}${gs.map(gHtml).join('')}</div>`}).join('');
  let pages;

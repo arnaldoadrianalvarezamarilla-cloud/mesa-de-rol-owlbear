@@ -1,4 +1,4 @@
-# Servidor de Mesa de rol (cuentas, nube y Patreon)
+# Servidor de Rolario (cuentas, nube y Patreon)
 
 La extensión sigue siendo una web estática en GitHub Pages. Este servidor añade lo que una web
 estática no puede hacer sola:
@@ -83,7 +83,7 @@ Necesitas tu página de creador en Patreon con los niveles **Héroe (3 USD)** y 
 
 1. Entra en <https://www.patreon.com/portal/registration/register-clients> → **Create Client**.
 2. Rellena:
-   - **App Name**: Mesa de rol
+   - **App Name**: Rolario
    - **Description**: Hojas de personaje para Owlbear Rodeo
    - **App Category**: Gaming
    - **Redirect URIs**: `https://abcdefghijkl.supabase.co/functions/v1/api/callback`

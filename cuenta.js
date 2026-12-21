@@ -2,7 +2,7 @@
 // Sin cookies: la extensión inventa un secreto, abre Patreon con su huella (sha256) y espera
 // a que el servidor active la sesión. El secreto se guarda solo en este navegador.
 
-import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.42.0";
+import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.42.1";
 
 const CLAVE = "mr-sesion";
 const CLAVE_NUBE = "mr-nube-id";             // id en la nube del personaje cargado
@@ -226,7 +226,7 @@ export function iniciarCuenta(o = {}) {
   document.addEventListener("click", async (ev) => {
     const t = ev.target;
     if (t.closest("[data-mr-cta-copiar-cod]") && amigos?.codigo) {
-      const txt = `Te invito a «Mesa de rol», hojas de personaje para Owlbear Rodeo. Al iniciar sesión (☰ → Cuenta), usa mi código ${amigos.codigo}.`;
+      const txt = `Te invito a «Rolario», hojas de personaje para Owlbear Rodeo. Al iniciar sesión (☰ → Cuenta), usa mi código ${amigos.codigo}.`;
       try { await navigator.clipboard.writeText(txt); opts.avisar("Invitación copiada: pégala en Discord."); } catch { msg = txt; pintar(); }
       return;
     }

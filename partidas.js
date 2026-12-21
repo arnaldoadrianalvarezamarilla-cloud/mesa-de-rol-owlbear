@@ -1,8 +1,8 @@
 // Buscar grupo (0.38, idea del LFG de Roll20): cartelera pública de partidas. Los másters publican
 // (con su cuenta de Patreon, también la gratis) y los jugadores se apuntan dejando su contacto.
 // La misma cartelera se ve en la página pública (index.html) como vitrina del proyecto.
-import { SERVIDOR } from "./config-servidor.js?v=0.42.0";
-import { sesion, api } from "./cuenta.js?v=0.42.0";
+import { SERVIDOR } from "./config-servidor.js?v=0.42.1";
+import { sesion, api } from "./cuenta.js?v=0.42.1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let avisar = () => {}, lista = [], mias = [], vista = "cartelera", msg = "", apuntando = null, cargando = false;
 
@@ -43,7 +43,7 @@ function formPublicar() {
     <div class="mr-fila"><label class="mr-campo"><span>Sistema</span><input name="sistema" maxlength="40" value="D&D 5e (2024)"></label><label class="mr-campo"><span>Plazas</span><input name="plazas" type="number" min="1" max="10" value="4"></label></div>
     <div class="mr-fila"><label class="mr-campo"><span>Cuándo</span><input name="cuando" maxlength="80" placeholder="Sábado 21 h (Argentina)" value="${esc((() => { try { return localStorage.getItem("mr-agenda-cuando") || ""; } catch { return ""; } })())}"></label><label class="mr-campo"><span>Nivel</span><input name="nivel" maxlength="40" placeholder="Nivel 3, novatos bienvenidos"></label></div>
     <div class="mr-fila"><label class="mr-campo"><span>Idioma</span><input name="idioma" maxlength="30" value="Español"></label><label class="mr-campo"><span>Contacto público</span><input name="contacto" maxlength="120" placeholder="Invitación de Discord o usuario"></label></div>
-    <label class="mr-campo"><span>Descripción</span><textarea name="descripcion" rows="4" maxlength="1200" placeholder="Tono, duración, qué se espera de los jugadores, herramientas (Owlbear + Mesa de rol)…"></textarea></label>
+    <label class="mr-campo"><span>Descripción</span><textarea name="descripcion" rows="4" maxlength="1200" placeholder="Tono, duración, qué se espera de los jugadores, herramientas (Owlbear + Rolario)…"></textarea></label>
     <div class="mr-fila"><button class="mr-dc-ok">Publicar (30 días)</button></div></form>`;
 }
 function pintarMias() {

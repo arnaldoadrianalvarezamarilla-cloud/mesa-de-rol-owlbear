@@ -1,5 +1,5 @@
 // Lógica pura de hojas: sin Owlbear ni DOM, para poder probarla aparte.
-// El formato de plantilla es el mismo que exporta el editor de hojas de Mesa de rol.
+// El formato de plantilla es el mismo que exporta el editor de hojas de Rolario.
 
 export const uid = () => Math.random().toString(36).slice(2, 9);
 

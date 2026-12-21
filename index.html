@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mesa de rol · Hojas de personaje para Owlbear Rodeo</title>
+<title>Rolario · Hojas de personaje para Owlbear Rodeo</title>
 <meta name="description" content="Hojas de personaje en español para Owlbear Rodeo: creador paso a paso, tiradas con Dice+, conjuros, equipo, compañeros y herramientas para el máster. Compatible con la 5.ª edición (SRD).">
-<link rel="icon" href="./icon.svg">
+<link rel="icon" href="./img/marca/rolario-app.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Special+Elite&display=swap">
 <style>
@@ -66,7 +66,7 @@ footer a{color:#ff8a85}
 <body>
 <header>
   <div class="w">
-    <nav><b>MESA DE ROL</b><a href="#funciones">Funciones</a><a href="#skins">Estilos</a><a href="#instalar">Instalar</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a></nav>
+    <nav><b><img src="./img/marca/rolario-logo.svg" alt="Rolario" style="height:30px;vertical-align:middle"></b><a href="#funciones">Funciones</a><a href="#skins">Estilos</a><a href="#instalar">Instalar</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a></nav>
     <div class="hero">
       <div>
         <h1>Tu hoja de personaje, dentro de la mesa.</h1>
@@ -125,7 +125,7 @@ footer a{color:#ff8a85}
   </section>
   <section id="buscar-grupo">
     <h2>Buscar grupo</h2>
-    <p>Partidas abiertas publicadas por másters que usan Mesa de rol. Para apuntarte o publicar la tuya: en la extensión, menú ☰ → «📣 Buscar grupo».</p>
+    <p>Partidas abiertas publicadas por másters que usan Rolario. Para apuntarte o publicar la tuya: en la extensión, menú ☰ → «📣 Buscar grupo».</p>
     <div id="lfg-lista" class="lfg-lista"><p class="nota">Cargando partidas…</p></div>
     <p><a class="btn" href="./hojas.html?demo&amp;rol=jugador&amp;movil">Abrir la hoja en el celular (sin Owlbear)</a></p>
   </section>
@@ -165,12 +165,12 @@ footer a{color:#ff8a85}
 
 <footer>
   <div class="w">
-    <p>Mesa de rol es un proyecto independiente, sin relación con Owlbear Rodeo ni con Wizards of the Coast.</p>
+    <p>Rolario es un proyecto independiente, sin relación con Owlbear Rodeo ni con Wizards of the Coast.</p>
     <p>Esta obra incluye material del System Reference Document 5.1 y 5.2.1 («SRD 5.1» y «SRD 5.2.1») de Wizards of the Coast LLC, disponible en <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">dndbeyond.com/srd</a>. El SRD se publica con la licencia <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">Creative Commons Attribution 4.0 International</a>. Los textos están resumidos y traducidos con palabras propias.</p>
   </div>
 </footer>
 <script type="module">
-  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.42.0";
+  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.42.1";
   const caja = document.getElementById("lfg-lista");
   cargarCartelera().then((l) => { caja.innerHTML = l.length ? l.slice(0, 12).map((p) => partidaHtml(p, { botones: false })).join("") : `<p class="nota">No hay partidas publicadas ahora mismo. ¡Sé el primer máster en publicar la suya!</p>`; })
     .catch(() => { caja.innerHTML = `<p class="nota">La cartelera abre pronto.</p>`; });

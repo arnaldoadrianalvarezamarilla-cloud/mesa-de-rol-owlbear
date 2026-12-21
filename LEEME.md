@@ -1,6 +1,6 @@
-# Mesa de rol: hojas (extensión para Owlbear Rodeo) · prototipo 0.7
+# Rolario: hojas de personaje (extensión para Owlbear Rodeo) · prototipo 0.7
 
-Popover dentro de Owlbear con una hoja de personaje armada en el editor de Mesa de rol.
+Popover dentro de Owlbear con una hoja de personaje armada en el editor de Rolario.
 Cada atributo, número o poder tiene botón de tirada.
 
 - Si la sala tiene **Dice+**, la tirada se pide a Dice+ (dados 3D, la ve la mesa) y la extensión
@@ -43,7 +43,7 @@ se piden a Dice+ y se repite con los valores que salieron).
 1. Publicar la carpeta como web estática. Lo más simple: arrastrar la carpeta a
    https://app.netlify.com/drop (o un repositorio con GitHub Pages).
 2. En Owlbear Rodeo: Perfil → Extensions → Add Extension → pegar `https://TU-SITIO/manifest.json`.
-3. Crear una sala, activar «Mesa de rol: hojas» y, opcional, «Dice+».
+3. Crear una sala, activar «Rolario: hojas de personaje» y, opcional, «Dice+».
 4. Abrir el icono de la hoja arriba a la izquierda y pulsar «Tirar» en un poder.
 
 ## Límites del prototipo
