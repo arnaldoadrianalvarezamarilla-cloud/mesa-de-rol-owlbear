@@ -14,7 +14,12 @@ const poner = (l) => window.__extra.ponerDatos("companeros", l);
 const pgDe = (c) => { const b = base(c.base), mx = +c.pgMax || b[4]; return { pg: Math.max(0, mx - (+c.dano || 0)), pgMax: mx }; };
 const sdk = async () => { try { const m = await import("https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm"); return m.buildImage ? m : null; } catch { return null; } };
 
+const poniendo = new Set(); // evita dos fichas si se pulsa dos veces seguidas
 async function alMapa(c) {
+  if (poniendo.has(c.id)) return; poniendo.add(c.id);
+  try { await ponerEnMapa(c); } finally { poniendo.delete(c.id); }
+}
+async function ponerEnMapa(c) {
   const b = base(c.base); if (!b || !OBR) return;
   if (OBR.scene?.isReady && !(await OBR.scene.isReady())) return avisar("Abre una escena para poner la ficha.", "WARNING");
   const items = await OBR.scene.items.getItems();

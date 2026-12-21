@@ -5,7 +5,8 @@ import { SERVIDOR } from "./config-servidor.js?v=0.41.1";
 const REPO = "https://github.com/arnaldoadrianalvarezamarilla-cloud/mesa-de-rol-owlbear/issues/new";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let estado = "", plan = null;
-const version = () => document.querySelector("#mr-menu [data-mr-creditos]")?.textContent.match(/versión\s+([\d.]+)/)?.[1] || "";
+// La versión sale de la URL del propio módulo (?v=…), que pone tools/versionar.py; el texto del menú puede cambiar.
+const version = () => new URL(import.meta.url).searchParams.get("v") || "";
 function capa() {
   let c = document.getElementById("mr-sug-capa");
   if (!c) { c = document.createElement("div"); c.id = "mr-sug-capa"; c.className = "mr-capa"; c.hidden = true; document.body.appendChild(c); }

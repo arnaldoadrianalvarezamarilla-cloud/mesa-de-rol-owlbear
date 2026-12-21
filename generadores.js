@@ -78,7 +78,7 @@ async function alDiario() {
 async function alBotin() {
   const m = await OBR.room.getMetadata(), b = m[BOTIN] && typeof m[BOTIN] === "object" ? { mon: { ...(m[BOTIN].mon || {}) }, obj: [...(m[BOTIN].obj || [])] } : { mon: {}, obj: [] };
   for (const [k, v] of Object.entries(ultimo.mon)) b.mon[k] = (+b.mon[k] || 0) + v;
-  for (const o of ultimo.obj) if (b.obj.length < 40) b.obj.push({ id: Math.random().toString(36).slice(2, 8), n: o.replace(/^✨ |^🗺 /, "").slice(0, 60), c: 1, de: "Máster" });
+  for (const o of ultimo.obj) if (b.obj.length < 40) b.obj.push({ id: Math.random().toString(36).slice(2, 8), n: o.slice(0, 60), c: 1, de: "Máster" });
   await OBR.room.setMetadata({ [BOTIN]: b }); avisar("Puesto en el botín del grupo.");
 }
 export function iniciarGeneradores(obr, o = {}) {

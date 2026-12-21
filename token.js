@@ -66,7 +66,6 @@ async function enviar(forzar) {
       it.metadata[META_PJ] = e.pj; it.metadata[META_COND] = e.cond;
       const bub = e.barras !== "owl";
       if (bub) it.metadata[BURBUJAS] = { ...(it.metadata[BURBUJAS] || {}), health: e.pj.pg, "max health": e.pj.pgMax, "temporary health": e.pj.tmp, "armor class": e.pj.ca, hide: false };
-      else delete it.metadata[BURBUJAS];
       const otros = (Array.isArray(it.metadata[OWL]) ? it.metadata[OWL] : []).filter((t) => !String(t?.id).startsWith("mr-"));
       if (e.barras !== "bubbles") it.metadata[OWL] = [...owlTrackers(e.pj), ...otros];
       else if (otros.length) it.metadata[OWL] = otros; else delete it.metadata[OWL];
@@ -163,7 +162,8 @@ export function mostrar({ titulo, texto, dano = 0, mitad = false, tipo = "", sal
   b.innerHTML = `<div><b>${esc(titulo)}</b> ${esc(texto)}${tp && dano > 0 ? ` <small>${esc(tp)}</small>` : ""}${esc(extra)}</div><div class="mr-golpe-bt">${botones}<button type="button" class="ghost" data-mr-golpe-x aria-label="Cerrar">✕</button></div>`;
   b.hidden = false;
   // Automático: con defensas conocidas (o sin salvación pendiente) se resta sin preguntar.
-  if (o && dano > 0 && autoDano() && (def || !mitad)) aplicar(def ? n : dano);
+  // Con salvación pedida y sin defensas conocidas no se sabe si la supera: se espera al botón.
+  if (o && dano > 0 && autoDano() && (def || (!mitad && !salv?.k))) aplicar(def ? n : dano);
 }
 async function aplicar(n) {
   const o = objetivoActual(), b = barra(); if (!o) return;
