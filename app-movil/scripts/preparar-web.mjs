@@ -49,7 +49,7 @@ for (const n of readdirSync(www)) {
 writeFileSync(join(www, "index.html"), `<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1b1d24"><title>Mesa de rol</title>
+<meta name="theme-color" content="#1b1d24"><title>Rolario</title>
 <style>html,body{margin:0;height:100%;background:#1b1d24}</style>
 <script>location.replace("./hojas.html?demo&rol=jugador&movil&app");</script>
 </head><body></body></html>

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Mesa de rol</string>
-    <string name="title_activity_main">Mesa de rol</string>
-    <string name="package_name">com.mesaderol.hojas</string>
-    <string name="custom_url_scheme">com.mesaderol.hojas</string>
+    <string name="app_name">Rolario</string>
+    <string name="title_activity_main">Rolario</string>
+    <string name="package_name">com.rolario.app</string>
+    <string name="custom_url_scheme">com.rolario.app</string>
 </resources>

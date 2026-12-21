@@ -4,9 +4,8 @@ Base de la app para Play Store y App Store. Usa **Capacitor**: la misma hoja web
 (`hojas.html`) va dentro de una app nativa. Así no hay que mantener dos programas: cada mejora de la
 extensión llega también a la app.
 
-> Nombre e ícono son **provisionales** («Mesa de rol», `com.mesaderol.hojas`). Se cambian en
-> `capacitor.config.json` y en los proyectos `android/` e `ios/` cuando estén elegidos.
-> Ojo: el `appId` no se puede cambiar después de publicar en las tiendas.
+> Nombre: **Rolario** (elegido por Arnaldo el 2026-12-21). ID de la app: `com.rolario.app`; ya no se
+> puede cambiar una vez publicada en las tiendas. El ícono sigue siendo el de Capacitor hasta tener el logo.
 
 ## Qué hace la app hoy
 
@@ -49,7 +48,7 @@ Codemagic o Capawesome Cloud).
 
 ## Pendiente
 
-1. Nombre, ícono y pantalla de inicio definitivos (`npx @capacitor/assets generate` con el logo en 1024 px).
+1. Ícono y pantalla de inicio definitivos (`npx @capacitor/assets generate` con el logo en 1024 px).
 2. Compras dentro de la app (Google Play Billing y Apple In-App Purchase, por ejemplo con RevenueCat)
    conectadas a la misma cuenta de Supabase, para que Héroe y Leyenda funcionen igual que con Patreon.
 3. Volver a la app tras iniciar sesión con Patreon (enlace profundo) y añadir «Iniciar sesión con Apple»

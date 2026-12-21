@@ -1,4 +1,4 @@
-package com.mesaderol.hojas;
+package com.rolario.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

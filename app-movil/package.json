@@ -1,5 +1,5 @@
 {
-  "name": "mesa-de-rol-app",
+  "name": "rolario-app",
   "private": true,
   "version": "0.1.0",
   "description": "Versión móvil (Android e iOS) de la hoja de personaje, empaquetada con Capacitor.",
