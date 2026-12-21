@@ -6,7 +6,7 @@
 //  · Llamadas al servidor (cuentas, nube) y Discord: nunca se guardan.
 const CACHE = "mr-sin-conexion-1";
 const BASE = new URL("./", self.location).pathname;
-const INICIO = ["hojas.html", "app.webmanifest", "icon.svg", "extension.css", "diseno.css", "tema.css", "skins.css"];
+const INICIO = ["hojas.html", "app.webmanifest", "icon.svg", "img/marca/rolario-app.svg", "extension.css", "diseno.css", "tema.css", "skins.css"];
 const FIJOS = /^https:\/\/(cdn\.jsdelivr\.net\/npm\/@owlbear-rodeo\/sdk@|fonts\.(googleapis|gstatic)\.com\/)/;
 
 self.addEventListener("install", (ev) => {

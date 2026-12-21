@@ -1,14 +1,14 @@
 {
-  "name": "Mesa de rol: hojas (prueba de diseño)",
-  "version": "0.42.0",
+  "name": "Rolario (prueba de diseño)",
+  "version": "0.42.1",
   "manifest_version": 1,
-  "author": "Mesa de rol",
+  "author": "Rolario",
   "description": "Hojas de personaje de cualquier sistema, armadas con tu editor. Tira los dados desde la hoja con Dice+.",
-  "background_url": "./fondo.html?v=0.42.0",
+  "background_url": "./fondo.html?v=0.42.1",
   "action": {
     "title": "Hojas de personaje",
     "icon": "./icon.svg",
-    "popover": "./hojas.html?v=0.42.0",
+    "popover": "./hojas.html?v=0.42.1",
     "height": 860,
     "width": 600
   }

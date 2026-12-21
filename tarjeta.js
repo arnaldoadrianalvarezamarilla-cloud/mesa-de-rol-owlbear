@@ -4,11 +4,11 @@
 //   forja para Héroe y Leyenda.
 // - Enlace: una copia de solo lectura de la hoja que se abre en cualquier navegador (también el celular).
 //   La hoja viaja comprimida dentro del enlace: no se guarda en ningún servidor y no se actualiza sola.
-import { retratoDe } from "./retrato.js?v=0.42.0";
-import { personal, REGLAS } from "./premium.js?v=0.42.0";
-import { PATREON } from "./config-servidor.js?v=0.42.0";
-import { estiloTarjeta } from "./skins.js?v=0.42.0";
-import { skinActiva } from "./tema.js?v=0.42.0";
+import { retratoDe } from "./retrato.js?v=0.42.1";
+import { personal, REGLAS } from "./premium.js?v=0.42.1";
+import { PATREON } from "./config-servidor.js?v=0.42.1";
+import { estiloTarjeta } from "./skins.js?v=0.42.1";
+import { skinActiva } from "./tema.js?v=0.42.1";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor(((+v || 10) - 10) / 2), sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);
@@ -76,7 +76,7 @@ export async function dibujar(canvas, est = estilo) {
   if (x.frase) { c.fillStyle = E.tinta; c.font = `italic 38px ${E.letra}`; envolver(c, `«${x.frase}»`, W - 200).slice(0, 3).forEach((l, i) => c.fillText(l, W / 2, 1120 + i * 60)); }
   // Pie
   c.fillStyle = E.acento; c.fillRect(W / 2 - 220, H - 110, 440, 3);
-  c.fillStyle = E.tinta; c.globalAlpha = 0.8; c.font = `28px ${E.letra}`; c.fillText("Hecho con Mesa de rol · hojas para Owlbear Rodeo", W / 2, H - 50); c.globalAlpha = 1;
+  c.fillStyle = E.tinta; c.globalAlpha = 0.8; c.font = `28px ${E.letra}`; c.fillText("Hecho con Rolario · hojas para Owlbear Rodeo", W / 2, H - 50); c.globalAlpha = 1;
   return canvas;
 }
 
