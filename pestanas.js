@@ -6,15 +6,15 @@
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-import { agruparMenu, icono } from "./menu.js?v=0.42.1";
-import { pantallaConjuros, lanzar, descansoLargoConjuros, prepAbierta } from "./conjuros.js?v=0.42.1";
-import { pantallaNotas, iniciarNotas } from "./notas.js?v=0.42.1";
-import { novatoActivo } from "./novato.js?v=0.42.1";
-import { ataqueCompleto } from "./combate.js?v=0.42.1";
-import { pantallaCompaneros } from "./companeros.js?v=0.42.1";
-import { botonesConsumible, gastarMunicion, beber } from "./consumibles.js?v=0.42.1";
-import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS, pesoSRD } from "./equipo.js?v=0.42.1";
-import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.42.1";
+import { agruparMenu, icono } from "./menu.js?v=0.42.2";
+import { pantallaConjuros, lanzar, descansoLargoConjuros, prepAbierta } from "./conjuros.js?v=0.42.2";
+import { pantallaNotas, iniciarNotas } from "./notas.js?v=0.42.2";
+import { novatoActivo } from "./novato.js?v=0.42.2";
+import { ataqueCompleto } from "./combate.js?v=0.42.2";
+import { pantallaCompaneros } from "./companeros.js?v=0.42.2";
+import { botonesConsumible, gastarMunicion, beber } from "./consumibles.js?v=0.42.2";
+import { caDe, armaDe, armaduraDe, ataqueSRD, ARMAS, ARMADURAS, pesoSRD } from "./equipo.js?v=0.42.2";
+import { registroHtml, ultimaTiradaHtml, alCambiarRegistro, vaciarRegistro, creditosHtml } from "./registro.js?v=0.42.2";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -494,7 +494,7 @@ function menu() {
   const menuHtml = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
     + `<button data-mr-crear>Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>Subir de nivel</button><button data-mr-quitar-nivel>Quitar último nivel</button>` : ""}`
     + (document.body.dataset.sys === "d20" ? `<button data-mr-imprimir>Hoja imprimible (PDF)</button><button data-mr-novato>Modo novato: ${novatoActivo() ? "activado" : "desactivado"}</button><button data-mr-tema>Estilo de la hoja</button>` : "")
-    + `<button data-mr-pj>Mis personajes y PNJ</button><button data-mr-mesa>Hojas de la mesa (compartir)</button><button data-mr-botin>Botín del grupo</button>${document.body.dataset.sys === "d20" ? `<button data-mr-sesion>Resumen de la sesión</button><button data-mr-logros>Logros</button><button data-mr-plantillas>Plantillas de área ★</button>` : ""}${window.__rol === "GM" ? `<button data-mr-maestro>Pantalla del máster</button><button data-mr-oneshot>Paquete de oneshot ★</button><button data-mr-premios>Recompensas (máster)</button><button data-mr-reglas>Reglas de la mesa (máster)</button>` : ""}${(window.__menuExtra || []).map((f) => { try { return f() || ""; } catch { return ""; } }).join("")}<button data-mr-biblioteca>Biblioteca de compendios</button><button data-mr-cuenta>Cuenta y personajes en la nube</button><hr><button data-mr-sug>Errores y sugerencias</button><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./simples.html?v=0.42.1">Mis hojas simples</a></details>`;
+    + `<button data-mr-pj>Mis personajes y PNJ</button><button data-mr-mesa>Hojas de la mesa (compartir)</button><button data-mr-botin>Botín del grupo</button>${document.body.dataset.sys === "d20" ? `<button data-mr-sesion>Resumen de la sesión</button><button data-mr-logros>Logros</button><button data-mr-plantillas>Plantillas de área ★</button>` : ""}${window.__rol === "GM" ? `<button data-mr-maestro>Pantalla del máster</button><button data-mr-oneshot>Paquete de oneshot ★</button><button data-mr-premios>Recompensas (máster)</button><button data-mr-reglas>Reglas de la mesa (máster)</button>` : ""}${(window.__menuExtra || []).map((f) => { try { return f() || ""; } catch { return ""; } }).join("")}<button data-mr-biblioteca>Biblioteca de compendios</button><button data-mr-cuenta>Cuenta y personajes en la nube</button><hr><button data-mr-sug>Errores y sugerencias</button><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./simples.html?v=0.42.2">Mis hojas simples</a></details>`;
   const mn = $("#mr-menu");
   if (mn.dataset.html !== menuHtml) { mn.innerHTML = agruparMenu(menuHtml); mn.dataset.html = menuHtml; }
 }
