@@ -46,6 +46,20 @@ Para publicar en iOS sin Mac hacen falta la cuenta de Apple Developer, un certif
 del repositorio; después se añade un paso que firma y sube a TestFlight (o se usa un servicio como
 Codemagic o Capawesome Cloud).
 
+## Subir a Google Play
+
+1. Crear la llave de subida una sola vez (guárdala con su contraseña en dos lugares seguros; si se pierde,
+   hay que pedirle a Google que la cambie):
+   `keytool -genkeypair -v -keystore subida.jks -alias rolario -keyalg RSA -keysize 2048 -validity 10000`
+2. Cargar 4 secretos en el repositorio (Settings → Secrets and variables → Actions):
+   `ANDROID_KEYSTORE_BASE64` (salida de `base64 -w0 subida.jks`), `ANDROID_KEYSTORE_PASSWORD`,
+   `ANDROID_KEY_ALIAS` (`rolario`) y `ANDROID_KEY_PASSWORD`.
+3. Actions → App móvil → Run workflow. El trabajo `android-play` deja `app-release.aab` firmado para
+   subir a Play Console (Google re-firma con su propia llave: Play App Signing).
+
+La política de privacidad está en `privacidad.html` (se publica en GitHub Pages). Es un borrador:
+completar el correo de contacto antes de enviarla.
+
 ## Pendiente
 
 1. Compras dentro de la app (Google Play Billing y Apple In-App Purchase, por ejemplo con RevenueCat)

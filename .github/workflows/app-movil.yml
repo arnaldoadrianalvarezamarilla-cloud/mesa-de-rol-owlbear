@@ -38,3 +38,38 @@ jobs:
       - run: npm run ios
       - run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
         working-directory: app-movil/ios/App
+
+  # Versión para subir a Google Play (.aab firmado). Se lanza a mano: Actions → App móvil → Run workflow.
+  # Necesita 4 secretos del repositorio (Settings → Secrets and variables → Actions):
+  #   ANDROID_KEYSTORE_BASE64 (la llave de subida .jks en base64), ANDROID_KEYSTORE_PASSWORD,
+  #   ANDROID_KEY_ALIAS y ANDROID_KEY_PASSWORD. Ver app-movil/LEEME.md.
+  android-play:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app-movil } }
+    env:
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar secretos
+        run: test -n "$KS_B64" || { echo "::error::Faltan los secretos de la llave de subida (ver app-movil/LEEME.md)"; exit 1; }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: app-movil/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run android
+      - name: Compilar y firmar el .aab
+        working-directory: app-movil/android
+        run: |
+          VC=$(( ${{ github.run_number }} + 100 ))
+          ./gradlew bundleRelease -PversionCode=$VC
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/subida.jks"
+          jarsigner -keystore "$RUNNER_TEMP/subida.jks" -storepass "$KS_PASS" -keypass "$KEY_PASS" \
+            app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS"
+          rm "$RUNNER_TEMP/subida.jks"
+      - uses: actions/upload-artifact@v4
+        with: { name: rolario-play-aab, path: app-movil/android/app/build/outputs/bundle/release/app-release.aab }
