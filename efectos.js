@@ -112,7 +112,7 @@ export async function efectoArea(idPlantilla, tipo) {
   const poly = puntosMundo(pl), area = Math.abs(poly.reduce((s, p, i) => { const q = poly[(i + 1) % poly.length]; return s + p.x * q.y - q.x * p.y; }, 0) / 2);
   const n = Math.max(4, Math.min(14, Math.round(area / (dpi * dpi) / 2)));
   const centros = {};
-  const chispas = m.buildText ? chispasDentro(poly, n).map((p) => { const it = nuevo(m.buildText().plainText(e).textType("PLAIN").fontSize(Math.round(dpi * 0.55)).textAlign("CENTER").width(dpi).height("AUTO")
+  const chispas = m.buildText ? chispasDentro(poly, n).map((p) => { const it = nuevo(m.buildText().plainText(e).textType("PLAIN").fontSize(Math.round(dpi * 0.55)).textAlign("CENTER").textAlignVertical("MIDDLE").width(dpi).height(dpi)
     .fillColor(brillo).position({ x: p.x - dpi / 4, y: p.y - dpi / 4 }).scale({ x: 0.5, y: 0.5 }).layer("ATTACHMENT").locked(true).disableHit(true).name("Efecto").build()); centros[it.id] = p; return it; }) : [];
   await OBR.scene.items.addItems([destello, ...chispas]);
   const ids = [destello.id, ...chispas.map((x) => x.id)];
