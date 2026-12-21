@@ -168,3 +168,36 @@
 :root[data-tema=cuaderno] body[data-sys] #mr-asistente h3.mr-sub{display:block;margin:16px 0 6px;color:var(--c-rojo)!important;font:700 11px/1.4 "Courier Prime",monospace!important;letter-spacing:.16em;text-transform:uppercase;background:none!important;padding:0}
 :root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-op .mr-opm{color:var(--c-boli);border-top-color:var(--c-linea);opacity:1}
 :root[data-tema=cuaderno] body[data-sys] #mr-asistente .mr-wcab b{color:#efe8d6}
+
+/* ---------- 0.42: guía de primera vez ---------- */
+#mr-guia{position:fixed;inset:0;z-index:90}
+#mr-guia[hidden]{display:none}
+#mr-guia.sin-hueco{background:rgba(10,12,18,.62)}
+.mr-guia-hueco{position:fixed;border-radius:8px;box-shadow:0 0 0 9999px rgba(10,12,18,.62),0 0 0 3px var(--m-acc);pointer-events:none;transition:all .25s ease}
+:root[data-acc-mov] .mr-guia-hueco{transition:none}
+.mr-guia-caja{position:fixed;width:min(340px,calc(100vw - 16px));background:var(--m-bg);color:var(--m-fg);border:1px solid var(--m-line);border-top:4px solid var(--m-acc);border-radius:8px;padding:12px 14px;font:13px/1.45 var(--m-font);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.mr-guia-caja.centro{left:50%;top:50%;transform:translate(-50%,-50%)}
+.mr-guia-caja h3{margin:2px 0 6px;font:700 17px/1.2 var(--m-tit);color:var(--m-fg)}
+.mr-guia-caja p{margin:0 0 10px}
+.mr-guia-n{color:var(--m-mut);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.mr-guia-bt{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.mr-guia-bt button{font:inherit;padding:5px 10px;border-radius:4px;border:1px solid var(--m-fg);background:var(--m-fg);color:var(--m-bg);cursor:pointer}
+.mr-guia-bt button.ghost{background:transparent;color:var(--m-fg);border-color:var(--m-line)}
+.mr-guia-bt button:focus-visible{outline:2px solid var(--m-acc);outline-offset:2px}
+
+/* ---------- 0.42: sin conexión ---------- */
+#mr-barra .mr-offline{background:#7a2a1f;color:#fff;border:1px solid #a1412f;border-radius:4px;padding:3px 8px;font-size:11.5px;white-space:nowrap}
+#mr-barra .mr-offline[hidden]{display:none}
+
+/* ---------- 0.42: recompensas de rol y resumen de la mesa ---------- */
+.mr-premio-motivo{margin:8px 0 10px}
+.mr-premio-motivo input{width:100%;box-sizing:border-box}
+.mr-chips-bt{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.mr-chips-bt button{font-size:11.5px;padding:3px 8px;border-radius:999px}
+.mr-chips-bt button.on{background:var(--m-acc,#c8282f);color:#fff;border-color:transparent}
+.mr-momentos{margin-top:8px}
+.mr-momentos summary{cursor:pointer}
+.mr-momentos ul{margin:6px 0 0;padding-left:18px}
+.mr-momentos li small{opacity:.7}
+.mr-rmesa .mr-sesion-t{max-height:46vh;overflow:auto;white-space:pre-wrap}
+.mr-gen-hoja{margin-top:8px;align-items:center}

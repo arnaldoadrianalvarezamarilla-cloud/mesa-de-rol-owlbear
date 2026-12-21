@@ -1,6 +1,6 @@
 // Reglas de la mesa que decide el máster (se guardan en la sala, ocupan muy poco):
 // por ahora, qué métodos de características se pueden usar al crear personaje.
-import { REGLAS_CRITICO } from "./combate.js?v=0.41.1";
+import { REGLAS_CRITICO } from "./combate.js?v=0.42.0";
 const CLAVE = "rodeo.mesaderol.hojas/config";
 // Reglas de la casa (variantes habituales). Se ven en la hoja de cada jugador.
 export const CASA = [
@@ -10,6 +10,7 @@ export const CASA = [
   ["prepLibre", "Cambiar conjuros preparados cuando quieran", "Sin esperar a un descanso largo."],
   ["flanqueo", "Flanquear da ventaja", "Dos aliados en lados opuestos de un enemigo tienen ventaja contra él (recordatorio)."],
   ["pocionCrit", "Curación máxima al beber fuera de combate", "Recordatorio: fuera de combate la poción cura su máximo."],
+  ["heroe", "Puntos de héroe por buen rol", "El máster los da desde Recompensas; gastar uno suma 1d6 a una tirada. Se guardan entre sesiones."],
 ];
 const METODOS = [["matriz", "Matriz estándar (15, 14, 13, 12, 10, 8)"], ["compra", "Compra de puntos (27)"], ["tirar", "Tirar 4d6 (quita el más bajo)"], ["manual", "Manual (escribir los valores)"]];
 let OBR = null, rol = "PLAYER";

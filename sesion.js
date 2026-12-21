@@ -77,7 +77,7 @@ function pintar() {
 
 export function iniciarSesion(o = {}) {
   const avisar = o.avisar || (() => {});
-  window.__sesion = { anotar, texto: () => textoResumen(actual(), H()?.getD()?.nombre) };
+  window.__sesion = { anotar, texto: () => textoResumen(actual(), H()?.getD()?.nombre), datos: () => actual() };
   setInterval(() => {
     vigilar();
     const f = window.__tirarNotacion;

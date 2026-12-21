@@ -2,7 +2,7 @@
 // Sin cookies: la extensión inventa un secreto, abre Patreon con su huella (sha256) y espera
 // a que el servidor active la sesión. El secreto se guarda solo en este navegador.
 
-import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.41.1";
+import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.42.0";
 
 const CLAVE = "mr-sesion";
 const CLAVE_NUBE = "mr-nube-id";             // id en la nube del personaje cargado
@@ -28,9 +28,9 @@ function ponerToken(t) {
   try { if (local()) t ? localStorage.setItem(CLAVE, t) : localStorage.removeItem(CLAVE); } catch {}
 }
 
-async function api(ruta, { metodo = "GET", cuerpo, tok = token() } = {}) {
+async function api(ruta, { metodo = "GET", cuerpo, tok = token(), keepalive = false } = {}) {
   const r = await fetch(`${SERVIDOR}/${ruta}`, {
-    method: metodo,
+    method: metodo, keepalive,
     headers: { Authorization: `Bearer ${tok}`, ...(cuerpo ? { "Content-Type": "application/json" } : {}) },
     body: cuerpo ? JSON.stringify(cuerpo) : undefined,
   });
@@ -80,15 +80,70 @@ function personajeActual() {
   return { nombre, sistema: "d20", datos };
 }
 
+// Qué personaje de la nube corresponde al personaje abierto: un mapa por personaje local («Mis personajes»),
+// para no pisar en la nube a otro personaje después de cambiar de hoja.
+const MAPA_NUBE = "mr-nube-mapa";
+const activoLocal = () => window.__almacen.getItem("mr-activo") || "";
+const mapaNube = () => { try { return JSON.parse(window.__almacen.getItem(MAPA_NUBE) || "{}") || {}; } catch { return {}; } };
+function idNube() {
+  const m = mapaNube(), act = activoLocal();
+  if (act && m[act]) return m[act];
+  const viejo = window.__almacen.getItem(CLAVE_NUBE), nombre = personajeActual().nombre;
+  if (viejo && lista.some((x) => x.id === viejo && x.nombre === nombre)) { ponerIdNube(viejo); return viejo; } // personaje recién bajado de la nube
+  return null;
+}
+function ponerIdNube(id) {
+  window.__almacen.setItem(CLAVE_NUBE, id || "");
+  const act = activoLocal(); if (!act) return;
+  const m = mapaNube(); if (id) m[act] = id; else delete m[act];
+  window.__almacen.setItem(MAPA_NUBE, JSON.stringify(m));
+}
+
 async function guardarEnNube() {
   const p = personajeActual();
-  const id = window.__almacen.getItem(CLAVE_NUBE);
+  const id = idNube();
   try {
     if (id && lista.some((x) => x.id === id)) await api(`personajes/${id}`, { metodo: "PUT", cuerpo: p });
-    else window.__almacen.setItem(CLAVE_NUBE, (await api("personajes", { metodo: "POST", cuerpo: p })).id);
+    else ponerIdNube((await api("personajes", { metodo: "POST", cuerpo: p })).id);
+    window.__almacen.setItem(FIRMA, `${idNube()}:${firmaDe(p)}`); window.__almacen.setItem(ULTIMA, String(Date.now()));
     msg = `«${p.nombre}» guardado en la nube.`;
   } catch (e) { msg = e.message; }
   await refrescar(); pintar();
+}
+
+// ---------- Copia automática (0.42) ----------
+// Con la sesión iniciada, el personaje abierto se copia solo a la nube: al cerrar u ocultar la hoja,
+// cada 15 minutos de juego y cuando el máster cierra la sesión (resumen de la mesa). Solo si cambió
+// desde la última copia. Si el personaje aún no está en la nube, ocupa un lugar solo si queda espacio.
+// Sin conexión, queda pendiente y se hace al volver internet.
+const AUTO = "mr-nube-auto", FIRMA = "mr-nube-firma", ULTIMA = "mr-nube-ultima";
+const autoActiva = () => { try { return window.__almacen.getItem(AUTO) !== "0"; } catch { return true; } };
+let autoEnCurso = false, pendiente = false;
+const firmaDe = (p) => { let h = 0; const t = JSON.stringify(p.datos); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); };
+export async function copiaAutomatica(motivo = "") {
+  if (!SERVIDOR || !token() || !autoActiva() || autoEnCurso || document.body.dataset.sys !== "d20") return false;
+  if (new URLSearchParams(location.search).has("p")) return false; // copias de solo lectura o para imprimir
+  if (!navigator.onLine) { pendiente = true; return false; }
+  const p = personajeActual(), id = idNube(), f = `${id}:${firmaDe(p)}`;
+  if (window.__almacen.getItem(FIRMA) === f && id) return false;
+  autoEnCurso = true;
+  try {
+    const salir = motivo === "cerrar";
+    if (id && (lista.some((x) => x.id === id) || !lista.length)) await api(`personajes/${id}`, { metodo: "PUT", cuerpo: p, keepalive: salir });
+    else {
+      if (yo && yo.personajes >= yo.limite) return false; // sin lugar: no se reemplaza nada
+      ponerIdNube((await api("personajes", { metodo: "POST", cuerpo: p, keepalive: salir })).id);
+    }
+    window.__almacen.setItem(FIRMA, `${idNube()}:${firmaDe(p)}`); window.__almacen.setItem(ULTIMA, String(Date.now())); pendiente = false;
+    if (motivo === "sesion") opts.avisar(`Copia en la nube de «${p.nombre}» hecha.`);
+    return true;
+  } catch (e) { if (e.status === 404) ponerIdNube(null); pendiente = true; return false; }
+  finally { autoEnCurso = false; }
+}
+function autoHtml() {
+  const u = +window.__almacen.getItem(ULTIMA) || 0;
+  return `<label class="mr-check-l mr-cta-auto"><input type="checkbox" data-mr-cta-auto ${autoActiva() ? "checked" : ""}> Copia automática del personaje abierto (al cerrar la hoja, cada 15 min y al terminar la sesión)</label>
+    <p><small>${u ? `Última copia: ${esc(new Date(u).toLocaleString("es", { dateStyle: "short", timeStyle: "short" }))}` : "Todavía no hay copia automática."}${pendiente ? " · Pendiente: se hará al volver la conexión." : ""}</small></p>`;
 }
 
 async function cargarDeNube(id) {
@@ -117,6 +172,7 @@ function cajaHtml() {
   const mejora = yo.nivel !== "leyenda" && PATREON ? `<p><a href="${esc(PATREON)}" target="_blank" rel="noopener">Subir de nivel en Patreon</a> (vuelve a iniciar sesión después para actualizarlo).</p>` : "";
   return `<h3>Cuenta</h3><p>Hola, ${esc(yo.nombre || "aventurero")}. Nivel: <b>${esc(yo.nivelNombre)}</b> · ${yo.personajes}/${yo.limite} personajes en la nube.</p>
     <button data-mr-cta-guardar class="mr-cta-prim">Guardar el personaje actual</button>
+    ${autoHtml()}
     ${nota}<ul class="mr-cta-lista">${filas || "<li>Aún no tienes personajes en la nube.</li>"}</ul>
     ${mejora}${amigosHtml()}${avisoLocal}<p><button data-mr-cta-entrar>Actualizar nivel (Patreon)</button> <button data-mr-cta-salir>Cerrar sesión</button></p>`;
 }
@@ -148,6 +204,19 @@ export async function abrirCuenta() {
 export function iniciarCuenta(o = {}) {
   opts = { ...opts, ...o };
   if (SERVIDOR) refrescar(); // conocer el nivel desde el arranque, sin abrir el panel (avisa a premium y sala)
+  window.__copiaNube = copiaAutomatica;
+  if (SERVIDOR) {
+    setInterval(() => copiaAutomatica("rato"), 15 * 60_000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") copiaAutomatica("cerrar"); });
+    addEventListener("pagehide", () => copiaAutomatica("cerrar"));
+    addEventListener("online", () => { if (pendiente) copiaAutomatica("rato"); });
+    addEventListener("mr-fin-sesion", () => copiaAutomatica("sesion"));
+  }
+  document.addEventListener("change", (ev) => {
+    if (!ev.target.matches?.("[data-mr-cta-auto]")) return;
+    window.__almacen.setItem(AUTO, ev.target.checked ? "1" : "0");
+    if (ev.target.checked) copiaAutomatica("rato").then(pintar);
+  });
   document.addEventListener("submit", async (ev) => {
     const f = ev.target; if (!f.matches?.("[data-mr-cta-canjear]")) return; ev.preventDefault();
     try { await api("amigos", { metodo: "POST", cuerpo: { codigo: f.c.value } }); msg = "¡Listo! Entraste con el código de tu amigo."; await refrescar(); }
