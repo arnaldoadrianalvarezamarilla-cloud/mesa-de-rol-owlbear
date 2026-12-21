@@ -4,7 +4,7 @@
 // La mesa elige el avance en Reglas de la mesa: XP o hitos.
 const PREMIO = "rodeo.mesaderol.hojas/premio", OK = "rodeo.mesaderol.hojas/premio-ok";
 const XP_NIVEL = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000]; // SRD: XP para llegar al nivel 2 … 20
-import { CASA } from "./reglas-mesa.js?v=0.40.1";
+import { CASA } from "./reglas-mesa.js?v=0.41.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let OBR = null, rol = "PLAYER", yo = { id: "", nombre: "" }, jugadores = [], pendientes = {}, avisar = () => {};
 const H = () => window.__hojas;

@@ -14,11 +14,7 @@
   --m-bg:#f7f2e4;--m-fg:#1e2433;--m-mut:#6d6656;--m-line:#e2d8bd;--m-hover:rgba(255,206,64,.42);--m-acc:#c8282f;--m-cab:#c8282f;
   --m-font:"Courier Prime","Courier New",monospace;--m-tit:"Fraunces",Georgia,serif;
 }
-:root[data-tema=forja]{
-  --b-bg:#0d0b09;--b-fg:#ece2cb;--b-ctl:#1d1813;--b-line:#5a4630;--b-acc:#c9a24a;
-  --m-bg:#1c1712;--m-fg:#ece2cb;--m-mut:#a8987c;--m-line:#3b3024;--m-hover:#2a2219;--m-acc:#c9a24a;--m-cab:#c9a24a;
-  --m-font:"EB Garamond",Georgia,serif;--m-tit:Cinzel,serif;
-}
+
 
 /* ---------- Iconos de trazo ---------- */
 .mr-ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}

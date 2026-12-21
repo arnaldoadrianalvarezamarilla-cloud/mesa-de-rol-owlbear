@@ -42,43 +42,7 @@
 :root[data-tema=cuaderno] body[data-sys=d20] .mr-ventana h2{font-family:var(--f-maq)}
 :root[data-tema=cuaderno] body[data-sys=d20] input,:root[data-tema=cuaderno] body[data-sys=d20] select,:root[data-tema=cuaderno] body[data-sys=d20] textarea{font-family:var(--f-maq)}
 
-/* =================== FORJA DE GUERRA =================== */
-:root[data-tema=forja] body[data-sys=d20]{color-scheme:dark;--p:#17130f;--card:#221c16;--ink:#ece2cb;--g:#8e1b1b;--gold:#c9a24a;--line:#4a3c2c;--mut:#a8987c;
- --acero:linear-gradient(180deg,#4a4a50,#26262a 55%,#1b1b1e);--remache:radial-gradient(circle,#d9c48f 0 1.5px,#6b5a39 2px,transparent 3px);
- background:#120f0c radial-gradient(130% 80% at 50% 0%,#2a221a 0,#120f0c 70%) fixed;color:var(--ink);font-family:"EB Garamond",Georgia,serif;font-size:16.5px}
-:root[data-tema=forja] body[data-sys=d20] #mr-barra{background:#0d0b09;border-bottom:2px solid var(--gold)}
-:root[data-tema=forja] body[data-sys=d20] .dh{background:var(--acero);border-bottom:4px double var(--gold);color:var(--ink);box-shadow:inset 0 -12px 24px #0006}
-:root[data-tema=forja] body[data-sys=d20] .dh input,:root[data-tema=forja] body[data-sys=d20] .dh select{font-family:Cinzel,serif!important}
-:root[data-tema=forja] body[data-sys=d20] .dh .nm input{color:var(--gold);text-shadow:0 1px 0 #000,0 0 10px rgba(201,162,74,.35)}
-:root[data-tema=forja] body[data-sys=d20] .dh label span{font-family:Cinzel,serif;letter-spacing:.08em}
-:root[data-tema=forja] body[data-sys=d20] .ab{background:linear-gradient(180deg,#3b3a3f,#1e1d21)!important;color:var(--ink);border:2px solid var(--gold)!important;box-shadow:0 2px 0 #000,inset 0 1px 0 #fff2}
-:root[data-tema=forja] body[data-sys=d20] .abn{color:var(--gold)!important;font-family:Cinzel,serif!important}
-:root[data-tema=forja] body[data-sys=d20] .ab b,:root[data-tema=forja] body[data-sys=d20] .st b,:root[data-tema=forja] body[data-sys=d20] .hpt b,:root[data-tema=forja] body[data-sys=d20] .mr-anillo-t b,:root[data-tema=forja] body[data-sys=d20] .roll b{font-family:Cinzel,serif!important;color:var(--ink)}
-:root[data-tema=forja] body[data-sys=d20] .card,:root[data-tema=forja] body[data-sys=d20] .st,:root[data-tema=forja] body[data-sys=d20] .mr-extra .mr-grupo,:root[data-tema=forja] body[data-sys=d20] .mr-tabla{background-color:var(--card)!important;border:1px solid #5a4630!important;border-radius:6px!important;
- background-image:var(--remache),var(--remache),var(--remache),var(--remache)!important;background-size:8px 8px!important;background-repeat:no-repeat!important;
- background-position:5px 5px,calc(100% - 5px) 5px,5px calc(100% - 5px),calc(100% - 5px) calc(100% - 5px)!important;
- box-shadow:inset 0 0 0 3px #17130f,inset 0 0 0 4px rgba(201,162,74,.3),0 3px 8px #0008}
-:root[data-tema=forja] body[data-sys=d20] .st.shield{border:2px solid var(--gold)!important;border-radius:8px 8px 50% 50%/8px 8px 30% 30%!important}
-:root[data-tema=forja] body[data-sys=d20] .card h3,:root[data-tema=forja] body[data-sys=d20] .mr-extra h3,:root[data-tema=forja] body[data-sys=d20] .mr-gtit{font-family:Cinzel,serif!important;color:var(--gold)!important;letter-spacing:.06em;border-bottom:1px solid rgba(201,162,74,.35);padding-bottom:4px}
-:root[data-tema=forja] body[data-sys=d20] .card h3::before{content:"⚔ ";font-size:.85em;opacity:.8}
-:root[data-tema=forja] body[data-sys=d20] .st span,:root[data-tema=forja] body[data-sys=d20] .hint,:root[data-tema=forja] body[data-sys=d20] .roll small{color:var(--mut)}
-:root[data-tema=forja] body[data-sys=d20] .mr-tabs{background:#120f0c!important;border-bottom:1px solid #5a4630}
-:root[data-tema=forja] body[data-sys=d20] .mr-tabs button{font-family:Cinzel,serif!important;border-color:#5a4630!important;color:var(--ink)!important;background:#1d1813!important;opacity:.85!important;border-radius:4px!important}
-:root[data-tema=forja] body[data-sys=d20] .mr-tabs button[aria-selected="true"]{background:var(--g)!important;border-color:var(--gold)!important;color:#fff!important;opacity:1!important}
-:root[data-tema=forja] body[data-sys=d20] .hpc button:not(.ghost),:root[data-tema=forja] body[data-sys=d20] .act>button,:root[data-tema=forja] body[data-sys=d20] .mr-pri,:root[data-tema=forja] body[data-sys=d20] .mr-ventana button.mr-dc-ok{background:linear-gradient(180deg,#a82424,#6d1212)!important;color:#fff3dc!important;border:1px solid var(--gold)!important;border-radius:4px!important;font-family:Cinzel,serif}
-:root[data-tema=forja] body[data-sys=d20] .mr-acc button,:root[data-tema=forja] body[data-sys=d20] .ghost,:root[data-tema=forja] body[data-sys=d20] .mr-rapidos button,:root[data-tema=forja] body[data-sys=d20] .mr-descansos button,:root[data-tema=forja] body[data-sys=d20] .mr-guardado-l button,:root[data-tema=forja] body[data-sys=d20] .hpc input{background:#1d1813!important;border-color:#6a5538!important;color:var(--ink)!important;border-radius:4px!important}
-:root[data-tema=forja] body[data-sys=d20] .mr-cargar-json{background:#2b2414!important;border-color:var(--gold)!important;color:var(--gold)!important;border-radius:4px!important}
-:root[data-tema=forja] body[data-sys=d20] .bar2{background:#3a2f22}
-:root[data-tema=forja] body[data-sys=d20] .pf{border-color:var(--gold)}
-:root[data-tema=forja] body[data-sys=d20] .mr-ventana{background:#1f1a14!important;color:var(--ink)!important;border:1px solid var(--gold);border-radius:6px!important}
-:root[data-tema=forja] body[data-sys=d20] .mr-ventana h2{font-family:Cinzel,serif;color:var(--gold)}
-:root[data-tema=forja] body[data-sys=d20] .mr-ventana button{background:#2a231b!important;color:var(--ink)!important;border-color:#6a5538!important}
-:root[data-tema=forja] body[data-sys=d20] .mr-tema-op.on{outline-color:var(--gold)}
-:root[data-tema=forja] body[data-sys=d20] input,:root[data-tema=forja] body[data-sys=d20] select,:root[data-tema=forja] body[data-sys=d20] textarea{background-color:#1a1511;color:var(--ink);border-color:#5a4630}
-:root[data-tema=forja] body[data-sys=d20] .dh select option{color:#111}
-:root[data-tema=forja] body[data-sys=d20] .dh .nm input{font-size:clamp(16px,3.4vw,22px)!important;letter-spacing:.02em}
 .mr-temas .mr-sub{font-size:13px!important;font-weight:400!important;margin:0 0 6px}
-:root[data-tema=forja] body[data-sys=d20] .dh select,:root[data-tema=forja] body[data-sys=d20] .dh .meta input{font-size:13px!important;letter-spacing:0}
 /* El creador tiene su propio fondo oscuro: sin el papel de los temas. */
 :root[data-tema] body[data-sys=d20] #mr-asistente .mr-tabla,:root[data-tema] body[data-sys=d20] #mr-asistente .card{background:transparent!important;box-shadow:none!important;border-color:#3a3c46!important;color:inherit!important}
 :root[data-tema] body[data-sys=d20] #mr-asistente .mr-tabla *{color:inherit}

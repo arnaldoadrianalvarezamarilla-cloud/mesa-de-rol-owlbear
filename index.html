@@ -148,7 +148,7 @@ footer a{color:#ff8a85}
   </div>
 </footer>
 <script type="module">
-  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.40.1";
+  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.41.0";
   const caja = document.getElementById("lfg-lista");
   cargarCartelera().then((l) => { caja.innerHTML = l.length ? l.slice(0, 12).map((p) => partidaHtml(p, { botones: false })).join("") : `<p class="nota">No hay partidas publicadas ahora mismo. ¡Sé el primer máster en publicar la suya!</p>`; })
     .catch(() => { caja.innerHTML = `<p class="nota">La cartelera abre pronto.</p>`; });
