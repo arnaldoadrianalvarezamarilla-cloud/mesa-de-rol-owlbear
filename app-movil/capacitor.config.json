@@ -1,0 +1,7 @@
+{
+  "appId": "com.mesaderol.hojas",
+  "appName": "Mesa de rol",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "always" }
+}

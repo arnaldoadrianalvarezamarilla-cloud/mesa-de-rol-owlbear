@@ -2,7 +2,7 @@
 // Sin cookies: la extensión inventa un secreto, abre Patreon con su huella (sha256) y espera
 // a que el servidor active la sesión. El secreto se guarda solo en este navegador.
 
-import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.41.1";
+import { SERVIDOR, PATREON, EN_APP } from "./config-servidor.js?v=0.41.1";
 
 const CLAVE = "mr-sesion";
 const CLAVE_NUBE = "mr-nube-id";             // id en la nube del personaje cargado
@@ -108,13 +108,13 @@ function cajaHtml() {
   const nota = msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : "";
   if (!yo) {
     return `<h3>Cuenta</h3><p>Inicia sesión con Patreon para guardar tus personajes en la nube y usarlos en cualquier sala o dispositivo.</p>
-      <p>Aventurero (gratis): 3 personajes en la nube. Héroe y Leyenda: más espacio y extras, apoyando en Patreon.</p>
+      <p>Aventurero (gratis): 3 personajes en la nube. Héroe y Leyenda: más espacio y extras${EN_APP ? "" : ", apoyando en Patreon"}.</p>
       ${esperando ? `<p>Esperando a que termines en Patreon… <button data-mr-cta-cancelar>Cancelar</button></p>` : `<button data-mr-cta-entrar class="mr-cta-prim">Iniciar sesión con Patreon</button>`}
       ${avisoLocal}${nota}`;
   }
   const filas = lista.map((p) => `<li><b>${esc(p.nombre)}</b> <small>${esc(new Date(p.actualizado).toLocaleString("es", { dateStyle: "short", timeStyle: "short" }))}</small>
       <button data-mr-cta-cargar="${esc(p.id)}">Cargar</button> <button data-mr-cta-borrar="${esc(p.id)}">Borrar</button></li>`).join("");
-  const mejora = yo.nivel !== "leyenda" && PATREON ? `<p><a href="${esc(PATREON)}" target="_blank" rel="noopener">Subir de nivel en Patreon</a> (vuelve a iniciar sesión después para actualizarlo).</p>` : "";
+  const mejora = yo.nivel !== "leyenda" && PATREON && !EN_APP ? `<p><a href="${esc(PATREON)}" target="_blank" rel="noopener">Subir de nivel en Patreon</a> (vuelve a iniciar sesión después para actualizarlo).</p>` : "";
   return `<h3>Cuenta</h3><p>Hola, ${esc(yo.nombre || "aventurero")}. Nivel: <b>${esc(yo.nivelNombre)}</b> · ${yo.personajes}/${yo.limite} personajes en la nube.</p>
     <button data-mr-cta-guardar class="mr-cta-prim">Guardar el personaje actual</button>
     ${nota}<ul class="mr-cta-lista">${filas || "<li>Aún no tienes personajes en la nube.</li>"}</ul>
@@ -123,7 +123,7 @@ function cajaHtml() {
 
 // «Invitá a un amigo» (0.39): tu código; si un amigo entra con él y apoya en Patreon, sumas días de Héroe.
 function amigosHtml() {
-  if (!amigos) return "";
+  if (!amigos || EN_APP) return ""; // en la app de las tiendas no se habla de pagos por fuera
   const hasta = amigos.heroe_hasta && new Date(amigos.heroe_hasta) > new Date() ? new Date(amigos.heroe_hasta).toLocaleDateString("es") : "";
   return `<div class="mr-cta-amigos"><h3>Invitá a un amigo</h3>
     ${amigos.codigo ? `<p>Tu código: <b class="mr-cta-codigo">${esc(amigos.codigo)}</b> <button data-mr-cta-copiar-cod>Copiar invitación</button></p>` : ""}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mesa de rol</string>
+    <string name="title_activity_main">Mesa de rol</string>
+    <string name="package_name">com.mesaderol.hojas</string>
+    <string name="custom_url_scheme">com.mesaderol.hojas</string>
+</resources>
