@@ -1,8 +1,8 @@
 // Generadores de pago (0.36): PNJ en un clic (nombre, oficio, rasgo, voz, deseo y secreto) y
 // botín al azar por nivel del encuentro (monedas, gemas y objetos de arte, objetos mágicos del SRD
 // y, a veces, un mapa del tesoro). Tablas propias; los objetos mágicos son del SRD 5.1 (CC BY 4.0).
-import { nombreAlAzar } from "./generador.js?v=0.42.3";
-import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.42.3";
+import { nombreAlAzar } from "./generador.js?v=0.42.4";
+import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.42.4";
 
 const al = (xs) => xs[Math.floor(Math.random() * xs.length)];
 const d = (n, c = 1) => Array.from({ length: c }, () => 1 + Math.floor(Math.random() * n)).reduce((a, b) => a + b, 0);

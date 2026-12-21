@@ -46,9 +46,9 @@ function cofre() {
 function seguridad() {
   const fila = (k, xs, t) => `<h3>${t}</h3>${xs.length ? `<ul class="mr-chips">${xs.map((x, i) => `<li>${esc(x)}${gm() ? ` <button class="ghost" data-mr-g-squitar="${k}" data-v="${esc(x)}" aria-label="Quitar">✕</button>` : ""}</li>`).join("")}</ul>` : `<p class="mr-vacio">Nada anotado.</p>`}`;
   return `<p>Herramientas para que todos la pasen bien. Lo que anotes es <b>anónimo</b>.</p>
-    <button class="mr-carta-x-grande" data-mr-carta-x>✋ Tocar la carta X</button>
+    <button class="mr-carta-x-grande" data-mr-carta-x>Tocar la carta X</button>
     <p class="mr-nota">Si algo te incomoda durante la partida, toca la X (también está en la barra de arriba). Se avisa a toda la mesa sin decir quién fue, y la escena se cambia o se salta, sin preguntas ni explicaciones.</p>
-    ${fila("l", datos.s.l, "🚫 Líneas: no aparecen nunca")}${fila("v", datos.s.v, "🌫 Velos: pueden pasar, pero fuera de escena (fundido a negro)")}
+    ${fila("l", datos.s.l, "Líneas: no aparecen nunca")}${fila("v", datos.s.v, "Velos: pueden pasar, pero fuera de escena (fundido a negro)")}
     <form class="mr-grupo-form" data-mr-g-seg><div class="mr-fila"><input name="t" maxlength="60" placeholder="Tema…" required style="flex:1" list="mr-seg-sug"><select name="k"><option value="l">Línea</option><option value="v">Velo</option></select><button>Anotar (anónimo)</button></div>
       <datalist id="mr-seg-sug">${SUGERENCIAS.map((s) => `<option value="${esc(s)}">`).join("")}</datalist></form>
     <p class="mr-nota">Conviene armarlas en la sesión cero. ${gm() ? "Como máster, puedes quitar entradas." : "Solo el máster puede quitar entradas."}</p>`;

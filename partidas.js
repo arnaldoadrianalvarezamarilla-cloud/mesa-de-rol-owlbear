@@ -1,8 +1,10 @@
 // Buscar grupo (0.38, idea del LFG de Roll20): cartelera pública de partidas. Los másters publican
 // (con su cuenta de Patreon, también la gratis) y los jugadores se apuntan dejando su contacto.
 // La misma cartelera se ve en la página pública (index.html) como vitrina del proyecto.
-import { SERVIDOR } from "./config-servidor.js?v=0.42.3";
-import { sesion, api } from "./cuenta.js?v=0.42.3";
+import { SERVIDOR } from "./config-servidor.js?v=0.42.4";
+import { sesion, api } from "./cuenta.js?v=0.42.4";
+// Sin internet o servidor caído, fetch da un error en inglés («Failed to fetch»): se muestra en español.
+const txtError = (e) => (e?.status ? e.message : "No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentar.");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let avisar = () => {}, lista = [], mias = [], vista = "cartelera", msg = "", apuntando = null, cargando = false;
 
@@ -29,11 +31,11 @@ export async function cargarCartelera() {
 async function cargar(guardarMsg = false) {
   cargando = true; pintar();
   try { lista = sesion() ? await api("partidas") : await cargarCartelera(); if (!guardarMsg) msg = ""; }
-  catch (e) { lista = []; msg = e.status === 404 ? "La cartelera estará disponible pronto (falta activarla en el servidor)." : e.message; }
+  catch (e) { lista = []; msg = e.status === 404 ? "La cartelera estará disponible pronto (falta activarla en el servidor)." : txtError(e); }
   cargando = false; pintar();
 }
 async function cargarMias() {
-  try { mias = await api("partidas/mias"); msg = ""; } catch (e) { mias = []; msg = e.status === 401 ? "Inicia sesión en ☰ → Cuenta para publicar." : e.message; }
+  try { mias = await api("partidas/mias"); msg = ""; } catch (e) { mias = []; msg = e.status === 401 ? "Inicia sesión en ☰ → Cuenta para publicar." : txtError(e); }
   pintar();
 }
 function formPublicar() {
@@ -83,14 +85,14 @@ export function iniciarPartidas(o = {}) {
     const a = t.closest("[data-mr-lfg-apuntar]"); if (a) { apuntando = a.dataset.mrLfgApuntar; return pintar(); }
     if (t.closest("[data-mr-lfg-ap-no]")) { apuntando = null; return pintar(); }
     const c = t.closest("[data-mr-lfg-cerrar-p]");
-    if (c) { if (!c.dataset.armado) { c.dataset.armado = 1; c.textContent = "¿Cerrar? Pulsa otra vez"; return; } try { await api(`partidas/${c.dataset.mrLfgCerrarP}`, { metodo: "DELETE" }); } catch (e) { msg = e.message; } return cargarMias(); }
+    if (c) { if (!c.dataset.armado) { c.dataset.armado = 1; c.textContent = "¿Cerrar? Pulsa otra vez"; return; } try { await api(`partidas/${c.dataset.mrLfgCerrarP}`, { metodo: "DELETE" }); } catch (e) { msg = txtError(e); } return cargarMias(); }
   });
   document.addEventListener("submit", async (ev) => {
     const f = ev.target;
     if (f.matches("[data-mr-lfg-form]")) {
       ev.preventDefault(); const d = Object.fromEntries(new FormData(f));
       try { await api("partidas", { metodo: "POST", cuerpo: d }); msg = "¡Publicada! Ya aparece en la cartelera y en la página del proyecto."; avisar("Partida publicada en «Buscar grupo»."); }
-      catch (e) { msg = e.status === 404 ? "La cartelera estará disponible pronto (falta activarla en el servidor)." : e.message; }
+      catch (e) { msg = e.status === 404 ? "La cartelera estará disponible pronto (falta activarla en el servidor)." : txtError(e); }
       return cargarMias();
     }
     if (f.matches("[data-mr-lfg-ap]")) {
@@ -99,7 +101,7 @@ export function iniciarPartidas(o = {}) {
         const r = await fetch(`${SERVIDOR}/partidas/${apuntando}/apuntar`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
         const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
         msg = "¡Listo! El máster verá tu contacto y te escribirá."; apuntando = null; avisar("Te apuntaste a la partida.");
-      } catch (e) { msg = e.message; }
+      } catch (e) { msg = txtError(e); }
       return cargar(true);
     }
   });
