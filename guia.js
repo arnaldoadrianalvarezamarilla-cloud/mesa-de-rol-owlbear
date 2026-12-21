@@ -65,21 +65,26 @@ function mostrar() {
     <div class="mr-guia-bt">${i ? `<button type="button" class="ghost" data-mr-guia-atras>Anterior</button>` : `<button type="button" class="ghost" data-mr-guia-saltar>Saltar la guía</button>`}
     ${ultimo ? `${document.body.dataset.sys === "d20" && !novatoActivo() ? `<button type="button" class="ghost" data-mr-guia-novato>Activar modo novato</button>` : ""}<button type="button" data-mr-guia-fin>Empezar a jugar</button>`
       : `<button type="button" data-mr-guia-sig>Siguiente</button>`}</div>`;
-  caja.classList.remove("centro", "arriba", "abajo");
+  caja.classList.remove("centro", "arriba", "abajo"); caja.style.bottom = "";
   if (el && sel) {
     // La caja va pegada al borde de abajo del panel (o al de arriba si el elemento está abajo y no se
     // puede mover), así nunca tapa la barra, las pestañas ni el renglón que se está explicando.
     caja.classList.add("abajo");
+    // En el celular las pestañas van fijas abajo: la caja se apoya encima de ellas.
+    const tabs = document.querySelector(".mr-tabs"), rt = tabs?.getBoundingClientRect();
+    const tabsAbajo = !!rt && rt.height > 0 && getComputedStyle(tabs).position === "fixed" && rt.top > innerHeight / 2;
+    const piso = tabsAbajo ? innerHeight - rt.top : 0;
+    caja.style.bottom = `${8 + piso}px`;
     const m = 6, alto = caja.offsetHeight || 150;
     el.scrollIntoView({ block: "center", behavior: "instant" });
     let r = el.getBoundingClientRect();
-    const tope = innerHeight - alto - 16; // hasta dónde puede llegar el elemento sin quedar bajo la caja
+    const tope = innerHeight - piso - alto - 16; // hasta dónde puede llegar el elemento sin quedar bajo la caja
     if (r.bottom + m > tope) {
       // Subir el elemento, pero sin meterlo bajo la barra fija de arriba (pestañas).
-      const tabs = document.querySelector(".mr-tabs"), techo = tabs && !tabs.contains(el) && !el.contains(tabs) ? tabs.getBoundingClientRect().bottom + 4 : 0;
+      const techo = tabs && !tabsAbajo && !tabs.contains(el) && !el.contains(tabs) ? tabs.getBoundingClientRect().bottom + 4 : 0;
       const d = Math.min(r.bottom + m - tope, r.top - m - techo);
       if (d > 0) { scrollPadre(el).scrollBy({ top: d, behavior: "instant" }); r = el.getBoundingClientRect(); }
-      if (r.bottom + m > tope && r.top - m > alto + 16) { caja.classList.replace("abajo", "arriba"); }
+      if (r.bottom + m > tope && r.top - m > alto + 16) { caja.classList.replace("abajo", "arriba"); caja.style.bottom = ""; }
     }
     Object.assign(hueco.style, { display: "block", left: `${r.left - m}px`, top: `${r.top - m}px`, width: `${r.width + m * 2}px`, height: `${r.height + m * 2}px` });
   } else {
