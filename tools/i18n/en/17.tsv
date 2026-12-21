@@ -1,0 +1,81 @@
+5475	Circle of the Land: you can't be poisoned and you have resistance to one damage type based on your land.
+5476	Circle of the Land: you can't be charmed or frightened by elementals or fey and you are immune to poison and disease.
+5477	Hit die of #: roll 1d# or take the average (#). Your Constitution modifier (#) is added.
+5478	Dice with their own symbols: success, advantage, triumph and their opposites. The sheet shows the pool by color.
+5479	You decide what action you'll take and what triggers it. When it happens, you take it with your reaction (or move up to your speed). A readied spell is cast now and requires concentration until released.
+5480	You decide what you'll do and what triggers it. When it happens, you use your reaction to do it (or move up to your speed). A readied spell is cast now and needs concentration until released.
+5481	You spend the action searching. The GM may ask for Wisdom (Perception) or Intelligence (Investigation).
+5482	Left the library of their city to find the pages torn from a forbidden treatise.
+5483	Forest (speak with small animals) or rock (small mechanical gadgets).
+5484	Dex +2, Cha +1 · rerolls natural 1s · advantage against frightened · hides behind others
+5485	Dex +2, Int +1 · darkvision 60 ft · proficiency in Perception · wizard cantrip · trance
+5486	.json downloaded (and its text copied). Share it on Discord or upload it to GitHub to get a link.
+5487	from the Owlbear store so the dice roll in 3D for everyone. Without Dice+ a built-in die is used.
+5488	Rouse the blood: #. Hunger is already at maximum: the beast pushes toward frenzy.
+5489	After subscribing, open the extension: menu ☰ → «Account and cloud» → sign in with Patreon.
+5490	You shatter the mind: on a failure, it can't cast spells or act logically until it succeeds on an Intelligence save.
+5491	Deflect Attacks works against attacks of any damage type, not only bludgeoning, slashing or piercing.
+5492	You bring back to life with 1 HP a creature that died within the last minute. Consumes a 300 gp diamond.
+5493	You bring back someone who died within the last 10 days, with 1 HP and penalties that fade with rests. 500 gp diamond.
+5494	You bring back someone who died less than 200 years ago, even without a body. Diamonds worth 25,000 gp.
+5495	You bring back someone who died less than a century ago, with all their HP. 1,000 gp diamond.
+5496	Dice+ didn't respond: turn on Dice+ in this room. Meanwhile, I roll with the built-in die.
+5497	Design the sheet for any system: you define the fields, counters, powers and how to roll, and the app turns it into a playable sheet. Good for homebrew games or ones without an open license: each table writes the content.
+5498	Life Domain: when you heal another creature with a spell slot, you regain 2 + the slot's level.
+5499	Life Domain: when you heal someone else with a spell slot, you regain 2 + the slot's level.
+5500	Life Domain: when you roll dice to heal with a spell or Channel Divinity, you use the maximum on each die.
+5501	Life Domain: Mass Cure Wounds and Raise Dead always prepared.
+5502	Life Domain: Death Ward and Guardian of Faith always prepared.
+5503	Life Domain: Greater Restoration and Mass Cure Wounds always prepared.
+5504	Two allies on opposite sides of an enemy have advantage against it (reminder).
+5505	Two weapons: with light weapons, extra attack as a bonus action (no modifier to damage, unless fighting style).
+5506	Two opposed d12s: one gives Hope to the player and the other Fear to the director. Damage thresholds and Stress.
+5507	Two sheets in one: the pilot and their mech, with structure, heat and weapon mounts on a grid.
+5508	You duplicate any spell of level 8 or lower without components, or ask for something bigger at the risk of never casting it again.
+5509	This turn you add to your movement an amount equal to your speed, after applying modifiers.
+5510	During your move or your action you can make one simple interaction for free. A second one needs the action
+5511	Map effects on: they show when attacking or casting a spell with a target.
+5512	The bonus can be a number (+5 → 1d20+5) or a full roll for other systems (2d6+1). Damage is written as a roll: 1d8+3, 2d6, 1d10+1d6+2.
+5513	The chest belongs to everyone: anyone can put in or take out and it's logged. Chest rations are spent automatically when traveling (GM screen → World).
+5514	The style changes this screen and the frame of the monster tokens you place from now on.
+5515	The GM approved removing the level, but the sheet changed since the request. Ask again.
+5516	The GM asks you for a save to resist poisons, traps or spells. Tap one to roll 1d20 + the number. A filled circle means you have proficiency.
+5517	The GM sees whether the fight is low, moderate, high or deadly for their party before putting it on the map.
+5518	The target falls down laughing, incapacitated. It repeats the save at the end of its turns and when it takes damage.
+5519	The target rolls # against your DC #. Critical success: nothing · Success: # · Failure: # · Critical failure: #.
+5520	The package has no content (species, backgrounds, classes, subclasses, feats, spells, monsters or items).
+5521	Nonmagical difficult terrain doesn't slow you and magical plants give you advantage on the save.
+5522	The background is what your character did before the adventure. It gives proficiencies, a feat and equipment.
+5523	The background is what your character did before the adventure. In the 2014 rules it gives skills, a feature and equipment (ability bonuses come from your race).
+5524	Choose the scene's ambience: it plays for the whole table (each player taps «Turn on sound» once).
+5525	Choose a move. Roll 2d6 and add the stat: 10+ full success, 7–9 success at a cost, 6− miss.
+5526	Choose an advance from your playbook: +1 to a stat, a new move or one from another playbook.
+5527	Choose: Potent Spellcasting (add your Wisdom to the damage of your druid cantrips) or Primal Strike (once per turn +1d8 cold, fire, lightning or thunder with an attack).
+5528	Choose: Divine Strike (once per turn +1d8 necrotic or radiant with a weapon) or Potent Spellcasting (add your Wisdom to the damage of your cleric cantrips).
+5529	You choose two level 3 spells: always prepared and each can be cast once without a slot per short or long rest.
+5530	You choose a level # warlock spell: you cast it without a slot once per long rest.#
+5531	You choose a level 1 spell and a level 2 spell from your book: you cast them at their lowest level without spending a slot.
+5532	You choose a level 1 spell and a level 2 spell from your book: always prepared and you cast them at their lowest level without spending a slot.
+5533	You choose a gift (fire, frost, hill, cloud, stone, storm) that you use as many times as your proficiency bonus per long rest.
+5534	In 2024 it's a spell: after hitting with a weapon, you add 2d8 radiant (+1d8 against fiends and undead). In 2014 it's a feature with the same effect.
+5535	In 2024, creatures in a 5-ft sphere make a Wisdom save or are incapacitated and then fall asleep. In 2014, you put 5d8 hit points of creatures to sleep, starting with the weakest.
+5536	In 2024: you attack with a weapon using your spellcasting ability. In 2014: advantage on your next attack against a target.
+5537	In Dice+ open the dice bag, create or edit one die of each type (d20, d6…) and name it after the system. When you switch systems here, Dice+ rolls with that die. If it doesn't find the name, it uses your usual dice.
+5538	In the sheet editor, open «Export or import a sheet», copy the text and paste it here.
+5539	The GM section of the menu also has the test table, the session summary for Discord and NPCs in one click.
+5540	On its first turn it has advantage against anyone who hasn't acted yet. Every hit against a surprised creature is a crit.
+5541	In your browser, always. With an account (free, through Patreon) also in the cloud, and it copies itself.
+5542	On your turn you have 1 action, 1 bonus action (if something grants it) and movement. The reaction is used once per round, even on someone else's turn.
+5543	On a short rest, allies who spend Hit Dice regain 1d6 extra HP.
+5544	You imprison a creature forever: buried, chained, in a demiplane, in a gem or asleep.
+5545	Deception +5, Insight +4, Investigation +5, Perception +6, Persuasion +5, Stealth +4
+5546	It's a snapshot of the sheet as it is now: if you change something, make a new link. It's compressed inside the link, not uploaded to any server. Whoever opens it can touch the copy but not your sheet.
+5547	It's an Unarmed Strike option. The target, up to one size larger than you and within reach, makes a Strength or Dexterity save (its choice). On a failure, it's grappled. You need a free hand.
+5548	It's an Unarmed Strike option. If the target fails the Strength or Dexterity save, you push it 5 ft away or knock it prone.
+5549	Write the characters' levels (or ask them to share their sheets) to work out the difficulty.
+5550	Write an amount and tap Damage or Heal. If you reach 0 the sheet guides you through death saves.
+5551	School of Evocation: when you cast a level 1 to 5 spell that deals damage, you deal maximum damage. Doing it again before a long rest deals you growing necrotic damage.
+5552	School of Evocation: you add your Intelligence to the damage of your wizard evocation spells.
+5553	School of Evocation: your cantrips that call for a save deal half damage even if the target succeeds.
+5554	That's all. If you're new to roleplaying, novice mode adds short explanations next to each part of the sheet.
+5555	Slots, prepared spells, concentration, rests, Hit Dice and class resources that get spent and recover on their own.
