@@ -4,47 +4,60 @@
 //   qué dados necesita, se piden a Dice+ y se repite la acción con esos valores.
 
 import OBRreal from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
-import { OBRdemo } from "./obr-demo.js?v=0.37.5";
+import { OBRdemo } from "./obr-demo.js?v=0.39.5";
 // ?demo abre la hoja fuera de Owlbear (para revisarla en un navegador normal).
 const OBR = new URLSearchParams(location.search).has("demo") ? OBRdemo : OBRreal;
-import { createDicePlusClient } from "./dice.js?v=0.37.5";
-import { iniciarPestanas } from "./pestanas.js?v=0.37.5";
-import { iniciarCreador } from "./creador.js?v=0.37.5";
-import { CL_EXTRA } from "./srd.js?v=0.37.5";
-import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.37.5";
-import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.37.5";
-import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.37.5";
-import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.37.5";
-import { iniciarCuenta, sesion, api as apiCuenta } from "./cuenta.js?v=0.37.5";
-import { iniciarSala } from "./sala.js?v=0.37.5";
-import { iniciarRecursos } from "./recursos.js?v=0.37.5";
-import { iniciarPersonajes } from "./personajes.js?v=0.37.5";
-import { ponerIniciativa } from "./iniciativa.js?v=0.37.5";
-import { iniciarNovato } from "./novato.js?v=0.37.5";
-import { iniciarCompartir } from "./compartir.js?v=0.37.5";
-import { iniciarReglasMesa } from "./reglas-mesa.js?v=0.37.5";
-import { iniciarRetrato, retratoDe } from "./retrato.js?v=0.37.5";
-import { esPremium as premiumActivo } from "./premium.js?v=0.37.5";
-import { iniciarEstiloImpresion } from "./imprimir-estilo.js?v=0.37.5";
-import { iniciarTema } from "./tema.js?v=0.37.5";
-import { iniciarAvance } from "./avance.js?v=0.37.5";
-import { iniciarSesion, totales, sesionActual } from "./sesion.js?v=0.37.5";
-import { iniciarLogros } from "./logros.js?v=0.37.5";
-import { iniciarEditar } from "./editar.js?v=0.37.5";
-import { iniciarMaestro } from "./maestro.js?v=0.37.5";
-import { iniciarPlantillas } from "./plantillas.js?v=0.37.5";
-import { iniciarOneshot } from "./oneshot.js?v=0.37.5";
-import { iniciarSugerencias } from "./sugerencias.js?v=0.37.5";
-import { iniciarBotin } from "./botin.js?v=0.37.5";
-import { iniciarCompaneros } from "./companeros.js?v=0.37.5";
-import { iniciarTurno } from "./turno.js?v=0.37.5";
-import { iniciarToken } from "./token.js?v=0.37.5";
-import { iniciarApoyo } from "./apoyo.js?v=0.37.5";
-import { iniciarDiario } from "./diario.js?v=0.37.5";
-import { iniciarGeneradores } from "./generadores.js?v=0.37.5";
-import { iniciarVersiones } from "./versiones.js?v=0.37.5";
-import { iniciarAmbiente } from "./ambiente.js?v=0.37.5";
-import { iniciarEfectos } from "./efectos.js?v=0.37.5";
+import { createDicePlusClient } from "./dice.js?v=0.39.5";
+import { iniciarPestanas } from "./pestanas.js?v=0.39.5";
+import { iniciarCreador } from "./creador.js?v=0.39.5";
+import { CL_EXTRA } from "./srd.js?v=0.39.5";
+import { iniciarBiblioteca, clasesParaHoja } from "./biblioteca.js?v=0.39.5";
+import { iniciarRegistro, anotarTirada } from "./registro.js?v=0.39.5";
+import { iniciarDeshacerNivel } from "./deshacer-nivel.js?v=0.39.5";
+import { iniciarDadosSistema, dadoActual, conDado } from "./dados-sistema.js?v=0.39.5";
+import { iniciarCuenta, sesion, api as apiCuenta } from "./cuenta.js?v=0.39.5";
+import { iniciarSala } from "./sala.js?v=0.39.5";
+import { iniciarRecursos } from "./recursos.js?v=0.39.5";
+import { iniciarPersonajes } from "./personajes.js?v=0.39.5";
+import { ponerIniciativa } from "./iniciativa.js?v=0.39.5";
+import { iniciarNovato } from "./novato.js?v=0.39.5";
+import { iniciarCompartir } from "./compartir.js?v=0.39.5";
+import { iniciarReglasMesa } from "./reglas-mesa.js?v=0.39.5";
+import { iniciarRetrato, retratoDe } from "./retrato.js?v=0.39.5";
+import { esPremium as premiumActivo } from "./premium.js?v=0.39.5";
+import { iniciarEstiloImpresion } from "./imprimir-estilo.js?v=0.39.5";
+import { iniciarTema } from "./tema.js?v=0.39.5";
+import { iniciarAvance } from "./avance.js?v=0.39.5";
+import { iniciarSesion, totales, sesionActual } from "./sesion.js?v=0.39.5";
+import { iniciarLogros } from "./logros.js?v=0.39.5";
+import { iniciarEditar } from "./editar.js?v=0.39.5";
+import { iniciarMaestro } from "./maestro.js?v=0.39.5";
+import { iniciarPlantillas } from "./plantillas.js?v=0.39.5";
+import { iniciarOneshot } from "./oneshot.js?v=0.39.5";
+import { iniciarSugerencias } from "./sugerencias.js?v=0.39.5";
+import { iniciarBotin } from "./botin.js?v=0.39.5";
+import { iniciarCompaneros } from "./companeros.js?v=0.39.5";
+import { iniciarTurno } from "./turno.js?v=0.39.5";
+import { iniciarToken } from "./token.js?v=0.39.5";
+import { iniciarAcciones } from "./acciones.js?v=0.39.5";
+import { iniciarApoyo } from "./apoyo.js?v=0.39.5";
+import { iniciarDiario } from "./diario.js?v=0.39.5";
+import { iniciarGeneradores } from "./generadores.js?v=0.39.5";
+import { iniciarVersiones } from "./versiones.js?v=0.39.5";
+import { iniciarAmbiente } from "./ambiente.js?v=0.39.5";
+import { iniciarEfectos } from "./efectos.js?v=0.39.5";
+import { iniciarDescansoGrupo } from "./descanso-grupo.js?v=0.39.5";
+import { iniciarHandouts } from "./handouts.js?v=0.39.5";
+import { iniciarImportar } from "./importar.js?v=0.39.5";
+import { iniciarPartidas } from "./partidas.js?v=0.39.5";
+import { iniciarMovil } from "./movil.js?v=0.39.5";
+import { iniciarArea } from "./area.js?v=0.39.5";
+import { iniciarTactica } from "./tactica.js?v=0.39.5";
+import { iniciarFavoritos } from "./favoritos.js?v=0.39.5";
+import { iniciarDiscord } from "./discord.js?v=0.39.5";
+import { iniciarAgenda } from "./agenda.js?v=0.39.5";
+import { iniciarEstadisticas } from "./estadisticas.js?v=0.39.5";
+import { iniciarInvocaciones } from "./invocaciones.js?v=0.39.5";
 
 const ROOM_KEY = "rodeo.mesaderol.hojas/sistemas";
 const $ = (q) => document.querySelector(q);
@@ -73,6 +86,8 @@ window.__dado = (n) => {
   notaV = ` (${nombreV(v)}: ${a} y ${b})`;
   return k;
 };
+// Estadísticas de dados (estadisticas.js): cada d20 que de verdad cuenta (no el ensayo).
+{ const base = window.__dado; window.__dado = (n) => { const r = base(n); if (n === 20 && modo !== "ensayo") window.__d20?.(r); return r; }; }
 
 // "1d20, 2d6": agrupa dados seguidos del mismo tipo para conservar el orden.
 export function notacionDe(lados) {
@@ -163,7 +178,7 @@ OBR.onReady(async () => {
   iniciarPersonajes({ rol, obr: OBR, avisar: (m, t = "SUCCESS") => OBR.notification.show(m.slice(0, 200), t) });
   iniciarRecursos({ avisar: (m, t = "SUCCESS") => OBR.notification.show(m.slice(0, 200), t) });
   const selV = $("#mr-ventaja");
-  if (selV) selV.addEventListener("change", () => { selV.dataset.v = selV.value; });
+  if (selV) selV.addEventListener("change", () => { selV.dataset.v = selV.value; delete selV.dataset.auto; });
   iniciarPestanas();
   iniciarNovato();
   iniciarAvance(OBR, { rol, avisar: (m, t = "SUCCESS") => OBR.notification.show(String(m).slice(0, 200), t) });
@@ -178,12 +193,25 @@ OBR.onReady(async () => {
   iniciarSugerencias({ avisar: (m) => OBR.notification.show(String(m).slice(0, 200), "SUCCESS") });
   iniciarTurno(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
   iniciarToken(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarAcciones();
   iniciarEfectos(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
   iniciarAmbiente(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
   iniciarApoyo(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
   iniciarDiario(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
   iniciarGeneradores(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
   iniciarVersiones({ avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarDiscord(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarAgenda(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarEstadisticas(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarInvocaciones(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarFavoritos({ avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarTactica(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarArea(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarMovil({ avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarDescansoGrupo(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarHandouts(OBR, { avisar: (m, t = "INFO") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarImportar({ avisar: (m, t = "SUCCESS") => OBR.notification.show(String(m).slice(0, 200), t) });
+  iniciarPartidas({ avisar: (m, t = "SUCCESS") => OBR.notification.show(String(m).slice(0, 200), t) });
   iniciarCompartir(OBR);
   iniciarRetrato(OBR, { avisar: (m) => OBR.notification.show(m.slice(0, 200), "SUCCESS") });
   iniciarEstiloImpresion({ premium: () => (PARA_IMPRIMIR ? window.__almacen?.getItem("mr-pr-premium") === "1" : premiumActivo()) });
@@ -250,6 +278,7 @@ OBR.onReady(async () => {
       if (v) { const a = valores[0], b = 1 + Math.floor(Math.random() * 20); valores[0] = v > 0 ? Math.max(a, b) : Math.min(a, b); nv = ` (${nombreV(v)}: ${a} y ${b})`; }
     }
     gastarVentaja();
+    lados.forEach((n, i) => { if (n === 20) window.__d20?.(valores[i]); });
     let total = 0, k = 0; const partes = [];
     for (const t of terminos) {
       const signo = t[0] === "-" ? -1 : 1, m = /^[+-]?(\d*)d(\d+)$/i.exec(t);

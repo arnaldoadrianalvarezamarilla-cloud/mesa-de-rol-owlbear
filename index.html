@@ -92,6 +92,10 @@ footer a{color:#ff8a85}
       <div class="ficha"><span class="ico">🐾</span><h3>Compañeros</h3><p>Familiares, monturas y animales con su mini hoja, sus puntos de golpe y sus ataques.</p></div>
       <div class="ficha"><span class="ico">📜</span><h3>Para el máster</h3><p>Reglas de la casa, recompensas (inspiración, XP o hitos), botín del grupo, tablas rápidas y códigos para que cada jugador entre con su personaje.</p></div>
       <div class="ficha"><span class="ico">💾</span><h3>Nada se pierde</h3><p>Guardado continuo con hora, descarga en .json para la próxima sesión y, con cuenta, personajes en la nube.</p></div>
+      <div class="ficha"><span class="ico">🎯</span><h3>Ataque automático</h3><p>Selecciona al enemigo en el mapa y ataca: compara con su CA, tira su salvación y resta el daño con resistencias e inmunidades. Las barras de Stat Bubbles u Owl Trackers bajan solas.</p></div>
+      <div class="ficha"><span class="ico">⚖</span><h3>Encuentros a medida</h3><p>El máster ve si el combate es bajo, moderado, alto o mortal para su grupo antes de ponerlo en el mapa.</p></div>
+      <div class="ficha"><span class="ico">📥</span><h3>Trae tu personaje</h3><p>Impórtalo de D&amp;D Beyond o de un PDF rellenado y sigue jugando sin rehacerlo.</p></div>
+      <div class="ficha"><span class="ico">📱</span><h3>En el celular</h3><p>Hoja adaptada al teléfono para la mesa física, con la pantalla siempre encendida. Se instala como una app.</p></div>
       <div class="ficha"><span class="ico">🏅</span><h3>Y un poco de humor</h3><p>Logros con medallas, resumen de la sesión para compartir en Discord y un modo novato que explica cada número.</p></div>
     </div>
   </section>
@@ -104,6 +108,13 @@ footer a{color:#ff8a85}
       <figure><img src="./img/companeros.jpg" alt="Mini hoja de un lobo compañero" loading="lazy"><figcaption>Compañeros</figcaption></figure>
       <figure><img src="./img/logros.jpg" alt="Ventana de logros" loading="lazy"><figcaption>Logros</figcaption></figure>
     </div>
+  </section>
+
+  <section id="buscar-grupo">
+    <h2>Buscar grupo</h2>
+    <p>Partidas abiertas publicadas por másters que usan Mesa de rol. Para apuntarte o publicar la tuya: en la extensión, menú ☰ → «📣 Buscar grupo».</p>
+    <div id="lfg-lista" class="lfg-lista"><p class="nota">Cargando partidas…</p></div>
+    <p><a class="btn" href="./hojas.html?demo&amp;rol=jugador&amp;movil">Abrir la hoja en el celular (sin Owlbear)</a></p>
   </section>
 
   <section id="instalar">
@@ -136,6 +147,13 @@ footer a{color:#ff8a85}
     <p>Esta obra incluye material del System Reference Document 5.1 y 5.2.1 («SRD 5.1» y «SRD 5.2.1») de Wizards of the Coast LLC, disponible en <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">dndbeyond.com/srd</a>. El SRD se publica con la licencia <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">Creative Commons Attribution 4.0 International</a>. Los textos están resumidos y traducidos con palabras propias.</p>
   </div>
 </footer>
+<script type="module">
+  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.39.5";
+  const caja = document.getElementById("lfg-lista");
+  cargarCartelera().then((l) => { caja.innerHTML = l.length ? l.slice(0, 12).map((p) => partidaHtml(p, { botones: false })).join("") : `<p class="nota">No hay partidas publicadas ahora mismo. ¡Sé el primer máster en publicar la suya!</p>`; })
+    .catch(() => { caja.innerHTML = `<p class="nota">La cartelera abre pronto.</p>`; });
+</script>
+<style>.lfg-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.mr-lfg-p{border:1px solid rgba(127,127,127,.35);border-radius:10px;padding:10px 14px}.mr-lfg-p header{display:flex;justify-content:space-between;gap:8px}.mr-lfg-sis{font-size:12px;opacity:.8}.mr-lfg-meta{font-size:13px;opacity:.85}</style>
 <script>
 document.getElementById("copiar").addEventListener("click", async (e) => {
   const t = document.getElementById("url").textContent;

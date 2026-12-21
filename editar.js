@@ -19,14 +19,14 @@ function pintar() {
   const D = B.D, t = B.t, cls = Array.isArray(D.mcNiv) && D.mcNiv.length ? D.mcNiv : Array(D.nivel || 1).fill(D.clase);
   const n = {}; for (const k of cls) n[k] = (n[k] || 0) + 1;
   const xp = (window.__mesa || {}).avance !== "hitos";
-  capa().innerHTML = `<div class="mr-ed-cab"><h2>✎ Editar personaje</h2><span><button data-mr-ed-cancelar>Cancelar</button><button class="mr-pri" data-mr-ed-ok>Actualizar personaje</button></span></div>
+  capa().innerHTML = `<div class="mr-ed-cab"><h2>Editar personaje</h2><span><button data-mr-ed-cancelar>Cancelar</button><button class="mr-pri" data-mr-ed-ok>Actualizar personaje</button></span></div>
   <div class="mr-ed-cuerpo">
     <section><h3>Detalles</h3>
       <label class="mr-campo"><span>Nombre *</span><input data-mr-ed-d="nombre" value="${esc(D.nombre)}" maxlength="60"></label>
       <label class="mr-campo"><span>Especie (y linaje)</span><input data-mr-ed-d="especie" value="${esc(D.especie)}" maxlength="60"></label>
       <p class="mr-ed-info"><b>${Object.entries(n).map(([k, v]) => `${NOMBRE_CLASE[k] || k} ${v}`).join(" / ")}</b> · Nivel ${D.nivel || 1} · Reglas ${D.edicion === "2014" ? "2014" : "2024"}</p>
       <p class="mr-nota">La clase y el nivel se cambian con «Subir de nivel» y «Quitar nivel», para que los rasgos, los PG y los conjuros sigan cuadrando.</p>
-      <div class="mr-fila"><button data-mr-ed-retrato>🖼 Retrato e imagen de la ficha</button></div></section>
+      <div class="mr-fila"><button data-mr-ed-retrato>Retrato e imagen de la ficha</button></div></section>
     <section><h3>Estado</h3><p class="mr-nota">Para ordenar y encontrar tus personajes.</p>
       <select data-mr-ed-d="estado">${ESTADOS.map(([k, nm]) => `<option value="${k}" ${(D.estado || "activo") === k ? "selected" : ""}>${nm}</option>`).join("")}</select>
       <p class="mr-nota">${esc(ESTADOS.find(([k]) => k === (D.estado || "activo"))[2])}</p></section>

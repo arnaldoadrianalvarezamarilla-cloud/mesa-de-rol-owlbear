@@ -14,6 +14,11 @@
 //   GET    /clave                        → clave pública para comprobar permisos de sala
 //   POST   /sala {sala}                  → permiso firmado de sala premium (solo máster Héroe o Leyenda)
 //   POST   /sugerencias                  → errores y sugerencias desde la extensión (sin sesión)
+//   GET    /partidas                     → cartelera «Buscar grupo» (sin sesión; con sesión marca las propias)
+//   POST   /partidas/:id/apuntar         → un jugador se apunta (sin sesión)
+//   POST   /partidas                     → publicar una partida (con sesión, máx. 3 activas)
+//   GET    /partidas/mias                → mis partidas con la lista de apuntados
+//   DELETE /partidas/:id                 → cerrar una partida propia
 //
 // Inicio de sesión sin cookies (la extensión vive en un iframe de Owlbear):
 // la extensión inventa un secreto S, abre /login con estado = sha256(S) y espera.
@@ -210,6 +215,60 @@ async function claveFirma(): Promise<{ privada: JsonWebKey; publica: JsonWebKey 
   return guardada;
 }
 
+// ---------- Cartelera «Buscar grupo» ----------
+const corta = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+const CAMPOS_PARTIDA = "id, creado, expira, titulo, sistema, cuando, nivel, plazas, idioma, contacto, descripcion";
+async function partidasPublicas(req: Request, _url: URL, partes: string[]): Promise<Response> {
+  const [, id, accion] = partes;
+  if (req.method === "GET" && !id) {
+    const { data, error: e } = await db.from("partidas").select(`${CAMPOS_PARTIDA}, usuario_id, apuntados(count)`)
+      .eq("activa", true).gt("expira", new Date().toISOString()).order("creado", { ascending: false }).limit(60);
+    if (e) { console.error(e); return error("No se pudo leer la cartelera", 500); }
+    const u = await usuarioDeSesion(req);
+    return json((data || []).map((p: Record<string, unknown>) => {
+      const { usuario_id, apuntados, ...resto } = p as { usuario_id: string; apuntados: { count: number }[] };
+      return { ...resto, apuntados: apuntados?.[0]?.count || 0, mia: !!u && usuario_id === u.id };
+    }));
+  }
+  if (req.method === "POST" && id && accion === "apuntar") {
+    if (!/^[0-9a-f-]{36}$/.test(id)) return error("id inválido", 400);
+    const b = await req.json().catch(() => null), nombre = corta(b?.nombre, 40), contacto = corta(b?.contacto, 120);
+    if (nombre.length < 2 || contacto.length < 2) return error("Escribe tu nombre y cómo contactarte (Discord, correo…)", 400);
+    const { data: p } = await db.from("partidas").select("id, activa, expira").eq("id", id).maybeSingle();
+    if (!p || !p.activa || new Date(p.expira) < new Date()) return error("Esa partida ya no está en la cartelera", 404);
+    const { count } = await db.from("apuntados").select("id", { count: "exact", head: true }).eq("partida_id", id);
+    if ((count || 0) >= 30) return error("Esta partida ya tiene muchos interesados", 409);
+    const { error: e } = await db.from("apuntados").insert({ partida_id: id, nombre, contacto, mensaje: corta(b?.mensaje, 400) });
+    if (e) { console.error(e); return error("No se pudo apuntar", 500); }
+    return json({ ok: true });
+  }
+  return error("Ruta no encontrada", 404);
+}
+async function partidasPropias(req: Request, u: Usuario, id: string | null): Promise<Response> {
+  if (req.method === "GET" && id === "mias") {
+    const { data } = await db.from("partidas").select(`${CAMPOS_PARTIDA}, activa, apuntados(nombre, contacto, mensaje, creado)`).eq("usuario_id", u.id).order("creado", { ascending: false }).limit(20);
+    return json(data || []);
+  }
+  if (req.method === "POST" && !id) {
+    const { count } = await db.from("partidas").select("id", { count: "exact", head: true }).eq("usuario_id", u.id).eq("activa", true).gt("expira", new Date().toISOString());
+    if ((count || 0) >= 3) return error("Ya tienes 3 partidas en la cartelera: cierra una antes de publicar otra", 409);
+    const b = await req.json().catch(() => null), titulo = corta(b?.titulo, 80);
+    if (titulo.length < 3) return error("Ponle un título a la partida", 400);
+    const fila = { usuario_id: u.id, titulo, sistema: corta(b?.sistema, 40) || "D&D 5e", cuando: corta(b?.cuando, 80), nivel: corta(b?.nivel, 40),
+      plazas: Math.max(1, Math.min(10, Math.trunc(+b?.plazas) || 4)), idioma: corta(b?.idioma, 30) || "Español", contacto: corta(b?.contacto, 120), descripcion: corta(b?.descripcion, 1200) };
+    const { data, error: e } = await db.from("partidas").insert(fila).select("id").single();
+    if (e) { console.error(e); return error("No se pudo publicar", 500); }
+    return json({ id: data.id }, 201);
+  }
+  if (req.method === "DELETE" && id) {
+    if (!/^[0-9a-f-]{36}$/.test(id)) return error("id inválido", 400);
+    const { error: e } = await db.from("partidas").update({ activa: false }).eq("id", id).eq("usuario_id", u.id);
+    if (e) return error("No se pudo cerrar", 500);
+    return json({ ok: true });
+  }
+  return error("Ruta no encontrada", 404);
+}
+
 // ---------- Rutas ----------
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -232,8 +291,11 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    if (ruta === "partidas" && !(req.method === "GET" && id === "mias") && !(req.method === "POST" && !id) && req.method !== "DELETE") return await partidasPublicas(req, url, partes);
+
     const u = await usuarioDeSesion(req);
     if (!u) return error("Sin sesión", 401);
+    if (ruta === "partidas") return await partidasPropias(req, u, id);
     if (req.method === "GET" && ruta === "yo") {
       const { count } = await db.from("personajes").select("id", { count: "exact", head: true }).eq("usuario_id", u.id);
       return json({ nombre: u.nombre, nivel: u.nivel, nivelNombre: NIVELES[u.nivel].nombre, limite: NIVELES[u.nivel].personajesNube, personajes: count || 0 });

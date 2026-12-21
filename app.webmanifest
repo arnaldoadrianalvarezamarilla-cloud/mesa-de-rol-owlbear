@@ -1,0 +1,13 @@
+{
+  "name": "Mesa de rol · Hojas de personaje",
+  "short_name": "Mesa de rol",
+  "description": "Tu hoja de D&D 5e en el celular, con dados y descansos de un toque.",
+  "lang": "es",
+  "start_url": "./hojas.html?demo&rol=jugador&movil",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b1d24",
+  "theme_color": "#1b1d24",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -4,7 +4,7 @@
 // - Al aprobarse, la hoja del jugador aplica el cambio (ahora, o la próxima vez que la abra).
 // El máster puede quitar niveles de su propia hoja sin pedir permiso.
 
-import { infoQuitarNivel, quitarUltimoNivel } from "./creador.js?v=0.37.5";
+import { infoQuitarNivel, quitarUltimoNivel } from "./creador.js?v=0.39.5";
 
 export const CLAVE_SOL = "rodeo.mesaderol.hojas/solicitudes";
 const $ = (q) => document.querySelector(q);
@@ -72,7 +72,7 @@ function pintar() {
     html = `<b>Solicitudes para quitar nivel</b>${pend.map(([pid, s]) => `<div class="mr-qn-item"><span><b>${esc(s.jugador)}</b> · ${esc(s.texto)}</span>
       <span class="mr-qn-bot"><button data-mr-qn-rechazar="${esc(pid)}">Rechazar</button><button class="mr-pri" data-mr-qn-aprobar="${esc(pid)}">Aprobar</button></span></div>`).join("")}`;
   } else if (!esGM() && mia && mia.estado === "pendiente") {
-    html = `<div class="mr-qn-item"><span>⏳ Esperando al máster para quitar un nivel a ${esc(mia.pj)}.</span><span class="mr-qn-bot"><button data-mr-qn-cancelar>Retirar</button></span></div>`;
+    html = `<div class="mr-qn-item"><span>Esperando al máster para quitar un nivel a ${esc(mia.pj)}.</span><span class="mr-qn-bot"><button data-mr-qn-cancelar>Retirar</button></span></div>`;
   }
   if (!html) { el?.remove(); return; }
   if (!el) { el = document.createElement("div"); el.id = "mr-qn-panel"; el.setAttribute("aria-live", "polite"); const barra = $("#mr-barra"); if (barra) barra.after(el); else document.body.prepend(el); }

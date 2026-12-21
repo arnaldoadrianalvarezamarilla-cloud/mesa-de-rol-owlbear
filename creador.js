@@ -3,11 +3,11 @@
 // subir de nivel → rasgos → puntos de golpe → confirmar). Textos propios; especies y trasfondos
 // basados en las reglas abiertas (SRD 5.2, CC BY 4.0), resumidos con palabras nuestras.
 
-import * as R24 from "./srd.js?v=0.37.5";
-import * as R14 from "./srd2014.js?v=0.37.5";
-import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.37.5";
-import { nivelMaximo, avisoNivelMax, REGLAS as REGLAS_PREMIUM } from "./premium.js?v=0.37.5";
-import { nombreAlAzar, ideasAlAzar, ideasIA, TEXTO_TRASFONDO } from "./generador.js?v=0.37.5";
+import * as R24 from "./srd.js?v=0.39.5";
+import * as R14 from "./srd2014.js?v=0.39.5";
+import { contenidoExtra, SUBCLASES_SRD } from "./biblioteca.js?v=0.39.5";
+import { nivelMaximo, avisoNivelMax, REGLAS as REGLAS_PREMIUM } from "./premium.js?v=0.39.5";
+import { nombreAlAzar, ideasAlAzar, ideasIA, TEXTO_TRASFONDO } from "./generador.js?v=0.39.5";
 
 // Dos versiones de reglas: 2024 (SRD 5.2.1) y 2014 (SRD 5.1). Se elige al crear el personaje.
 const REGLAS = {
@@ -151,7 +151,7 @@ function pasoDetalles(b) {
   const selLibre = (campo) => `<select data-mr-wi="${campo}"><option value="">—</option>${libres.map(([k, n]) => `<option value="${k}" ${b[campo] === k ? "selected" : ""}>${n}</option>`).join("")}</select>`;
   return `<h3 class="mr-sub">Versión de las reglas</h3>${tarjetas([["2024", "Reglas 2024", "La revisión más reciente (SRD 5.2.1): especies, y los bonus de característica vienen del trasfondo."], ["2014", "Reglas 2014", "La versión clásica (SRD 5.1): razas con sus bonus de característica y subclases desde nivel 1, 2 o 3 según la clase."]], b.edicion, "edicion")}
     <p class="mr-ayuda">Introduce los datos básicos de tu personaje: nombre, ${RAZA.toLowerCase()} y clase en el nivel 1.</p>
-    <div class="mr-fila mr-nombre-fila"><label class="mr-campo"><span>* Nombre</span><input data-mr-wi="nombre" value="${esc(b.nombre)}" placeholder="Nombre de tu personaje"></label><button type="button" data-mr-nombre-azar title="Nombre al azar según tu ${RAZA.toLowerCase()}">🎲 Al azar</button></div>
+    <div class="mr-fila mr-nombre-fila"><label class="mr-campo"><span>* Nombre</span><input data-mr-wi="nombre" value="${esc(b.nombre)}" placeholder="Nombre de tu personaje"></label><button type="button" data-mr-nombre-azar title="Nombre al azar según tu ${RAZA.toLowerCase()}">Al azar</button></div>
     <h3 class="mr-sub">${RAZA}</h3>${tarjetas(ESPECIES.map((e) => [e.n, e.n, e.d, e.m]), b.especie, "especie")}
     ${esp ? `<div class="mr-detalle">${esp.r.map(([n, d]) => `<p><b>${esc(n)}.</b> ${esc(d)}</p>`).join("")}
       ${esp.libres ? `<div class="mr-fila"><label class="mr-campo"><span>+1 a</span>${selLibre("e1")}</label><label class="mr-campo"><span>+1 a</span>${selLibre("e2")}</label></div>${b.e1 && b.e1 === b.e2 ? `<p class="mr-aviso">Elige dos características distintas.</p>` : ""}` : ""}
@@ -210,7 +210,7 @@ function pasoHabilidades(b) {
   return `<p class="mr-ayuda">${esc(c.n)}: elige ${skElige(b)} habilidades${extra ? ` (${c.elige} de clase y ${extra} de tu raza; puedes elegir cualquiera)` : ""}. Ya tienes ${fijas.map((k) => SK[k][0]).join(", ") || "ninguna"} por tu trasfondo${es14(b) ? " y raza" : ""}.</p>
     <div class="mr-opciones mr-chips2">${lista.filter((k) => !fijas.includes(k)).map((k) => `<button type="button" class="mr-op mini ${b.sk.includes(k) ? "on" : ""}" aria-pressed="${b.sk.includes(k)}" data-mr-sk="${k}"><span class="mr-opn">${SK[k][0]}</span><span class="mr-opd">${ABN[SK[k][1]]}</span></button>`).join("")}</div>
     <p class="mr-ayuda">Elegidas: ${b.sk.length} de ${skElige(b)}</p>
-    <div class="mr-cab"><h3 class="mr-sub">Para terminar (opcional, editable después)</h3><span class="mr-ideas-b"><button type="button" data-mr-ideas title="Rellena con ideas de tablas al azar">🎲 Al azar</button><button type="button" data-mr-ideas-ia title="Ideas con IA gratuita (Pollinations). Envía solo especie, clase, trasfondo y nombre.">✨ Con IA</button></span></div>
+    <div class="mr-cab"><h3 class="mr-sub">Para terminar (opcional, editable después)</h3><span class="mr-ideas-b"><button type="button" data-mr-ideas title="Rellena con ideas de tablas al azar">Al azar</button><button type="button" data-mr-ideas-ia title="Ideas con IA gratuita (Pollinations). Envía solo especie, clase, trasfondo y nombre.">Con IA</button></span></div>
     <p class="mr-nota">«Con IA» usa Pollinations (gratis, sin cuenta; una idea cada 45 segundos). Reemplaza lo que haya en los campos; luego puedes editarlo.</p>
     <label class="mr-campo"><span>Apariencia</span><textarea rows="2" data-mr-wi="apariencia">${esc(b.apariencia)}</textarea></label>
     <label class="mr-campo"><span>Rasgos de personalidad</span><textarea rows="2" data-mr-wi="personalidad">${esc(b.personalidad)}</textarea></label>

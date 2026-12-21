@@ -52,11 +52,11 @@ export function textoResumen(s, pj) {
   if (!s) return "";
   const l = [`Resumen de la sesión — ${pj || "personaje"}`, `${new Date(s.inicio).toLocaleDateString()} · ${dur((s.ultimo || s.inicio) - s.inicio)} de juego`,
     `🎲 ${s.tiradas} tiradas · ${s.n20} veces 20 natural · ${s.n1} veces 1 natural`,
-    `⚔ ${s.danoHecho} de daño hecho (si todos impactaron) · ${s.criticos} críticos`,
-    `🩸 ${s.recibido} de daño recibido · 💚 ${s.curado} PG curados`];
-  if (s.espacios) l.push(`✨ ${s.espacios} espacios de conjuro gastados`);
-  if (s.insp || s.xp || s.niveles) l.push(`🏆 ${[s.insp && `${s.insp} inspiración`, s.xp && `${s.xp} XP`, s.niveles && `${s.niveles} nivel${s.niveles > 1 ? "es" : ""} subido${s.niveles > 1 ? "s" : ""}`].filter(Boolean).join(" · ")}`);
-  if (s.mejor) l.push(`🌟 Mejor tirada: ${s.mejor.n} en ${s.mejor.t}`);
+    `${s.danoHecho} de daño hecho (si todos impactaron) · ${s.criticos} críticos`,
+    `${s.recibido} de daño recibido · 💚 ${s.curado} PG curados`];
+  if (s.espacios) l.push(`${s.espacios} espacios de conjuro gastados`);
+  if (s.insp || s.xp || s.niveles) l.push(`${[s.insp && `${s.insp} inspiración`, s.xp && `${s.xp} XP`, s.niveles && `${s.niveles} nivel${s.niveles > 1 ? "es" : ""} subido${s.niveles > 1 ? "s" : ""}`].filter(Boolean).join(" · ")}`);
+  if (s.mejor) l.push(`Mejor tirada: ${s.mejor.n} en ${s.mejor.t}`);
   return l.join("\n");
 }
 
@@ -68,9 +68,9 @@ function capa() {
 function pintar() {
   const o = todas()[activo()] || {}, s = actual(), pj = H()?.getD()?.nombre || "";
   const tx = textoResumen(s, pj), ant = o.anterior ? textoResumen(o.anterior, pj) : "";
-  capa().innerHTML = `<div class="mr-ventana mr-sesion" role="dialog" aria-label="Resumen de la sesión"><div class="mr-pj-cab"><h2>📊 Resumen de la sesión</h2><button type="button" data-mr-sesion-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-sesion" role="dialog" aria-label="Resumen de la sesión"><div class="mr-pj-cab"><h2>Resumen de la sesión</h2><button type="button" data-mr-sesion-cerrar aria-label="Cerrar">✕</button></div>
     <pre class="mr-sesion-t">${esc(tx)}</pre>
-    <div class="mr-fila"><button data-mr-sesion-copiar>📋 Copiar (para Discord)</button><button data-mr-sesion-nueva>Empezar sesión nueva</button></div>
+    <div class="mr-fila"><button data-mr-sesion-copiar>Copiar (para Discord)</button><button data-mr-sesion-nueva>Empezar sesión nueva</button></div>
     ${ant ? `<details><summary>Sesión anterior</summary><pre class="mr-sesion-t">${esc(ant)}</pre></details>` : ""}
     <p class="mr-nota">Se guarda solo en este navegador. Tras 6 horas sin jugar empieza una sesión nueva sola.</p></div>`;
 }

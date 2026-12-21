@@ -9,23 +9,24 @@ const DG = { barbaro: 12, guerrero: 10, paladin: 10, explorador: 10, bardo: 8, c
 // rec: "largo" (todo con descanso largo), "corto" (todo con corto o largo),
 //      "uno" (todo con largo y uno con corto). tipo "reserva": un número de puntos, no casillas.
 // usar: botón opcional que tira y aplica (cura propia).
-const dadoBardo = (nv) => (nv >= 10 ? "d10" : nv >= 5 ? "d8" : "d6");
+const dadoBardo = (nv) => (nv >= 15 ? "d12" : nv >= 10 ? "d10" : nv >= 5 ? "d8" : "d6");
 const nivelDe = (D, k) => { const mc = D.mcNiv; return Array.isArray(mc) && mc.length ? mc.filter((x) => x === k).length : D.nivel || 1; };
 const R = {
-  barbaro: () => [{ id: "furia", n: "Furia", desde: 1, max: (nv) => (nv >= 6 ? 4 : nv >= 3 ? 3 : 2), rec: (e) => (e === "2014" ? "largo" : "uno"), ayuda: "Acción adicional. Dura hasta 10 minutos." }],
+  barbaro: () => [{ id: "furia", n: "Furia", desde: 1, max: (nv, e) => (e === "2014" && nv >= 20 ? 99 : nv >= 17 ? 6 : nv >= 12 ? 5 : nv >= 6 ? 4 : nv >= 3 ? 3 : 2), rec: (e) => (e === "2014" ? "largo" : "uno"), ayuda: "Acción adicional. Dura hasta 10 minutos." }],
   bardo: (D) => [{ id: "inspiracion", n: `Inspiración bárdica (${dadoBardo(nivelDe(D, "bardo"))})`, desde: 1, max: () => Math.max(1, md(D.ab?.car)), rec: (e, nv) => (nv >= 5 ? "corto" : "largo"), dar: "inspiracion", ayuda: `Acción adicional: un aliado a 18 m suma 1${dadoBardo(nivelDe(D, "bardo"))} a una prueba.` }],
-  clerigo: () => [{ id: "canalizar", n: "Canalizar divinidad", desde: 2, max: (nv, e) => (e === "2014" ? (nv >= 6 ? 2 : 1) : nv >= 6 ? 3 : 2), rec: (e) => (e === "2014" ? "corto" : "uno") }],
-  druida: () => [{ id: "forma", n: "Forma salvaje", desde: 2, max: (nv, e) => (e !== "2014" && nv >= 6 ? 3 : 2), rec: (e) => (e === "2014" ? "corto" : "uno") }],
+  clerigo: () => [{ id: "canalizar", n: "Canalizar divinidad", desde: 2, max: (nv, e) => (e === "2014" ? (nv >= 18 ? 3 : nv >= 6 ? 2 : 1) : nv >= 18 ? 4 : nv >= 6 ? 3 : 2), rec: (e) => (e === "2014" ? "corto" : "uno") }],
+  druida: () => [{ id: "forma", n: "Forma salvaje", desde: 2, max: (nv, e) => (e === "2014" ? (nv >= 20 ? 99 : 2) : nv >= 17 ? 4 : nv >= 6 ? 3 : 2), rec: (e) => (e === "2014" ? "corto" : "uno") }],
   guerrero: () => [
     { id: "aliento", n: "Segundo aliento", desde: 1, max: (nv, e) => (e === "2014" ? 1 : nv >= 10 ? 4 : nv >= 4 ? 3 : 2), rec: (e) => (e === "2014" ? "corto" : "uno"), cura: (nv) => `1d10+${nv}`, ayuda: "Acción adicional: recuperas 1d10 + nivel de guerrero PG." },
-    { id: "oleada", n: "Oleada de acción", desde: 2, max: () => 1, rec: () => "corto", ayuda: "Una acción extra en tu turno." },
+    { id: "oleada", n: "Oleada de acción", desde: 2, max: (nv) => (nv >= 17 ? 2 : 1), rec: () => "corto", ayuda: "Una acción extra en tu turno (solo una por turno)." },
+    { id: "indomable", n: "Indomable", desde: 9, max: (nv) => (nv >= 17 ? 3 : nv >= 13 ? 2 : 1), rec: () => "largo", ayuda: "Repites una salvación fallida." },
   ],
   monje: (D) => [{ id: "ki", n: D.edicion === "2014" ? "Puntos de ki" : "Puntos de concentración", desde: 2, max: (nv) => nv, rec: () => "corto", ayuda: "Ráfaga de golpes, Defensa paciente, Paso del viento (1 punto cada uno)." }],
   paladin: () => [
     { id: "manos", n: "Imposición de manos", tipo: "reserva", desde: 1, max: (nv) => 5 * nv, rec: () => "largo", ayuda: "Acción (adicional en 2024): tocas a una criatura y le das PG de esta reserva." },
-    { id: "canalizar", n: "Canalizar divinidad", desde: 3, max: (nv, e) => (e === "2014" ? 1 : 2), rec: (e) => (e === "2014" ? "corto" : "uno") },
+    { id: "canalizar", n: "Canalizar divinidad", desde: 3, max: (nv, e) => (e === "2014" ? 1 : nv >= 11 ? 3 : 2), rec: (e) => (e === "2014" ? "corto" : "uno") },
   ],
-  explorador: () => [{ id: "marca", n: "Marca del cazador sin espacio", desde: 1, solo: "2024", max: (nv) => (nv >= 9 ? 4 : nv >= 5 ? 3 : 2), rec: () => "largo", ayuda: "Enemigo predilecto: lanzas Marca del cazador sin gastar espacio." }],
+  explorador: () => [{ id: "marca", n: "Marca del cazador sin espacio", desde: 1, solo: "2024", max: (nv) => (nv >= 17 ? 6 : nv >= 13 ? 5 : nv >= 9 ? 4 : nv >= 5 ? 3 : 2), rec: () => "largo", ayuda: "Enemigo predilecto: lanzas Marca del cazador sin gastar espacio." }],
   hechicero: () => [
     { id: "innata", n: "Hechicería innata", desde: 1, solo: "2024", max: () => 2, rec: () => "largo", ayuda: "Acción adicional: 1 minuto con +1 a la CD de tus conjuros y ventaja al atacar con conjuros." },
     { id: "hechiceria", n: "Puntos de hechicería", desde: 2, max: (nv) => nv, rec: () => "largo", ayuda: "Crea espacios de conjuro o usa Metamagia." },
@@ -79,7 +80,8 @@ export function recursosHtml(D, mcNiv) {
   if (!rs.length) return `<div class="card mr-recursos"><h3>Recursos de clase</h3>${filaDG}</div>`;
   return `<div class="card mr-recursos"><h3>Recursos de clase</h3>${rs.map((r) => {
     const gast = Math.min(r.max, +g[r.id] || 0), quedan = r.max - gast;
-    const v = r.tipo === "reserva"
+    const v = r.max >= 99 ? `<span class="mr-reserva"><b>Sin límite</b></span>`
+      : r.tipo === "reserva"
       ? `<span class="mr-reserva"><b>${quedan}</b>/${r.max}</span><button type="button" data-mr-rec-menos="${r.id}" data-n="1">−1</button><button type="button" data-mr-rec-menos="${r.id}" data-n="5">−5</button>`
       : `<span class="mr-usos">${Array.from({ length: r.max }, (_, k) => `<button type="button" class="${k < gast ? "on" : ""}" data-mr-rec="${r.id}" data-n="${k + 1}" aria-label="Uso ${k + 1} de ${esc(r.n)}"></button>`).join("")}</span>`
         + (r.dar ? `<button type="button" class="mr-rec-usar" data-mr-apoyo-dar="${r.dar}" data-rec="${r.id}" data-max="${r.max}" ${quedan ? "" : "disabled"}>Dar a…</button>` : "")
@@ -91,14 +93,14 @@ export function recursosHtml(D, mcNiv) {
 // ---------- A 0 PG: salvaciones de muerte ----------
 export function muerteHtml(D) {
   const m = D.muerte || { e: 0, f: 0 }, e = Math.min(3, m.e || 0), f = Math.min(3, m.f || 0);
-  const est = f >= 3 ? "💀 Tres fallos: tu personaje ha muerto (salvo magia o reglas especiales)." : e >= 3 ? "Estable: sigues inconsciente a 0 PG, pero ya no tiras. Recuperas 1 PG en 1d4 horas." : "Inconsciente a 0 PG. Al inicio de cada turno tira 1d20: 10 o más es un éxito; 1 cuenta como dos fallos; 20 te devuelve 1 PG.";
+  const est = f >= 3 ? "Tres fallos: tu personaje ha muerto (salvo magia o reglas especiales)." : e >= 3 ? "Estable: sigues inconsciente a 0 PG, pero ya no tiras. Recuperas 1 PG en 1d4 horas." : "Inconsciente a 0 PG. Al inicio de cada turno tira 1d20: 10 o más es un éxito; 1 cuenta como dos fallos; 20 te devuelve 1 PG.";
   const pips = (n, cls) => Array.from({ length: 3 }, (_, i) => `<i class="${cls}${i < n ? " on" : ""}"></i>`).join("");
   return `<div class="mr-muerte"><div class="mr-muerte-cab"><b>Salvaciones de muerte</b>
     <span class="mr-muerte-p">Éxitos ${pips(e, "ok")}</span><span class="mr-muerte-p">Fallos ${pips(f, "ko")}</span></div>
-    <p>${est}</p>${e < 3 && f < 3 ? `<button type="button" data-mr-muerte>🎲 Tirar salvación de muerte</button>` : `<button type="button" data-mr-muerte-reset>Reiniciar</button>`}</div>`;
+    <p>${est}</p>${e < 3 && f < 3 ? `<button type="button" data-mr-muerte>Tirar salvación de muerte</button>` : `<button type="button" data-mr-muerte-reset>Reiniciar</button>`}</div>`;
 }
 export function concHtml(D) {
-  return `<div class="mr-conc"><span>🔮 Concentrado en <b>${esc(D.conc)}</b></span><button type="button" data-mr-conc-fin>Terminar</button>
+  return `<div class="mr-conc"><span>Concentrado en <b>${esc(D.conc)}</b></span><button type="button" data-mr-conc-fin>Terminar</button>
     <small>Si recibes daño, se tira solo una salvación de Constitución (CD 10 o la mitad del daño, la mayor).</small></div>`;
 }
 
@@ -136,7 +138,7 @@ function pintarCorto(info) {
   const max = info.pgMax, cur = Math.max(0, max - (D.dano || 0)), con = md(D.ab?.con);
   const dg = dadosDeGolpe(D, mc);
   capa().innerHTML = `<div class="mr-ventana" role="dialog" aria-label="Descanso corto">
-    <h2>☕ Descanso corto</h2>
+    <h2>Descanso corto</h2>
     <p>Al menos una hora de descanso. Puedes gastar dados de golpe: cada uno cura su tirada + tu Constitución (${con >= 0 ? "+" : ""}${con}).</p>
     <p class="mr-dc-pg">PG: <b>${cur}</b> / ${max}</p>
     ${dg.map((d) => `<div class="mr-fila"><span>d${d.c}: quedan <b>${d.total - d.gast}</b> de ${d.total}</span><button type="button" data-mr-dg="${d.c}" ${d.total - d.gast && cur < max ? "" : "disabled"}>Tirar 1d${d.c}${con ? (con > 0 ? "+" : "") + con : ""}</button></div>`).join("")}
@@ -175,6 +177,11 @@ export function iniciarRecursos({ avisar = () => {} } = {}) {
   });
   const H = () => window.__hojas;
   const mc = () => H().info().mcNiv;
+  // Descanso pedido por el máster para toda la mesa (descanso-grupo.js).
+  window.__descanso = {
+    largo() { const D = H().getD(); H().setD({ ...D, ...descansoLargo(D, mc()) }); window.__extra?.descanso?.("Descanso largo"); avisar("Descanso largo: PG, espacios de conjuro, recursos y rasgos recuperados."); },
+    corto() { pintarCorto(H().info()); },
+  };
   document.addEventListener("click", async (ev) => {
     const b = ev.target.closest("[data-mr-rec],[data-mr-rec-menos],[data-mr-rec-cura],[data-mr-dcorto],[data-mr-dlargo],[data-mr-dg],[data-mr-dc-fin],[data-mr-dc-cancelar],[data-mr-muerte],[data-mr-muerte-reset],[data-mr-conc-fin]");
     if (!b) { if (ev.target.id === "mr-descanso-capa") capa().hidden = true; return; }
@@ -206,7 +213,7 @@ export function iniciarRecursos({ avisar = () => {} } = {}) {
       avisar(`${r.n}: recuperas ${t.total} PG.`); return;
     }
     if (d.mrDlargo !== undefined) {
-      if (!b.dataset.armado) { b.dataset.armado = 1; b.textContent = "¿Descanso largo? Pulsa otra vez"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armado; b.textContent = "🌙 Descanso largo"; } }, 4000); return; }
+      if (!b.dataset.armado) { b.dataset.armado = 1; b.textContent = "¿Descanso largo? Pulsa otra vez"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armado; b.textContent = "Descanso largo"; } }, 4000); return; }
       H().setD({ ...D, ...descansoLargo(D, mc()) });
       window.__extra?.descanso?.("Descanso largo");
       avisar("Descanso largo: PG, espacios de conjuro, recursos y rasgos recuperados."); return;

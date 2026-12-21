@@ -1,7 +1,7 @@
 // Paquete de oneshot del máster (premium): un solo .json con la aventura lista para jugar.
 // Lleva sinopsis, notas del máster, personajes pregenerados y PNJ, reglas de la mesa y botín inicial.
 // Al cargarlo se crean los personajes y, si quieres, un código de invitación para cada pregenerado.
-import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.37.5";
+import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.39.5";
 const FORMATO = "mesa-de-rol.oneshot", CFG = "rodeo.mesaderol.hojas/config", BOTIN = "rodeo.mesaderol.hojas/botin", LOCAL = "mr-oneshot";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let OBR = null, avisar = () => {}, modo = "armar", msg = "", cargado = null, codigos = [];
@@ -24,13 +24,13 @@ function pintar() {
     ${ls.length ? `<ul class="mr-one-l">${ls.map((p) => `<li><label class="mr-check-l"><input type="checkbox" data-mr-one-pj="${p.id}" ${p.tipo === "pnj" ? "" : "checked"}> <b>${esc(p.nombre)}</b> <small>${p.tipo === "pnj" ? "PNJ" : "pregenerado"} · ${esc(p.resumen || "")}</small></label></li>`).join("")}</ul>` : `<p class="mr-vacio">Crea primero los pregenerados y PNJ en «Mis personajes».</p>`}
     <label class="mr-check-l"><input type="checkbox" data-mr-one-mesa checked> Incluir las reglas de la mesa (crítico, avance, reglas de la casa)</label>
     <label class="mr-check-l"><input type="checkbox" data-mr-one-botin> Incluir el botín actual del grupo</label>
-    <div class="mr-fila"><span></span><button class="mr-dc-ok" data-mr-one-exportar>⬇ Descargar paquete</button></div>`;
-  const cargar = `<div class="mr-fila"><label class="mr-pj-imp">⬆ Elegir paquete (.json)<input type="file" accept=".json,application/json" data-mr-one-archivo hidden></label></div>
+    <div class="mr-fila"><span></span><button class="mr-dc-ok" data-mr-one-exportar>Descargar paquete</button></div>`;
+  const cargar = `<div class="mr-fila"><label class="mr-pj-imp">Elegir paquete (.json)<input type="file" accept=".json,application/json" data-mr-one-archivo hidden></label></div>
     <details><summary>Pegar el texto del paquete</summary><textarea data-mr-one-pegar rows="4"></textarea><button data-mr-one-pegar-ok>Cargar texto</button></details>
     ${cargado ? `<div class="mr-one-res"><h3>${esc(cargado.titulo || "Oneshot")}</h3>${cargado.sinopsis ? `<p><b>Sinopsis:</b> ${esc(cargado.sinopsis)}</p>` : ""}${cargado.notas ? `<details open><summary>Notas del máster</summary><pre class="mr-sesion-t">${esc(cargado.notas)}</pre></details>` : ""}
-      ${cargado.pregen?.length ? `<p>Pregenerados: ${cargado.pregen.map((n) => esc(n)).join(", ")}</p><button data-mr-one-codigos>🎟 Crear códigos para los pregenerados</button>` : ""}
+      ${cargado.pregen?.length ? `<p>Pregenerados: ${cargado.pregen.map((n) => esc(n)).join(", ")}</p><button data-mr-one-codigos>Crear códigos para los pregenerados</button>` : ""}
       ${codigos.length ? `<ul class="mr-one-l">${codigos.map(([n, k]) => `<li><b>${esc(k)}</b> → ${esc(n)}</li>`).join("")}</ul><p class="mr-nota">Pasa cada código a un jugador: en «Mis personajes» lo escribe y entra con ese personaje. Sirven una vez y en esta sala.</p>` : ""}</div>` : ""}`;
-  c.innerHTML = `<div class="mr-ventana mr-one" role="dialog" aria-label="Paquete de oneshot"><div class="mr-pj-cab"><h2>📦 Paquete de oneshot</h2><button type="button" data-mr-one-cerrar aria-label="Cerrar">✕</button></div>${etiquetaPremium()}
+  c.innerHTML = `<div class="mr-ventana mr-one" role="dialog" aria-label="Paquete de oneshot"><div class="mr-pj-cab"><h2>Paquete de oneshot</h2><button type="button" data-mr-one-cerrar aria-label="Cerrar">✕</button></div>${etiquetaPremium()}
     ${!esPremium() ? bloqueoPremium("Los paquetes de oneshot") : `<div class="mr-tabs mr-mae-tabs"><button data-mr-one-modo="armar" aria-selected="${modo === "armar"}">Armar paquete</button><button data-mr-one-modo="cargar" aria-selected="${modo === "cargar"}">Cargar paquete</button></div>
     ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}${modo === "armar" ? armar : cargar}`}</div>`;
 }

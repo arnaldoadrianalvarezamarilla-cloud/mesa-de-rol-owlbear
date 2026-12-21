@@ -2,9 +2,9 @@
 // con cambio rápido entre ellos y exportación/importación en .json.
 // Un personaje = la hoja del prototipo (D) + los datos de la extensión para d20 (rasgos, armas, conjuros…).
 
-import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.37.5";
-import { puedeDescargarJson, limitePersonajes, personal, REGLAS } from "./premium.js?v=0.37.5";
-import { retratoDe, ponerRetrato } from "./retrato.js?v=0.37.5";
+import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.39.5";
+import { puedeDescargarJson, limitePersonajes, personal, REGLAS } from "./premium.js?v=0.39.5";
+import { retratoDe, ponerRetrato } from "./retrato.js?v=0.39.5";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const LISTA = "mr-personajes", ACTIVO = "mr-activo";
@@ -51,10 +51,10 @@ const fechaDe = (t) => new Date(t).toLocaleDateString("es", { day: "2-digit", mo
 export function lineaHtml() {
   const id = window.__almacen?.getItem(ACTIVO), p = id && lista().find((x) => x.id === id);
   const donde = window.__almacen === localStorage ? "en este navegador" : "en la sala";
-  const estado = p ? `💾 Guardado ${donde} a las ${horaDe(p.actualizado)}` : "💾 Guardado automático activado";
-  if (!puedeDescargarJson()) return `<span>${estado}</span><span class="mr-copia" title="Tu personaje se guarda en este navegador. Para tenerlo en otro dispositivo, guárdalo en la nube.">☁ Respaldo: ☰ → Cuenta</span><button type="button" data-mr-pj-exp-actual title="Descargar .json es para Héroe y Leyenda">⬇ .json ★</button><label class="mr-cargar-json">⬆ Cargar personaje (.json)<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label>`;
-  const copia = p?.exportado ? `<span class="mr-copia ok">copia .json del ${fechaDe(p.exportado)}</span>` : `<span class="mr-copia" title="El navegador solo guarda en este dispositivo">⚠ sin copia descargada</span>`;
-  return `<span>${estado}</span>${copia}<button type="button" data-mr-pj-exp-actual>⬇ Descargar .json</button><label class="mr-cargar-json">⬆ Cargar personaje (.json)<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label>`;
+  const estado = p ? `Guardado ${donde} a las ${horaDe(p.actualizado)}` : "Guardado automático activado";
+  if (!puedeDescargarJson()) return `<span>${estado}</span><span class="mr-copia" title="Tu personaje se guarda en este navegador. Para tenerlo en otro dispositivo, guárdalo en la nube.">Respaldo: Menú → Cuenta</span><button type="button" data-mr-pj-exp-actual title="Descargar .json es para Héroe y Leyenda">Descargar .json <small class="mr-m-plan">Héroe</small></button><label class="mr-cargar-json">Cargar .json<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label>`;
+  const copia = p?.exportado ? `<span class="mr-copia ok">copia .json del ${fechaDe(p.exportado)}</span>` : `<span class="mr-copia" title="El navegador solo guarda en este dispositivo">sin copia descargada</span>`;
+  return `<span>${estado}</span>${copia}<button type="button" data-mr-pj-exp-actual>Descargar .json</button><label class="mr-cargar-json">Cargar .json<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label>`;
 }
 function marcarExportado(id) { const ls = lista(), p = ls.find((x) => x.id === id); if (p) { p.exportado = Date.now(); escribir(LISTA, ls); } window.__pintarLinea?.(); }
 
@@ -169,7 +169,7 @@ function capa() {
 function fila(p, activo) {
   const fecha = p.actualizado ? new Date(p.actualizado).toLocaleString("es", { dateStyle: "short", timeStyle: "short" }) : "";
   return `<li class="${p.id === activo ? "activo" : ""}"><div><b>${esc(p.nombre)}</b>${p.id === activo ? ` <span class="mr-pj-uso">en uso</span>` : ""}<small>${esc(p.resumen || "")} · ${esc(fecha)}</small></div>
-    <div class="mr-pj-bot">${p.id === activo ? "" : `<button type="button" data-mr-pj-abrir="${p.id}">Abrir</button>`}<button type="button" data-mr-pj-exp="${p.id}" title="Descargar .json (Héroe y Leyenda)">⬇ .json${puedeDescargarJson() ? "" : " ★"}</button>${opts.rol === "GM" && opts.obr ? `<button type="button" data-mr-pj-invitar="${p.id}" title="Crear un código para que un jugador entre con este personaje">🎟 Código</button>` : ""}<button type="button" data-mr-pj-tipo="${p.id}" title="Cambiar entre personaje y PNJ">${p.tipo === "pnj" ? "→ PJ" : "→ PNJ"}</button>${p.id === activo ? "" : `<button type="button" class="mr-pj-borrar" data-mr-pj-borrar="${p.id}">Borrar</button>`}</div>
+    <div class="mr-pj-bot">${p.id === activo ? "" : `<button type="button" data-mr-pj-abrir="${p.id}">Abrir</button>`}<button type="button" data-mr-pj-exp="${p.id}" title="Descargar .json (Héroe y Leyenda)">⬇ .json${puedeDescargarJson() ? "" : " ★"}</button>${opts.rol === "GM" && opts.obr ? `<button type="button" data-mr-pj-invitar="${p.id}" title="Crear un código para que un jugador entre con este personaje">Código</button>` : ""}<button type="button" data-mr-pj-tipo="${p.id}" title="Cambiar entre personaje y PNJ">${p.tipo === "pnj" ? "→ PJ" : "→ PNJ"}</button>${p.id === activo ? "" : `<button type="button" class="mr-pj-borrar" data-mr-pj-borrar="${p.id}">Borrar</button>`}</div>
     ${jsonVisible && jsonVisible.id === p.id ? `<textarea class="mr-pj-json" readonly rows="5">${esc(jsonVisible.txt)}</textarea><small>Si no se descargó, copia este texto y guárdalo como <b>${esc(nombreArchivo(p))}</b>.</small>` : ""}</li>`;
 }
 function pintar() {
@@ -177,15 +177,15 @@ function pintar() {
   const ls = lista(), act = window.__almacen.getItem(ACTIVO);
   const pjs = ls.filter((p) => p.tipo !== "pnj"), pnjs = ls.filter((p) => p.tipo === "pnj");
   const gm = opts.rol === "GM";
-  c.innerHTML = `<div class="mr-ventana mr-pj" role="dialog" aria-label="Mis personajes"><div class="mr-pj-cab"><h2>👥 Mis personajes</h2><button type="button" data-mr-pj-cerrar aria-label="Cerrar">✕</button></div>
-    <div class="mr-fila mr-pj-acc"><button type="button" class="mr-dc-ok" data-mr-pj-nuevo="pj">✚ Nuevo personaje</button><button type="button" data-mr-pj-nuevo="pnj">✚ Nuevo PNJ</button><label class="mr-pj-imp">⬆ Importar .json<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label></div>
+  c.innerHTML = `<div class="mr-ventana mr-pj" role="dialog" aria-label="Mis personajes"><div class="mr-pj-cab"><h2>Mis personajes</h2><button type="button" data-mr-pj-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="mr-fila mr-pj-acc"><button type="button" class="mr-dc-ok" data-mr-pj-nuevo="pj">Nuevo personaje</button><button type="button" data-mr-pj-nuevo="pnj">Nuevo PNJ</button><label class="mr-pj-imp">Importar .json<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label></div>
     ${msg ? `<p class="mr-cta-msg">${esc(msg)}</p>` : ""}
     <h3>Personajes</h3><ul class="mr-pj-lista">${pjs.map((p) => fila(p, act)).join("") || `<li class="mr-vacio">Aún no hay personajes guardados.</li>`}</ul>
     ${pnjs.length || gm ? `<h3>PNJ${gm ? " del máster" : ""}</h3><ul class="mr-pj-lista">${pnjs.map((p) => fila(p, act)).join("") || `<li class="mr-vacio">Crea PNJ con «Nuevo PNJ»: usan la misma hoja y el mismo creador.</li>`}</ul>` : ""}
-    <h3>🎟 Código de invitación</h3>${invMsg ? `<p class="mr-cta-msg">${esc(invMsg)}</p>` : ""}
+    <h3>Código de invitación</h3>${invMsg ? `<p class="mr-cta-msg">${esc(invMsg)}</p>` : ""}
     <div class="mr-fila"><input data-mr-inv-cod placeholder="Código (ej.: K7P2Q)" maxlength="8" autocomplete="off" style="flex:1;min-height:32px;text-transform:uppercase"><button type="button" data-mr-inv-usar>Entrar con mi personaje</button></div>
-    <p class="mr-nota">${opts.rol === "GM" ? "Pulsa «🎟 Código» en un personaje para que un jugador lo cargue en esta sala." : "Si tu máster te preparó un personaje, escribe aquí su código."}</p>
-    <h3>⭐ Personajes prearmados</h3><div class="mr-fila mr-pre"><select data-mr-pre-id aria-label="Personaje prearmado">${PREARMADOS.map((p) => `<option value="${p.id}">${esc(p.n)} · ${esc(p.r)}</option>`).join("")}</select>
+    <p class="mr-nota">${opts.rol === "GM" ? "Pulsa «Código» en un personaje para que un jugador lo cargue en esta sala." : "Si tu máster te preparó un personaje, escribe aquí su código."}</p>
+    <h3>Personajes prearmados</h3><div class="mr-fila mr-pre"><select data-mr-pre-id aria-label="Personaje prearmado">${PREARMADOS.map((p) => `<option value="${p.id}">${esc(p.n)} · ${esc(p.r)}</option>`).join("")}</select>
       <select data-mr-pre-nv aria-label="Nivel"><option value="1">Nivel 1</option><option value="2">Nivel 2</option><option value="3" selected>Nivel 3</option></select><button type="button" data-mr-pre-crear>Crear</button></div>
     <p class="mr-nota">Listos para jugar (reglas 2024). Después puedes cambiarlo todo con «Editar hoja», Rasgos y Trasfondo.</p>
     <details><summary>Pegar un .json</summary><textarea data-mr-pj-pegar rows="4" placeholder="Pega aquí el contenido de un personaje exportado"></textarea><button type="button" data-mr-pj-pegar-ok>Importar texto</button></details>
@@ -206,6 +206,8 @@ export function iniciarPersonajes(o = {}) {
       if (antes) cargar(antes);
       return { nombres, ids: nuevos };
     },
+    // Importar de D&D Beyond o PDF (importar.js): crea un personaje nuevo y lo deja activo.
+    importarHoja: (hoja, extra) => importar(JSON.stringify({ formato: FORMATO, version: 1, tipo: "pj", hoja, extra })),
     invitar: async (id) => { const p = lista().find((x) => x.id === id); return p ? crearInvitacion(p) : null; },
   };
   // Autoguardado de la hoja en pantalla en su ficha (solo escribe si cambió).

@@ -24,14 +24,18 @@ export function maximoDados(n) {
 // Tira ataque y daño. Devuelve un texto listo para mostrar y anota en el registro por __tirarNotacion.
 export async function ataqueCompleto(ataque, dano, nombre, opts = {}) {
   const tirar = opts.tirar || window.__tirarNotacion;
+  // Táctica (tactica.js): condiciones → ventaja/desventaja, alcance y crítico automático; marca la acción.
+  const tac = !opts.sinObjetivo && opts.tactica !== false && window.__tactica ? await window.__tactica.antesDeAtacar({ nombre, arma: opts.arma ?? nombre, props: opts.props, tiempo: opts.tiempo }) : null;
+  if (tac && !tac.ok) return { texto: "No atacas: el objetivo está fuera de alcance.", ataque: 0, dano: 0, critico: false, cancelado: true };
+  const notaT = tac?.nota ? ` (${tac.nota})` : "";
   const a = await tirar(ataque, `${nombre} · ataque`);
   const d20 = /^1d20/i.test(ataque.replace(/\s+/g, "")) ? a.valores?.[0] : null;
   // Objetivo elegido en la hoja (token.js): se compara con su CA y, si falla, no se tira el daño.
   const obj = opts.sinObjetivo ? null : window.__objetivo?.resolver?.(a.total, d20), contra = obj ? ` contra CA ${obj.ca} de ${obj.nombre}` : "";
-  const fin = (r) => { if (obj) window.__objetivo.mostrar({ titulo: nombre, texto: r.texto, dano: r.dano || 0 }); return r; };
+  const fin = (r) => { r.texto += notaT; if (obj) window.__objetivo.mostrar({ titulo: nombre, texto: r.texto, dano: r.dano || 0, tipo: opts.tipo || "" }); return r; };
   if (d20 === 1) { window.__sesion?.anotar?.({ fallo: 1 }); return fin({ texto: `Ataque ${a.total}${contra}: 1 natural, falla.`, ataque: a.total, dano: 0, critico: false }); }
   if (obj && !obj.impacta) return fin({ texto: `Ataque ${a.total}${contra}: falla.`, ataque: a.total, dano: 0, critico: false, falla: true });
-  const crit = d20 === 20, regla = reglaCritico();
+  const crit = d20 === 20 || !!(tac?.critAuto && obj?.impacta), regla = reglaCritico();
   if (!dano) return fin({ texto: `Ataque ${a.total}${contra}${obj ? ": ¡impacta!" : ""}${crit ? " · ¡crítico!" : ""}.`, ataque: a.total, critico: crit });
   let total, extra = "";
   if (!crit) total = (await tirar(dano, `${nombre} · daño`)).total;
@@ -41,5 +45,5 @@ export async function ataqueCompleto(ataque, dano, nombre, opts = {}) {
   total = Math.max(crit ? 1 : 0, total);
   window.__sesion?.anotar?.({ danoHecho: total, criticos: crit ? 1 : 0 });
   if (obj) return fin({ texto: `Ataque ${a.total}${contra}: ¡impacta${crit ? " con CRÍTICO" : ""}! ${total} de daño${extra}.`, ataque: a.total, dano: total, critico: crit });
-  return { texto: `Ataque ${a.total}${crit ? " · ¡CRÍTICO!" : ""} → si impacta, ${total} de daño${extra}.`, ataque: a.total, dano: total, critico: crit };
+  return { texto: `Ataque ${a.total}${crit ? " · ¡CRÍTICO!" : ""} → si impacta, ${total} de daño${extra}.${notaT}`, ataque: a.total, dano: total, critico: crit };
 }

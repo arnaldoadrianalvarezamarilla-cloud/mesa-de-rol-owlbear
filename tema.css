@@ -13,34 +13,34 @@
 
 /* =================== CUADERNO DE CAMPAÑA =================== */
 :root[data-tema=cuaderno] body[data-sys=d20]{color-scheme:light;--p:#f3eddd;--card:#fbf8ef;--ink:#1e2433;--g:#c8282f;--gold:#e0a91f;--line:#d3c9ae;--mut:#6d6656;
- --tinta:#1e2433;--neon:#c8282f;--resalte:rgba(255,206,64,.55);
+ --tinta:#1e2433;--neon:#c8282f;--resalte:rgba(255,206,64,.55);--boli:#23408e;
+ --f-tit:"Fraunces",Georgia,serif;--f-maq:"Courier Prime","Courier New",monospace;--sombra:0 1px 0 rgba(30,36,51,.06),0 2px 6px -2px rgba(30,36,51,.18);
  background:linear-gradient(90deg,transparent 22px,rgba(200,40,47,.28) 22px 24px,transparent 24px),repeating-linear-gradient(180deg,transparent 0 27px,rgba(66,108,170,.12) 27px 28px) #f1ebda;color:var(--tinta);
- font-family:"Courier Prime","Courier New",monospace}
+ font-family:var(--f-maq)}
 :root[data-tema=cuaderno] body[data-sys=d20] #mr-barra{background:#14151c;border-bottom:2px solid var(--neon)}
 :root[data-tema=cuaderno] body[data-sys=d20] .dh{background:#14151c radial-gradient(120% 140% at 15% 0%,#262a3a 0,#14151c 60%);border-bottom:3px solid var(--neon);color:#f3eddd}
-:root[data-tema=cuaderno] body[data-sys=d20] .dh .nm input,:root[data-tema=cuaderno] body[data-sys=d20] .dh input,:root[data-tema=cuaderno] body[data-sys=d20] .dh .mr-cab-nombre,:root[data-tema=cuaderno] body[data-sys=d20] .dh h1,:root[data-tema=cuaderno] body[data-sys=d20] .dh h2{font-family:"Libre Baskerville",Georgia,serif!important}
+:root[data-tema=cuaderno] body[data-sys=d20] .dh .nm input,:root[data-tema=cuaderno] body[data-sys=d20] .dh input,:root[data-tema=cuaderno] body[data-sys=d20] .dh .mr-cab-nombre,:root[data-tema=cuaderno] body[data-sys=d20] .dh h1,:root[data-tema=cuaderno] body[data-sys=d20] .dh h2{font-family:var(--f-tit)!important}
 :root[data-tema=cuaderno] body[data-sys=d20] .dh .nm input{color:#ff5a55;text-shadow:0 0 6px rgba(255,60,60,.55),0 0 18px rgba(200,40,47,.35);border-bottom-color:var(--neon)}
-:root[data-tema=cuaderno] body[data-sys=d20] .dh label span,:root[data-tema=cuaderno] body[data-sys=d20] .dh small{font-family:"Special Elite","Courier Prime",monospace;letter-spacing:.04em}
-:root[data-tema=cuaderno] body[data-sys=d20] .ab{background:#f7f1df;color:var(--tinta);border:1.5px solid var(--tinta)!important;border-radius:3px!important;box-shadow:2px 2px 0 var(--tinta);position:relative}
-:root[data-tema=cuaderno] body[data-sys=d20] .ab::before{content:"";position:absolute;top:-5px;left:50%;width:24px;height:9px;margin-left:-12px;background:rgba(240,220,150,.8);transform:rotate(-3deg);box-shadow:0 1px 1px #0002}
-:root[data-tema=cuaderno] body[data-sys=d20] .abn{font-family:"Special Elite",monospace!important;color:var(--neon)!important;letter-spacing:.06em}
-:root[data-tema=cuaderno] body[data-sys=d20] .ab b,:root[data-tema=cuaderno] body[data-sys=d20] .st b,:root[data-tema=cuaderno] body[data-sys=d20] .hpt b,:root[data-tema=cuaderno] body[data-sys=d20] .mr-anillo-t b,:root[data-tema=cuaderno] body[data-sys=d20] .roll b{font-family:"Libre Baskerville",Georgia,serif!important}
-:root[data-tema=cuaderno] body[data-sys=d20] .card,:root[data-tema=cuaderno] body[data-sys=d20] .st,:root[data-tema=cuaderno] body[data-sys=d20] .mr-extra .mr-grupo,:root[data-tema=cuaderno] body[data-sys=d20] .mr-tabla{background:var(--card);border:1px solid var(--line)!important;border-radius:3px!important;box-shadow:3px 3px 0 rgba(30,36,51,.13)}
+:root[data-tema=cuaderno] body[data-sys=d20] .dh label span,:root[data-tema=cuaderno] body[data-sys=d20] .dh small{font-family:var(--f-maq);letter-spacing:.04em}
+:root[data-tema=cuaderno] body[data-sys=d20] .ab{background:#f7f1df;color:var(--tinta);border:1.5px solid var(--tinta)!important;border-radius:4px!important;box-shadow:var(--sombra);position:relative}
+:root[data-tema=cuaderno] body[data-sys=d20] .abn{font-family:var(--f-maq)!important;color:var(--neon)!important;letter-spacing:.06em}
+:root[data-tema=cuaderno] body[data-sys=d20] .ab b,:root[data-tema=cuaderno] body[data-sys=d20] .st b,:root[data-tema=cuaderno] body[data-sys=d20] .hpt b,:root[data-tema=cuaderno] body[data-sys=d20] .mr-anillo-t b,:root[data-tema=cuaderno] body[data-sys=d20] .roll b{font-family:var(--f-tit)!important}
+:root[data-tema=cuaderno] body[data-sys=d20] .card,:root[data-tema=cuaderno] body[data-sys=d20] .st,:root[data-tema=cuaderno] body[data-sys=d20] .mr-extra .mr-grupo,:root[data-tema=cuaderno] body[data-sys=d20] .mr-tabla{background:var(--card);border:1px solid var(--line)!important;border-radius:3px!important;box-shadow:var(--sombra)}
 :root[data-tema=cuaderno] body[data-sys=d20] .st.shield{border:2px solid var(--tinta)!important;border-radius:3px 3px 40% 40%/3px 3px 22% 22%!important}
-:root[data-tema=cuaderno] body[data-sys=d20] .card h3,:root[data-tema=cuaderno] body[data-sys=d20] .mr-extra h3,:root[data-tema=cuaderno] body[data-sys=d20] .mr-gtit{font-family:"Special Elite",monospace!important;color:var(--tinta)!important;text-transform:uppercase;letter-spacing:.07em;font-size:15px!important;
+:root[data-tema=cuaderno] body[data-sys=d20] .card h3,:root[data-tema=cuaderno] body[data-sys=d20] .mr-extra h3,:root[data-tema=cuaderno] body[data-sys=d20] .mr-gtit{font-family:var(--f-maq)!important;color:var(--tinta)!important;text-transform:uppercase;letter-spacing:.07em;font-size:15px!important;
  display:inline-block;padding:0 5px;background:linear-gradient(transparent 52%,var(--resalte) 52% 92%,transparent 92%)}
 :root[data-tema=cuaderno] body[data-sys=d20] .st span,:root[data-tema=cuaderno] body[data-sys=d20] .hint,:root[data-tema=cuaderno] body[data-sys=d20] .roll small{color:var(--mut)}
 :root[data-tema=cuaderno] body[data-sys=d20] .mr-tabs{background:#ece4cf!important;border-bottom:1px solid var(--line);box-shadow:none!important}
-:root[data-tema=cuaderno] body[data-sys=d20] .mr-tabs button{font-family:"Special Elite",monospace!important;font-weight:400!important;border-radius:6px 6px 0 0!important;border:1px solid var(--line)!important;border-bottom:0!important;background:#f7f1df!important;color:var(--tinta)!important;opacity:.85!important}
+:root[data-tema=cuaderno] body[data-sys=d20] .mr-tabs button{font-family:var(--f-maq)!important;font-weight:400!important;border-radius:6px 6px 0 0!important;border:1px solid var(--line)!important;border-bottom:0!important;background:#f7f1df!important;color:var(--tinta)!important;opacity:.85!important}
 :root[data-tema=cuaderno] body[data-sys=d20] .mr-tabs button[aria-selected="true"]{background:var(--neon)!important;color:#fff!important;border-color:var(--neon)!important;opacity:1!important}
-:root[data-tema=cuaderno] body[data-sys=d20] .hpc button:not(.ghost),:root[data-tema=cuaderno] body[data-sys=d20] .act>button,:root[data-tema=cuaderno] body[data-sys=d20] .mr-pri,:root[data-tema=cuaderno] body[data-sys=d20] .mr-ventana button.mr-dc-ok{background:var(--tinta)!important;color:#f3eddd!important;border:1px solid var(--tinta)!important;border-radius:3px!important;box-shadow:2px 2px 0 var(--neon)}
+:root[data-tema=cuaderno] body[data-sys=d20] .hpc button:not(.ghost),:root[data-tema=cuaderno] body[data-sys=d20] .act>button,:root[data-tema=cuaderno] body[data-sys=d20] .mr-pri,:root[data-tema=cuaderno] body[data-sys=d20] .mr-ventana button.mr-dc-ok{background:var(--tinta)!important;color:#f3eddd!important;border:1px solid var(--tinta)!important;border-radius:4px!important;box-shadow:none}
 :root[data-tema=cuaderno] body[data-sys=d20] .mr-acc button,:root[data-tema=cuaderno] body[data-sys=d20] .ghost,:root[data-tema=cuaderno] body[data-sys=d20] .mr-rapidos button,:root[data-tema=cuaderno] body[data-sys=d20] .mr-descansos button,:root[data-tema=cuaderno] body[data-sys=d20] .mr-guardado-l button{border-radius:3px!important;border-color:var(--tinta)!important;background:#fbf8ef!important}
 :root[data-tema=cuaderno] body[data-sys=d20] .mr-cargar-json{border-radius:3px!important;background:#fff3c4!important;border-color:#b98a00!important;color:#5a4300!important}
 :root[data-tema=cuaderno] body[data-sys=d20] .bar2{background:#e3d9bf}
 :root[data-tema=cuaderno] body[data-sys=d20] .slots i{border-color:var(--neon);background:var(--neon)}
-:root[data-tema=cuaderno] body[data-sys=d20] .mr-ventana{background:#fbf8ef!important;color:var(--tinta)!important;border-radius:4px!important;box-shadow:6px 6px 0 rgba(30,36,51,.35)!important;border:1px solid var(--tinta)}
-:root[data-tema=cuaderno] body[data-sys=d20] .mr-ventana h2{font-family:"Special Elite",monospace}
-:root[data-tema=cuaderno] body[data-sys=d20] input,:root[data-tema=cuaderno] body[data-sys=d20] select,:root[data-tema=cuaderno] body[data-sys=d20] textarea{font-family:"Courier Prime","Courier New",monospace}
+:root[data-tema=cuaderno] body[data-sys=d20] .mr-ventana{background:#fbf8ef!important;color:var(--tinta)!important;border-radius:4px!important;box-shadow:0 18px 40px -12px rgba(20,21,28,.45)!important;border:1px solid var(--tinta)}
+:root[data-tema=cuaderno] body[data-sys=d20] .mr-ventana h2{font-family:var(--f-maq)}
+:root[data-tema=cuaderno] body[data-sys=d20] input,:root[data-tema=cuaderno] body[data-sys=d20] select,:root[data-tema=cuaderno] body[data-sys=d20] textarea{font-family:var(--f-maq)}
 
 /* =================== FORJA DE GUERRA =================== */
 :root[data-tema=forja] body[data-sys=d20]{color-scheme:dark;--p:#17130f;--card:#221c16;--ink:#ece2cb;--g:#8e1b1b;--gold:#c9a24a;--line:#4a3c2c;--mut:#a8987c;

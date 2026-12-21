@@ -1,27 +1,28 @@
 // Errores y sugerencias desde la extensión (0.29).
 // Se mandan al servidor del proyecto (POST /sugerencias). Si todavía no está activo, se ofrece
 // abrirlo como «issue» en GitHub o copiar el texto.
-import { SERVIDOR } from "./config-servidor.js?v=0.37.5";
+import { SERVIDOR } from "./config-servidor.js?v=0.39.5";
 const REPO = "https://github.com/arnaldoadrianalvarezamarilla-cloud/mesa-de-rol-owlbear/issues/new";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let estado = "", plan = null;
-const version = () => document.querySelector("#mr-menu [data-mr-creditos]")?.textContent.match(/versión\s+([\d.]+)/)?.[1] || "";
+// La versión sale de la URL del propio módulo (?v=…), que pone tools/versionar.py; el texto del menú puede cambiar.
+const version = () => new URL(import.meta.url).searchParams.get("v") || "";
 function capa() {
   let c = document.getElementById("mr-sug-capa");
   if (!c) { c = document.createElement("div"); c.id = "mr-sug-capa"; c.className = "mr-capa"; c.hidden = true; document.body.appendChild(c); }
   return c;
 }
 function pintar(guardado = {}) {
-  capa().innerHTML = `<div class="mr-ventana mr-sug" role="dialog" aria-label="Errores y sugerencias"><div class="mr-pj-cab"><h2>✉ Errores y sugerencias</h2><button type="button" data-mr-sug-cerrar aria-label="Cerrar">✕</button></div>
+  capa().innerHTML = `<div class="mr-ventana mr-sug" role="dialog" aria-label="Errores y sugerencias"><div class="mr-pj-cab"><h2>Errores y sugerencias</h2><button type="button" data-mr-sug-cerrar aria-label="Cerrar">✕</button></div>
     <p class="mr-nota">Cuéntanos qué falló o qué te gustaría. Lo lee quien hace la extensión.</p>
     <form data-mr-sug-f>
-      <div class="mr-fila"><label class="mr-check-l"><input type="radio" name="mr-sug-t" value="error" ${guardado.tipo !== "sugerencia" ? "checked" : ""}> 🐞 Algo falló</label><label class="mr-check-l"><input type="radio" name="mr-sug-t" value="sugerencia" ${guardado.tipo === "sugerencia" ? "checked" : ""}> 💡 Sugerencia</label></div>
+      <div class="mr-fila"><label class="mr-check-l"><input type="radio" name="mr-sug-t" value="error" ${guardado.tipo !== "sugerencia" ? "checked" : ""}> Algo falló</label><label class="mr-check-l"><input type="radio" name="mr-sug-t" value="sugerencia" ${guardado.tipo === "sugerencia" ? "checked" : ""}> Sugerencia</label></div>
       <textarea data-mr-sug-tx rows="6" maxlength="3000" placeholder="¿Qué pasó? ¿Qué estabas haciendo? Si es una idea, ¿cómo te imaginas que funcione?" style="width:100%">${esc(guardado.texto || "")}</textarea>
       <input data-mr-sug-c maxlength="120" placeholder="Contacto opcional (Discord, correo…)" value="${esc(guardado.contacto || "")}" style="width:100%;min-height:32px;margin:6px 0">
       <div class="mr-fila"><small>Se envía también la versión (${esc(version())}) y el navegador.</small><button class="mr-dc-ok">Enviar</button></div>
     </form>
     ${estado ? `<p class="mr-cta-msg">${estado}</p>` : ""}
-    ${plan ? `<div class="mr-fila"><a href="${esc(plan.url)}" target="_blank" rel="noopener">Abrir en GitHub</a><button data-mr-sug-copiar>📋 Copiar el texto</button></div>` : ""}</div>`;
+    ${plan ? `<div class="mr-fila"><a href="${esc(plan.url)}" target="_blank" rel="noopener">Abrir en GitHub</a><button data-mr-sug-copiar>Copiar el texto</button></div>` : ""}</div>`;
 }
 export function iniciarSugerencias(o = {}) {
   const avisar = o.avisar || (() => {});

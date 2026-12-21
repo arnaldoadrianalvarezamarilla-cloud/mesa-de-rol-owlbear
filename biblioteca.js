@@ -4,8 +4,8 @@
 // La extensión solo trae de serie las reglas abiertas (SRD 5.1 y 5.2.1).
 // Formato documentado en FORMATO-PAQUETES.md.
 
-import * as R24 from "./srd.js?v=0.37.5";
-import * as R14 from "./srd2014.js?v=0.37.5";
+import * as R24 from "./srd.js?v=0.39.5";
+import * as R14 from "./srd2014.js?v=0.39.5";
 
 const CLAVE = "mr-biblioteca";
 const CLAVE_BORRADOR = "mr-borrador-paquete";
@@ -76,12 +76,14 @@ export function validar(entrada) {
     dotes: lista(p.dotes).filter((x) => x && x.n).map((x) => ({ n: txt(x.n, 80), tipo: txt(x.tipo, 40), req: txt(x.req, 120), d: txt(x.d) })),
     conjuros: lista(p.conjuros).filter((x) => x && x.n).map((x) => ({ n: txt(x.n, 80), nivel: Math.max(0, Math.min(9, +x.nivel || 0)), escuela: txt(x.escuela, 40),
       clases: lista(x.clases).map((c) => txt(c, 40)), tiempo: txt(x.tiempo, 60), alcance: txt(x.alcance, 60), duracion: txt(x.duracion, 60), d: txt(x.d),
-      tirada: /^[\dd+\- ]+$/i.test(x.tirada || "") ? txt(x.tirada, 40) : "", salv: AB[x.salv] ? x.salv : "" })),
+      tirada: /^[\dd+\- ]+$/i.test(x.tirada || "") ? txt(x.tirada, 40) : "", salv: AB[x.salv] ? x.salv : "",
+      ti: ["ataque", "salv", "cura", "efecto"].includes(x.ti) ? x.ti : "", dt: txt(x.dt, 30), mitad: !!x.mitad, conc: !!x.conc })),
     monstruos: lista(p.monstruos).filter((x) => x && x.n).map((x) => ({ n: txt(x.n, 80), tipo: txt(x.tipo, 80), vd: txt(x.vd, 10), ca: +x.ca || 10, pg: txt(x.pg, 40), vel: txt(x.vel, 60),
       ab: Object.fromEntries(Object.keys(AB).map((k) => [k, Math.max(1, Math.min(30, +(x.ab || {})[k] || 10))])), d: txt(x.d), rasgos: rasgos(x.rasgos),
+      vul: txt(x.vul, 200), resi: txt(x.resi, 200), inm: txt(x.inm, 200), salv: txt(x.salv, 80),
       acciones: lista(x.acciones).filter((a) => a && a.n).map((a) => ({ n: txt(a.n, 80), ataque: Number.isFinite(+a.ataque) && a.ataque !== "" && a.ataque != null ? +a.ataque : null,
-        dano: /^[\dd+\- ]+$/i.test(a.dano || "") ? txt(a.dano, 40) : "", d: txt(a.d, 400) })) })),
-    objetos: lista(p.objetos).filter((x) => x && x.n).map((x) => ({ n: txt(x.n, 80), tipo: txt(x.tipo, 60), d: txt(x.d) })),
+        dano: /^[\dd+\- ]+$/i.test(a.dano || "") ? txt(a.dano, 40) : "", tipo: txt(a.tipo, 30), d: txt(a.d, 400) })) })),
+    objetos: lista(p.objetos).filter((x) => x && x.n).map((x) => ({ n: txt(x.n, 80), tipo: txt(x.tipo, 60), d: txt(x.d), peso: Math.max(0, +x.peso || 0), dano: /^[\dd+\- ]+$/i.test(x.dano || "") ? txt(x.dano, 40) : "", dt: txt(x.dt, 30) })),
   };
   const total = CATEGORIAS.reduce((s, [k]) => s + cuantos(q, k), 0);
   if (!total) errores.push("El paquete no trae contenido (especies, trasfondos, clases, subclases, dotes, conjuros, monstruos u objetos).");
@@ -184,6 +186,7 @@ function previaHtml() {
 }
 
 // --- Editor simple: datos del compendio + elementos de uno en uno ---
+const TIPOS_DANO_HB = ["ácido", "contundente", "cortante", "frío", "fuego", "fuerza", "necrótico", "perforante", "psíquico", "radiante", "relámpago", "trueno", "veneno"];
 const TIPOS = [["especie", "Especie"], ["trasfondo", "Trasfondo"], ["subclase", "Subclase"], ["dote", "Dote"], ["conjuro", "Conjuro"], ["monstruo", "Monstruo"], ["objeto", "Objeto"]];
 const CAMPO = { especie: "especies", trasfondo: "trasfondos", subclase: "subclases", dote: "dotes", conjuro: "conjuros", monstruo: "monstruos", objeto: "objetos" };
 const nuevoBorrador = () => ({ formato: FORMATO, version: 1, id: "", nombre: "", autor: "", descripcion: "", edicion: "ambas", licencia: "Contenido propio", especies: [], trasfondos: [], clases: {}, subclases: [], dotes: [], conjuros: [], monstruos: [], objetos: [] });
@@ -210,11 +213,17 @@ function camposTipo(t) {
     case "dote": return `<div class="mr-fila">${campo("Tipo", inp("mr-e-tipo", "Origen, General…"))}${campo("Requisito", inp("mr-e-req", "Nivel 4+"))}</div>`;
     case "conjuro": return `<div class="mr-fila">${campo("Nivel (0 = truco)", `<input id="mr-e-nivel" type="number" min="0" max="9" value="1">`)}${campo("Escuela", inp("mr-e-esc", "Evocación"))}</div>`
       + `<div class="mr-fila">${campo("Tiempo", inp("mr-e-tiempo", "1 acción"))}${campo("Alcance", inp("mr-e-alc", "18 m"))}${campo("Duración", inp("mr-e-dur", "Instantáneo"))}</div>`
-      + `<div class="mr-fila">${campo("Tirada (opcional)", inp("mr-e-tir", "2d6"))}${campo("Salvación", sel("mr-e-salv", [["", "—"], ...abOpts]))}${campo("Clases (separadas por coma)", inp("mr-e-cls", "Mago, Hechicero"))}</div>`;
+      + `<div class="mr-fila">${campo("Tirada (opcional)", inp("mr-e-tir", "2d6"))}${campo("Tipo de daño", inp("mr-e-dt", "fuego"))}${campo("Clases (separadas por coma)", inp("mr-e-cls", "Mago, Hechicero"))}</div>`
+      + `<div class="mr-fila">${campo("Cómo funciona", sel("mr-e-ti", [["", "Solo efecto"], ["ataque", "Ataque de conjuro"], ["salv", "Salvación"], ["cura", "Curación"]]))}${campo("Salvación", sel("mr-e-salv", [["", "—"], ...abOpts]))}</div>`
+      + `<div class="mr-fila"><label class="mr-check-l"><input type="checkbox" id="mr-e-mitad"> Mitad del daño si supera la salvación</label><label class="mr-check-l"><input type="checkbox" id="mr-e-conc"> Concentración</label></div>`
+      + `<p class="mr-ayuda">Con el compendio activo, el conjuro aparece en la pestaña Conjuros de las clases que escribas y se lanza como los del SRD.</p>`;
     case "monstruo": return `<div class="mr-fila">${campo("Tipo", inp("mr-e-tipo", "Bestia mediana"))}${campo("VD", inp("mr-e-vd", "1/2"))}${campo("CA", `<input id="mr-e-ca" type="number" value="12">`)}${campo("PG", inp("mr-e-pg", "22 (4d8+4)"))}${campo("Velocidad", inp("mr-e-vel", "12 m"))}</div>`
       + `<div class="mr-fila">${Object.entries(AB).map(([k, n]) => campo(n.slice(0, 3), `<input id="mr-e-${k}" type="number" min="1" max="30" value="10">`)).join("")}</div>`
+      + `<div class="mr-fila">${campo("Vulnerable a", inp("mr-e-vul", "fuego"))}${campo("Resistente a", inp("mr-e-resi", "frío, veneno"))}${campo("Inmune a", inp("mr-e-inm", "necrótico"))}${campo("Salvaciones", inp("mr-e-msalv", "DES +4, SAB +2"))}</div>`
       + campo("Rasgos (uno por línea: Nombre: descripción)", area("mr-e-r", "Olfato agudo: Ventaja en Percepción por olfato."))
-      + campo("Acciones (una por línea: Nombre: +ataque, daño, descripción)", area("mr-e-acc", "Mordisco: +4, 2d4+2, perforante"));
+      + campo("Acciones (una por línea: Nombre: +ataque, daño, tipo de daño, descripción)", area("mr-e-acc", "Mordisco: +4, 2d4+2, perforante"))
+      + `<p class="mr-ayuda">Las resistencias e inmunidades se aplican solas cuando un jugador ataca a esta criatura en el mapa.</p>`;
+    case "objeto": return `<div class="mr-fila">${campo("Tipo", inp("mr-e-tipo", "Objeto maravilloso, arma…"))}${campo("Peso (kg)", `<input id="mr-e-peso" type="number" min="0" step="0.1" value="0">`)}${campo("Daño (si es arma)", inp("mr-e-odano", "1d8"))}${campo("Tipo de daño", inp("mr-e-odt", "cortante"))}</div>`;
     default: return "";
   }
 }
@@ -249,10 +258,12 @@ function leerElemento() {
     case "trasfondo": return { n, d, ab: [v("mr-e-ab1"), v("mr-e-ab2"), v("mr-e-ab3")], sk: [v("mr-e-sk1"), v("mr-e-sk2")], dote: v("mr-e-dote") || "Rasgo de trasfondo", doteD: v("mr-e-doted"), eq: lineas(v("mr-e-eq")) };
     case "subclase": { const niv = {}; for (const l of lineas(v("mr-e-r"))) { const m = /^(\d+)\s*\|\s*(.+)$/.exec(l); const lv = m ? m[1] : "3"; const [r] = aRasgos(m ? m[2] : l); (niv[lv] = niv[lv] || []).push(r); } return { n, d, clase: v("mr-e-clase"), niveles: niv }; }
     case "dote": return { n, d, tipo: v("mr-e-tipo"), req: v("mr-e-req") };
-    case "conjuro": return { n, d, nivel: +v("mr-e-nivel") || 0, escuela: v("mr-e-esc"), tiempo: v("mr-e-tiempo"), alcance: v("mr-e-alc"), duracion: v("mr-e-dur"), tirada: v("mr-e-tir"), salv: v("mr-e-salv"), clases: v("mr-e-cls").split(",").map((x) => x.trim()).filter(Boolean) };
+    case "conjuro": return { n, d, nivel: +v("mr-e-nivel") || 0, escuela: v("mr-e-esc"), tiempo: v("mr-e-tiempo"), alcance: v("mr-e-alc"), duracion: v("mr-e-dur"), tirada: v("mr-e-tir"), salv: v("mr-e-salv"), clases: v("mr-e-cls").split(",").map((x) => x.trim()).filter(Boolean),
+      ti: v("mr-e-ti") || (v("mr-e-salv") ? "salv" : ""), dt: v("mr-e-dt"), mitad: !!$("#mr-e-mitad")?.checked, conc: !!$("#mr-e-conc")?.checked };
     case "monstruo": return { n, d, tipo: v("mr-e-tipo"), vd: v("mr-e-vd"), ca: +v("mr-e-ca") || 10, pg: v("mr-e-pg"), vel: v("mr-e-vel"), ab: Object.fromEntries(Object.keys(AB).map((k) => [k, +v("mr-e-" + k) || 10])), rasgos: aRasgos(v("mr-e-r")),
-      acciones: lineas(v("mr-e-acc")).map((l) => { const i = l.indexOf(":"), nom = i > 0 ? l.slice(0, i).trim() : l, resto = i > 0 ? l.slice(i + 1).split(",").map((x) => x.trim()) : []; const at = /^[+-]?\d+$/.test(resto[0] || "") ? +resto.shift() : null; const dn = /^\d*d\d+([+-]\d+)?$/i.test(resto[0] || "") ? resto.shift() : ""; return { n: nom, ataque: at, dano: dn, d: resto.join(", ") }; }) };
-    case "objeto": return { n, d };
+      vul: v("mr-e-vul"), resi: v("mr-e-resi"), inm: v("mr-e-inm"), salv: v("mr-e-msalv"),
+      acciones: lineas(v("mr-e-acc")).map((l) => { const i = l.indexOf(":"), nom = i > 0 ? l.slice(0, i).trim() : l, resto = i > 0 ? l.slice(i + 1).split(",").map((x) => x.trim()) : []; const at = /^[+-]?\d+$/.test(resto[0] || "") ? +resto.shift() : null; const dn = /^\d*d\d+([+-]\d+)?$/i.test(resto[0] || "") ? resto.shift() : ""; const tp = dn && TIPOS_DANO_HB.includes((resto[0] || "").toLowerCase()) ? resto.shift().toLowerCase() : ""; return { n: nom, ataque: at, dano: dn, tipo: tp, d: resto.join(", ") }; }) };
+    case "objeto": return { n, d, tipo: v("mr-e-tipo"), peso: +v("mr-e-peso") || 0, dano: v("mr-e-odano"), dt: v("mr-e-odt") };
   }
 }
 
@@ -273,7 +284,7 @@ function vistaCompendio() {
         ${m.acciones.length ? `<p><b>Acciones</b></p>${m.acciones.map((a) => `<p><b>${esc(a.n)}.</b> ${a.ataque != null ? `<button data-mr-bib-tirar="1d20${a.ataque >= 0 ? "+" : ""}${a.ataque}" data-et="${esc(m.n)}: ${esc(a.n)}">🎲 ${sg(a.ataque)}</button>` : ""}${a.dano ? ` <button data-mr-bib-tirar="${esc(a.dano)}" data-et="${esc(m.n)}: daño de ${esc(a.n)}">💥 ${esc(a.dano)}</button>` : ""} ${esc(a.d)}</p>`).join("")}` : ""}
         <p class="mr-bib-autor">${esc(m.paquete)}</p></details>`)
     + bloque("Dotes", de("dotes"), (x) => `<details class="mr-bib-ent"><summary><b>${esc(x.n)}</b> <small>${esc(x.tipo)}${x.req ? " · " + esc(x.req) : ""}</small></summary><p>${esc(x.d)}</p><p class="mr-bib-autor">${esc(x.paquete)}</p></details>`)
-    + bloque("Objetos", de("objetos"), (x) => `<details class="mr-bib-ent"><summary><b>${esc(x.n)}</b> <small>${esc(x.tipo)}</small></summary><p>${esc(x.d)}</p><p class="mr-bib-autor">${esc(x.paquete)}</p></details>`);
+    + bloque("Objetos", de("objetos"), (x) => `<details class="mr-bib-ent"><summary><b>${esc(x.n)}</b> <small>${esc(x.tipo)}</small></summary><p>${esc(x.d)}</p>${x.dano ? `<p><b>Daño</b> ${esc(x.dano)} ${esc(x.dt || "")}</p>` : ""}<div class="mr-fila"><button data-mr-bib-inv="${esc(x.n)}" data-dano="${esc(x.dano || "")}" data-dt="${esc(x.dt || "")}">A mi inventario</button></div><p class="mr-bib-autor">${esc(x.paquete)}</p></details>`);
   return `<label class="mr-campo"><span>Buscar</span><input id="mr-bib-filtro" value="${esc(filtro)}" placeholder="Nombre, tipo, escuela…"></label>
     ${html || `<p class="mr-vacio">${ps.length ? "Nada coincide con la búsqueda." : "Activa un compendio con dotes, conjuros, monstruos u objetos para verlos aquí."}</p>`}`;
 }
@@ -283,7 +294,7 @@ function dibujar() {
   if (!c || c.hidden) return;
   const VISTAS = [["coleccion", "Mi colección"], ["anadir", "Añadir"], ["crear", "Crear"], ["compendio", "Compendio"]];
   const cuerpo = { coleccion: vistaColeccion, anadir: vistaAnadir, crear: vistaCrear, compendio: vistaCompendio }[vista]();
-  c.innerHTML = `<div class="mr-capa-caja mr-bib"><button data-mr-bib-cerrar aria-label="Cerrar">✕</button><h3>📚 Biblioteca</h3>
+  c.innerHTML = `<div class="mr-capa-caja mr-bib"><button data-mr-bib-cerrar aria-label="Cerrar">✕</button><h3>Biblioteca</h3>
     <div class="mr-tabs" role="tablist">${VISTAS.map(([k, n]) => `<button role="tab" aria-selected="${k === vista}" data-mr-bib-vista="${k}">${n}</button>`).join("")}</div>
     <div class="mr-bib-cuerpo">${cuerpo}</div></div>`;
 }
@@ -338,6 +349,12 @@ export function iniciarBiblioteca({ tirar, avisar, recargar }) {
     const d = el.dataset;
     if (d.mrBibVista) { vista = d.mrBibVista; return dibujar(); }
     if (d.mrBibTirar) return tirar?.(d.mrBibTirar, d.et || "Tirada");
+    if (d.mrBibInv) { // objeto propio → inventario (y a Armas si tiene daño)
+      const x = window.__extra; if (!x?.agregarObjeto) return;
+      x.agregarObjeto(d.mrBibInv, 1);
+      if (d.dano) { const as = x.datos("armas") || []; if (!as.some((a) => a.nombre === d.mrBibInv)) { as.push({ nombre: d.mrBibInv, ataque: "", dano: d.dano, tipo: d.dt || "", props: "Objeto propio: escribe su bonificador de ataque" }); x.ponerDatos("armas", as); } }
+      el.textContent = "✔ En tu inventario"; return;
+    }
     // Colección
     if (d.mrBibQuitar) {
       if (!d.armado) { d.armado = 1; el.textContent = "¿Quitar? Pulsa otra vez"; return; }
