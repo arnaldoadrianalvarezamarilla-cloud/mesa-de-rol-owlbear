@@ -105,7 +105,7 @@ export function iniciarResumenMesa(obr, o = {}) {
         let jugador = ""; try { jugador = await OBR.player.getName(); } catch {}
         OBR.broadcast.sendMessage(RESP, { id: data?.id, ...r, jugador }, { destination: "REMOTE" }).catch(() => {});
       });
-      OBR.broadcast.onMessage(RESP, async ({ data, connectionId }) => { if (window.__rol !== "GM" || !data?.pj || data.id !== pedido || !(await enLaSala(connectionId))) return; respuestas[connectionId || data.pj] = limpiar(data); if (!esperando) { texto = armar(meta); pintar(); } });
+      OBR.broadcast.onMessage(RESP, async ({ data, connectionId }) => { if (window.__rol !== "GM" || !data?.pj || data.id !== pedido || !(await enLaSala(connectionId)) || data.id !== pedido) return; respuestas[connectionId || data.pj] = limpiar(data); if (!esperando) { texto = armar(meta); pintar(); } });
     } catch {}
   });
   document.addEventListener("click", async (ev) => {
