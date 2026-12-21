@@ -142,7 +142,7 @@ async function prepararAlmacen(playerKey) {
     else aviso("Vista para imprimir");
     return;
   }
-  if (localOk()) { window.__almacen = localStorage; aviso("Se guarda en este navegador"); return; }
+  if (localOk()) { window.__almacen = localStorage; aviso(new URLSearchParams(location.search).has("app") ? "Se guarda en este teléfono" : "Se guarda en este navegador"); return; }
   enSala = true;
   const mem = {};
   try {
