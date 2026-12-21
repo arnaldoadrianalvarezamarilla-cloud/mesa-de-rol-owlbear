@@ -177,6 +177,11 @@
 :root[data-acc-mov] .mr-guia-hueco{transition:none}
 .mr-guia-caja{position:fixed;width:min(340px,calc(100vw - 16px));background:var(--m-bg);color:var(--m-fg);border:1px solid var(--m-line);border-top:4px solid var(--m-acc);border-radius:8px;padding:12px 14px;font:13px/1.45 var(--m-font);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .mr-guia-caja.centro{left:50%;top:50%;transform:translate(-50%,-50%)}
+.mr-guia-caja.abajo,.mr-guia-caja.arriba{left:8px;right:8px;width:auto;max-width:520px;margin:0 auto;padding:9px 12px}
+.mr-guia-caja.abajo{bottom:8px}
+.mr-guia-caja.arriba{top:8px}
+.mr-guia-caja.abajo h3,.mr-guia-caja.arriba h3{font-size:15px;margin:0 0 4px}
+.mr-guia-caja.abajo p,.mr-guia-caja.arriba p{margin:0 0 8px}
 .mr-guia-caja h3{margin:2px 0 6px;font:700 17px/1.2 var(--m-tit);color:var(--m-fg)}
 .mr-guia-caja p{margin:0 0 10px}
 .mr-guia-n{color:var(--m-mut);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
