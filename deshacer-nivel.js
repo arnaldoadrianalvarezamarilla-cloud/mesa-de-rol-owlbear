@@ -4,7 +4,7 @@
 // - Al aprobarse, la hoja del jugador aplica el cambio (ahora, o la próxima vez que la abra).
 // El máster puede quitar niveles de su propia hoja sin pedir permiso.
 
-import { infoQuitarNivel, quitarUltimoNivel } from "./creador.js?v=0.41.1";
+import { infoQuitarNivel, quitarUltimoNivel } from "./creador.js?v=0.42.0";
 
 export const CLAVE_SOL = "rodeo.mesaderol.hojas/solicitudes";
 const $ = (q) => document.querySelector(q);

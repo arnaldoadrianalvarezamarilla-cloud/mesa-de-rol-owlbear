@@ -3,9 +3,9 @@
 // se ve quién quedó dentro: los monstruos tiran su salvación y reciben el daño con sus defensas, y a cada
 // jugador alcanzado su propia hoja le pide la salvación (la tira él, con sus dados) y se resta sola.
 // También sirve para conjuros de un objetivo con salvación contra otro jugador («Pedir su salvación»).
-import { colocarArea, quienDentro, borrarPlantilla } from "./plantillas.js?v=0.41.1";
-import { esPremium } from "./premium.js?v=0.41.1";
-import { META_PJ, META_M, BURBUJAS, vidaDe, defensasDe, salvacionDe, ajustarDano, aplicarDano, tipoDano } from "./mapa.js?v=0.41.1";
+import { colocarArea, quienDentro, borrarPlantilla } from "./plantillas.js?v=0.42.0";
+import { esPremium } from "./premium.js?v=0.42.0";
+import { META_PJ, META_M, BURBUJAS, vidaDe, defensasDe, salvacionDe, ajustarDano, aplicarDano, tipoDano } from "./mapa.js?v=0.42.0";
 const CANAL = "rodeo.mesaderol.hojas/salvacion";
 const CANAL_R = "rodeo.mesaderol.hojas/salvacion-r";
 const ABN = { fue: "Fuerza", des: "Destreza", con: "Constitución", int: "Inteligencia", sab: "Sabiduría", car: "Carisma" };
@@ -59,6 +59,7 @@ async function resolver() {
   const a = actual; if (!a) return;
   const dentro = await quienDentro(a.id);
   if (!dentro) return pintar(`<div>No encuentro la plantilla: ¿la borraron?</div><div class="mr-golpe-bt"><button type="button" class="ghost" data-mr-area-x>Cerrar</button></div>`);
+  window.__efectoArea?.(a.id, a.tipo); // fuego, hielo o rayo sobre la plantilla (efectos.js)
   const D = window.__hojas.getD(), filas = [];
   let de = "Alguien"; try { de = await OBR.player.getName(); } catch {}
   for (const it of dentro) {

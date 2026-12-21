@@ -1,8 +1,8 @@
 // Generadores de pago (0.36): PNJ en un clic (nombre, oficio, rasgo, voz, deseo y secreto) y
 // botín al azar por nivel del encuentro (monedas, gemas y objetos de arte, objetos mágicos del SRD
 // y, a veces, un mapa del tesoro). Tablas propias; los objetos mágicos son del SRD 5.1 (CC BY 4.0).
-import { nombreAlAzar } from "./generador.js?v=0.41.1";
-import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.41.1";
+import { nombreAlAzar } from "./generador.js?v=0.42.0";
+import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.42.0";
 
 const al = (xs) => xs[Math.floor(Math.random() * xs.length)];
 const d = (n, c = 1) => Array.from({ length: c }, () => 1 + Math.floor(Math.random() * n)).reduce((a, b) => a + b, 0);
@@ -23,6 +23,29 @@ function pnj() {
   return { tipo: "pnj", nombre: nombreAlAzar(e), especie: e, oficio: al(OFICIO), rasgo: al(RASGO), voz: al(VOZ), deseo: al(DESEO), secreto: al(SECRETO), actitud: al(ACTITUD) };
 }
 const textoPnj = (p) => `${p.nombre} (${p.especie}, ${p.oficio}). Actitud: ${p.actitud.toLowerCase()}. Rasgo: ${p.rasgo}. Voz: ${p.voz}. Quiere ${p.deseo}. Secreto: ${p.secreto}.`;
+
+// ---------- PNJ con hoja (0.42) ----------
+// Del PNJ generado sale una hoja jugable: clase según el oficio, nivel a elegir, características con la
+// serie estándar repartida por clase, habilidades y equipo básico. Queda en «Mis personajes» como PNJ.
+const CLASE_OFICIO = [[/guardia|alguacil|soldad|herrer|cazador|mercenari|noble/i, "guerrero"], [/contrabandista|ladr|esp[ií]a|mercader|tahúr|carterista/i, "picaro"],
+  [/sacerdot|curander|monj|ermitañ/i, "clerigo"], [/bardo|juglar|actor/i, "bardo"], [/mago|alquimista|sabi|cart[oó]graf|escriba|erudit/i, "mago"], [/druid|pastor|leñador|pescador/i, "druida"]];
+const SERIE = [15, 14, 13, 12, 10, 8];
+const ORDEN = { guerrero: ["fue", "con", "des", "sab", "car", "int"], picaro: ["des", "con", "car", "int", "sab", "fue"], clerigo: ["sab", "con", "fue", "car", "des", "int"],
+  bardo: ["car", "des", "con", "sab", "int", "fue"], mago: ["int", "con", "des", "sab", "car", "fue"], druida: ["sab", "con", "des", "int", "car", "fue"] };
+const HABIL = { guerrero: ["atle", "inti", "perc"], picaro: ["sigi", "enga", "mano", "perc"], clerigo: ["medi", "reli", "insi"], bardo: ["pers", "enga", "inte"], mago: ["arca", "hist", "inve"], druida: ["natu", "supe", "medi"] };
+const EQUIPO = { guerrero: ["Cota de malla", "Escudo", "Espada larga"], picaro: ["Armadura de cuero", "Espada corta", "Daga"], clerigo: ["Cota de escamas", "Escudo", "Maza"],
+  bardo: ["Armadura de cuero", "Estoque", "Laúd"], mago: ["Bastón", "Daga", "Libro de conjuros"], druida: ["Armadura de cuero", "Escudo de madera", "Bastón"] };
+export const claseParaOficio = (oficio) => (CLASE_OFICIO.find(([re]) => re.test(oficio)) || [null, "guerrero"])[1];
+export function hojaPnj(p, nv = 1) {
+  const clase = claseParaOficio(p.oficio), ab = {};
+  ORDEN[clase].forEach((k, i) => { ab[k] = SERIE[i]; });
+  const uid = () => Math.random().toString(36).slice(2, 8);
+  return { formato: "mesa-de-rol.personaje", version: 1, sistema: "5e-srd", edicion: "2024", tipo: "pnj",
+    hoja: { nombre: p.nombre, especie: p.especie, clase, nivel: Math.max(1, Math.min(10, +nv || 1)), edicion: "2024", ab, sk: HABIL[clase].filter((k) => k !== "inte"), dano: 0, usados: [0, 0, 0], rec: [], log: [] },
+    extra: { trasfondo: { trasfondo: p.oficio, personalidad: `${p.rasgo}. Voz: ${p.voz}.`, ideales: `Quiere ${p.deseo}.`, defectos: `Secreto: ${p.secreto}.`, apariencia: `Actitud: ${p.actitud.toLowerCase()}.` },
+      inventario: { equipo: EQUIPO[clase].map((n) => ({ id: uid(), nombre: n, cant: 1, nota: "", equipado: true })), otras: "" }, armas: [], grupos: [] } };
+}
+let nivelPnj = 1;
 
 // ---------- Botín ----------
 // Monedas aproximadas por nivel de desafío (tabla propia, no la de la guía del máster).
@@ -58,7 +81,8 @@ function pintar() {
   const c = capa(), r = ultimo;
   const cuerpo = !esPremium() ? bloqueoPremium(modo === "pnj" ? "El generador de PNJ" : "El botín al azar")
     : modo === "pnj" ? (r ? `<div class="mr-gen-res"><h3>${esc(r.nombre)}</h3><p><small>${esc(r.especie)} · ${esc(r.oficio)} · actitud ${esc(r.actitud.toLowerCase())}</small></p>
-        <p><b>Rasgo:</b> ${esc(r.rasgo)}</p><p><b>Voz:</b> ${esc(r.voz)}</p><p><b>Quiere:</b> ${esc(r.deseo)}</p><p><b>Secreto:</b> ${esc(r.secreto)}</p></div>` : "")
+        <p><b>Rasgo:</b> ${esc(r.rasgo)}</p><p><b>Voz:</b> ${esc(r.voz)}</p><p><b>Quiere:</b> ${esc(r.deseo)}</p><p><b>Secreto:</b> ${esc(r.secreto)}</p>
+        <div class="mr-fila mr-gen-hoja"><label>Nivel <select data-mr-gen-pnv>${[1, 2, 3, 4, 5].map((n) => `<option ${n === nivelPnj ? "selected" : ""}>${n}</option>`).join("")}</select></label><button type="button" data-mr-gen-hoja>Crear su hoja (${esc({ guerrero: "guerrero", picaro: "pícaro", clerigo: "clérigo", bardo: "bardo", mago: "mago", druida: "druida" }[claseParaOficio(r.oficio)])})</button>${window.__grupoContacto ? `<button type="button" class="ghost" data-mr-gen-contacto>A contactos del grupo</button>` : ""}</div></div>` : "")
       : `<div class="mr-fila">${NIVELES.map(([k, n]) => `<button type="button" class="${k === nivel ? "on" : "ghost"}" data-mr-gen-nv="${k}">${n}</button>`).join("")}</div>
         ${r ? `<div class="mr-gen-res"><p><b>Monedas:</b> ${Object.entries(r.mon).map(([k, v]) => `${v} ${k}`).join(", ")}</p>${r.obj.length ? `<ul>${r.obj.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>` : "<p>Sin objetos esta vez.</p>"}</div>` : ""}`;
   c.innerHTML = `<div class="mr-ventana mr-gen" role="dialog" aria-label="Generadores">
@@ -83,9 +107,10 @@ async function alBotin() {
 }
 export function iniciarGeneradores(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
+  document.addEventListener("change", (ev) => { if (ev.target.matches?.("[data-mr-gen-pnv]")) nivelPnj = +ev.target.value || 1; });
   (window.__menuExtra ||= []).push(() => (window.__rol === "GM" ? `<button data-mr-gen="pnj">PNJ en un clic ★</button><button data-mr-gen="tesoro">Botín al azar ★</button>` : ""));
   document.addEventListener("click", async (ev) => {
-    const b = ev.target.closest("[data-mr-gen],[data-mr-gen-x],[data-mr-gen-modo],[data-mr-gen-otro],[data-mr-gen-nv],[data-mr-gen-copiar],[data-mr-gen-diario],[data-mr-gen-botin]");
+    const b = ev.target.closest("[data-mr-gen],[data-mr-gen-x],[data-mr-gen-modo],[data-mr-gen-otro],[data-mr-gen-nv],[data-mr-gen-copiar],[data-mr-gen-diario],[data-mr-gen-botin],[data-mr-gen-hoja],[data-mr-gen-contacto]");
     if (!b) { if (ev.target.id === "mr-gen-capa") capa().hidden = true; return; }
     const ds = b.dataset;
     try {
@@ -97,6 +122,11 @@ export function iniciarGeneradores(obr, o = {}) {
       else if (ds.mrGenCopiar !== undefined) { await navigator.clipboard.writeText(texto()).then(() => avisar("Copiado."), () => avisar("No se pudo copiar.")); return; }
       else if (ds.mrGenDiario !== undefined) { await alDiario(); return; }
       else if (ds.mrGenBotin !== undefined) { await alBotin(); return; }
+      else if (ds.mrGenHoja !== undefined && ultimo?.tipo === "pnj") {
+        const r = window.__personajes?.importarVarios?.([hojaPnj(ultimo, nivelPnj)]);
+        avisar(r?.nombres?.length ? `Hoja de ${ultimo.nombre} creada: está en «Mis personajes» como PNJ.` : "No pude crear la hoja.", r?.nombres?.length ? "SUCCESS" : "WARNING"); return;
+      }
+      else if (ds.mrGenContacto !== undefined && ultimo?.tipo === "pnj") { await window.__grupoContacto({ n: ultimo.nombre, r: "neutral", d: `${ultimo.especie}, ${ultimo.oficio}. ${ultimo.rasgo}.` }); avisar("Añadido a los contactos del grupo."); return; }
       pintar();
     } catch (e) { avisar(String(e.message || e)); }
   });

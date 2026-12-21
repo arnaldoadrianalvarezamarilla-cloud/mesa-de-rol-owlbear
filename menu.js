@@ -47,6 +47,9 @@ const P = {
   silla: "M6 3.5v13M14 10.5v6M6 10.5h8M6 7.5h8",
   enlace: "M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-.9.9M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l.9-.9",
   acc: "M10 5.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6ZM4.5 7l5.5 1 5.5-1M10 8v4l-2.5 5M10 12l2.5 5",
+  brujula: "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM12.8 7.2l-1.6 4-4 1.6 1.6-4z",
+  tablero: "M3.5 3.5h13v13h-13zM3.5 8h13M3.5 12.5h13M8 3.5v13M12.5 3.5v13",
+  texto: "M4 4.5h12M4 8h12M4 11.5h8M4 15h10",
   punto: "M10 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
 };
 export const icono = (n) => `<svg class="mr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="${P[n] || P.punto}"/></svg>`;
@@ -63,10 +66,12 @@ const MAPA = {
   "mr-cuenta": ["ajustes", "nube"], "mr-despierto": ["ajustes", "bombilla"], "mr-instalar": ["ajustes", "movil"], "mr-celular": ["ajustes", "movil"],
   "mr-grupo": ["mesa", "bandera"], "mr-seguridad": ["mesa", "escudo"], "mr-nota": ["mesa", "lapiz"], "mr-duraciones": ["mesa", "reloj"],
   "mr-ausente": ["pj", "silla"], "mr-tarjeta": ["pj", "retrato"], "mr-enlace": ["pj", "enlace"], "mr-accesible": ["ajustes", "acc"],
+  "mr-guia": ["ajustes", "brujula"], "mr-prueba": ["gm", "tablero"], "mr-rmesa": ["gm", "texto"],
   "mr-sug": ["pie", "sobre"], "mr-creditos": ["pie", "info"],
 };
 // Nombres cortos para que cada opción entre en una línea (el texto largo queda como «title»).
 const CORTO = {
+  "mr-prueba": "Mesa de prueba", "mr-rmesa": "Resumen de la mesa",
   "mr-mesa": "Hojas de la mesa", "mr-efectos": "Efectos en el mapa", "mr-celular": "Abrir en el celular",
   "mr-importar": "Importar personaje", "mr-versiones": "Historial", "mr-cuenta": "Cuenta y nube", "mr-partidas": "Buscar grupo",
   "mr-biblioteca": "Compendios", "mr-grupo": "Grupo: misiones y cofre", "mr-seguridad": "Seguridad (carta X)", "mr-nota": "Nota secreta al máster",
