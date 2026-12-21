@@ -5,7 +5,7 @@ Base de la app para Play Store y App Store. Usa **Capacitor**: la misma hoja web
 extensión llega también a la app.
 
 > Nombre: **Rolario** (elegido por Arnaldo el 2026-12-21). ID de la app: `com.rolario.app`; ya no se
-> puede cambiar una vez publicada en las tiendas. El ícono sigue siendo el de Capacitor hasta tener el logo.
+> puede cambiar una vez publicada en las tiendas. Ícono y pantalla de inicio salen de `assets/rolario-app.svg` (el logo); si cambia, `npm run iconos`.
 
 ## Qué hace la app hoy
 
@@ -48,9 +48,8 @@ Codemagic o Capawesome Cloud).
 
 ## Pendiente
 
-1. Ícono y pantalla de inicio definitivos (`npx @capacitor/assets generate` con el logo en 1024 px).
-2. Compras dentro de la app (Google Play Billing y Apple In-App Purchase, por ejemplo con RevenueCat)
+1. Compras dentro de la app (Google Play Billing y Apple In-App Purchase, por ejemplo con RevenueCat)
    conectadas a la misma cuenta de Supabase, para que Héroe y Leyenda funcionen igual que con Patreon.
-3. Volver a la app tras iniciar sesión con Patreon (enlace profundo) y añadir «Iniciar sesión con Apple»
+2. Volver a la app tras iniciar sesión con Patreon (enlace profundo) y añadir «Iniciar sesión con Apple»
    si se mantiene el inicio con Patreon en iOS.
-4. Política de privacidad publicada (las dos tiendas la piden) y capturas para las fichas de tienda.
+3. Política de privacidad publicada (las dos tiendas la piden) y capturas para las fichas de tienda.
