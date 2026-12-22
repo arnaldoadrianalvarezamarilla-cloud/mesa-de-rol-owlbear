@@ -12,6 +12,7 @@ export const leerCal = () => { try { return JSON.parse(localStorage.getItem(CAL)
 export const ponerCal = (c) => { try { localStorage.setItem(CAL, JSON.stringify(c)); } catch {} };
 export const MODOS = [["fichas", "Tamaño de las fichas (recomendado)"], ["rejilla", "Cuadrícula de Owlbear"], ["mapa", "Cuadrícula del mapa (mapa reescalado)"], ["manual", "Medida a mano"]];
 
+import { leerEnMetros } from "./unidades.js?v=0.44.1";
 const mediana = (l) => { const s = l.slice().sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
 // Tamaño dibujado de una ficha en la escena (px).
 export function tamPx(it, dpi) {
@@ -55,9 +56,9 @@ export async function distancia(OBR, a, b, items) {
   const casillas = Math.max(0, Math.round(Math.max(dx, dy) / e.px));
   return { metros: Math.max(e.metros, casillas * e.metros), casillas: Math.max(1, casillas), escala: e };
 }
-// "distancia 24/96 m", "alcance 3 m", "36 m", "Toque" → { normal, largo } en metros
+// "distancia 24/96 m", "alcance 3 m", "36 m", "Toque", "80/320 pies" → { normal, largo } en metros
 export function alcanceDe(t, cuerpo = true) {
-  const s = String(t || "").toLowerCase().replace(/,/g, ".");
+  const s = leerEnMetros(t || "").toLowerCase().replace(/,/g, ".");
   const d = /(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*m/.exec(s); if (d) return { normal: +d[1], largo: +d[2], dist: true };
   if (/toque|^propio|personal/.test(s)) return { normal: 1.5, largo: 1.5 };
   const a = /alcance\s*(\d+(?:\.\d+)?)\s*m/.exec(s); if (a) return { normal: +a[1], largo: +a[1] };

@@ -3,7 +3,10 @@
 // aparece en pantalla (textos y atributos title/placeholder/aria-label/alt) con el diccionario de
 // idioma-en.js, y vuelve a traducir cada vez que la hoja cambia (MutationObserver).
 // Lo que el jugador escribe (nombres, notas, valores de campos) no se toca.
+// También pasa las distancias a pies o metros según lo elegido (unidades.js), en los dos idiomas.
 // Cambiar de idioma guarda la elección y recarga la extensión.
+
+import { detectarUnidad, ponerUnidad, aPies, aMetros } from "./unidades.js?v=0.44.1";
 
 const CLAVE = "mr-idioma";
 const ATRS = ["title", "placeholder", "aria-label", "alt"];
@@ -29,25 +32,36 @@ function zonaHispana() {
 
 export const IDIOMA = detectar();
 export const enIngles = () => IDIOMA === "en";
+export const UNIDAD = detectarUnidad(IDIOMA); // "m" o "pies"
+export const enPies = () => UNIDAD === "pies";
+const ACTIVO = IDIOMA === "en" || UNIDAD === "pies"; // en español con metros no hay nada que cambiar
 
 export function ponerIdioma(l) {
   try { localStorage.setItem(CLAVE, l); } catch {}
   try { window.__almacen?.setItem(CLAVE, l); } catch {}
   const u = new URL(location.href); u.searchParams.delete("lang");
-  location.replace(u.toString());
+  // Con «#…» en la dirección, replace a la misma URL no recarga la página.
+  if (u.href === location.href) location.reload(); else location.replace(u.href);
 }
 
-let DIC = null, PLANTILLAS = null, REGLAS = [], PIES = (x) => x, COMODINES = [];
+let DIC = null, PLANTILLAS = null, REGLAS = [], COMODINES = [];
 const MEMO = new Map();
+
+const SOLO_MEDIDA = /^[+\-−]?\d+(?:[.,]\d+)?(?: ?\/ ?\d+(?:[.,]\d+)?)? k?m$/;
+// Distancias en la unidad elegida, en un texto ya traducido (o en español).
+function medidas(s) {
+  const r = UNIDAD === "pies" || DIC ? aPies(s, DIC ? "en" : "es") : s;
+  return UNIDAD === "m" && DIC ? aMetros(r) : r;
+}
 
 // Traduce una cadena suelta (para avisos y textos que no pasan por la pantalla).
 export function t(s) {
-  if (!DIC || s == null) return s;
+  if ((!DIC && UNIDAD !== "pies") || s == null) return s;
   const str = String(s);
   if (MEMO.has(str)) return MEMO.get(str);
   const m = str.match(/^(\s*)([\s\S]*?)(\s*)$/);
-  const r = traducir(m[2]);
-  const out = r == null ? str : m[1] + PIES(r) + m[3];
+  const r = !DIC || SOLO_MEDIDA.test(m[2]) ? null : traducir(m[2]);
+  const out = m[1] + medidas(r ?? m[2]) + m[3];
   if (MEMO.size > 20000) MEMO.clear();
   MEMO.set(str, out);
   return out;
@@ -156,7 +170,7 @@ function recorrer(n) {
 
 // También lo usan las pruebas (tools/i18n) para traducir sin navegador.
 export function cargarDiccionario(m) {
-  DIC = m.EN; PLANTILLAS = m.PLANTILLAS || {}; REGLAS = m.REGLAS || []; PIES = m.PIES || PIES;
+  DIC = m.EN; PLANTILLAS = m.PLANTILLAS || {}; REGLAS = m.REGLAS || [];
   MEMO.clear();
   prepararComodines();
 }
@@ -166,9 +180,11 @@ export async function iniciarIdioma() {
   window.__idioma = IDIOMA;
   window.__ponerIdioma = ponerIdioma;
   window.__t = (s) => s;
-  if (IDIOMA !== "en") return;
-  try {
-    cargarDiccionario(await import("./idioma-en.js?v=0.43.4"));
+  window.__unidad = UNIDAD;
+  window.__ponerUnidad = ponerUnidad;
+  if (!ACTIVO) return;
+  if (IDIOMA === "en") try {
+    cargarDiccionario(await import("./idioma-en.js?v=0.44.1"));
   } catch (e) { console.warn("Rolario: no se pudo cargar el inglés", e); return; }
   window.__t = t;
   document.title = t(document.title);
@@ -190,7 +206,7 @@ export async function iniciarIdioma() {
 
 // Envuelve los avisos de Owlbear para que también salgan traducidos.
 export function traducirAvisos(OBR) {
-  if (IDIOMA !== "en" || !OBR?.notification?.show) return;
+  if (!ACTIVO || !OBR?.notification?.show) return;
   const o = OBR.notification.show.bind(OBR.notification);
   try { OBR.notification.show = (msg, ...r) => o(t(msg), ...r); } catch {}
 }

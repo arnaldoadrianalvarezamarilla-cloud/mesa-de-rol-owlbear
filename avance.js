@@ -4,7 +4,7 @@
 // La mesa elige el avance en Reglas de la mesa: XP o hitos.
 const PREMIO = "rodeo.mesaderol.hojas/premio", OK = "rodeo.mesaderol.hojas/premio-ok";
 const XP_NIVEL = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000]; // SRD: XP para llegar al nivel 2 … 20
-import { CASA } from "./reglas-mesa.js?v=0.43.4";
+import { CASA } from "./reglas-mesa.js?v=0.44.1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Recompensas de rol (0.42): el máster dice por qué la da y queda anotado en la hoja («Momentos de rol»).
 const MOTIVOS = ["Gran interpretación", "Idea brillante", "Momento épico", "Trabajo en equipo", "Hizo reír a la mesa", "Fiel a su personaje", "Se arriesgó por otro"];

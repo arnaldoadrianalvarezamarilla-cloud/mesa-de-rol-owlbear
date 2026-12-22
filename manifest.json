@@ -1,14 +1,14 @@
 {
   "name": "Rolario: hojas de personaje",
-  "version": "0.43.4",
+  "version": "0.44.1",
   "manifest_version": 1,
   "author": "Rolario",
   "description": "Hojas de personaje de cualquier sistema, armadas con tu editor. Tira los dados desde la hoja con Dice+.",
-  "background_url": "/mesa-de-rol-owlbear/fondo.html?v=0.43.4",
+  "background_url": "/mesa-de-rol-owlbear/fondo.html?v=0.44.1",
   "action": {
     "title": "Hojas de personaje",
     "icon": "/mesa-de-rol-owlbear/icon.svg",
-    "popover": "/mesa-de-rol-owlbear/hojas.html?v=0.43.4",
+    "popover": "/mesa-de-rol-owlbear/hojas.html?v=0.44.1",
     "height": 860,
     "width": 600
   }

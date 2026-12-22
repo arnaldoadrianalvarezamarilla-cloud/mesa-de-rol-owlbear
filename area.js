@@ -3,9 +3,10 @@
 // se ve quién quedó dentro: los monstruos tiran su salvación y reciben el daño con sus defensas, y a cada
 // jugador alcanzado su propia hoja le pide la salvación (la tira él, con sus dados) y se resta sola.
 // También sirve para conjuros de un objetivo con salvación contra otro jugador («Pedir su salvación»).
-import { colocarArea, quienDentro, borrarPlantilla } from "./plantillas.js?v=0.43.4";
-import { esPremium } from "./premium.js?v=0.43.4";
-import { META_PJ, META_M, BURBUJAS, vidaDe, defensasDe, salvacionDe, ajustarDano, aplicarDano, tipoDano } from "./mapa.js?v=0.43.4";
+import { colocarArea, quienDentro, borrarPlantilla } from "./plantillas.js?v=0.44.1";
+import { leerEnMetros } from "./unidades.js?v=0.44.1";
+import { esPremium } from "./premium.js?v=0.44.1";
+import { META_PJ, META_M, BURBUJAS, vidaDe, defensasDe, salvacionDe, ajustarDano, aplicarDano, tipoDano } from "./mapa.js?v=0.44.1";
 const CANAL = "rodeo.mesaderol.hojas/salvacion";
 const CANAL_R = "rodeo.mesaderol.hojas/salvacion-r";
 const ABN = { fue: "Fuerza", des: "Destreza", con: "Constitución", int: "Inteligencia", sab: "Sabiduría", car: "Carisma" };
@@ -15,7 +16,7 @@ let OBR = null, avisar = () => {}, actual = null, respuestas = [];
 
 // Área de un conjuro a partir de su alcance y su descripción. null si es de un objetivo.
 export function areaDe(c) {
-  const t = `${c.al || ""} · ${c.desc || ""}`.toLowerCase(), n = (x) => +String(x).replace(",", ".");
+  const t = leerEnMetros(`${c.al || ""} · ${c.desc || ""}`).toLowerCase(), n = (x) => +String(x).replace(",", ".");
   let m;
   if ((m = /cono de (\d+(?:,\d+)?) m/.exec(t))) return { forma: "cono", metros: n(m[1]), desde: "yo" };
   if ((m = /l[ií]nea (?:recta )?de (\d+(?:,\d+)?) m/.exec(t))) return { forma: "linea", metros: n(m[1]), desde: "yo" };

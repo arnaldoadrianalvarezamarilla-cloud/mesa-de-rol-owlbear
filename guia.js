@@ -1,8 +1,8 @@
 // Guía de primera vez (0.42): un recorrido corto que ilumina cada parte de la hoja y explica para qué sirve.
 // Sale sola la primera vez que alguien abre la extensión (una vez por navegador) y se repite desde
 // ☰ → Ajustes → «Guía de primera vez». Los pasos cuyo elemento no está en pantalla se saltan solos.
-import { alternarNovato, novatoActivo } from "./novato.js?v=0.43.4";
-import { textoOriginal } from "./idioma.js?v=0.43.4";
+import { alternarNovato, novatoActivo } from "./novato.js?v=0.44.1";
+import { textoOriginal } from "./idioma.js?v=0.44.1";
 
 const CLAVE = "mr-guia";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
