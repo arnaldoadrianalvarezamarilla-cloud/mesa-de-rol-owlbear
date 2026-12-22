@@ -419,6 +419,18 @@ export function pantallaConjuros(x) {
   return html;
 }
 
+// Cartas para imprimir (cartas.js): los conjuros que puede lanzar, ya con su CD, ataque y daño.
+export function conjurosParaCartas(x = {}) {
+  const H = window.__hojas, D = H.getD(), info = H.info ? H.info() : { slots: [], pb: 2, mc: [D.clase] };
+  const pb = info.pb, maxLv = (info.slots || []).reduce((m, n, i) => (n > 0 ? i + 1 : m), 0), prep = x.prep || [], l = [];
+  for (const k of [...new Set(info.mc || [D.clase])].filter((q) => CAST[q])) {
+    const mod = md(D.ab[CAST[k]]), nv = (info.mcNiv || []).length ? info.mcNiv.filter((q) => q === k).length : D.nivel || 1;
+    const arcano = k === "brujo" ? (nv >= 17 ? 9 : nv >= 15 ? 8 : nv >= 13 ? 7 : nv >= 11 ? 6 : 0) : 0;
+    for (const c of CONJUROS.filter((q) => q.cl.includes(k) && (q.lv <= maxLv || (q.lv >= 6 && q.lv <= arcano))).sort((a, b) => a.lv - b.lv))
+      l.push({ n: c.n, lv: c.lv, t: c.t, al: c.al, du: c.du, desc: c.desc || "", sup: c.sup || "", dados: lineaDados(c, D, pb + mod, 8 + pb + mod, mod).replace("🎲 ", ""), prep: prep.includes(c.n), grupo: `${nombreClase(k)} · ${c.lv ? `Nivel ${c.lv}` : "Trucos"}` });
+  }
+  return l;
+}
 const NOMBRES = { bardo: "Bardo", brujo: "Brujo", clerigo: "Clérigo", druida: "Druida", explorador: "Explorador", hechicero: "Hechicero", mago: "Mago", paladin: "Paladín" };
 const nombreClase = (k) => NOMBRES[k] || k;
 

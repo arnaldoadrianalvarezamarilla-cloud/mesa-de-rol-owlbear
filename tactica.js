@@ -6,11 +6,11 @@
 //    y los golpes a 1,5 m contra alguien paralizado o inconsciente son crítico.
 //  · Alcance: mide la distancia a tu objetivo con la escala real del mapa (escala.js). Fuera de alcance avisa
 //    y pide un segundo toque; en alcance largo, desventaja.
-import { condDe } from "./mapa.js?v=0.44.0";
-import { enPies } from "./idioma.js?v=0.44.0";
-import { leerEnMetros, metrosAPies, piesAMetros } from "./unidades.js?v=0.44.0";
-import { distancia, alcanceDe, escala } from "./escala.js?v=0.44.0";
-import { armaDe } from "./equipo.js?v=0.44.0";
+import { condDe } from "./mapa.js?v=0.45.0";
+import { enPies } from "./idioma.js?v=0.45.0";
+import { leerEnMetros, metrosAPies, piesAMetros } from "./unidades.js?v=0.45.0";
+import { distancia, alcanceDe, escala } from "./escala.js?v=0.45.0";
+import { armaDe } from "./equipo.js?v=0.45.0";
 let OBR = null, avisar = () => {}, insistir = null, midiendo = false;
 const H = () => window.__hojas;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

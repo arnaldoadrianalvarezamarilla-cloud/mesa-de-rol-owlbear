@@ -2,7 +2,7 @@
 // Avisa al máster cuando un jugador pide quitar un nivel, y al jugador cuando el máster responde,
 // y pone un número en el icono de la extensión con las solicitudes pendientes.
 import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
-import { iniciarIdioma, traducirAvisos, t } from "./idioma.js?v=0.44.0";
+import { iniciarIdioma, traducirAvisos, t } from "./idioma.js?v=0.45.0";
 
 await iniciarIdioma();
 
@@ -33,7 +33,7 @@ OBR.onReady(async () => {
   try {
     OBR.contextMenu.create({ id: "rodeo.mesaderol.hojas/condiciones",
       icons: [{ icon: "/mesa-de-rol-owlbear/img/condiciones.svg", label: t("Condiciones y PG"), filter: { every: [{ key: "layer", value: "CHARACTER" }] } }],
-      embed: { url: "/mesa-de-rol-owlbear/condiciones.html?v=0.44.0", height: 250 } });
+      embed: { url: "/mesa-de-rol-owlbear/condiciones.html?v=0.45.0", height: 250 } });
   } catch {}
   yo = await OBR.player.getId();
   rol = await OBR.player.getRole();
