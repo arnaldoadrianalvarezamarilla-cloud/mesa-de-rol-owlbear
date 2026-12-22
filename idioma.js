@@ -116,6 +116,17 @@ function traducir(k, prof = 0) {
 }
 
 const vistos = new WeakMap(); // nodo → último texto que pusimos (para no traducir dos veces)
+const origen = new WeakMap(); // nodo traducido → su texto en español
+
+// Texto en español de un elemento aunque ya esté traducido en pantalla: para el código que reconoce
+// bloques o pestañas por su título (con textContent solo funcionaría en español).
+export function textoOriginal(el) {
+  if (!el) return "";
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let s = "", x;
+  while ((x = w.nextNode())) s += vistos.get(x) === x.nodeValue ? origen.get(x) ?? x.nodeValue : x.nodeValue;
+  return s;
+}
 
 function nodoTexto(n) {
   const v = n.nodeValue;
@@ -123,7 +134,7 @@ function nodoTexto(n) {
   const p = n.parentNode;
   if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) || p.closest?.("[contenteditable=''],[contenteditable=true],[data-no-traducir]")) return;
   const r = t(v);
-  if (r !== v) { vistos.set(n, r); n.nodeValue = r; } else vistos.set(n, v);
+  if (r !== v) { vistos.set(n, r); origen.set(n, v); n.nodeValue = r; } else { vistos.set(n, v); origen.delete(n); }
 }
 function atributos(el) {
   if (el.closest?.("[data-no-traducir]")) return;
@@ -157,7 +168,7 @@ export async function iniciarIdioma() {
   window.__t = (s) => s;
   if (IDIOMA !== "en") return;
   try {
-    cargarDiccionario(await import("./idioma-en.js?v=0.43.0"));
+    cargarDiccionario(await import("./idioma-en.js?v=0.43.1"));
   } catch (e) { console.warn("Rolario: no se pudo cargar el inglés", e); return; }
   window.__t = t;
   document.title = t(document.title);
