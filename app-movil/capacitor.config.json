@@ -1,0 +1,7 @@
+{
+  "appId": "com.rolario.app",
+  "appName": "Rolario",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "always" }
+}

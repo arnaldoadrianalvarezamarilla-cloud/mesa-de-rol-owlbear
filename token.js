@@ -5,7 +5,7 @@
 //  · Condiciones con iconos, desde la hoja (las tuyas) o desde el menú contextual de cualquier ficha.
 //  · Objetivo: eliges una ficha; los ataques dicen si impactan contra su CA y el daño se resta
 //    con un clic (barra de resultado, fuera de <main> para no despertar el redibujo).
-import { CONDICIONES, META_PJ, META_COND, BURBUJAS, vidaDe, condDe, aplicarDano, pintarIconos, defensasDe, ajustarDano, salvacionDe, tipoDano } from "./mapa.js?v=0.44.0";
+import { CONDICIONES, META_PJ, META_COND, BURBUJAS, vidaDe, condDe, aplicarDano, pintarIconos, defensasDe, ajustarDano, salvacionDe, tipoDano } from "./mapa.js?v=0.44.1";
 // Owl Trackers (otra extensión de Owlbear): barras y números sobre la ficha. Escribimos solo los nuestros (id "mr-…").
 const OWL = "com.owl-trackers/trackers";
 const pref = (k, def) => { try { const v = localStorage.getItem(k); return v == null ? def : v; } catch { return def; } };

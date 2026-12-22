@@ -1,8 +1,8 @@
 // Estilo visual de la hoja (solo cambia el aspecto; nada de datos).
 // Gratis: «Cuaderno de campaña» (por defecto) y «Clásico». De pago (Héroe y Leyenda): las 25 skins
 // artísticas de skins.js, cada una con una prueba gratis de 24 h. Se guarda en este navegador.
-import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.44.0";
-import { SKINS, GRUPOS, skinDe, arteDe, aplicarSkin, enPrueba, pruebaUsada, horasPrueba, empezarPrueba } from "./skins.js?v=0.44.0";
+import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.44.1";
+import { SKINS, GRUPOS, skinDe, arteDe, aplicarSkin, enPrueba, pruebaUsada, horasPrueba, empezarPrueba } from "./skins.js?v=0.44.1";
 const BASE = [
   { id: "cuaderno", n: "Cuaderno de campaña", d: "Papel rayado, máquina de escribir y rojo de neón. Un cuaderno de los 80 con un acabado limpio.", c: ["#f1ebda", "#1e2433", "#c8282f", "#e9b730"] },
   { id: "clasico", n: "Clásico", d: "El aspecto original: verde bosque y dorado, sin texturas.", c: ["#fbfaf6", "#1f4d3a", "#a8740a", "#ffffff"] },

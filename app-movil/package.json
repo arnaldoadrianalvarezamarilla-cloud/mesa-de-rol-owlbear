@@ -1,0 +1,26 @@
+{
+  "name": "rolario-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Versión móvil (Android e iOS) de la hoja de personaje, empaquetada con Capacitor.",
+  "type": "module",
+  "scripts": {
+    "preparar": "node scripts/preparar-web.mjs",
+    "android": "npm run preparar && npx cap sync android",
+    "ios": "npm run preparar && npx cap sync ios",
+    "sincronizar": "npm run preparar && npx cap sync",
+    "iconos": "node scripts/iconos.cjs assets && capacitor-assets generate --android --ios --iconBackgroundColor '#b3261e' --iconBackgroundColorDark '#b3261e' --splashBackgroundColor '#b3261e' --splashBackgroundColorDark '#b3261e'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0",
+    "@owlbear-rodeo/sdk": "3.1.0",
+    "esbuild": "^0.28.2",
+    "pdf-lib": "1.17.1"
+  }
+}

@@ -2,9 +2,9 @@
 // con cambio rápido entre ellos y exportación/importación en .json.
 // Un personaje = la hoja del prototipo (D) + los datos de la extensión para d20 (rasgos, armas, conjuros…).
 
-import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.44.0";
-import { puedeDescargarJson, limitePersonajes, personal, REGLAS } from "./premium.js?v=0.44.0";
-import { retratoDe, ponerRetrato } from "./retrato.js?v=0.44.0";
+import { PREARMADOS, crearPrearmado } from "./creador.js?v=0.44.1";
+import { puedeDescargarJson, limitePersonajes, personal, REGLAS } from "./premium.js?v=0.44.1";
+import { retratoDe, ponerRetrato } from "./retrato.js?v=0.44.1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const LISTA = "mr-personajes", ACTIVO = "mr-activo";
@@ -50,7 +50,8 @@ const horaDe = (t) => new Date(t).toLocaleTimeString("es", { hour: "2-digit", mi
 const fechaDe = (t) => new Date(t).toLocaleDateString("es", { day: "2-digit", month: "2-digit" });
 export function lineaHtml() {
   const id = window.__almacen?.getItem(ACTIVO), p = id && lista().find((x) => x.id === id);
-  const donde = window.__almacen === localStorage ? "en este navegador" : "en la sala";
+  const enApp = !!globalThis.Capacitor?.isNativePlatform?.() || new URLSearchParams(location.search).has("app");
+  const donde = window.__almacen === localStorage ? (enApp ? "en este teléfono" : "en este navegador") : "en la sala";
   const estado = p ? `Guardado ${donde} a las ${horaDe(p.actualizado)}` : "Guardado automático activado";
   if (!puedeDescargarJson()) return `<span>${estado}</span><span class="mr-copia" title="Tu personaje se guarda en este navegador. Para tenerlo en otro dispositivo, guárdalo en la nube.">Respaldo: Menú → Cuenta</span><button type="button" data-mr-pj-exp-actual title="Descargar .json es para Héroe y Leyenda">Descargar .json <small class="mr-m-plan">Héroe</small></button><label class="mr-cargar-json">Cargar .json<input type="file" accept=".json,application/json" data-mr-pj-archivo hidden></label>`;
   const copia = p?.exportado ? `<span class="mr-copia ok">copia .json del ${fechaDe(p.exportado)}</span>` : `<span class="mr-copia" title="El navegador solo guarda en este dispositivo">sin copia descargada</span>`;
