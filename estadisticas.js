@@ -2,7 +2,7 @@
 // Gratis: tus números (esta sesión y desde siempre), media, veintes y unos, con un gráfico de 1 a 20.
 // ★ Premium: la comparación con el resto de la mesa y el «dado maldito» (y el bendito) de la sesión.
 // Lo tuyo queda en este navegador; a la sala solo va el resumen de la sesión (unos pocos números).
-import { esPremium } from "./premium.js?v=0.42.1";
+import { esPremium } from "./premium.js?v=0.43.2";
 const LOCAL = "mr-stats", SALA = "rodeo.mesaderol.hojas/dados", SESION_MS = 6 * 3600 * 1000;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const vacio = () => Array(21).fill(0);

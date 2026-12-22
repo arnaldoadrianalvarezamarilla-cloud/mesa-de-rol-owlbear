@@ -1,0 +1,347 @@
+781	Cunning
+782	Gnomish Cunning
+783	Magical Cunning
+784	Magical Cunning restores all your pact slots.
+785	Frightened
+786	Frighten
+787	Savage Attacker
+788	Attack
+789	Attack with #
+790	Attack with the first weapon
+791	You attack with the other light weapon, without adding the modifier to damage.
+792	Keyboard shortcuts
+793	Attack #
+794	Attack ## → on a hit, # damage#.#
+795	Attack ####.
+796	Attack ##: natural 1, miss.
+797	Attack ##: miss.
+798	Attack ##: hit#! # damage#.
+799	Attack #, damage ##.
+800	Ranged attack, 80 ft.
+801	Ranged attack, 100 ft.
+802	Ranged attack, 150 ft.
+803	Extra Attack
+804	Extra Attack (2)
+805	Extra Attack (3)
+806	Automatic attack
+807	Light weapon attack
+808	Two-handed melee attack, slashing damage.
+809	Melee attack with finesse.
+810	Melee or thrown attack.
+811	Melee attack, bludgeoning damage.
+812	Melee attack, slashing damage.
+813	Melee attack, light.
+814	Spell attack
+815	Spell attack at 30 ft.
+816	Opportunity attack
+817	Opportunity attack: reaction when an enemy leaves your reach.
+818	Group attack
+819	Group attack against #: # damage.
+820	Group attack ★
+821	Sneak Attack
+822	Sneak Attack #d6
+823	Sneak Attack (1/turn)
+824	Sneak Attack 3d6
+825	Sneak Attack 4d6
+826	Sneak Attack 5d6
+827	Multiattack
+828	Surprise attack
+829	Reckless Attack
+830	Attack and damage in one tap
+831	Attacks
+832	Studied Attacks
+833	Savage Attacks
+834	Attacks and actions
+835	Attacks and spells
+836	Attacks and spellcasting
+837	Bind a spirit
+838	Remarkable Athlete
+839	Athletics
+840	Athletics +4, Deception +4
+841	Athletics +5, Perception +2
+842	Athletics against the target's Athletics or Acrobatics.
+843	Athletics against Athletics or Acrobatics: knock prone or push 5 feet.
+844	Athletics: Expert
+845	Attribute
+846	Marked attribute: +1 experience.
+847	Attributes
+849	Stunned
+851	Asphalt Howl
+852	Chilling howl
+853	Aura of Devotion
+854	Aura of Protection
+855	Aura of Courage
+856	Aura of Life
+857	Holy Aura
+858	Northern lights, snowy mountains, carved wood and falling snow.
+859	AUTO
+860	Automatic
+861	Author
+862	Self-restoration
+863	Level advancement
+864	Milestone advancement
+865	Adventurer
+866	Giant Wasp
+867	I posted on Discord.
+868	Stoke the Rage
+869	Stoke the Rage (+1)
+870	Help
+871	Help
+872	Help (advantage for an ally)
+873	Help or interfere
+874	Blue (cold)
+875	Added to the party contacts.
+876	Added: #.
+877	Add
+878	Add to my collection
+879	Add to the compendium
+880	Add contact
+881	Add item
+882	Add SRD equipment…
+883	Add extension
+884	Add section
+885	Year
+886	Years
+887	I still wear the badge of my fallen company.
+888	You can't cast # spells at this level yet.
+889	You don't have characters in the cloud yet.
+891	Irresistible Dance
+892	Low
+893	Low #
+894	Lower #
+895	Move section down
+896	In sunlight it has disadvantage on attacks and on sight-based Perception.
+897	In sunlight it has disadvantage on attacks, checks and saving throws.
+898	Dropped to level #
+900	sling bullets
+901	Hand crossbow
+902	Light crossbow
+903	Heavy crossbow
+904	Bandit
+905	Braided beard with iron rings and armor full of dents.
+906	Braided beard with copper rings and a holy hammer.
+907	Greybeard
+908	Bard
+909	wandering bard
+910	Bars over my token
+911	Blade Barrier
+913	Basilisk
+914	Quarterstaff
+915	Staff of Power
+916	Scout
+918	Drink (#)
+919	Drinking a potion is a bonus action
+920	You drank five potions.
+922	Bless
+923	Blessing
+924	Berserker
+925	Berserker: while raging you can't be charmed or frightened.
+926	Kiss the ground
+927	Beast
+928	Beast of burden: counts as Large for carrying. Steady footing against being knocked down.
+929	War beast
+930	Medium beast
+931	Bestiary
+932	Swamp bestiary
+933	Library
+934	Compendium library
+936	Orbital log
+937	ORBITAL LOG
+938	Space-mission white and orange, technical grid, orbits and a patch.
+939	Blocked
+940	Plug the holes or jam the slab (DC 15 thieves' tools).
+941	Sweltering
+942	Fireball
+943	Delayed Blast Fireball
+948	Component pouch
+949	Bag of Holding
+951	Bonus
+952	Bonus
+953	Proficiency bonus
+955	2014 bonus (+1)
+956	2014 bonus (+2)
+958	Deleted # templates.
+959	Delete
+960	Erase the night
+961	Delete the template
+962	Delete my statistics
+963	Delete section
+964	Delete all
+965	Forest
+966	Elven forest
+967	Boots of Elvenkind
+968	Loot
+969	Random loot
+970	Random loot ★
+971	Party loot
+972	Loot from the monsters on the map
+973	Brann Ironfist
+974	Ember
+975	Bracers of Defense
+976	copper bracelet with runes (25 gp)
+977	Breno Hammer
+978	Heather
+979	Breeze Frost
+981	Warlock
+983	Brute
+984	Goodberry
+985	Goodbread
+986	Vicious Mockery
+987	Searching…
+988	Search
+989	Search (goblin, undead…)
+990	Search creature
+991	Search the log
+992	Find a group
+993	Find a group (board)
+994	Search: attack, Stealth, damage…
+995	I'm looking for my brother, who left with a caravan and never came back.
+996	I'm looking for a lost book my master never finished.
+997	Barbarian
+998	Owl
+999	AC
+1000	Knight
+1001	Warhorse
+1002	Riding horse
+1003	Hunt
+1004	Each strike in the turn takes a bigger penalty.
+1005	Each level adds the full hit die, without rolling or using the average.
+1006	Each system, its own sheet
+1007	Chain Lightning
+1008	Falls
+1009	Falls 10 ft. Getting out: DC 12 Athletics or a rope.
+1010	drops to 0 HP
+1011	You fall on your prey from afar.
+1012	Calculate attack and damage with the rules (#)
+1013	Heat Metal
+1015	Streetwise
+1016	Calm
+1017	Heat
+1018	Shapechanger
+1019	Change prepared spells whenever they want
+1020	Change Shape
+1021	Switch between character and NPC
+1022	Change date
+1023	Change the proposed dates
+1024	Toggle normal / advantage / disadvantage
+1025	Change portrait
+1026	You change your look and clothes with an illusion.
+1027	Switch to
+1028	Tactical Shift
+1029	Changes applied to your sheet.
+1030	Walks with a cane they don't need.
+1031	Water Walk
+1032	Path
+1033	Way of the Open Hand
+1034	Chain shirt
+1035	Campaign
+1036	Saved campaigns and encounters
+1037	Campaigns ★
+1038	Champion
+1039	Primal Champion
+1040	Champion: you choose another Fighting Style.
+1041	Champion: your weapon attacks crit on 18, 19 or 20.
+1042	Champion: your weapon attacks and unarmed strikes crit on 18, 19 or 20.
+1043	Field
+1044	Antimagic Field
+1045	New field
+1046	Natural camouflage
+1047	Channel for a divine power that heals, protects and smites.
+1048	Channel Divinity
+1049	Channel Divinity (2)
+1050	Channel Divinity (3)
+1051	Channel Divinity (4)
+1052	You channel the Rage without losing control.
+1053	Cancel
+1054	Song of Rest
+1055	Song of Rest (d10)
+1056	Song of Rest (d12)
+1057	Song of Rest (d8)
+1058	Fatigue
+1059	Qty.
+1060	Quantity
+1061	Approximate amounts (our own table). Magic items are from the SRD.
+1062	Seductive song
+1063	hums between sentences
+1064	Cloak of Displacement
+1065	Cloak of Invisibility
+1066	Cloak of Elvenkind
+1067	barge captain
+1068	Bandit Captain
+1069	CHA
+1070	Cha
+1071	Ability scores
+1072	Ability scores (6 × 4d6)
+1073	Ability scores at character creation
+1074	Ability scores:
+1075	Empty quiver
+1083	Thistle
+1085	Load:
+1086	Loaded «#»: # characters in your list##.
+1087	Loading the board…
+1088	Loading games…
+1089	Loading «#»…
+1090	Loading…
+1091	Load
+1092	Load .json
+1093	Load text
+1094	Charisma
+1095	Iron flesh
+1096	Cartographer's letter
+1097	Mayor's sealed letter
+1098	X Card
+1099	X card
+1100	X Card: something makes me uncomfortable (anonymous)
+1101	cartographer
+1102	House of the Veil
+1103	Alien helmet
+1104	Nearly impossible
+1106	Boxes
+1108	Paladin's Smite
+1109	Divine Smite
+1110	Improved Divine Smite
+1111	Protective smite
+1112	Catalog
+1113	System catalog
+1116	Caverns
+1117	Hunter
+1118	Wilderness hunter who combines weapons, stealth and nature magic.
+1119	Relentless Hunter
+1120	Precise Hunter
+1121	Hunter: Evasion, Stand Against the Tide or Uncanny Dodge.
+1122	bounty hunter
+1123	Monster hunter
+1124	Cloudchaser
+1125	Beastly pounce
+1126	Feather Fall
+1127	Slow Fall
+1128	A fall onto stakes at the bottom.
+1129	Falling: 1d6 bludgeoning per 10 ft, maximum 20d6.
+1130	Fallen
+1131	You dropped to 0 hit points.
+1132	Chaotic good
+1133	Chaotic evil
+1134	Chaotic neutral
+1135	DC
+1136	DC #
+1137	Constitution DC
+1138	Class DC
+1139	Spell DC # · attack #
+1140	Target's DC or AC
+1141	DC and cover
+1142	Blinded
+1143	blinded, charmed, deafened, exhaustion, frightened, prone
+1144	Ash
+1146	Close
+1147	Close the open window
+1148	Sign out
+1156	Useful scrap
+1159	Arcane spark
+1160	Merryspark
+1161	Translucent cyan, dot grid, wire globe and twinkling flashes.
+1162	A hundred rolls with this character.
+1163	Science fiction
+1164	Tactical science fiction
+1165	Ooze
+1166	Close this tab and try again from the extension (☰ menu → Account).
+1167	You close serious wounds in seconds.

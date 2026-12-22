@@ -1,7 +1,9 @@
 // Guía de primera vez (0.42): un recorrido corto que ilumina cada parte de la hoja y explica para qué sirve.
 // Sale sola la primera vez que alguien abre la extensión (una vez por navegador) y se repite desde
 // ☰ → Ajustes → «Guía de primera vez». Los pasos cuyo elemento no está en pantalla se saltan solos.
-import { alternarNovato, novatoActivo } from "./novato.js?v=0.42.1";
+import { alternarNovato, novatoActivo } from "./novato.js?v=0.43.2";
+import { textoOriginal } from "./idioma.js?v=0.43.2";
+
 const CLAVE = "mr-guia";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const lsGet = (k) => { try { return localStorage.getItem(k) ?? window.__almacen?.getItem(k); } catch { return window.__almacen?.getItem(k) ?? null; } };
@@ -37,11 +39,18 @@ function capa() {
   }
   return c;
 }
+function scrollPadre(el) {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const s = getComputedStyle(p).overflowY;
+    if ((s === "auto" || s === "scroll") && p.scrollHeight > p.clientHeight) return p;
+  }
+  return document.scrollingElement || document.documentElement;
+}
 const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
 
 function irPestana(nombre) {
   if (!nombre) return;
-  const b = [...document.querySelectorAll(".mr-tabs button")].find((x) => x.textContent.trim() === nombre);
+  const b = [...document.querySelectorAll(".mr-tabs button")].find((x) => textoOriginal(x).trim() === nombre);
   if (b && b.getAttribute("aria-selected") !== "true" && !b.classList.contains("on")) b.click();
 }
 
@@ -58,18 +67,30 @@ function mostrar() {
     <div class="mr-guia-bt">${i ? `<button type="button" class="ghost" data-mr-guia-atras>Anterior</button>` : `<button type="button" class="ghost" data-mr-guia-saltar>Saltar la guía</button>`}
     ${ultimo ? `${document.body.dataset.sys === "d20" && !novatoActivo() ? `<button type="button" class="ghost" data-mr-guia-novato>Activar modo novato</button>` : ""}<button type="button" data-mr-guia-fin>Empezar a jugar</button>`
       : `<button type="button" data-mr-guia-sig>Siguiente</button>`}</div>`;
+  caja.classList.remove("centro", "arriba", "abajo"); caja.style.bottom = "";
   if (el && sel) {
+    // La caja va pegada al borde de abajo del panel (o al de arriba si el elemento está abajo y no se
+    // puede mover), así nunca tapa la barra, las pestañas ni el renglón que se está explicando.
+    caja.classList.add("abajo");
+    // En el celular las pestañas van fijas abajo: la caja se apoya encima de ellas.
+    const tabs = document.querySelector(".mr-tabs"), rt = tabs?.getBoundingClientRect();
+    const tabsAbajo = !!rt && rt.height > 0 && getComputedStyle(tabs).position === "fixed" && rt.top > innerHeight / 2;
+    const piso = tabsAbajo ? innerHeight - rt.top : 0;
+    caja.style.bottom = `${8 + piso}px`;
+    const m = 6, alto = caja.offsetHeight || 150;
     el.scrollIntoView({ block: "center", behavior: "instant" });
-    const r = el.getBoundingClientRect(), m = 6;
+    let r = el.getBoundingClientRect();
+    const tope = innerHeight - piso - alto - 16; // hasta dónde puede llegar el elemento sin quedar bajo la caja
+    if (r.bottom + m > tope) {
+      // Subir el elemento, pero sin meterlo bajo la barra fija de arriba (pestañas).
+      const techo = tabs && !tabsAbajo && !tabs.contains(el) && !el.contains(tabs) ? tabs.getBoundingClientRect().bottom + 4 : 0;
+      const d = Math.min(r.bottom + m - tope, r.top - m - techo);
+      if (d > 0) { scrollPadre(el).scrollBy({ top: d, behavior: "instant" }); r = el.getBoundingClientRect(); }
+      if (r.bottom + m > tope && r.top - m > alto + 16) { caja.classList.replace("abajo", "arriba"); caja.style.bottom = ""; }
+    }
     Object.assign(hueco.style, { display: "block", left: `${r.left - m}px`, top: `${r.top - m}px`, width: `${r.width + m * 2}px`, height: `${r.height + m * 2}px` });
-    // La caja va debajo del elemento si cabe; si no, encima.
-    const alto = caja.offsetHeight || 160, abajo = r.bottom + 14 + alto < innerHeight;
-    caja.style.top = `${Math.max(8, abajo ? r.bottom + 14 : r.top - 14 - alto)}px`;
-    caja.style.left = `${Math.max(8, Math.min(innerWidth - Math.min(340, innerWidth - 16) - 8, r.left))}px`;
-    caja.classList.remove("centro");
   } else {
     hueco.style.display = "none";
-    caja.style.top = caja.style.left = "";
     caja.classList.add("centro");
   }
   c.classList.toggle("sin-hueco", !el);

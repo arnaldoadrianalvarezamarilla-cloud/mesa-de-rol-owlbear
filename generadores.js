@@ -1,8 +1,8 @@
 // Generadores de pago (0.36): PNJ en un clic (nombre, oficio, rasgo, voz, deseo y secreto) y
 // botín al azar por nivel del encuentro (monedas, gemas y objetos de arte, objetos mágicos del SRD
 // y, a veces, un mapa del tesoro). Tablas propias; los objetos mágicos son del SRD 5.1 (CC BY 4.0).
-import { nombreAlAzar } from "./generador.js?v=0.42.1";
-import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.42.1";
+import { nombreAlAzar } from "./generador.js?v=0.43.2";
+import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.43.2";
 
 const al = (xs) => xs[Math.floor(Math.random() * xs.length)];
 const d = (n, c = 1) => Array.from({ length: c }, () => 1 + Math.floor(Math.random() * n)).reduce((a, b) => a + b, 0);
@@ -35,7 +35,7 @@ const ORDEN = { guerrero: ["fue", "con", "des", "sab", "car", "int"], picaro: ["
 const HABIL = { guerrero: ["atle", "inti", "perc"], picaro: ["sigi", "enga", "mano", "perc"], clerigo: ["medi", "reli", "insi"], bardo: ["pers", "enga", "inte"], mago: ["arca", "hist", "inve"], druida: ["natu", "supe", "medi"] };
 const EQUIPO = { guerrero: ["Cota de malla", "Escudo", "Espada larga"], picaro: ["Armadura de cuero", "Espada corta", "Daga"], clerigo: ["Cota de escamas", "Escudo", "Maza"],
   bardo: ["Armadura de cuero", "Estoque", "Laúd"], mago: ["Bastón", "Daga", "Libro de conjuros"], druida: ["Armadura de cuero", "Escudo de madera", "Bastón"] };
-export const claseParaOficio = (oficio) => (CLASE_OFICIO.find(([re]) => re.test(oficio)) || [null, "picaro"])[1] // sin pista: gente común con oficio, no guerreros;
+export const claseParaOficio = (oficio) => (CLASE_OFICIO.find(([re]) => re.test(oficio)) || [null, "picaro"])[1]; // sin pista: gente común con oficio, no guerreros
 export function hojaPnj(p, nv = 1) {
   const clase = claseParaOficio(p.oficio), ab = {};
   ORDEN[clase].forEach((k, i) => { ab[k] = SERIE[i]; });

@@ -26,7 +26,7 @@ async function vaciar() {
   enviando = true;
   while (cola.length) {
     const [url, content] = cola.shift();
-    const f = new FormData(); f.append("payload_json", JSON.stringify({ content, username: "Mesa de rol", allowed_mentions: { parse: [] } }));
+    const f = new FormData(); f.append("payload_json", JSON.stringify({ content, username: "Rolario", allowed_mentions: { parse: [] } }));
     try { await fetch(url, { method: "POST", body: f, mode: "no-cors" }); } catch (e) { console.warn("Discord", e); }
     await new Promise((r) => setTimeout(r, 1200)); // límite de Discord: ~30 mensajes por minuto
   }
@@ -87,7 +87,7 @@ export function iniciarDiscord(obr, o = {}) {
   document.addEventListener("click", async (ev) => {
     if (ev.target.closest("[data-mr-discord]")) { document.getElementById("mr-menu")?.setAttribute("hidden", ""); if (rol !== "GM") return avisar("El Discord lo configura el máster.", "WARNING"); msg = ""; pintar(); return; }
     if (ev.target.closest("[data-mr-dc-cerrar]")) { capa().hidden = true; return; }
-    if (ev.target.closest("[data-mr-dc-probar]")) { const u = capa().querySelector("[name=url]").value.trim(); msg = urlOk(u) ? (await mandar("La mesa de rol está conectada a este canal.", u), "Mensaje de prueba mandado. Si en unos segundos no aparece en el canal, revisa el enlace del webhook.") : "Ese enlace no parece un webhook de Discord."; pintar(); return; }
+    if (ev.target.closest("[data-mr-dc-probar]")) { const u = capa().querySelector("[name=url]").value.trim(); msg = urlOk(u) ? (await mandar("Rolario está conectado a este canal.", u), "Mensaje de prueba mandado. Si en unos segundos no aparece en el canal, revisa el enlace del webhook.") : "Ese enlace no parece un webhook de Discord."; pintar(); return; }
     if (ev.target.closest("[data-mr-dc-resumen]")) { msg = (await mandar(await resumen())) ? "Resumen enviado." : "Primero guarda el webhook."; pintar(); return; }
     if (ev.target.closest("[data-mr-dc-reiniciar]")) { guardarTally({ desde: Date.now(), j: {} }); msg = "Cuenta reiniciada: empieza una sesión nueva."; pintar(); }
   });

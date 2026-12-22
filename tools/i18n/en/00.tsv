@@ -1,0 +1,245 @@
+0	# # (of #)
+1	# # (of #) · #
+3	# # · damage
+4	# ## · weapon #
+5	# (#, #). Attitude: #. Trait: #. Voice: #. Wants #. Secret: #.
+6	# (returned)
+8	# announces a # rest.
+9	# characters
+10	# square #: #
+11	# placed (hidden from players) at the center of your view.
+12	# of #
+13	# of # medals. They travel with the character's .json.
+14	# of # beat DC #.
+15	# of # ·
+16	# of #, year #
+17	# extra damage [#].
+18	# damage dealt (if all hit) · # crits
+19	# damage taken · 💚 # HP healed
+20	# days of Hero for free
+21	# items
+22	# on the map · # standing · # XP
+23	# on the map, next to #.
+24	# in favorites.
+25	# is a feature for project supporters (Hero or Legend).
+26	# spell slots spent
+27	# is # m away and the range is # m. Press again to attack anyway.
+28	# h # min
+29	# makes a # saving throw, DC #. Damage: #.
+30	# sheet# open#. Tap a character to see their sheet.
+31	# kg
+32	# cast.
+33	# received it on #.
+34	# absorbed by your temporary HP.
+36	# min
+37	# monsters in the center of the map
+38	# goes to your inventory.
+39	# pregenerated characters (#) in «My characters»
+40	# HP.
+41	# asks to remove a level: #. Open «Character sheets» to approve or reject.
+42	# ask# to remove a level. Review the request above.
+43	# takes # damage (left at # HP).
+44	# recovers # HP.
+45	# Pool: # + #.
+46	# answer#.
+47	# round#
+48	# added to the plan (Encounter tab).
+49	# Rolled with the built-in die.
+50	# Tap a sector to mark it.
+51	# Using the built-in die.
+53	# XP. Write the party levels above to see the difficulty.
+54	# and #
+55	# is already on the map (I selected it).
+56	# · # # # of #
+57	# · # of play
+58	# · # saved # × #
+59	# · # px (#)
+60	# · # · attitude #
+61	# · # · player: #
+62	# · attack
+63	# · healing
+64	# · damage
+65	# · damage (# darts)
+66	# · damage (DC # #)
+67	# · critical damage
+68	# · damage#
+69	# · same base as #, different curse
+70	# · level
+71	# · level #
+72	# Who do you give # to?
+73	# × # placed at the center of your view.
+74	# × # on the map#.
+75	# successes out of # needed (#+ on each die).
+79	#. Classes: # →
+80	#. Skills: #.
+81	#. Voice: #.
+91	#: miss
+92	#: feature for project supporters (Hero or Legend).
+93	#: hit
+94	#: hit#, # damage
+95	#: you have no slots of level # or higher left. Take a long rest.
+96	#: no uses left. Recovered with a rest.
+97	#: you recover # HP.
+98	#: saving throw #, # (# damage).
+99	#: DC ### # saving throw.
+100	#: no attack.
+101	#: you use a level # slot.
+102	#Characters
+103	#Remove level
+104	#Level up
+117	(# of the maximum + the roll)
+118	(#: # and #)
+119	(natural 1)
+120	(natural 20)
+122	(key)
+123	(compendium)
+124	(with #)
+125	(copy)
+126	(critical)
+127	(critical, double damage dice)
+128	(critical: double damage)
+129	(critical: double)
+130	(double dice)
+131	(double damage)
+132	(edit in JSON)
+133	(in the room: little space, export your characters as .json)
+134	(automatic failure)
+135	(the multiclass class leaves the sheet)
+136	(Lorc, Delapouite and contributors), under license
+138	(half damage on a success)
+139	(half on a success)
+140	(half if you succeed)
+141	(GM)
+142	(nothing if you succeed)
+143	(not in this scene)
+144	(or when leveling up, depending on the class)
+145	(hidden: show them from the token menu)
+148	(there may be a waiting list)
+149	(# saving throw)
+150	(they cancel out)
+151	(changed in Table rules).
+152	(if the weapon is not magical)
+153	(no known AC: not subtracted automatically)
+154	(vote)
+155	(sign in again afterwards to update it).
+156	(already used)
+158	* Name
+159	**Party loot**
+160	**Highlights**
+161	**The heroes**
+162	**Completed quests**
+163	**Rewarded roleplay moments**
+164	**Still pending**
+166	+ 1 week
+167	+ Weapon
+168	+ Add #
+169	+ Boxes
+170	+ Dex
+171	+ Dex (max. 2)
+172	+ level
+173	+ New session
+174	+ Numbers
+175	+ Points
+176	+ Trait
+177	+ Free text
+178	+# h per day
+179	+1 to
+180	+1 to two
+181	+1 to all ability scores · one extra language
+182	+1 to all your ability scores.
+183	+1 creature per level
+184	+1 dart per level
+185	+1 h
+186	+1 humanoid per level
+187	+1 min
+188	+1 target per slot level above 6
+189	+1 ray per level
+190	+1 round
+191	+10 min
+192	+10 HP per slot level above 6
+193	+1d10 per level
+194	+1d10 per slot level above 3
+195	+1d10 per slot level above 5
+196	+1d4 per level
+197	+1d4 per slot level above 3
+198	+1d6 per level
+199	+1d6 per slot level above 3
+200	+1d6 per slot level above 7
+201	+1d8 every 2 levels (2014)
+202	+1d8 per level
+203	+1d8 per slot level above 3
+204	+1d8 per slot level above 4
+205	+1d8 per slot level above 5
+206	+2 to
+207	+2 to AC
+208	+2 to AC until your next turn.
+209	+2 to AC and DEX saving throws
+210	+2 to one
+211	+2d4 per level (2014: +1d4)
+212	+2d8 per slot level (2014: +1d8)
+213	+2d8 per slot level above 6
+214	+3 creatures per slot level above 7
+215	+10 ft of speed if you are not wearing heavy armor.
+216	+10 ft of speed without armor.
+217	+3d6 per slot level above 6
+218	+4 to Dexterity and Wisdom (maximum 25).
+219	+4 to Strength and Constitution (maximum 24) and unlimited Rage uses.
+220	+4 to Strength and Constitution (maximum 25).
+221	+5 to AC and DEX saving throws
+222	+5 HP per level
+226	, loot on the table
+228	, table rules applied
+244	0 ft, fly 50 ft (hover)
+245	0 ft, fly 60 ft (hover)
+246	1 actions
+247	1 action
+248	1 hour
+249	1 minute
+250	1 minute (2024: concentration)
+251	1 minute (ritual)
+252	1-minute ritual: you recover half your pact slots.
+253	1 per rest
+254	1 focus point: two unarmed strikes as a bonus action.
+255	1 round
+256	1 mile
+257	5 ft, fly 60 ft
+258	5 ft, fly 30 ft
+260	10 minutes
+261	10 minutes (2024: action)
+262	10 gp
+263	10+ Full success
+271	12 Classes:
+272	40 ft
+273	40 ft, climb 30 ft
+274	12 Subclasses:
+277	50 ft
+278	15 gp
+279	500 ft
+281	18 miles per day
+282	60 ft
+323	2 actions
+324	2 daggers
+325	200 characters in the cloud
+327	2014 and 2024
+333	24 hours
+334	24 miles per day
+336	25 styles for your sheet
+337	25 characters in the cloud and .json download
+338	90 ft
+339	27 points, from 8 to 15
+365	10 ft
+366	10 ft, fly 40 ft
+367	10 ft, fly 50 ft
+368	10 ft, fly 50 ft, swim 50 ft
+369	10 ft, fly 60 ft
+370	3 characters in the cloud, with automatic backup
+372	3 | Sneak attack: Once per turn you add 1d6 to damage.
+373	30 days
+374	30 miles per day
+375	100 ft
+376	120 ft
+392	4 javelins
+393	4 roll engines, palettes and typefaces
+394	4+: serious wound · 6: death or worse
+395	15 ft
+398	150 ft

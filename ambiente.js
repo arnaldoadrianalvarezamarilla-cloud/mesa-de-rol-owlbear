@@ -2,7 +2,7 @@
 // para toda la mesa. Los sonidos se generan en el navegador (sin archivos ni licencias de música).
 // El navegador exige un clic antes de reproducir: cada jugador ve «🔈 Activar sonido» la primera vez.
 // Suena mientras la hoja está abierta.
-import { esPremium, salaDesbloqueada, etiquetaPremium } from "./premium.js?v=0.42.1";
+import { esPremium, salaDesbloqueada, etiquetaPremium } from "./premium.js?v=0.43.2";
 
 const CLAVE = "rodeo.mesaderol.hojas/ambiente";
 const AMB = [
@@ -79,7 +79,7 @@ function boton() {
   const nom = (AMB.find(([k]) => k === actual.s) || [, actual.s])[1];
   const suena = ctx && ctx.state === "running" && !silencio();
   const txt = suena ? `🔊 ${nom}` : `🔈 Activar sonido · ${nom}`;
-  if (b.textContent !== txt) b.textContent = txt;
+  if (b.dataset.l !== txt) { b.dataset.l = txt; b.textContent = txt; }
   b.hidden = false; b.dataset.mrAmbBt = suena ? "callar" : "activar";
 }
 
