@@ -4,11 +4,11 @@
   "manifest_version": 1,
   "author": "Rolario",
   "description": "Hojas de personaje de cualquier sistema, armadas con tu editor. Tira los dados desde la hoja con Dice+.",
-  "background_url": "./fondo.html?v=0.43.3",
+  "background_url": "./fondo.html?v=0.44.0",
   "action": {
     "title": "Hojas de personaje",
     "icon": "./icon.svg",
-    "popover": "./hojas.html?v=0.43.3",
+    "popover": "./hojas.html?v=0.44.0",
     "height": 860,
     "width": 600
   }
