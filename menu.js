@@ -67,7 +67,7 @@ const MAPA = {
   "mr-cuenta": ["ajustes", "nube"], "mr-despierto": ["ajustes", "bombilla"], "mr-instalar": ["ajustes", "movil"], "mr-celular": ["ajustes", "movil"],
   "mr-grupo": ["mesa", "bandera"], "mr-seguridad": ["mesa", "escudo"], "mr-nota": ["mesa", "lapiz"], "mr-duraciones": ["mesa", "reloj"],
   "mr-ausente": ["pj", "silla"], "mr-tarjeta": ["pj", "retrato"], "mr-enlace": ["pj", "enlace"], "mr-accesible": ["ajustes", "acc"],
-  "mr-guia": ["ajustes", "brujula"], "mr-idioma": ["ajustes", "globo"], "mr-prueba": ["gm", "tablero"], "mr-rmesa": ["gm", "texto"],
+  "mr-guia": ["ajustes", "brujula"], "mr-idioma": ["ajustes", "globo"], "mr-unidad": ["ajustes", "regla"], "mr-prueba": ["gm", "tablero"], "mr-rmesa": ["gm", "texto"],
   "mr-sug": ["pie", "sobre"], "mr-creditos": ["pie", "info"],
 };
 // Nombres cortos para que cada opción entre en una línea (el texto largo queda como «title»).

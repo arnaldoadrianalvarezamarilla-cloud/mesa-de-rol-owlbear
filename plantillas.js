@@ -1,8 +1,10 @@
 // Plantillas de área en el mapa (premium): círculo, cono, línea y cubo con medidas del SRD.
 // Se dibujan como figuras en la capa de dibujo; se pueden mover y girar en Owlbear.
 // «¿Quién está dentro?» lista las fichas cubiertas por la plantilla.
-import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.43.3";
-import { escala, leerCal, ponerCal, pxPorMetro as ppmEscena, tamPx, MODOS } from "./escala.js?v=0.43.3";
+import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.44.0";
+import { enPies, t as enPantalla } from "./idioma.js?v=0.44.0";
+import { metrosAPies, piesAMetros } from "./unidades.js?v=0.44.0";
+import { escala, leerCal, ponerCal, pxPorMetro as ppmEscena, tamPx, MODOS } from "./escala.js?v=0.44.0";
 const META = "rodeo.mesaderol.hojas/plantilla";
 const FORMAS = [["circulo", "Esfera / círculo (radio)", 6], ["cono", "Cono (largo)", 4.5], ["linea", "Línea (largo × 1,5 m)", 9], ["cubo", "Cubo (lado)", 3]];
 const COLORES = [["#c8282f", "Rojo (fuego)"], ["#2f6fd6", "Azul (frío)"], ["#3a9a4a", "Verde (veneno)"], ["#8a3fd1", "Violeta (magia)"], ["#e0a91f", "Amarillo (rayo)"]];
@@ -10,6 +12,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 let OBR = null, avisar = () => {}, sel = { forma: "circulo", metros: 6, color: "#c8282f" }, ultima = null, salida = "";
 
 async function sdk() { const m = await import("https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm"); if (!m.buildCurve) throw new Error("Las plantillas solo funcionan dentro de Owlbear."); return m; }
+const medida = (m) => enPantalla(`${String(m).replace(".", ",")} m`); // «6 m» o «20 pies», para el nombre en el mapa
 async function pxPorMetro() { return ppmEscena(OBR); }
 async function escena() {
   const e = (await OBR.scene.grid.getScale()).parsed || { multiplier: 5, unit: "ft" };
@@ -40,7 +43,7 @@ async function colocar(opc = {}) {
   if (opc.forma) sel = { ...sel, forma: opc.forma, metros: opc.metros, color: opc.color || sel.color };
   const m = await sdk(), ppm = await pxPorMetro(), L = sel.metros * ppm;
   const pts = sel.forma === "linea" ? [{ x: 0, y: -0.75 * ppm }, { x: L, y: -0.75 * ppm }, { x: L, y: 0.75 * ppm }, { x: 0, y: 0.75 * ppm }] : puntos(sel.forma, L);
-  const o = opc.origen || await origen(), nombre = `${FORMAS.find((f) => f[0] === sel.forma)[1].split(" (")[0]} ${String(sel.metros).replace(".", ",")} m`;
+  const o = opc.origen || await origen(), nombre = `${FORMAS.find((f) => f[0] === sel.forma)[1].split(" (")[0]} ${medida(sel.metros)}`;
   const meta = { [META]: { forma: sel.forma, metros: sel.metros, desde: sel.forma === "circulo" ? "" : o.id || "" } };
   let it;
   try {
@@ -92,7 +95,7 @@ async function plantillaActual(todos) {
 async function redimensionar(metros) {
   const pl = await plantillaActual(); if (!pl) throw new Error("Selecciona una plantilla (o coloca una) para cambiarle el tamaño.");
   const viejo = +pl.metadata[META].metros || 1, nuevo = Math.max(0.75, metros), f = nuevo / viejo;
-  const nombre = pl.name.replace(/[\d,]+ m$/, `${String(nuevo).replace(".", ",")} m`);
+  const nombre = pl.name.replace(/[\d.,]+ (?:m|pies?|ft)$/, medida(nuevo));
   await OBR.scene.items.updateItems([pl.id], (xs) => { for (const x of xs) {
     if (x.metadata[META].forma === "linea") x.scale = { x: (x.scale?.x || 1) * f, y: x.scale?.y || 1 }; // la línea solo se alarga
     else x.scale = { x: (x.scale?.x || 1) * f, y: (x.scale?.y || 1) * f };
@@ -118,13 +121,13 @@ function pintar() {
   c.innerHTML = `<div class="mr-ventana mr-plant" role="dialog" aria-label="Plantillas de área"><div class="mr-pj-cab"><h2>Plantillas de área</h2><button type="button" data-mr-plant-cerrar aria-label="Cerrar">✕</button></div>${etiquetaPremium()}
     ${!esPremium() ? bloqueoPremium("Las plantillas de área") : `
     <div class="mr-plant-formas">${FORMAS.map(([k, n]) => `<button data-mr-plant-forma="${k}" aria-pressed="${sel.forma === k}" class="${sel.forma === k ? "on" : ""}">${n}</button>`).join("")}</div>
-    <div class="mr-fila"><label>Medida <input type="number" min="1.5" step="1.5" value="${sel.metros}" data-mr-plant-m style="width:80px"> m</label>
+    <div class="mr-fila"><label>Medida <input type="number" min="${enPies() ? 5 : 1.5}" step="${enPies() ? 5 : 1.5}" value="${enPies() ? metrosAPies(sel.metros) : sel.metros}" data-mr-plant-m style="width:80px"> ${enPies() ? "pies" : "m"}</label>
       <select data-mr-plant-color aria-label="Color">${COLORES.map(([v, n]) => `<option value="${v}" ${sel.color === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
     <div class="mr-fila"><span>Cambiar tamaño de la seleccionada:</span><span><button data-mr-plant-tam="-1.5">−1,5 m</button><button data-mr-plant-tam="1.5">+1,5 m</button><button data-mr-plant-tam="0">Usar la medida de arriba</button></span></div>
     <details class="mr-plant-cal" ${calAbierta ? "open" : ""}><summary>Escala del mapa: ${esc(escInfo || "…")}</summary>
       <p class="mr-nota">La escena dice: 1 casilla = ${esc(escTxt)}. Muchos mapas se suben gigantes y se reescalan: por eso, por defecto, la casilla se mide con el tamaño de las fichas de la escena.</p>
       <label class="mr-campo"><span>Medir la casilla con</span><select data-mr-plant-modo>${MODOS.map(([k, n]) => `<option value="${k}" ${(cal.modo || (cal.px ? "manual" : "fichas")) === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-      <div class="mr-fila"><label>1 casilla = <input type="number" min="1" step="1" value="${cal.pies || ""}" placeholder="${esc(String(piesAuto || 5))}" data-mr-plant-pies style="width:70px"> pies</label><small>(5 pies = 1,5 m)</small></div>
+      <div class="mr-fila"><label>1 casilla = <input type="number" min="1" step="1" value="${cal.pies || ""}" placeholder="${esc(String(piesAuto || 5))}" data-mr-plant-pies style="width:70px"> pies</label>${enPies() ? "" : "<small>(5 pies = 1,5 m)</small>"}</div>
       <div class="mr-fila"><button data-mr-plant-calibrar>Medir la casilla con el mapa o una ficha seleccionada</button></div>
       ${cal.px ? `<p class="mr-nota">Casilla medida: ${Math.round(cal.px)} px.</p>` : ""}
       <button data-mr-plant-cal-reset>Volver a la escala automática</button></details>
@@ -151,7 +154,7 @@ export function iniciarPlantillas(obr, o = {}) {
     if (t.closest("[data-mr-plant-cal-reset]")) { ponerCal({}); calAbierta = true; salida = "Escala automática (tamaño de las fichas)."; refrescarEscala(); return; }
   });
   document.addEventListener("change", (ev) => {
-    if (ev.target.matches?.("[data-mr-plant-m]")) sel.metros = Math.max(1.5, +ev.target.value || 1.5);
+    if (ev.target.matches?.("[data-mr-plant-m]")) sel.metros = Math.max(1.5, (enPies() ? piesAMetros(+ev.target.value) : +ev.target.value) || 1.5);
     if (ev.target.matches?.("[data-mr-plant-color]")) sel.color = ev.target.value;
     if (ev.target.matches?.("[data-mr-plant-pies]")) { const v = +ev.target.value; ponerCal({ ...leerCal(), pies: v > 0 ? v : null }); calAbierta = true; setTimeout(refrescarEscala, 0); }
     if (ev.target.matches?.("[data-mr-plant-modo]")) { ponerCal({ ...leerCal(), modo: ev.target.value }); calAbierta = true; setTimeout(refrescarEscala, 0); }

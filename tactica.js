@@ -6,9 +6,11 @@
 //    y los golpes a 1,5 m contra alguien paralizado o inconsciente son crítico.
 //  · Alcance: mide la distancia a tu objetivo con la escala real del mapa (escala.js). Fuera de alcance avisa
 //    y pide un segundo toque; en alcance largo, desventaja.
-import { condDe } from "./mapa.js?v=0.43.3";
-import { distancia, alcanceDe, escala } from "./escala.js?v=0.43.3";
-import { armaDe } from "./equipo.js?v=0.43.3";
+import { condDe } from "./mapa.js?v=0.44.0";
+import { enPies } from "./idioma.js?v=0.44.0";
+import { leerEnMetros, metrosAPies, piesAMetros } from "./unidades.js?v=0.44.0";
+import { distancia, alcanceDe, escala } from "./escala.js?v=0.44.0";
+import { armaDe } from "./equipo.js?v=0.44.0";
 let OBR = null, avisar = () => {}, insistir = null, midiendo = false;
 const H = () => window.__hojas;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -47,7 +49,7 @@ export function tacticaHtml(d) {
   return `<div class="mr-eco-caja"><div class="mr-eco-cab"><b>Tu turno</b>${tu.activo ? "" : ` <small>(fuera de combate)</small>`}
     <button type="button" class="ghost" data-mr-eco-nuevo>↻ Nuevo turno</button></div>
     <div class="mr-eco-fila">${chips}${mov}</div>
-    <label class="mr-eco-vel">Velocidad <input type="number" min="0" step="1.5" value="${v}" data-mr-vel aria-label="Velocidad en metros"> m</label></div>`;
+    <label class="mr-eco-vel">Velocidad <input type="number" min="0" step="${enPies() ? 5 : 1.5}" value="${enPies() ? metrosAPies(v) : v}" data-mr-vel aria-label="${enPies() ? "Velocidad en pies" : "Velocidad en metros"}"> ${enPies() ? "pies" : "m"}</label></div>`;
 }
 
 // Movimiento: distancia de la ficha desde el inicio del turno (casillas × metros de la escala real).
@@ -89,7 +91,7 @@ export async function antesDeAtacar(opc = {}) {
       // Alcance del arma o del conjuro
       if (opc.conjuro) rango = alcanceDe(opc.alcance, false) || alcanceDe(opc.alcance, true);
       else {
-        const w = opc.arma ? armaDe(opc.arma) : null, props = w ? w[5] : opc.props || "", cuerpo = alcanceDe(props, true);
+        const w = opc.arma ? armaDe(opc.arma) : null, props = w ? w[5] : leerEnMetros(opc.props || ""), cuerpo = alcanceDe(props, true);
         const lejos = w ? w[4] : /munici|\d+\s*\/\s*\d+\s*m/i.test(props) && !/arrojadiza/i.test(props);
         const dist0 = (lejos || /arrojadiza|munici/i.test(props)) ? alcanceDe(props, false) : null;
         if (!w && !props) rango = null; // arma sin datos: no se mide el alcance
@@ -142,7 +144,7 @@ export function iniciarTactica(obr, o = {}) {
   });
   document.addEventListener("change", (ev) => {
     const i = ev.target.closest("[data-mr-vel]"); if (!i) return;
-    const d = H().getD(), v = i.value === "" ? 9 : Math.max(0, +i.value); H().setD({ ...d, vel: Number.isFinite(v) ? v : 9 });
+    const d = H().getD(), v = i.value === "" ? 9 : Math.max(0, enPies() ? piesAMetros(+i.value) : +i.value); H().setD({ ...d, vel: Number.isFinite(v) ? v : 9 });
   });
   try {
     OBR.onReady?.(() => { try { OBR.scene.items.onChange((items) => { medir(items); }); } catch {} });

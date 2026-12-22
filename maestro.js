@@ -1,11 +1,11 @@
 // Pantalla del máster: pestañas con las hojas de los jugadores, bestiario (fichas al mapa), encuentro,
 // reglas rápidas del SRD (resumidas con palabras propias) y herramientas del máster.
-import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.43.3";
-import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.43.3";
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.43.3";
-import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.43.3";
-import { mesaHtml, notasSinLeer } from "./mesa.js?v=0.43.3";
-import { mundoHtml } from "./mundo.js?v=0.43.3";
+import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.44.0";
+import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.44.0";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.44.0";
+import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.44.0";
+import { mesaHtml, notasSinLeer } from "./mesa.js?v=0.44.0";
+import { mundoHtml } from "./mundo.js?v=0.44.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CONDICIONES = [
   ["Agarrado", "Velocidad 0. Desventaja al atacar a quien no sea su captor (reglas 2024). Termina si el captor queda incapacitado o lo alejan."],
@@ -28,7 +28,7 @@ const CD = [["Muy fácil", 5], ["Fácil", 10], ["Moderada", 15], ["Difícil", 20
 const COBERTURA = [["Media", "+2 a la CA y a salvaciones de DES", "Un muro bajo, un mueble, otra criatura"], ["Tres cuartos", "+5 a la CA y a salvaciones de DES", "Una aspillera, un tronco grueso"], ["Total", "No puede ser objetivo directo", "Completamente oculto tras un obstáculo"]];
 const LUZ = [["Luz brillante", "Visión normal."], ["Luz tenue", "Zona ligeramente oscura: desventaja en Percepción con la vista."], ["Oscuridad", "Zona muy oscura: a efectos prácticos, cegado (salvo visión en la oscuridad)."]];
 const ACCIONES = ["Atacar", "Buscar", "Correr (el doble de movimiento)", "Desengancharse (sin ataques de oportunidad)", "Esquivar (desventaja para atacarte, ventaja en DES)", "Ayudar (ventaja a un aliado)", "Esconderse", "Influenciar (2024)", "Preparar una acción", "Usar un objeto", "Usar magia (2024) / Lanzar un conjuro", "Estudiar (2024)"];
-const VIAJE = [["Rápido", "30 km al día", "−5 a Percepción pasiva"], ["Normal", "24 km al día", "—"], ["Lento", "18 km al día", "Puede moverse con sigilo"]];
+const VIAJE = [["Rápido", "45 km al día", "−5 a Percepción pasiva"], ["Normal", "36 km al día", "—"], ["Lento", "27 km al día", "Puede moverse con sigilo"]];
 
 const DESCANSOS = [
   ["Descanso corto", "Al menos 1 hora sin esfuerzo. Se pueden gastar dados de golpe: cada uno cura su tirada + mod. de CON."],

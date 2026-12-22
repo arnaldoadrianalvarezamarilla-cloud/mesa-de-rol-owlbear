@@ -1,7 +1,7 @@
 // Historial de versiones del personaje (0.36, de pago): copias automáticas de la hoja al subir
 // de nivel y cada 15 minutos con cambios, para volver atrás si algo sale mal.
 // Se guardan en este navegador (15 por personaje). La copia en la nube la lleva la cuenta (☁).
-import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.43.3";
+import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.44.0";
 const CLAVE = "mr-versiones", MAX = 15, CADA = 15 * 60 * 1000;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let avisar = () => {}, ultimaFirma = "", ultimaVez = 0, ultimoNivel = null, ultimoPid = null;
