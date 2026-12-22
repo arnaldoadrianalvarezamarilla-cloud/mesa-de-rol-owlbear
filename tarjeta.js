@@ -4,11 +4,11 @@
 //   forja para Héroe y Leyenda.
 // - Enlace: una copia de solo lectura de la hoja que se abre en cualquier navegador (también el celular).
 //   La hoja viaja comprimida dentro del enlace: no se guarda en ningún servidor y no se actualiza sola.
-import { retratoDe } from "./retrato.js?v=0.42.3";
-import { personal, REGLAS } from "./premium.js?v=0.42.3";
-import { PATREON } from "./config-servidor.js?v=0.42.3";
-import { estiloTarjeta } from "./skins.js?v=0.42.3";
-import { skinActiva } from "./tema.js?v=0.42.3";
+import { retratoDe } from "./retrato.js?v=0.43.4";
+import { personal, REGLAS } from "./premium.js?v=0.43.4";
+import { PATREON } from "./config-servidor.js?v=0.43.4";
+import { estiloTarjeta } from "./skins.js?v=0.43.4";
+import { skinActiva } from "./tema.js?v=0.43.4";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor(((+v || 10) - 10) / 2), sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);
@@ -89,7 +89,7 @@ async function pintarTarjeta() {
   const c = capa("mr-tarjeta-capa"); if (c.hidden) return;
   if (!puedeEstilo(estilo)) estilo = "cuaderno";
   c.innerHTML = `<div class="mr-ventana mr-tarjeta" role="dialog" aria-label="Tarjeta del héroe"><div class="mr-pj-cab"><h2>Tarjeta del héroe</h2><button type="button" data-mr-tj-x aria-label="Cerrar">✕</button></div>
-    <div class="mr-tj-estilos">${Object.entries(estilos()).map(([k, e]) => `<button data-mr-tj-estilo="${k}" aria-pressed="${k === estilo}" class="${k === estilo ? "on" : ""}">${e.n}${e.pago ? (puedeEstilo(k) ? " ★" : " 🔒") : ""}</button>`).join("")}</div>
+    <div class="mr-tj-estilos">${Object.entries(estilos()).map(([k, e]) => `<button data-mr-tj-estilo="${k}" aria-pressed="${k === estilo}" class="${k === estilo ? "on" : ""}">${e.n}${e.pago ? (puedeEstilo(k) ? "" : " · Héroe") : ""}</button>`).join("")}</div>
     <label class="mr-campo"><span>Frase del personaje</span><input data-mr-tj-frase maxlength="120" value="${esc(frase ?? window.__hojas?.getD?.().frase ?? "")}" placeholder="«Nadie se queda atrás.»"></label>
     <canvas id="mr-tj-canvas" aria-label="Vista previa de la tarjeta"></canvas>
     <div class="mr-fila"><button class="mr-prim" data-mr-tj-bajar>Descargar imagen</button><button data-mr-tj-copiar>Copiar imagen</button></div>

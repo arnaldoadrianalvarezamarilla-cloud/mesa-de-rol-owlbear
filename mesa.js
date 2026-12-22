@@ -85,7 +85,7 @@ function bandeja() {
   let b = document.getElementById("mr-pedidos");
   if (!b) { b = document.createElement("div"); b.id = "mr-pedidos"; b.setAttribute("role", "alert"); document.body.appendChild(b); }
   b.hidden = !pendientes.length;
-  b.innerHTML = pendientes.map((p) => `<div class="mr-pedido"><span>🎲 El máster pide: <b>${esc(p.l)}</b>${p.cd ? ` <small>(CD ${p.cd})</small>` : ""}${p.secreta ? ` <small>· solo la verá el máster</small>` : ""}</span>
+  b.innerHTML = pendientes.map((p) => `<div class="mr-pedido"><span>El máster pide: <b>${esc(p.l)}</b>${p.cd ? ` <small>(CD ${p.cd})</small>` : ""}${p.secreta ? ` <small>· solo la verá el máster</small>` : ""}</span>
     <button class="mr-prim" data-mr-pedido-tirar="${esc(p.id)}">Tirar</button><button class="ghost" data-mr-pedido-x="${esc(p.id)}" aria-label="Ignorar">✕</button></div>`).join("");
 }
 function botonDe(l) {

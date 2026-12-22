@@ -3,7 +3,7 @@
 // Los dibujos salen de skins-arte.js (SVG hecho con código). El CSS común está en skins.css y
 // usa las variables --s-* que define cada skin; aquí solo van los valores y algún detalle propio.
 // Cada skin se puede probar gratis 24 h (una vez por skin y navegador).
-import { ARTE } from "./skins-arte.js?v=0.42.3";
+import { ARTE } from "./skins-arte.js?v=0.43.4";
 
 // c: [página, tarjeta, tinta, tinta suave, acento, texto sobre acento, línea, acento 2]
 // b: barra [fondo, texto, control, borde, acento]

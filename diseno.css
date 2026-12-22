@@ -206,3 +206,36 @@
 .mr-momentos li small{opacity:.7}
 .mr-rmesa .mr-sesion-t{max-height:46vh;overflow:auto;white-space:pre-wrap}
 .mr-gen-hoja{margin-top:8px;align-items:center}
+
+/* ---------- Revisión 0.42.4: detalles de aspecto ---------- */
+/* Páginas añadidas (Armas, Rasgos, Inventario…): botones y campos con la letra del cuaderno */
+:root[data-tema=cuaderno] body[data-sys=d20] .mr-extra :is(button,select,input,textarea){font-family:var(--m-font)}
+:root[data-tema=cuaderno] body[data-sys=d20] .mr-cj-dados{font-family:var(--m-font)}
+/* Marcas de usos: siempre redondas, también con el tamaño táctil del celular */
+body .mr-usos button{flex:none;aspect-ratio:1}
+@media (max-width:520px){body .mr-usos button{min-width:34px}}
+:root.mr-movil body .mr-usos button{min-width:40px}
+/* «Tu turno (fuera de combate)» no se parte palabra a palabra */
+body .mr-eco-cab{flex-wrap:wrap}.mr-eco-cab>b,.mr-eco-cab>small{white-space:nowrap}
+@media (max-width:520px){
+  /* botones de personaje: cada uno de su ancho, sin que el texto se salga del borde */
+  body .mr-acc>button{flex:1 1 auto;min-width:fit-content}
+  /* barra superior en una sola fila en el celular */
+  #mr-barra{flex-wrap:nowrap!important;gap:4px;padding-inline:6px}
+  #mr-barra>select{flex:1 1 0!important;min-width:0!important;padding-inline:5px!important}
+  #mr-barra>button{flex:none;padding-inline:6px}
+}
+/* Ventanas que seguían oscuras con letra del sistema (Biblioteca, Cuenta, Créditos): toman el estilo de la hoja */
+:root[data-tema=cuaderno]{--vc-bg:#fbf8ef;--vc-fg:#1e2433;--vc-ctl:#fffdf6;--vc-line:#d3c9ae;--vc-acc:#c8282f;--vc-font:var(--m-font)}
+:root[data-skin]{--vc-bg:var(--s-card);--vc-fg:var(--s-ink);--vc-ctl:color-mix(in srgb,var(--s-card) 90%,var(--s-ink));--vc-line:var(--s-line);--vc-acc:var(--s-acc);--vc-font:var(--s-ui)}
+:root:is([data-tema=cuaderno],[data-skin]) .mr-capa-caja{background:var(--vc-bg);color:var(--vc-fg);font-family:var(--vc-font);border:1px solid var(--vc-line);border-radius:4px;box-shadow:0 18px 40px -12px rgba(20,21,28,.45)}
+:root:is([data-tema=cuaderno],[data-skin]) .mr-capa-caja h3{font-family:var(--m-tit);font-size:18px}
+:root:is([data-tema=cuaderno],[data-skin]) .mr-capa-caja a{color:var(--vc-acc)}
+:root:is([data-tema=cuaderno],[data-skin]) :is(.mr-bib,#mr-cuenta-capa) :is(button,input,select,textarea):not([data-mr-bib-cerrar]):not([data-mr-cta-cerrar]):not(.mr-pri):not(.mr-cta-prim):not([type=checkbox]),
+:root:is([data-tema=cuaderno],[data-skin]) .mr-bib .mr-tabs button{background:var(--vc-ctl);color:var(--vc-fg);border:1px solid var(--vc-line);font-family:var(--vc-font)}
+:root:is([data-tema=cuaderno],[data-skin]) .mr-bib .mr-tabs button[aria-selected=true]{border-color:var(--vc-acc);color:var(--vc-acc)}
+:root:is([data-tema=cuaderno],[data-skin]) :is(.mr-bib-tarjeta,.mr-bib-items li){background:color-mix(in srgb,var(--vc-bg) 85%,var(--vc-line));border-color:var(--vc-line)}
+:root:is([data-tema=cuaderno],[data-skin]) .mr-bib-tarjeta h4 span{color:var(--vc-acc)}
+:root:is([data-tema=cuaderno],[data-skin]) .mr-bib-ok{color:#2f7a45}
+:root:is([data-tema=cuaderno],[data-skin]) :is(.mr-bib-nuevo,.mr-bib-ent){border-color:var(--vc-line)}
+:root:is([data-tema=cuaderno],[data-skin]) #mr-cuenta-capa .mr-cta-prim{background:var(--vc-acc)!important;border-color:var(--vc-acc)!important;color:#fff!important;font-family:var(--vc-font)}

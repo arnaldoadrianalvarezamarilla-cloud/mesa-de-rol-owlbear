@@ -1,11 +1,11 @@
 // Pantalla del máster: pestañas con las hojas de los jugadores, bestiario (fichas al mapa), encuentro,
 // reglas rápidas del SRD (resumidas con palabras propias) y herramientas del máster.
-import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.42.3";
-import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.42.3";
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.42.3";
-import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.42.3";
-import { mesaHtml, notasSinLeer } from "./mesa.js?v=0.42.3";
-import { mundoHtml } from "./mundo.js?v=0.42.3";
+import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.43.4";
+import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.43.4";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.43.4";
+import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.43.4";
+import { mesaHtml, notasSinLeer } from "./mesa.js?v=0.43.4";
+import { mundoHtml } from "./mundo.js?v=0.43.4";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CONDICIONES = [
   ["Agarrado", "Velocidad 0. Desventaja al atacar a quien no sea su captor (reglas 2024). Termina si el captor queda incapacitado o lo alejan."],
@@ -104,9 +104,9 @@ window.__skinFichas = () => skinActual();
 const horasPrueba = (id) => Math.max(0, Math.ceil((PRUEBA_MS - (Date.now() - pruebas()[id])) / 3600000));
 const estilos = () => `<h3>Estilo del máster ★</h3><div class="mr-mae-skins">${SKINS.map(([id, n, d, pago]) => {
   const act = skinActual() === id, ok = skinPermitida(id), probada = pruebas()[id] != null;
-  const estado = !pago ? "Gratis" : maestroLibre("skins") ? "★ Premium" : enPrueba(id) ? `Prueba gratis: quedan ${horasPrueba(id)} h` : probada ? "🔒 Prueba usada" : "Prueba gratis de 24 h";
+  const estado = !pago ? "Gratis" : maestroLibre("skins") ? "Incluida en tu plan" : enPrueba(id) ? `Prueba gratis: quedan ${horasPrueba(id)} h` : probada ? "Prueba usada" : "Prueba gratis de 24 h";
   return `<div class="mr-mae-skin ${act ? "on" : ""}" data-mskin-muestra="${id}"><img src="./img/fichas/${id ? id + "/" : ""}humanoide.png" alt=""><span><b>${n}</b><small>${d}</small><i>${estado}</i></span>
-    ${act ? `<em>En uso</em>` : ok ? `<button data-mr-mskin="${id}">Usar</button>` : !probada ? `<button data-mr-mskin-probar="${id}">Probar gratis</button>` : `<button disabled>🔒</button>`}</div>`; }).join("")}</div>
+    ${act ? `<em>En uso</em>` : ok ? `<button data-mr-mskin="${id}">Usar</button>` : !probada ? `<button data-mr-mskin-probar="${id}">Probar gratis</button>` : `<button disabled>Bloqueada</button>`}</div>`; }).join("")}</div>
   <p class="mr-nota">El estilo cambia esta pantalla y el marco de las fichas de monstruo que pongas desde ahora.</p>`;
 const TABS = {
   Jugadores: ["jugadores", jugadores],

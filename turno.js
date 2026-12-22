@@ -10,7 +10,7 @@ function banner(on, nombre) {
   if (!b) { b = document.createElement("div"); b.id = "mr-turno-aviso"; b.setAttribute("role", "status"); document.body.appendChild(b); }
   b.hidden = !on;
   const tx = on ? `¡Es tu turno${nombre ? `, ${nombre}` : ""}! Acción, acción adicional y movimiento.` : "";
-  if (b.textContent !== tx) b.textContent = tx;
+  if (b.dataset.l !== tx) { b.dataset.l = tx; b.textContent = tx; }
   document.body.classList.toggle("mr-mi-turno", on);
 }
 

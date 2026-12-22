@@ -2,8 +2,8 @@
 // Stat Bubbles y sincronizados en los dos sentidos (el daño en el mapa baja los PG de la mini hoja y al revés).
 // Al lanzar Conjurar animales (o un conjuro de compendio que invoque un familiar o una montura) se ofrece
 // elegir la bestia y aparece en el mapa.
-import { BESTIAS } from "./companeros.js?v=0.42.3";
-import { META_M, BURBUJAS, vidaDe } from "./mapa.js?v=0.42.3";
+import { BESTIAS } from "./companeros.js?v=0.43.4";
+import { META_M, BURBUJAS, vidaDe } from "./mapa.js?v=0.43.4";
 const META_C = "rodeo.mesaderol.hojas/companero"; // { de: id del jugador, c: id del compañero }
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor((v - 10) / 2);

@@ -2,6 +2,9 @@
 // Avisa al máster cuando un jugador pide quitar un nivel, y al jugador cuando el máster responde,
 // y pone un número en el icono de la extensión con las solicitudes pendientes.
 import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
+import { iniciarIdioma, traducirAvisos, t } from "./idioma.js?v=0.43.4";
+
+await iniciarIdioma();
 
 const CLAVE_SOL = "rodeo.mesaderol.hojas/solicitudes";
 const vistas = new Set();
@@ -25,11 +28,12 @@ function revisar(m) {
 }
 
 OBR.onReady(async () => {
+  traducirAvisos(OBR);
   // Menú contextual de las fichas: condiciones con iconos, cansancio y daño/curación.
   try {
     OBR.contextMenu.create({ id: "rodeo.mesaderol.hojas/condiciones",
-      icons: [{ icon: "/mesa-de-rol-owlbear/img/condiciones.svg", label: "Condiciones y PG", filter: { every: [{ key: "layer", value: "CHARACTER" }] } }],
-      embed: { url: "/mesa-de-rol-owlbear/condiciones.html?v=0.42.3", height: 250 } });
+      icons: [{ icon: "/mesa-de-rol-owlbear/img/condiciones.svg", label: t("Condiciones y PG"), filter: { every: [{ key: "layer", value: "CHARACTER" }] } }],
+      embed: { url: "/mesa-de-rol-owlbear/condiciones.html?v=0.43.4", height: 250 } });
   } catch {}
   yo = await OBR.player.getId();
   rol = await OBR.player.getRole();

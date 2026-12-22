@@ -3,7 +3,7 @@
 // lo personal (espacio de personajes, descargar .json, estilos, logros extra) depende del nivel de cada quien.
 // Es una barrera de honor: la extensión es una web pública. Lo que protege de verdad el servidor
 // es la nube (límite de personajes) y la firma del permiso de sala.
-import { PREMIUM_ABIERTO, PATREON, EN_APP } from "./config-servidor.js?v=0.42.3";
+import { PREMIUM_ABIERTO, PATREON, EN_APP } from "./config-servidor.js?v=0.43.4";
 
 export const REGLAS = {
   nivelGratis: 10,                                   // hasta aquí, todas las mesas
@@ -35,7 +35,7 @@ export const nivelMaximo = () => Math.min(REGLAS.nivelContenido, salaDesbloquead
 export const limitePersonajes = () => (PREMIUM_ABIERTO ? REGLAS.personajes.leyenda : REGLAS.personajes[nivelCuenta()] ?? REGLAS.personajes.aventurero);
 export const puedeDescargarJson = () => personal(REGLAS.descargarJson);
 
-export const etiquetaPremium = () => `<span class="mr-premium">★ Premium${PREMIUM_ABIERTO ? " · gratis durante la prueba" : ""}</span>`;
+export const etiquetaPremium = () => `<span class="mr-premium">Héroe y Leyenda${PREMIUM_ABIERTO ? " · gratis durante la prueba" : ""}</span>`;
 // En la app de las tiendas no se puede enlazar a Patreon (reglas de Apple y Google): solo se avisa.
 export const bloqueoPremium = (que) => EN_APP
   ? `<div class="mr-premium-bloq"><p>${que} es una función premium (Héroe o Leyenda).</p><p>Si ya tienes una cuenta con ese nivel, inicia sesión en ☰ → Cuenta.</p></div>`

@@ -1,7 +1,7 @@
 // Compartir la hoja con la mesa en solo lectura.
 // No se guarda nada en la sala (su espacio es pequeño): quien quiere ver pide las hojas por
 // mensaje (broadcast) y cada jugador que tenga activado «Compartir» responde con un resumen.
-import { armaDe, ataqueSRD } from "./equipo.js?v=0.42.3";
+import { armaDe, ataqueSRD } from "./equipo.js?v=0.43.4";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (v) => Math.floor(((+v || 10) - 10) / 2);
