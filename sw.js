@@ -21,7 +21,8 @@ async function guardar(req, res) {
   const c = await caches.open(CACHE), u = new URL(req.url);
   await c.put(req, res);
   if (u.origin !== self.location.origin) return;
-  for (const k of await c.keys()) { const x = new URL(k.url); if (x.pathname === u.pathname && x.search !== u.search && !/\.html$/.test(x.pathname)) c.delete(k); }
+  const v = u.searchParams.get("v"); if (!v) return;
+  for (const k of await c.keys()) { const x = new URL(k.url), xv = x.searchParams.get("v"); if (x.pathname === u.pathname && xv && xv !== v && !/\.html$/.test(x.pathname)) await c.delete(k); }
 }
 
 self.addEventListener("fetch", (ev) => {

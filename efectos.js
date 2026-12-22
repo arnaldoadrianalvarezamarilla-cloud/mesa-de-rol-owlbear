@@ -1,7 +1,7 @@
 // Efectos visuales en el mapa (0.36, de pago): al atacar o lanzar un conjuro contra un objetivo,
 // un proyectil sale de tu ficha hacia la del objetivo y, si hay daño, estalla con el color del
 // tipo de daño. Son formas temporales que se borran solas (~1,5 s) y todos los ven.
-import { esPremium, salaDesbloqueada } from "./premium.js?v=0.42.4";
+import { esPremium, salaDesbloqueada } from "./premium.js?v=0.43.3";
 
 let OBR = null, avisar = () => {};
 const CLAVE = "mr-efectos";
@@ -111,8 +111,9 @@ export async function efectoArea(idPlantilla, tipo) {
     .fillColor(c).fillOpacity(0.7).strokeColor(brillo).strokeOpacity(0.9).strokeWidth(8).layer("ATTACHMENT").locked(true).disableHit(true).name("Efecto").build());
   const poly = puntosMundo(pl), area = Math.abs(poly.reduce((s, p, i) => { const q = poly[(i + 1) % poly.length]; return s + p.x * q.y - q.x * p.y; }, 0) / 2);
   const n = Math.max(4, Math.min(14, Math.round(area / (dpi * dpi) / 2)));
-  const chispas = m.buildText ? chispasDentro(poly, n).map((p) => nuevo(m.buildText().plainText(e).textType("PLAIN").fontSize(Math.round(dpi * 0.55)).textAlign("CENTER").width(dpi).height("AUTO")
-    .fillColor(brillo).position({ x: p.x - dpi / 2, y: p.y - dpi / 2 }).scale({ x: 0.5, y: 0.5 }).layer("ATTACHMENT").locked(true).disableHit(true).name("Efecto").build())) : [];
+  const centros = {};
+  const chispas = m.buildText ? chispasDentro(poly, n).map((p) => { const it = nuevo(m.buildText().plainText(e).textType("PLAIN").fontSize(Math.round(dpi * 0.55)).textAlign("CENTER").textAlignVertical("MIDDLE").width(dpi).height(dpi)
+    .fillColor(brillo).position({ x: p.x - dpi / 4, y: p.y - dpi / 4 }).scale({ x: 0.5, y: 0.5 }).layer("ATTACHMENT").locked(true).disableHit(true).name("Efecto").build()); centros[it.id] = p; return it; }) : [];
   await OBR.scene.items.addItems([destello, ...chispas]);
   const ids = [destello.id, ...chispas.map((x) => x.id)];
   try {
@@ -123,7 +124,7 @@ export async function efectoArea(idPlantilla, tipo) {
       const s = 0.5 + k * 0.14;
       await OBR.scene.items.updateItems(ids, (l) => { for (const i of l) {
         if (i.id === destello.id) { if (i.style) i.style.fillOpacity = parpadeo; }
-        else { i.scale = { x: s, y: s }; i.position = { x: i.position.x - dpi * 0.07, y: i.position.y - dpi * (0.07 + (/🔥|💨|✨/.test(e) ? 0.05 : 0)) }; }
+        else { const c = centros[i.id]; i.scale = { x: s, y: s }; if (c) i.position = { x: c.x - (dpi / 2) * s, y: c.y - (dpi / 2) * s }; } // crece desde su centro, sin moverse
       } });
     }
   } finally { await OBR.scene.items.deleteItems(ids).catch(() => {}); }

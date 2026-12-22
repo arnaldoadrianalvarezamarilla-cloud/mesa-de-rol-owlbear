@@ -1,0 +1,266 @@
+4229	Death saving throw
+4230	Death saving throw: # (# successes, # failures).
+4231	Blessed Healer
+4233	Blood
+4234	Blood (vampires)
+4235	Wolf blood
+4236	Iron blood
+4237	Hallow
+4238	Sanctuary
+4239	Nature's Sanctuary
+4240	Time's up. Try again.
+4241	It only applies when using «⚔ Attack» and the sheet's attack actions.
+4242	Took a risk for someone else
+4243	What's happening is changed or skipped, no questions or explanations.
+4244	The version (#) and the browser are sent too.
+4245	Saved in this browser
+4246	Saved in the room
+4247	Saved in the room and the whole table sees it.
+4248	They are only saved in this browser (they don't take space in the Owlbear room).
+4249	Is removed
+4250	scratches their beard (or chin) when lying
+4251	recovers on a short or long rest
+4252	recovers on a long rest
+4253	laughs at their own jokes before finishing them
+4254	Rolled when leveling up (new HP) and on a short rest to heal.
+4255	It turns invisible until it attacks or loses concentration.
+4256	It turns invisible until it attacks, uses Frighten or loses concentration.
+4257	Secret:
+4258	Secret: #.
+4259	Magical Secrets
+4260	Additional Magical Secrets
+4261	Cultist
+4262	Thirst for adventure
+4263	Seduce or manipulate
+4265	Second Wind
+4266	Second Wind (3)
+4267	Second Wind (4)
+4268	Second attack with another light weapon, no modifier to damage.
+4269	Second value
+4270	Safety
+4271	Safety (X card)
+4272	Table safety (X card)
+4273	depending on the glyph
+4274	depending on your dragon
+4275	Select the text and copy it by hand.
+4276	Select a token with AC on the map (not yours) and press again.
+4277	First select the map or a medium token (1 square).
+4278	Select your token on the map first.
+4279	Select your token on the map and press:
+4280	Select a token.
+4281	Select a template (or place one) to resize it.
+4282	Select a template (or place one) and press again.
+4283	Select on the map
+4284	Select it and copy
+4286	Half-elf
+4287	Half-orc
+4288	Path of the Berserker
+4289	Sunlight Sensitivity
+4290	Danger Sense
+4291	Divine Sense
+4292	Divine Sense and the powers of your oath.
+4293	Senses
+4294	Keen Senses
+4295	Wild senses
+4296	Web Sense
+4297	Separate
+4298	September
+4299	Being
+4300	Perfect Self
+4301	Sermon
+4302	Poisonous Snake
+4303	Session
+4304	session
+4305	Session # · #
+4306	Session 4: the crypt
+4307	Roleplay session
+4308	Session started: level #
+4309	Pseudopod
+4311	Shillelagh
+4314	if it's a creature, DC 11 STR or knocked prone
+4315	On a failure: restrained. Escape: DC 10 STR, or cut the net (AC 10, 5 HP).
+4316	On a failure: prone. With a spark it burns: 2d6 fire per turn.
+4317	On a failure: prone. Rolls down the corridor until it crashes.
+4318	On a failure: poisoned for 1 hour.
+4319	On a failure: unconscious for 10 minutes (wakes up if damaged or shaken).
+4320	If I'm absent
+4321	on a success, nothing.
+4322	If it doesn't work: paste the JSON
+4323	If you don't move, you have advantage on your next attack.
+4324	If you can hear, you know where hidden or invisible creatures within 10 ft are.
+4325	If it surprises someone and hits them in the first round, +2d6 to damage.
+4326	If you have resistance or a trait that changes damage, adjust your HP afterwards.
+4327	If your GM prepared a character for you, write its code here.
+4328	If you used Ready, you spend your reaction when the trigger happens.
+4329	If I see something valuable, it's hard not to take it.
+4330	You plant an idea the victim believes is their own.
+4331	Always smells of wood smoke and dried herbs.
+4332	Always wants to know the story of every place.
+4333	I always have an escape plan, even at dinner.
+4334	is always hungry
+4335	You sense the direction of a known creature within 1,000 ft.
+4336	You sense magic within 30 ft and see its aura and school.
+4337	Nine lives
+4338	Stealth
+4339	Stealth +4
+4340	Stealth +5
+4341	Stealth +6
+4342	Stealth +6, Survival +2
+4343	Stealth +7
+4344	Shadow stealth
+4345	Natural stealth
+4346	Supreme Sneak
+4347	still standing
+4348	They've been following the party's trail for a while.
+4349	You follow a trail several days old.
+4350	Next
+4352	Stonewhistle
+4353	Silence
+4354	Without shelter: DC 10 CON saving throw every hour or 1 level of exhaustion.
+4355	Without shelter: DC 10 CON saving throw or exhaustion.
+4356	Without water: DC 5 CON saving throw (+1 per hour) or exhaustion.
+4357	Without armor or shield, your AC is 10 + Dex + Wis.
+4358	Without armor or shield, your AC is 10 + Dexterity + Wisdom.
+4359	Without armor, your base AC becomes 13 + Dexterity modifier.
+4360	Without armor, your AC is 10 + Dex + Con.
+4361	Without armor, your AC is 10 + Dexterity + Constitution.
+4362	Unarmed
+4363	Offline
+4364	No connection to the server:
+4365	Offline: the sheet keeps working and saves in this browser.
+4366	no downloaded copy
+4367	No damage.
+4368	No space in the room: copy your sheets
+4369	No space in the room: export your sheets
+4370	Without waiting for a long rest.
+4371	Without spending an action
+4372	Without spending a slot, once per long rest
+4373	No classic sheet
+4374	Unnamed
+4375	unnamed
+4376	No notes. Players write to you from ☰ → 🤫 Secret note to the GM.
+4377	No items this time.
+4378	No Rage, no gifts. Stoke the Rage before trying.
+4379	No new features at this level.
+4380	No portrait
+4381	no SDK
+4382	no server
+4383	No public rolls logged.
+4384	No values
+4385	Synopsis for the players
+4386	Synopsis:
+4387	System
+4388	Playable systems
+4389	Art skins
+4391	Overload
+4392	She survives alone outside the walls, and likes it that way.
+4393	Sober
+4394	Social
+4395	Searing sun
+4396	Soldier
+4397	Request sent. The level will be removed when the GM approves it.
+4398	Requests to remove a level
+4399	2014 only
+4400	2024 only
+4401	It only changes the look. Your data isn't touched and you can switch back whenever you want.
+4402	Only crits and fumbles
+4403	Effect only
+4404	Only the GM can remove entries.
+4405	Just play
+4406	Read only. It updates when you press ↻ on the table.
+4407	Only for Hero or Legend.
+4408	It's only noted on their sheet, with no effect on the rules
+4409	Only if a trait or a spell allows it.
+4410	only you
+4411	Only you see these rolls. «Reveal» shows it to the whole table.
+4412	Only me
+4413	Shadow
+4414	Easy smile, grey cloak with many pockets and a lockpick behind the ear.
+4433	Their guild expelled them for a mistake they didn't make.
+4434	Her little brother, who waits for her in the village.
+4435	Her spellbook, inherited from her teacher.
+4436	Her order sent her to bring healing to the villages no one else visits.
+4437	Subclass
+4438	Subclass / archetype
+4439	Subclass: sacred weapon.
+4440	Subclass: Channel Divinity with Sacred Weapon and Turn the Unholy.
+4441	Subclass: spells according to your land.
+4442	Subclass: crits on 19–20.
+4443	Subclass: more powerful healing.
+4444	Subclass: extra damage against wounded prey.
+4445	Subclass: knock down and push with your strikes.
+4446	Subclass: frenzy, extra damage while raging.
+4447	Subclass: you speak Draconic, +1 HP per level and AC 13 + Dex without armor.
+4448	Subclass: Fast Hands and Second-Story Work.
+4449	Subclass: fast hands.
+4450	Subclass: cutting words and extra proficiencies.
+4451	Subclass: temporary HP when defeating enemies.
+4452	Subclass: Hunter's Prey (for example 1d8 extra to a wounded target).
+4453	Subclass: resilience and natural AC.
+4454	Subclass: three more skill proficiencies and Cutting Words.
+4455	Subclass: your Flurry strikes knock down, push or prevent reactions.
+4456	Subclasses
+4457	Level up in your class or take a new class (multiclass). You will go to
+4458	Up
+4459	Raise #
+4460	Upgrade on Patreon
+4461	Level up · 5th ed.
+4462	Upload image
+4463	Upload portrait
+4464	Move section up
+4465	You leveled up.
+4466	Rose to level #
+4467	Subterfuge
+4468	Oil floor
+4469	Luck
+4470	Dark One's Own Luck
+4471	Dreams every night of a tower they've never seen.
+4472	Suggestion
+4473	Suggestion:
+4474	Suggestion
+4475	Mass Suggestion
+4476	You suggest a reasonable course of action and the creature follows it if it fails.
+4477	Suicide
+4478	Total
+4479	Add
+4480	Add to the encounter plan without placing it on the map
+4481	Add one by hand
+4482	Add XP
+4483	You add half your proficiency to skill checks you're not proficient in.
+4484	You add half your proficiency to checks you're not proficient in.
+4485	You succeed
+4486	Survival
+4487	Survivor
+4488	Disciplined Survivor
+4489	Its melee weapons deal one extra damage die (already included).
+4490	Their eyes change color with the light.
+4491	whispers as if someone were listening
+4492	You whisper a message to a creature and only it can whisper back.
+4493	Dissonant Whispers
+4494	Finesse
+4495	Finesse, reach
+4496	Finesse, thrown (20/60 ft)
+4497	Finesse, light
+4498	Finesse, light, thrown (20/60 ft)
+4499	Saturday 9 pm (Argentina)
+4500	Be the first to sign up
+4501	Yes
+4502	yes
+4503	Holy symbol
+4507	Reliable Talent
+4508	Size
+4509	token size (#)
+4510	Token size (recommended)
+4511	Font size
+4513	Cover it with planks or mark the edge.
+4514	Plug the statue's mouth or break the slab that triggers it.
+4515	Block the vents or hold your breath.
+4516	Cover it or jump it (DC 10 Athletics).
+4517	fine wool tapestry (250 gp)
+4518	Card copied: paste it on Discord.
+4519	Hero card
+4520	Hero card (to share)
+4521	Thaumaturgy
+4522	reaches you with
+4523	You signed up for the game.
+4524	It warns you if something enters an area up to 20 ft.
