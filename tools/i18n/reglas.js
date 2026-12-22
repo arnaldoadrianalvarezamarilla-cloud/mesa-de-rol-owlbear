@@ -18,8 +18,4 @@ export const REGLAS = [
   [/^(.+?) (\d+)$/, (a, t) => t(a[1]) + " " + a[2]],
   [/^(.+?) \(([^()]+)\)$/, (a, t) => t(a[1]) + " (" + t(a[2]) + ")"],
   [/^(.+?) y (.+)$/, (a, t) => t(a[1]) + " and " + t(a[2])],
-  [/^(\d+(?:[.,]\d+)?) m$/, (a) => Math.round(parseFloat(a[1].replace(",", ".")) / 0.3) + " ft"],
 ];
-
-// Metros → pies en lo ya traducido (5 pies por cada 1,5 m, como en las reglas en inglés).
-export const PIES = (s) => s.replace(/(\d+(?:[.,]\d+)?) m\b/g, (m, n) => Math.round(parseFloat(n.replace(",", ".")) / 0.3) + " ft");

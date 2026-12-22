@@ -28,7 +28,7 @@ export const CONDICIONES = [
 const ICONO = Object.fromEntries(CONDICIONES.map(([k, , i]) => [k, i]));
 
 // ---------- Defensas de un monstruo (0.38): resistencias, vulnerabilidades, inmunidades y salvaciones ----------
-import { MONSTRUOS } from "./bestiario-datos.js?v=0.43.3";
+import { MONSTRUOS } from "./bestiario-datos.js?v=0.44.0";
 const TIPOS_DANO = ["ácido", "contundente", "cortante", "frío", "fuego", "fuerza", "necrótico", "perforante", "psíquico", "radiante", "relámpago", "trueno", "veneno"];
 const INGLES = { acid: "ácido", bludgeoning: "contundente", slashing: "cortante", cold: "frío", fire: "fuego", force: "fuerza", necrotic: "necrótico", piercing: "perforante", psychic: "psíquico", radiant: "radiante", lightning: "relámpago", thunder: "trueno", poison: "veneno" };
 const sinTilde = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
