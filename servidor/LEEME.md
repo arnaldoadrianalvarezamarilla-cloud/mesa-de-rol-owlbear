@@ -179,6 +179,7 @@ Es una barrera de honor: la extensión es una web pública. Lo que protege de ve
 ## Archivos
 
 - `supabase/migrations/20261216000000_inicial.sql`: tablas.
+- `supabase/migrations/20261222000000_preparacion.sql`: guiones y campañas del máster (Leyenda), ruta `/preparacion`. Hay que correrla antes de volver a desplegar `api`.
 - `supabase/functions/api/index.ts`: rutas (login, callback, yo, salir, personajes, webhook).
 - `supabase/functions/api/niveles.ts`: reglas de niveles y lectura de Patreon (sin dependencias).
 - `supabase/functions/api/firma.ts` y `sala_test.ts`: permiso firmado de sala premium.

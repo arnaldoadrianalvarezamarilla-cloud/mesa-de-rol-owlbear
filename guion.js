@@ -1,8 +1,10 @@
 // Guion de la sesión (0.45, de pago): el máster prepara sus escenas en orden, con el texto para leer,
 // notas secretas y un encuentro guardado, y durante la partida las va marcando. «Mandar a la mesa» usa
-// los handouts y «Poner el encuentro» las campañas del bestiario. Se guarda en este navegador.
+// los handouts y «Poner el encuentro» las campañas del bestiario. Se guarda en este navegador
+// y, con Leyenda, también en la cuenta (nube-maestro.js).
 import { etiquetaPremium, bloqueoPremium, maestroLibre } from "./premium.js?v=0.45.0";
 import { encuentrosGuardados, ponerGuardado } from "./bestiario.js?v=0.45.0";
+import { estadoNube } from "./nube-maestro.js?v=0.45.0";
 import { mandarHandout } from "./handouts.js?v=0.45.0";
 const CLAVE = "mr-guion", MAX = 40;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -10,7 +12,7 @@ const nuevoId = () => Math.random().toString(36).slice(2, 9);
 let abierta = "", editando = false, msg = "";
 
 const leer = () => { try { const g = JSON.parse(localStorage.getItem(CLAVE)); return g && Array.isArray(g.lista) ? g : { activa: "", lista: [] }; } catch { return { activa: "", lista: [] }; } };
-function escribir(g) { try { localStorage.setItem(CLAVE, JSON.stringify(g)); return true; } catch { msg = "No queda espacio en este navegador para guardar el guion."; return false; } }
+function escribir(g) { try { localStorage.setItem(CLAVE, JSON.stringify(g)); dispatchEvent(new Event("mr-prep-cambio")); return true; } catch { msg = "No queda espacio en este navegador para guardar el guion."; return false; } }
 // Cambia el guion activo y lo guarda.
 function cambiar(f) { const g = leer(), a = g.lista.find((x) => x.id === g.activa); f(a, g); return escribir(g); }
 
@@ -48,7 +50,7 @@ function pintar() {
     ${msg ? `<p class="mr-cta-msg" role="status">${esc(msg)}</p>` : ""}
     ${a ? `${a.esc.length ? `<p class="mr-gui-av">${hechas} de ${a.esc.length} escenas jugadas</p><ol class="mr-gui-l">${a.esc.map((e, i) => escena(e, i, a.esc.length, solo)).join("")}</ol>` : `<p class="mr-vacio">Este guion aún no tiene escenas.</p>`}
       ${solo || a.esc.length >= MAX ? "" : `<button type="button" class="mr-dc-ok" data-mr-gui-mas>Añadir escena</button>`}` : ""}
-    <p class="mr-nota">Solo lo ves tú. Se guarda en este navegador.</p></div>`;
+    <p class="mr-nota">Solo lo ves tú. <span data-mr-prep-estado>${esc(estadoNube())}</span></p></div>`;
   c.querySelector(".mr-ventana").scrollTop = y;
 }
 const CSS = `.mr-ventana.mr-gui{max-width:600px;max-height:88vh;overflow:auto}
@@ -61,6 +63,8 @@ const CSS = `.mr-ventana.mr-gui{max-width:600px;max-height:88vh;overflow:auto}
 .mr-gui-notas{font-size:13.5px;line-height:1.45;margin:8px 0}.mr-gui-bot{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}`;
 
 export function iniciarGuion() {
+  window.__guionEditando = () => editando && !capa().hidden;
+  addEventListener("mr-prep-llego", pintar);
   const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s);
   (window.__menuExtra ||= []).push(() => (window.__rol === "GM" ? `<button data-mr-guion>Guion de la sesión ★</button>` : ""));
   const deId = (id) => { const g = leer(); return g.lista.find((x) => x.id === g.activa)?.esc.find((e) => e.id === id); };

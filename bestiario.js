@@ -8,6 +8,7 @@ import { MONSTRUOS } from "./bestiario-datos.js?v=0.45.0";
 import { paquetes } from "./biblioteca.js?v=0.45.0";
 import { ataqueCompleto } from "./combate.js?v=0.45.0";
 import { aplicarDano, condDe, textoIconos, vidaDe, META_COND, META_PJ, CONDICIONES, defensasDe, salvacionDe, ajustarDano, ponerCondiciones } from "./mapa.js?v=0.45.0";
+import { estadoNube } from "./nube-maestro.js?v=0.45.0";
 import { VARIANTES, variante, partirId } from "./variantes.js?v=0.45.0";
 
 export const META_M = "rodeo.mesaderol.hojas/monstruo";
@@ -126,7 +127,7 @@ let escena = [], grupoSel = new Set(), grupoModo = "cac", grupoObj = "", grupoRe
 const libre = (k) => (window.__maestroLibre ? window.__maestroLibre(k) : true);
 const candado = (que) => `<p class="mr-mae-candado">${que}: función para quienes apoyan el proyecto (Héroe o Leyenda).</p>`;
 const leerCamp = () => { try { const c = JSON.parse(localStorage.getItem(CAMP) || "null"); return c && Array.isArray(c.lista) ? c : { activa: "", lista: [] }; } catch { return { activa: "", lista: [] }; } };
-const guardarCamp = (c) => { try { localStorage.setItem(CAMP, JSON.stringify(c)); } catch {} };
+const guardarCamp = (c) => { try { localStorage.setItem(CAMP, JSON.stringify(c)); dispatchEvent(new Event("mr-prep-cambio")); } catch {} };
 
 async function leerEscena() {
   try {
@@ -240,7 +241,8 @@ function bloqueCampanas() {
     <div class="mr-fila"><select data-mr-camp-sel aria-label="Campaña"><option value="">Elige una campaña…</option>${c.lista.map((x) => `<option value="${esc(x.id)}" ${x.id === c.activa ? "selected" : ""}>${esc(x.n)} (${x.enc.length})</option>`).join("")}</select>
       <input data-mr-camp-nueva placeholder="Nueva campaña" style="width:130px"><button data-mr-camp-crear>Crear</button></div>
     ${a ? `<div class="mr-fila"><input data-mr-camp-enc placeholder="Nombre del encuentro (La cripta…)" style="flex:1"><button data-mr-camp-guardar ${enEscena.length ? "" : "disabled"}>Guardar el del mapa</button></div>
-      ${a.enc.length ? `<ul class="mr-camp-l">${a.enc.map((e, k) => `<li><span><b>${esc(e.n)}</b><small>${e.m.length} monstruos · ${e.m.reduce((q, x) => q + (+x.xp || 0), 0)} XP · ${esc(e.f)}</small></span><span><button data-mr-camp-poner="${k}">Poner</button><button data-mr-camp-borrar="${k}" title="Borrar">✕</button></span></li>`).join("")}</ul>` : `<small>Esta campaña aún no tiene encuentros guardados.</small>`}` : `<small>Crea una campaña para guardar sus encuentros y ponerlos con un toque en cada sesión.</small>`}</div>`;
+      ${a.enc.length ? `<ul class="mr-camp-l">${a.enc.map((e, k) => `<li><span><b>${esc(e.n)}</b><small>${e.m.length} monstruos · ${e.m.reduce((q, x) => q + (+x.xp || 0), 0)} XP · ${esc(e.f)}</small></span><span><button data-mr-camp-poner="${k}">Poner</button><button data-mr-camp-borrar="${k}" title="Borrar">✕</button></span></li>`).join("")}</ul>` : `<small>Esta campaña aún no tiene encuentros guardados.</small>`}` : `<small>Crea una campaña para guardar sus encuentros y ponerlos con un toque en cada sesión.</small>`}
+    <small data-mr-prep-estado>${esc(estadoNube())}</small></div>`;
 }
 export function pantallaEncuentro() {
   const xp = enEscena.reduce((s, i) => s + (+i.metadata[META_M].xp || 0), 0), vivos = enEscena.filter((i) => i.metadata[META_M].pg > 0).length;
@@ -317,6 +319,7 @@ function revisarTurno(abrirFicha) {
 export function iniciarBestiario(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar; const repintar = o.repintar || (() => {});
   const pintarSalida = (l, t) => { salida = `<b>${esc(l)}</b>: ${esc(t)}`; const c = document.getElementById("mr-bes-salida"); if (c) c.innerHTML = salida; };
+  addEventListener("mr-prep-llego", () => repintar("Encuentro"));
   window.__encuentro = { leer: async () => { await leerEscena(); return enEscena; } };
   try { OBR.scene?.items?.onChange?.((its) => {
     const firma = (xs) => JSON.stringify(xs.filter((i) => i.metadata?.[META_M] || i.metadata?.[INICIATIVA]).map((i) => [i.id, i.name, i.visible, i.metadata?.[META_M], i.metadata?.[INICIATIVA], i.metadata?.[META_COND]]));

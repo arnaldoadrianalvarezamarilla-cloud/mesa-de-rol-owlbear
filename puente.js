@@ -70,6 +70,7 @@ import { iniciarPrueba } from "./prueba.js?v=0.45.0";
 import { iniciarResumenMesa } from "./resumen-mesa.js?v=0.45.0";
 import { iniciarSinConexion } from "./sinconexion.js?v=0.45.0";
 import { iniciarGuion } from "./guion.js?v=0.45.0";
+import { iniciarNubeMaestro } from "./nube-maestro.js?v=0.45.0";
 import { iniciarCartas } from "./cartas.js?v=0.45.0";
 import { iniciarIdioma, traducirAvisos, IDIOMA, UNIDAD } from "./idioma.js?v=0.45.0";
 
@@ -269,6 +270,7 @@ OBR.onReady(async () => {
   });
   iniciarCreador({ tirar: (n, l) => window.__tirarNotacion(n, l), avisar: (m) => OBR.notification.show(m, "SUCCESS") });
   iniciarDeshacerNivel(OBR, { avisar: (m, tipo = "SUCCESS") => OBR.notification.show(m.slice(0, 200), tipo) });
+  iniciarNubeMaestro({ avisar: (m) => OBR.notification.show(m.slice(0, 200), "INFO") });
   iniciarCuenta({ avisar: (m) => OBR.notification.show(m.slice(0, 200), "SUCCESS") });
   // Mesa premium: el máster que apoya desbloquea la sala (permiso firmado); al cambiar, la hoja se redibuja.
   iniciarSala(OBR, { sesion, api: apiCuenta }, { cambio: () => window.dispatchEvent(new Event("mr-premium")) })
