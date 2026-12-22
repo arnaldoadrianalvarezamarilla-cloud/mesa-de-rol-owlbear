@@ -5,7 +5,7 @@
 //  · Condiciones con iconos, desde la hoja (las tuyas) o desde el menú contextual de cualquier ficha.
 //  · Objetivo: eliges una ficha; los ataques dicen si impactan contra su CA y el daño se resta
 //    con un clic (barra de resultado, fuera de <main> para no despertar el redibujo).
-import { CONDICIONES, META_PJ, META_COND, BURBUJAS, vidaDe, condDe, aplicarDano, pintarIconos, defensasDe, ajustarDano, salvacionDe, tipoDano } from "./mapa.js?v=0.43.2";
+import { CONDICIONES, META_PJ, META_COND, BURBUJAS, vidaDe, condDe, aplicarDano, pintarIconos, defensasDe, ajustarDano, salvacionDe, tipoDano } from "./mapa.js?v=0.43.3";
 // Owl Trackers (otra extensión de Owlbear): barras y números sobre la ficha. Escribimos solo los nuestros (id "mr-…").
 const OWL = "com.owl-trackers/trackers";
 const pref = (k, def) => { try { const v = localStorage.getItem(k); return v == null ? def : v; } catch { return def; } };
@@ -30,8 +30,8 @@ const condHoja = (d) => ({ l: Array.isArray(d.cond?.l) ? d.cond.l : [], agot: +d
 function tarjeta(d) {
   const ficha = d.token && fichas.find((f) => f.id === d.token) || null, c = condHoja(d);
   const union = d.token
-    ? `<div class="mr-mapa-fila">🔗 Unida a <b>${esc(ficha ? ficha.name : "tu ficha")}</b>${ficha ? "" : " <small>(no está en esta escena)</small>"} <button class="ghost" type="button" data-mr-desunir>Separar</button></div>`
-    : `<div class="mr-mapa-fila"><span>Selecciona tu ficha en el mapa y pulsa:</span> <button type="button" data-mr-unir>🔗 Unir a la ficha seleccionada</button></div>`;
+    ? `<div class="mr-mapa-fila">Unida a <b>${esc(ficha ? ficha.name : "tu ficha")}</b>${ficha ? "" : " <small>(no está en esta escena)</small>"} <button class="ghost" type="button" data-mr-desunir>Separar</button></div>`
+    : `<div class="mr-mapa-fila"><span>Selecciona tu ficha en el mapa y pulsa:</span> <button type="button" data-mr-unir>Unir a la ficha seleccionada</button></div>`;
   const chips = CONDICIONES.map(([k, n, i, t]) => `<button type="button" class="mr-cond ${c.l.includes(k) ? "on" : ""}" data-mr-cond="${k}" title="${esc(t)}" aria-pressed="${c.l.includes(k)}">${i} ${esc(n)}</button>`).join("");
   const agot = `<span class="mr-cond-agot">😩 Cansancio <button type="button" class="ghost" data-mr-agot="-1" aria-label="Menos cansancio">−</button><b>${c.agot}</b><button type="button" class="ghost" data-mr-agot="1" aria-label="Más cansancio">+</button></span>`;
   const otras = fichas.filter((f) => f.id !== d.token && f.ca);

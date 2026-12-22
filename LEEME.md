@@ -1,4 +1,4 @@
-# Rolario: hojas de personaje (extensión para Owlbear Rodeo) · prototipo 0.7
+# Rolario: hojas de personaje (extensión para Owlbear Rodeo)
 
 Popover dentro de Owlbear con una hoja de personaje armada en el editor de Rolario.
 Cada atributo, número o poder tiene botón de tirada.

@@ -168,7 +168,7 @@ export async function iniciarIdioma() {
   window.__t = (s) => s;
   if (IDIOMA !== "en") return;
   try {
-    cargarDiccionario(await import("./idioma-en.js?v=0.43.2"));
+    cargarDiccionario(await import("./idioma-en.js?v=0.43.3"));
   } catch (e) { console.warn("Rolario: no se pudo cargar el inglés", e); return; }
   window.__t = t;
   document.title = t(document.title);

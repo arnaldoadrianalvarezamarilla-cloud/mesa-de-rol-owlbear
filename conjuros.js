@@ -360,7 +360,7 @@ function cabeceraPrep(x, D, casters, info) {
     return `<span>${esc(nombreClase(k))}: <b class="${hay > mx ? "mr-exceso" : ""}">${hay}</b> de ${mx} ${cambiaTrasDescanso(k) || D.edicion !== "2014" ? "preparados" : "conocidos"}</span>`;
   }).join("");
   const ab = prepAbierta(x, D), libre = (window.__mesa || {}).casa?.prepLibre;
-  return `<div class="mr-prep-cab">${filas}<div>${libre ? "🔓 Regla de la casa: cambias tus conjuros cuando quieras." : ab ? `🔓 Puedes cambiar tu lista ahora. <button data-mr-prep-listo>✓ Listo</button>` : `🔒 Lista cerrada: se cambia tras un descanso largo${casters.some((k) => !cambiaTrasDescanso(k)) ? " (o al subir de nivel, según la clase)" : ""}.`}</div></div>`;
+  return `<div class="mr-prep-cab">${filas}<div>${libre ? "Regla de la casa: cambias tus conjuros cuando quieras." : ab ? `Puedes cambiar tu lista ahora. <button data-mr-prep-listo>✓ Listo</button>` : `🔒 Lista cerrada: se cambia tras un descanso largo${casters.some((k) => !cambiaTrasDescanso(k)) ? " (o al subir de nivel, según la clase)" : ""}.`}</div></div>`;
 }
 // x: datos propios de la extensión para la hoja (prep, usosEsp, trucoElfo)
 export function pantallaConjuros(x) {
@@ -411,7 +411,7 @@ export function pantallaConjuros(x) {
       const del = lista.filter((c) => c.lv === lv);
       if (!del.length) continue;
       const vis = x.soloPrep ? del.filter((c) => x.prep.includes(c.n)) : del;
-      html += `<h3 class="mr-gtit">${esc(nombreClase(k))} · ${lv ? `Nivel ${lv}` : "Trucos"} <small>${vis.length} de ${del.length}</small></h3>`;
+      html += `<h3 class="mr-gtit">${esc(nombreClase(k))} · ${lv ? `Nivel ${lv}` : "Trucos"} <small>${x.soloPrep ? `${vis.length} de ${del.length}` : `${del.length} en la lista`}</small></h3>`;
       html += vis.map((c) => tarjeta(c, D, ctx, { prep: x.prep.includes(c.n), ...(k === "brujo" && c.lv >= 6 ? { nota: `Arcano místico: elige uno de este nivel; sin espacio, una vez por descanso largo${x.usosEsp["arcano:" + c.lv] ? " (ya usado)" : ""}.` } : {}) })).join("") || `<p class="mr-vacio">Marca con ☆ los conjuros que prepares.</p>`;
     }
   }
