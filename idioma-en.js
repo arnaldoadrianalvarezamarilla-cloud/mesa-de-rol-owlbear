@@ -5112,6 +5112,7 @@ export const PLANTILLAS = {
 "Entraste con «#». Ya está guardado en tu navegador.": "You joined with «#». It's already saved in your browser.",
 "Error #": "Error #",
 "Espacio # de nivel #": "Slot # of level #",
+"Espacios nv #": "Slots lv #",
 "Esperando al máster para quitar un nivel a #.": "Waiting for the GM to remove a level from #.",
 "Fallos #": "Failures #",
 "Ganas espacios de conjuro de nivel # y puedes aprender o preparar conjuros de ese nivel.": "You gain level # spell slots and can learn or prepare spells of that level.",
