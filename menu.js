@@ -50,6 +50,7 @@ const P = {
   brujula: "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM12.8 7.2l-1.6 4-4 1.6 1.6-4z",
   tablero: "M3.5 3.5h13v13h-13zM3.5 8h13M3.5 12.5h13M8 3.5v13M12.5 3.5v13",
   texto: "M4 4.5h12M4 8h12M4 11.5h8M4 15h10",
+  globo: "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM3 10h14M10 3c-2 2-2.8 4.4-2.8 7s.8 5 2.8 7M10 3c2 2 2.8 4.4 2.8 7s-.8 5-2.8 7",
   punto: "M10 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
 };
 export const icono = (n) => `<svg class="mr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="${P[n] || P.punto}"/></svg>`;
@@ -66,7 +67,7 @@ const MAPA = {
   "mr-cuenta": ["ajustes", "nube"], "mr-despierto": ["ajustes", "bombilla"], "mr-instalar": ["ajustes", "movil"], "mr-celular": ["ajustes", "movil"],
   "mr-grupo": ["mesa", "bandera"], "mr-seguridad": ["mesa", "escudo"], "mr-nota": ["mesa", "lapiz"], "mr-duraciones": ["mesa", "reloj"],
   "mr-ausente": ["pj", "silla"], "mr-tarjeta": ["pj", "retrato"], "mr-enlace": ["pj", "enlace"], "mr-accesible": ["ajustes", "acc"],
-  "mr-guia": ["ajustes", "brujula"], "mr-prueba": ["gm", "tablero"], "mr-rmesa": ["gm", "texto"],
+  "mr-guia": ["ajustes", "brujula"], "mr-idioma": ["ajustes", "globo"], "mr-prueba": ["gm", "tablero"], "mr-rmesa": ["gm", "texto"],
   "mr-sug": ["pie", "sobre"], "mr-creditos": ["pie", "info"],
 };
 // Nombres cortos para que cada opción entre en una línea (el texto largo queda como «title»).

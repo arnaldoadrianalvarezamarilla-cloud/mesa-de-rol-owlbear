@@ -1,8 +1,8 @@
 // Plantillas de área en el mapa (premium): círculo, cono, línea y cubo con medidas del SRD.
 // Se dibujan como figuras en la capa de dibujo; se pueden mover y girar en Owlbear.
 // «¿Quién está dentro?» lista las fichas cubiertas por la plantilla.
-import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.42.3";
-import { escala, leerCal, ponerCal, pxPorMetro as ppmEscena, tamPx, MODOS } from "./escala.js?v=0.42.3";
+import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.43.0";
+import { escala, leerCal, ponerCal, pxPorMetro as ppmEscena, tamPx, MODOS } from "./escala.js?v=0.43.0";
 const META = "rodeo.mesaderol.hojas/plantilla";
 const FORMAS = [["circulo", "Esfera / círculo (radio)", 6], ["cono", "Cono (largo)", 4.5], ["linea", "Línea (largo × 1,5 m)", 9], ["cubo", "Cubo (lado)", 3]];
 const COLORES = [["#c8282f", "Rojo (fuego)"], ["#2f6fd6", "Azul (frío)"], ["#3a9a4a", "Verde (veneno)"], ["#8a3fd1", "Violeta (magia)"], ["#e0a91f", "Amarillo (rayo)"]];
