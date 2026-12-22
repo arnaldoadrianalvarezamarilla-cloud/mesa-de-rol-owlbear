@@ -1,8 +1,8 @@
 // Guía de primera vez (0.42): un recorrido corto que ilumina cada parte de la hoja y explica para qué sirve.
 // Sale sola la primera vez que alguien abre la extensión (una vez por navegador) y se repite desde
 // ☰ → Ajustes → «Guía de primera vez». Los pasos cuyo elemento no está en pantalla se saltan solos.
-import { alternarNovato, novatoActivo } from "./novato.js?v=0.43.1";
-import { textoOriginal } from "./idioma.js?v=0.43.1";
+import { alternarNovato, novatoActivo } from "./novato.js?v=0.43.2";
+import { textoOriginal } from "./idioma.js?v=0.43.2";
 
 const CLAVE = "mr-guia";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -104,6 +104,11 @@ export function abrirGuia() {
   const m = document.getElementById("mr-menu"); if (m) m.hidden = true;
   capa().hidden = false; mostrar();
 }
+// Hacia atrás también se saltan los pasos sin elemento (mostrar() solo salta hacia adelante).
+function atras() {
+  do { i--; } while (i > 0 && pasos[i][0] && !visible(document.querySelector(pasos[i][0])));
+  mostrar();
+}
 function cerrar() { capa().hidden = true; lsSet(CLAVE, "1"); alCerrar?.(); }
 
 export function iniciarGuia(o = {}) {
@@ -115,11 +120,7 @@ export function iniciarGuia(o = {}) {
     if (t.closest("[data-mr-guia]")) { abrirGuia(); return; }
     if (!t.closest("#mr-guia")) return;
     if (t.closest("[data-mr-guia-sig]")) { i = Math.min(pasos.length - 1, i + 1); mostrar(); }
-    else if (t.closest("[data-mr-guia-atras]")) {
-      // hacia atrás, también se saltan los pasos sin elemento
-      do { i--; } while (i > 0 && pasos[i][0] && !visible(document.querySelector(pasos[i][0])));
-      mostrar();
-    }
+    else if (t.closest("[data-mr-guia-atras]")) atras();
     else if (t.closest("[data-mr-guia-saltar],[data-mr-guia-fin]")) cerrar();
     else if (t.closest("[data-mr-guia-novato]")) { if (!novatoActivo()) alternarNovato(); cerrar(); }
   });
@@ -127,7 +128,7 @@ export function iniciarGuia(o = {}) {
     if (capa().hidden) return;
     if (ev.key === "Escape") { ev.preventDefault(); cerrar(); }
     else if (ev.key === "ArrowRight" && i < pasos.length - 1) { i++; mostrar(); }
-    else if (ev.key === "ArrowLeft" && i > 0) { i--; mostrar(); }
+    else if (ev.key === "ArrowLeft" && i > 0) atras();
   });
   addEventListener("resize", () => { if (!capa().hidden) mostrar(); });
   // Primera vez: sale sola cuando la hoja ya está dibujada. No en copias de solo lectura ni para imprimir.
