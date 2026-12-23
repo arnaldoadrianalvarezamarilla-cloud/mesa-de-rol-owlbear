@@ -1,7 +1,7 @@
 // Errores y sugerencias desde la extensión (0.29).
 // Se mandan al servidor del proyecto (POST /sugerencias). Si todavía no está activo, se ofrece
 // abrirlo como «issue» en GitHub o copiar el texto.
-import { SERVIDOR } from "./config-servidor.js?v=0.45.0";
+import { SERVIDOR } from "./config-servidor.js?v=0.46.0";
 const REPO = "https://github.com/arnaldoadrianalvarezamarilla-cloud/mesa-de-rol-owlbear/issues/new";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let estado = "", plan = null;

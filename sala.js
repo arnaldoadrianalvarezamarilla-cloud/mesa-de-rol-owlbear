@@ -2,7 +2,7 @@
 // permiso FIRMADO para esta sala y lo deja en los datos de la sala; todos los jugadores lo comprueban con la
 // clave pública del servidor. Sin firma válida (o caducada, o de otra sala) la mesa sigue siendo gratuita.
 
-import { SERVIDOR } from "./config-servidor.js?v=0.45.0";
+import { SERVIDOR } from "./config-servidor.js?v=0.46.0";
 
 export const CLAVE_SALA = "rodeo.mesaderol.hojas/premium";
 const CLAVE_PUB = "mr-clave-publica";

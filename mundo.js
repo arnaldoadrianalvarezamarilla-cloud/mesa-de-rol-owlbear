@@ -1,8 +1,10 @@
 // Mundo (0.39), en la pantalla del máster: encuentros al azar por terreno, trampas y peligros,
-// y viajes con clima. Textos propios; mecánicas inspiradas en el SRD 5.2.1 (CC-BY-4.0).
-import { todos, dificultadDe } from "./bestiario.js?v=0.45.0";
-import { pedirTiradaDirecta } from "./mesa.js?v=0.45.0";
-import { guardarGrupo, datosGrupo } from "./grupo.js?v=0.45.0";
+// y viajes con clima. Desde la 0.46 lo automático es de pago (premium.js); gratis quedan la lista de
+// trampas con sus CD y daños, quitar o mostrar las que ya estén en el mapa, y las duraciones. Textos propios; mecánicas inspiradas en el SRD 5.2.1 (CC-BY-4.0).
+import { todos, dificultadDe } from "./bestiario.js?v=0.46.0";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.46.0";
+import { pedirTiradaDirecta } from "./mesa.js?v=0.46.0";
+import { guardarGrupo, datosGrupo } from "./grupo.js?v=0.46.0";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const azar = (xs) => xs[Math.floor(Math.random() * xs.length)];
@@ -54,6 +56,9 @@ export function generarEncuentro(terreno, dif, nv = niveles()) {
   return { ...mejor, nv, sit: azar(SITUACION), dificultad: dificultadDe(mejor.xp, nv).txt, terreno };
 }
 function encuentros() {
+  if (!maestroLibre("encuentrosAzar")) return `${bloqueoPremium("El encuentro al azar")}
+    <p class="mr-nota">Elige terreno y dificultad, y sale un encuentro a la medida de tu grupo, listo para el mapa.</p>
+    <p>A mano sigue siendo gratis: elige las criaturas en el bestiario y mira la dificultad en Encuentro.</p><div class="mr-fila"><button data-mr-mun-ir="Bestiario">Ir al bestiario</button></div>`;
   const r = enc.res;
   return `<form class="mr-fila" data-mr-mun-enc><select name="t" aria-label="Terreno">${Object.keys(TERRENOS).map((t) => `<option ${t === enc.terreno ? "selected" : ""}>${t}</option>`).join("")}</select>
       <select name="d" aria-label="Dificultad">${["Baja", "Moderada", "Alta"].map((n, i) => `<option value="${i}" ${i === enc.dif ? "selected" : ""}>${n}</option>`).join("")}</select><button class="mr-prim">Generar</button></form>
@@ -107,14 +112,15 @@ function quienLaVe(det) {
   return ven.length ? `👁 La notan con su Percepción pasiva: <b>${esc(ven.join(", "))}</b>` : "👁 Nadie la nota con su Percepción pasiva.";
 }
 function trampas() {
-  return `<div class="mr-fila"><label>Para <select data-mr-mun-escalon>${ESCALON.map(([n], i) => `<option value="${i}" ${i === escalon ? "selected" : ""}>${n}</option>`).join("")}</select></label><small>La CD y el daño se ajustan al nivel.</small></div>
+  const libre = maestroLibre("trampas");
+  return `${libre ? "" : bloqueoPremium("Poner trampas en el mapa")}<div class="mr-fila"><label>Para <select data-mr-mun-escalon>${ESCALON.map(([n], i) => `<option value="${i}" ${i === escalon ? "selected" : ""}>${n}</option>`).join("")}</select></label><small>La CD y el daño se ajustan al nivel.</small></div>
     ${trSalida ? `<div class="mr-ultimo">${esc(trSalida)}</div>` : ""}
     ${enMapa.length ? `<div class="mr-enc-bloque"><h4>En el mapa</h4><ul class="mr-camp-l">${enMapa.map((it) => { const m = it.metadata[META_T], t = TRAMPAS.find((x) => x.id === m.id); if (!t) return ""; const x = datosTrampa(t, m.e);
-      return `<li><span><b>${t.i} ${esc(t.n)}</b>${it.visible === false ? " <small>🙈 oculta</small>" : " <small>👁 a la vista</small>"}<small>${quienLaVe(x.det)}</small></span><span class="mr-fila"><button data-mr-tr-activar="${esc(it.id)}">Activar</button>${it.visible === false ? `<button data-mr-tr-revelar="${esc(it.id)}">Mostrar</button>` : ""}<button class="ghost" data-mr-tr-quitar="${esc(it.id)}" aria-label="Quitar">✕</button></span></li>`; }).join("")}</ul></div>` : ""}
+      return `<li><span><b>${t.i} ${esc(t.n)}</b>${it.visible === false ? " <small>🙈 oculta</small>" : " <small>👁 a la vista</small>"}<small>${quienLaVe(x.det)}</small></span><span class="mr-fila">${libre ? `<button data-mr-tr-activar="${esc(it.id)}">Activar</button>` : ""}${it.visible === false ? `<button data-mr-tr-revelar="${esc(it.id)}">Mostrar</button>` : ""}<button class="ghost" data-mr-tr-quitar="${esc(it.id)}" aria-label="Quitar">✕</button></span></li>`; }).join("")}</ul></div>` : ""}
     <div class="mr-trampas">${TRAMPAS.map((t) => { const x = datosTrampa(t, escalon); return `<div class="mr-trampa"><b>${t.i} ${esc(t.n)}</b>
-      <small>Detectar: Percepción o Investigación CD ${x.det} · Salvación de ${x.sv[0]} CD ${x.sv[1]}${x.dano ? ` · ${x.dano} de ${x.tipo} (mitad si la supera)` : ""}</small>
-      <p>${esc(t.fx)} <i>Desactivar: ${esc(t.des)}</i></p><button data-mr-tr-poner="${t.id}">Esconder en el mapa</button></div>`; }).join("")}</div>
-    <p class="mr-nota">La trampa queda oculta: solo tú la ves en el mapa. «Activar» pide la salvación a la mesa y tira el daño.</p>`;
+      <small><span>Detectar: Percepción o Investigación CD ${x.det}</span> · <span>Salvación de ${x.sv[0]} CD ${x.sv[1]}</span>${x.dano ? ` · <span>${x.dano}</span> <span>de ${x.tipo} (mitad si la supera)</span>` : ""}</small>
+      <p>${esc(t.fx)} <i><span>Desactivar:</span> <span>${esc(t.des)}</span></i></p>${libre ? `<button data-mr-tr-poner="${t.id}">Esconder en el mapa</button>` : ""}</div>`; }).join("")}</div>
+    <p class="mr-nota">${libre ? "La trampa queda oculta: solo tú la ves en el mapa. «Activar» pide la salvación a la mesa y tira el daño." : "A mano sigue siendo gratis: usa estos datos, pide la salvación en la pestaña Mesa y tira el daño."}</p>`;
 }
 
 // ---------- Viaje y clima ----------
@@ -133,6 +139,10 @@ function planearViaje() {
   viaje.res = { dias, porDia, climas, raciones: dias * gente(), cd: viaje.extra ? 10 + viaje.extra : 0 };
 }
 function viajes() {
+  if (!maestroLibre("viaje")) return `${bloqueoPremium("El viaje automático")}
+    <p class="mr-nota">Calcula los días y las raciones, sortea el clima de cada día y avanza el calendario.</p>
+    <p>A mano sigue siendo gratis. Ritmos para 8 horas de marcha:</p>
+    <ul>${Object.values(RITMO).map(([n, km, e]) => `<li><b>${n}</b> <span>${km} km</span> <span>por día</span>${e ? ` <small>${esc(e)}</small>` : ""}</li>`).join("")}</ul>`;
   const r = viaje.res, rac = (datosGrupo().co?.o || []).find((o) => /raci/i.test(o.n));
   return `<form class="mr-viaje" data-mr-mun-viaje><label>Distancia <input name="km" type="number" min="1" value="${viaje.km}" style="width:70px"> km</label>
       <label>Ritmo <select name="ritmo">${Object.entries(RITMO).map(([k, [n, km]]) => `<option value="${k}" ${k === viaje.ritmo ? "selected" : ""}>${n} (${km} km/día)</option>`).join("")}</select></label>
@@ -169,7 +179,7 @@ async function hacerViaje() {
 }
 
 export function mundoHtml() {
-  const S = { Encuentros: ["Encuentro al azar", encuentros], Trampas: ["Trampas", trampas], Viaje: ["Viaje y clima", viajes], Duraciones: ["Duraciones y luz", () => window.__duracionesHtml?.() || ""] };
+  const S = { Encuentros: ["Encuentro al azar ★", encuentros], Trampas: ["Trampas ★", trampas], Viaje: ["Viaje y clima ★", viajes], Duraciones: ["Duraciones y luz", () => window.__duracionesHtml?.() || ""] };
   return `<div class="mr-mae-sub">${Object.entries(S).map(([k, [n]]) => `<button data-mr-mun-sub="${k}" class="${k === sub ? "on" : ""}" aria-pressed="${k === sub}">${n}</button>`).join("")}</div>${S[sub][1]()}`;
 }
 
@@ -178,13 +188,17 @@ export function iniciarMundo(obr, o = {}) {
   try { OBR.scene?.items?.onChange?.((its) => { const n = its.filter((i) => i.metadata?.[META_T]); if (JSON.stringify(n.map((i) => [i.id, i.visible])) !== JSON.stringify(enMapa.map((i) => [i.id, i.visible]))) { enMapa = n; if (sub === "Trampas") repintar(); } }); } catch {}
   document.addEventListener("submit", (ev) => {
     const f = ev.target;
-    if (f.matches?.("[data-mr-mun-enc]")) { ev.preventDefault(); enc.terreno = f.t.value; enc.dif = +f.d.value; enc.res = generarEncuentro(enc.terreno, enc.dif); if (!enc.res) avisar("No hay criaturas que entren en ese presupuesto: prueba otra dificultad o terreno."); return repintar(); }
-    if (f.matches?.("[data-mr-mun-viaje]")) { ev.preventDefault(); viaje = { ...viaje, km: Math.max(1, +f.km.value || 1), ritmo: f.ritmo.value, extra: +f.extra.value || 0, clima: f.clima.value, gente: Math.max(1, +f.gente.value || 1) }; planearViaje(); return repintar(); }
+    if (f.matches?.("[data-mr-mun-enc]")) { ev.preventDefault(); if (!maestroLibre("encuentrosAzar")) return repintar(); enc.terreno = f.t.value; enc.dif = +f.d.value; enc.res = generarEncuentro(enc.terreno, enc.dif); if (!enc.res) avisar("No hay criaturas que entren en ese presupuesto: prueba otra dificultad o terreno."); return repintar(); }
+    if (f.matches?.("[data-mr-mun-viaje]")) { ev.preventDefault(); if (!maestroLibre("viaje")) return repintar(); viaje = { ...viaje, km: Math.max(1, +f.km.value || 1), ritmo: f.ritmo.value, extra: +f.extra.value || 0, clima: f.clima.value, gente: Math.max(1, +f.gente.value || 1) }; planearViaje(); return repintar(); }
   });
   document.addEventListener("change", (ev) => { if (ev.target.matches?.("[data-mr-mun-escalon]")) { escalon = +ev.target.value || 0; repintar(); } });
   document.addEventListener("click", async (ev) => {
     const t = ev.target; if (!t.closest("#mr-maestro-capa")) return;
     const s = t.closest("[data-mr-mun-sub]"); if (s) { sub = s.dataset.mrMunSub; if (sub === "Trampas") await leerTrampas(); return repintar(); }
+    const ir = t.closest("[data-mr-mun-ir]"); if (ir) return window.__maestroIr?.(ir.dataset.mrMunIr);
+    // Una pantalla pintada antes de que cambie el plan no debe saltarse el bloqueo.
+    const pide = t.closest("[data-mr-mun-otro],[data-mr-mun-plan],[data-mr-mun-mapa]") ? "encuentrosAzar" : t.closest("[data-mr-tr-poner],[data-mr-tr-activar]") ? "trampas" : t.closest("[data-mr-mun-pedir-con],[data-mr-mun-viajar]") ? "viaje" : "";
+    if (pide && !maestroLibre(pide)) return repintar();
     try {
       if (t.closest("[data-mr-mun-otro]")) { enc.res = generarEncuentro(enc.terreno, enc.dif); return repintar(); }
       if (t.closest("[data-mr-mun-plan]")) { alPlan(); return window.__maestroIr?.("Encuentro"); }

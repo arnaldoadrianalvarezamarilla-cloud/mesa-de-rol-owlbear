@@ -145,8 +145,8 @@ footer a{color:#ff8a85}
   <section id="planes">
     <h2>Apoyar el proyecto</h2>
     <div class="planes">
-      <div class="plan"><h3>Aventurero</h3><div class="precio">Gratis</div><ul><li>Toda la hoja, el creador y las tiradas con Dice+</li><li>Niveles 1 a 10</li><li>Pantalla del máster: bestiario, encuentro, mesa y mundo</li><li>Compendios propios sin límite</li><li>3 personajes en la nube, con copia automática</li><li>Estilos Cuaderno y Clásico</li></ul></div>
-      <div class="plan dest"><h3>Héroe</h3><div class="precio">3 USD <small>/ mes</small></div><ul><li>Todo lo anterior</li><li>Niveles 11 a 20, y si eres máster, para toda tu mesa</li><li>25 personajes en la nube y descarga en .json</li><li>Los 25 estilos de hoja</li><li>Plantillas de área y efectos en el mapa</li><li>PNJ con hoja, botín al azar y paquetes de oneshot</li><li>Monstruos de élite y jefes, y ataques y salvaciones en grupo</li><li>Guion de la sesión para el máster</li><li>Cartas de conjuros y monstruos para imprimir</li><li>Logros extra</li></ul></div>
+      <div class="plan"><h3>Aventurero</h3><div class="precio">Gratis</div><ul><li>Toda la hoja, el creador y las tiradas con Dice+</li><li>Niveles 1 a 10</li><li>Pantalla del máster: bestiario, encuentro y mesa</li><li>Compendios propios sin límite</li><li>3 personajes en la nube, con copia automática</li><li>Estilos Cuaderno y Clásico</li></ul></div>
+      <div class="plan dest"><h3>Héroe</h3><div class="precio">3 USD <small>/ mes</small></div><ul><li>Todo lo anterior</li><li>Niveles 11 a 20, y si eres máster, para toda tu mesa</li><li>25 personajes en la nube y descarga en .json</li><li>Los 25 estilos de hoja</li><li>Plantillas de área y efectos en el mapa</li><li>PNJ con hoja, botín al azar y paquetes de oneshot</li><li>Monstruos de élite y jefes, y ataques y salvaciones en grupo</li><li>Guion de la sesión para el máster</li><li>Encuentros al azar, trampas en el mapa, viajes con clima y resumen de toda la mesa</li><li>Cartas de conjuros y monstruos para imprimir</li><li>Logros extra</li></ul></div>
       <div class="plan"><h3>Leyenda</h3><div class="precio">6 USD <small>/ mes</small></div><ul><li>Todo lo anterior</li><li>200 personajes en la nube</li><li>Guiones y campañas del máster en tu cuenta, en todos tus dispositivos</li><li>Para quien juega muchas campañas o dirige varias mesas</li></ul></div>
     </div>
     <p><a class="btn pri" href="https://www.patreon.com/c/Mesaderol" target="_blank" rel="noopener">Ir a Patreon</a></p>
@@ -170,14 +170,14 @@ footer a{color:#ff8a85}
   </div>
 </footer>
 <script type="module">
-  import { iniciarIdioma, ponerIdioma, IDIOMA } from "./idioma.js?v=0.45.0";
+  import { iniciarIdioma, ponerIdioma, IDIOMA } from "./idioma.js?v=0.46.0";
   const bi = document.getElementById("idioma");
   if (IDIOMA === "en") { bi.textContent = "Español"; bi.lang = "es"; }
   bi.addEventListener("click", (e) => { e.preventDefault(); ponerIdioma(IDIOMA === "en" ? "es" : "en"); });
   await iniciarIdioma();
 </script>
 <script type="module">
-  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.45.0";
+  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.46.0";
   const caja = document.getElementById("lfg-lista");
   cargarCartelera().then((l) => { caja.innerHTML = l.length ? l.slice(0, 12).map((p) => partidaHtml(p, { botones: false })).join("") : `<p class="nota">No hay partidas publicadas ahora mismo. ¡Sé el primer máster en publicar la suya!</p>`; })
     .catch(() => { caja.innerHTML = `<p class="nota">La cartelera abre pronto.</p>`; });

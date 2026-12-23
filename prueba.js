@@ -3,7 +3,7 @@
 // mapa, y deja una misión, un contacto y algo en el cofre del grupo. Nada se borra: los personajes quedan
 // en «Mis personajes» (se reparten con un código de invitación) y las fichas se borran como cualquier otra.
 // Fuera de Owlbear, hojas.html?demo&prueba la arma sola para probar sin instalar nada.
-import { ponerMonstruo } from "./bestiario.js?v=0.45.0";
+import { ponerMonstruo } from "./bestiario.js?v=0.46.0";
 const FORMATO = "mesa-de-rol.personaje", GRUPO = "rodeo.mesaderol.hojas/grupo", META_M = "rodeo.mesaderol.hojas/monstruo";
 const HECHO = "mr-prueba-hecha";
 const uid = () => Math.random().toString(36).slice(2, 8);
