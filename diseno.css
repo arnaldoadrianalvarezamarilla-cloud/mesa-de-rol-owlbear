@@ -239,3 +239,4 @@ body .mr-eco-cab{flex-wrap:wrap}.mr-eco-cab>b,.mr-eco-cab>small{white-space:nowr
 :root:is([data-tema=cuaderno],[data-skin]) .mr-bib-ok{color:#2f7a45}
 :root:is([data-tema=cuaderno],[data-skin]) :is(.mr-bib-nuevo,.mr-bib-ent){border-color:var(--vc-line)}
 :root:is([data-tema=cuaderno],[data-skin]) #mr-cuenta-capa .mr-cta-prim{background:var(--vc-acc)!important;border-color:var(--vc-acc)!important;color:#fff!important;font-family:var(--vc-font)}
+@media (max-width:640px){#mr-barra>#mr-dur-pill{flex:0 1 76px;width:76px;min-width:0;overflow:hidden;text-overflow:ellipsis}}

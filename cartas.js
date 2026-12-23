@@ -1,10 +1,10 @@
 // Cartas para imprimir (0.45, de pago): los conjuros del personaje en cartas de 63 × 88 mm (tamaño de
 // naipe, 9 por hoja) y, para el máster, las criaturas del plan y del mapa (4 por hoja).
 // La hoja se abre en cartas.html con los datos en la dirección (después de #): nada pasa por un servidor.
-import { esPremium, personal, REGLAS, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.46.0";
-import { conjurosParaCartas } from "./conjuros.js?v=0.46.0";
-import { monstruosParaCartas } from "./bestiario.js?v=0.46.0";
-import { IDIOMA, UNIDAD } from "./idioma.js?v=0.46.0";
+import { esPremium, personal, REGLAS, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.47.0";
+import { conjurosParaCartas } from "./conjuros.js?v=0.47.0";
+import { monstruosParaCartas } from "./bestiario.js?v=0.47.0";
+import { IDIOMA, UNIDAD } from "./idioma.js?v=0.47.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let avisar = () => {}, modo = "conjuros", lista = [], sel = new Set();
 const libre = () => (modo === "monstruos" ? esPremium() : personal(REGLAS.cartas));

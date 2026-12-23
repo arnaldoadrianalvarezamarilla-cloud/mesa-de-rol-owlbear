@@ -4,7 +4,7 @@
 // texto listo para pegar en Discord (o mandarlo al canal si configuró el webhook).
 // De pago desde la 0.46 (premium.js); el resumen de la sesión de cada personaje (sesion.js) sigue gratis.
 // Cada hoja abierta responde con su propio resumen (sesion.js); al cerrar, también hace su copia en la nube.
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.46.0";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.47.0";
 const PIDE = "rodeo.mesaderol.hojas/resumen-pide", RESP = "rodeo.mesaderol.hojas/resumen-r";
 const BOTIN = "rodeo.mesaderol.hojas/botin", GRUPO = "rodeo.mesaderol.hojas/grupo";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

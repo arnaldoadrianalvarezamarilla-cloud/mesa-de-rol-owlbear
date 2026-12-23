@@ -37,7 +37,7 @@ function pintar() {
       ${[0, 1, 2, 3].map((i) => `<label class="mr-campo"><span>Opción ${i + 1}</span><input type="datetime-local" name="f${i}" value="${esc(d.op[i]?.f || "")}"></label>`).join("")}
       <label class="mr-campo"><span>Duración (horas)</span><input type="number" name="dur" min="1" max="12" value="${d.dur || 3}"></label>
       <div class="mr-fila"><button class="mr-dc-ok">Publicar fechas</button>${d.op.length ? `<button type="button" class="ghost" data-mr-ag-borrar>Borrar la agenda</button>` : ""}</div></form></details>` : "";
-  const cal = conf ? `<p class="mr-ag-conf">📌 <b>${esc(d.t || "Próxima sesión")}</b>: ${esc(fechaTexto(conf.f))}. <a href="${esc(enlaceCalendario(d.t, conf.f, d.dur))}" target="_blank" rel="noopener">Agregar a Google Calendar</a></p>` : "";
+  const cal = conf ? `<p class="mr-ag-conf">📌 <b>${esc(d.t || "Próxima sesión")}</b>: ${esc(fechaTexto(conf.f))}. <a href="${esc(enlaceCalendario(d.t, conf.f, d.dur))}" target="_blank" rel="noopener">Agregar a Google Calendar</a></p>${rol === "GM" ? `<div class="mr-fila"><button type="button" class="ghost" data-mr-ag-copiar>Copiar el aviso para Discord</button></div>` : ""}` : "";
   capa().innerHTML = `<div class="mr-ventana mr-ag-v" role="dialog" aria-label="Próxima sesión"><div class="mr-pj-cab"><h2>${esc(d.t || "Próxima sesión")}</h2><button type="button" data-mr-ag-cerrar aria-label="Cerrar">✕</button></div>
     ${cal}
     ${d.op.length ? `<ul class="mr-ag-l">${filas}</ul>` : `<p class="mr-vacio">${rol === "GM" ? "Propón hasta 4 fechas y la mesa vota desde su hoja." : "El máster todavía no propuso fechas."}</p>`}
@@ -45,6 +45,7 @@ function pintar() {
     <p class="mr-nota">Las horas se muestran en la zona horaria de cada uno.</p></div>`;
   capa().hidden = false;
 }
+const avisoDiscord = (op) => `📅 **${datos.t || "Próxima sesión"}** confirmada: **${fechaTexto(op.f)}**\n${enlaceCalendario(datos.t, op.f, datos.dur)}`;
 async function guardar(cambio) {
   const m = await OBR.room.getMetadata(), d = { t: "", op: [], conf: null, dur: 3, ...(m[CLAVE] || {}) };
   cambio(d); datos = d;
@@ -60,6 +61,7 @@ export function iniciarAgenda(obr, o = {}) {
     const t = ev.target;
     if (t.closest("[data-mr-agenda]")) { document.getElementById("mr-menu")?.setAttribute("hidden", ""); msg = ""; pintar(); return; }
     if (t.closest("[data-mr-ag-cerrar]")) { capa().hidden = true; return; }
+    if (t.closest("[data-mr-ag-copiar]")) { const op = datos?.op?.find((x) => x.id === datos.conf); if (!op) return; try { await navigator.clipboard.writeText(avisoDiscord(op)); msg = "Aviso copiado: pégalo en Discord."; } catch { msg = "No se pudo copiar el aviso."; } pintar(); return; }
     const v = t.closest("[data-mr-ag-votar]");
     if (v) { const id = v.dataset.mrAgVotar, r = v.dataset.r; await guardar((d) => { const op = d.op.find((x) => x.id === id); if (op) { op.v ||= {}; op.v[yo] = { n: (miNombre || "Jugador").slice(0, 24), r }; } }); return; }
     const c = t.closest("[data-mr-ag-conf]");
@@ -68,7 +70,7 @@ export function iniciarAgenda(obr, o = {}) {
       const op = datos.op.find((x) => x.id === id), txt = `${datos.t || "Próxima sesión"}: ${fechaTexto(op.f)}`;
       try { localStorage.setItem("mr-agenda-cuando", fechaTexto(op.f).slice(0, 80)); } catch {}
       try { await OBR.broadcast.sendMessage(CANAL, { txt }, { destination: "REMOTE" }); } catch {}
-      if (window.__discord?.activo()) window.__discord.mandar(`📅 **${datos.t || "Próxima sesión"}** confirmada: **${fechaTexto(op.f)}**\n${enlaceCalendario(datos.t, op.f, datos.dur)}`);
+      if (window.__discord?.activo()) window.__discord.mandar(avisoDiscord(op));
       msg = `Confirmada.${window.__discord?.activo() ? " Avisé en Discord." : ""}`; pintar(); avisar(txt);
       return;
     }

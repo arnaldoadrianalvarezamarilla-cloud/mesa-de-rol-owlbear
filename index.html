@@ -103,7 +103,7 @@ footer a{color:#ff8a85}
       <div class="ficha"><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 3.5h13v13h-13zM3.5 8h13M3.5 12.5h13M8 3.5v13M12.5 3.5v13"/></svg></span><h3>Mesa de prueba</h3><p>Un botón y el máster tiene cuatro personajes, goblins en el mapa y una misión: perfecto para enseñar la extensión a tu grupo.</p></div>
       <div class="ficha"><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16.5l12-3M4 13.5l12 3M10 3.5c2.2 2.2 3 3.8 3 5.5a3 3 0 0 1-6 0c0-1.2.6-2.2 1.4-3 0 1.1.4 1.8 1.1 2.1.3-1.6.1-3-.5-4.6Z"/></svg></span><h3>Conjuros que se ven</h3><p>La bola de fuego se pone en el mapa, cada uno tira su salvación y el área se enciende con fuego, hielo o rayo.</p></div>
       <div class="ficha"><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 16 5.5V10c0 3.6-2.6 6-6 7-3.4-1-6-3.4-6-7V5.5z"/></svg></span><h3>Funciona sin internet</h3><p>Si se corta la conexión en la mesa física, la hoja sigue abriendo y guardando. Con cuenta, se copia sola a la nube al volver.</p></div>
-      <div class="ficha"><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12M4 8h12M4 11.5h8M4 15h10"/></svg></span><h3>Resumen para Discord</h3><p>Al terminar, el máster junta tiradas, daño, críticos, botín y momentos de rol de toda la mesa en un texto listo para pegar.</p></div>
+      <div class="ficha"><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12M4 8h12M4 11.5h8M4 15h10"/></svg></span><h3>Resumen para Discord <small>Héroe y Leyenda</small></h3><p>Al terminar, el máster junta tiradas, daño, críticos, botín y momentos de rol de toda la mesa en un texto listo para pegar.</p></div>
       <div class="ficha"><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3.5 10 9l3-5.5M10 17a3.8 3.8 0 1 0 0-7.6 3.8 3.8 0 0 0 0 7.6Z"/></svg></span><h3>Y un poco de humor</h3><p>Logros con medallas, resumen de la sesión para compartir en Discord y un modo novato que explica cada número.</p></div>
     </div>
   </section>
@@ -146,7 +146,7 @@ footer a{color:#ff8a85}
     <h2>Apoyar el proyecto</h2>
     <div class="planes">
       <div class="plan"><h3>Aventurero</h3><div class="precio">Gratis</div><ul><li>Toda la hoja, el creador y las tiradas con Dice+</li><li>Niveles 1 a 10</li><li>Pantalla del máster: bestiario, encuentro y mesa</li><li>Compendios propios sin límite</li><li>3 personajes en la nube, con copia automática</li><li>Estilos Cuaderno y Clásico</li></ul></div>
-      <div class="plan dest"><h3>Héroe</h3><div class="precio">3 USD <small>/ mes</small></div><ul><li>Todo lo anterior</li><li>Niveles 11 a 20, y si eres máster, para toda tu mesa</li><li>25 personajes en la nube y descarga en .json</li><li>Los 25 estilos de hoja</li><li>Plantillas de área y efectos en el mapa</li><li>PNJ con hoja, botín al azar y paquetes de oneshot</li><li>Monstruos de élite y jefes, y ataques y salvaciones en grupo</li><li>Guion de la sesión para el máster</li><li>Encuentros al azar, trampas en el mapa, viajes con clima y resumen de toda la mesa</li><li>Cartas de conjuros y monstruos para imprimir</li><li>Logros extra</li></ul></div>
+      <div class="plan dest"><h3>Héroe</h3><div class="precio">3 USD <small>/ mes</small></div><ul><li>Todo lo anterior</li><li>Niveles 11 a 20, y si eres máster, para toda tu mesa</li><li>25 personajes en la nube y descarga en .json</li><li>Los 25 estilos de hoja</li><li>Plantillas de área y efectos en el mapa</li><li>PNJ con hoja, botín al azar y paquetes de oneshot</li><li>Monstruos de élite y jefes, y ataques y salvaciones en grupo</li><li>Guion de la sesión para el máster</li><li>Encuentros al azar, trampas en el mapa, viajes con clima y resumen de toda la mesa</li><li>Avisos automáticos a Discord, duraciones que bajan solas y recompensas a todos de un toque</li><li>Cartas de conjuros y monstruos para imprimir</li><li>Logros extra</li></ul></div>
       <div class="plan"><h3>Leyenda</h3><div class="precio">6 USD <small>/ mes</small></div><ul><li>Todo lo anterior</li><li>200 personajes en la nube</li><li>Guiones y campañas del máster en tu cuenta, en todos tus dispositivos</li><li>Para quien juega muchas campañas o dirige varias mesas</li></ul></div>
     </div>
     <p><a class="btn pri" href="https://www.patreon.com/c/Mesaderol" target="_blank" rel="noopener">Ir a Patreon</a></p>
@@ -170,14 +170,14 @@ footer a{color:#ff8a85}
   </div>
 </footer>
 <script type="module">
-  import { iniciarIdioma, ponerIdioma, IDIOMA } from "./idioma.js?v=0.46.0";
+  import { iniciarIdioma, ponerIdioma, IDIOMA } from "./idioma.js?v=0.47.0";
   const bi = document.getElementById("idioma");
   if (IDIOMA === "en") { bi.textContent = "Español"; bi.lang = "es"; }
   bi.addEventListener("click", (e) => { e.preventDefault(); ponerIdioma(IDIOMA === "en" ? "es" : "en"); });
   await iniciarIdioma();
 </script>
 <script type="module">
-  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.46.0";
+  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.47.0";
   const caja = document.getElementById("lfg-lista");
   cargarCartelera().then((l) => { caja.innerHTML = l.length ? l.slice(0, 12).map((p) => partidaHtml(p, { botones: false })).join("") : `<p class="nota">No hay partidas publicadas ahora mismo. ¡Sé el primer máster en publicar la suya!</p>`; })
     .catch(() => { caja.innerHTML = `<p class="nota">La cartelera abre pronto.</p>`; });

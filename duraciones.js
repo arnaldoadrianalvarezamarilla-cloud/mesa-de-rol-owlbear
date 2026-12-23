@@ -2,7 +2,9 @@
 // Se guardan en rondas (1 ronda = 6 segundos) en una clave pequeña de la sala.
 // En combate, la cuenta avanza una ronda cada vez que el orden de turnos del Initiative Tracker
 // vuelve al primero; fuera de combate, el máster adelanta el tiempo (+1 min, +10 min, +1 h, +8 h).
+// Esa cuenta sola es de pago desde la 0.47 (premium.js); anotar, quitar y pasar el tiempo a mano es gratis.
 // Solo el cliente del máster descuenta, para que no se reste dos veces.
+import { maestroLibre } from "./premium.js?v=0.47.0";
 const CLAVE = "rodeo.mesaderol.hojas/duraciones", FIN = "rodeo.mesaderol.hojas/duracion-fin";
 const INI = "rodeo.owlbear.initiative-tracker/metadata";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -37,7 +39,7 @@ export function duracionesHtml() {
       <input name="n" maxlength="40" placeholder="Nombre (opcional)" style="width:130px"><input name="min" type="number" min="1" placeholder="min" style="width:58px" aria-label="Minutos"><button>Empezar</button></form>
     ${lista.length ? `<ul class="mr-dur-l">${lista.map((x) => `<li class="mr-dur-${x.t}${x.q <= 10 ? " poco" : ""}"><span><b>${esc(x.n)}</b><small>${x.por ? esc(x.por) + " · " : ""}quedan ${texto(x.q)}</small></span><i style="--p:${Math.max(3, Math.min(100, (x.q / x.max) * 100))}%"></i><button class="ghost" data-mr-dur-quitar="${esc(x.id)}" aria-label="Quitar">✕</button></li>`).join("")}</ul>` : `<p class="mr-vacio">Nada en marcha. Enciende una antorcha o empieza un conjuro con duración.</p>`}
     ${gm ? `<div class="mr-fila mr-dur-tiempo"><b>Pasar el tiempo:</b>${[[1, "+1 ronda"], [10, "+1 min"], [100, "+10 min"], [600, "+1 h"], [4800, "+8 h"]].map(([r, n]) => `<button data-mr-dur-pasar="${r}">${n}</button>`).join("")}</div>
-      <p class="mr-nota">En combate se descuenta una ronda sola cada vez que el orden de turnos (Initiative Tracker) vuelve al primero. Solo cuenta con tu pantalla abierta.</p>` : `<p class="mr-nota">El tiempo lo lleva el máster: en combate baja una ronda por vuelta de iniciativa.</p>`}`;
+      <p class="mr-nota">${maestroLibre("duracionesAuto") ? "En combate se descuenta una ronda sola cada vez que el orden de turnos (Initiative Tracker) vuelve al primero. Solo cuenta con tu pantalla abierta." : "Al terminar cada ronda, pulsa «+1 ronda». Con Héroe o Leyenda se descuenta sola con el orden de turnos (Initiative Tracker)."}</p>` : `<p class="mr-nota">El tiempo lo lleva el máster.</p>`}`;
 }
 function capa() {
   let c = document.getElementById("mr-dur-capa");
@@ -62,7 +64,7 @@ function revisarRonda(items) {
   const act = conIni.find((i) => i.metadata[INI].active); const id = act?.id || null;
   if (id && id !== activoPrevio) {
     const max = Math.max(...conIni.map((i) => parseFloat(i.metadata[INI].count) || 0));
-    if (activoPrevio && (parseFloat(act.metadata[INI].count) || 0) >= max) pasar(1);
+    if (activoPrevio && maestroLibre("duracionesAuto") && (parseFloat(act.metadata[INI].count) || 0) >= max) pasar(1);
   }
   activoPrevio = id;
 }

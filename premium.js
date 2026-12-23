@@ -3,7 +3,7 @@
 // lo personal (espacio de personajes, descargar .json, estilos, logros extra) depende del nivel de cada quien.
 // Es una barrera de honor: la extensión es una web pública. Lo que protege de verdad el servidor
 // es la nube (límite de personajes) y la firma del permiso de sala.
-import { PREMIUM_ABIERTO, PATREON } from "./config-servidor.js?v=0.46.0";
+import { PREMIUM_ABIERTO, PATREON } from "./config-servidor.js?v=0.47.0";
 
 export const REGLAS = {
   nivelGratis: 10,                                   // hasta aquí, todas las mesas
@@ -16,7 +16,8 @@ export const REGLAS = {
   // Pestañas o funciones de la pantalla del máster que pasan a pago (vacío = todo gratis).
   // Claves de pestañas: "bestiario", "mapa", "encuentro", "reglas", "herramientas", "jugadores", "torre" (la torre de piedra es gratis).
   maestro: ["grupo", "turnoFicha", "campanas", "botinCombate", "skins", "variantes", "guion", "cartas",
-    "encuentrosAzar", "trampas", "viaje", "resumenMesa"], // 0.46: se cobra lo automático; la forma manual sigue gratis
+    "encuentrosAzar", "trampas", "viaje", "resumenMesa",
+    "duracionesAuto", "discord", "premiosTodos"], // 0.46 y 0.47: se cobra lo automático; la forma manual sigue gratis
 };
 
 const nivelCuenta = () => window.__cuentaNivel?.() || "aventurero";

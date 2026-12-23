@@ -301,3 +301,24 @@ de veneno (mitad si la supera)	poison (half on a success)
 de fuego (mitad si la supera)	fire (half on a success)
 de trueno (mitad si la supera)	thunder (half on a success)
 / mes	/ month
+Discord ★	Discord ★
+Al terminar cada ronda, pulsa «+1 ronda». Con Héroe o Leyenda se descuenta sola con el orden de turnos (Initiative Tracker).	At the end of each round, press "+1 round". With Hero or Legend it counts down on its own with the turn order (Initiative Tracker).
+El tiempo lo lleva el máster.	The GM keeps track of time.
+Dar recompensas a todos de un toque es una función para quienes apoyan el proyecto (Héroe o Leyenda).	Rewarding everyone in one tap is a feature for project supporters (Hero or Legend).
+Gratis: dalas jugador por jugador aquí arriba.	Free: give them player by player above.
+Gratis: dalas jugador por jugador aquí arriba. Para un hito, cada jugador pulsa «Subir de nivel» en su hoja.	Free: give them player by player above. For a milestone, each player presses "Level up" on their sheet.
+Mandar avisos solos a Discord es una función para quienes apoyan el proyecto (Héroe o Leyenda).	Automatic Discord posts are a feature for project supporters (Hero or Legend).
+Las tiradas, el resumen y la fecha de la próxima sesión llegan solos a tu canal. Gratis: copia el resumen y pégalo tú.	Rolls, the summary and the next session's date reach your channel on their own. Free: copy the summary and paste it yourself.
+Tu webhook sigue guardado en este navegador, sin usarse.	Your webhook is still saved in this browser, unused.
+Quitar webhook	Remove webhook
+Copiar el resumen	Copy the summary
+Copiar el aviso para Discord	Copy the announcement for Discord
+Aviso copiado: pégalo en Discord.	Announcement copied: paste it into Discord.
+No se pudo copiar el aviso.	The announcement could not be copied.
+Avisos automáticos a Discord, duraciones que bajan solas y recompensas a todos de un toque	Automatic Discord posts, durations that count down on their own and one-tap rewards for everyone
+Llegan a la hoja del jugador si la tiene abierta; te aviso cuando la recibe. Avance de la mesa:	They arrive on the player's sheet if it is open; you'll be told when it's received. Table advancement:
+quedan # rondas	# rounds left
+quedan 1 ronda	1 round left
+quedan # min	# min left
+quedan # h	# h left
+quedan # h # min	# h # min left

@@ -6,7 +6,7 @@
 // También pasa las distancias a pies o metros según lo elegido (unidades.js), en los dos idiomas.
 // Cambiar de idioma guarda la elección y recarga la extensión.
 
-import { detectarUnidad, ponerUnidad, aPies, aMetros } from "./unidades.js?v=0.46.0";
+import { detectarUnidad, ponerUnidad, aPies, aMetros } from "./unidades.js?v=0.47.0";
 
 const CLAVE = "mr-idioma";
 const ATRS = ["title", "placeholder", "aria-label", "alt"];
@@ -184,7 +184,7 @@ export async function iniciarIdioma() {
   window.__ponerUnidad = ponerUnidad;
   if (!ACTIVO) return;
   if (IDIOMA === "en") try {
-    cargarDiccionario(await import("./idioma-en.js?v=0.46.0"));
+    cargarDiccionario(await import("./idioma-en.js?v=0.47.0"));
   } catch (e) { console.warn("Rolario: no se pudo cargar el inglés", e); return; }
   window.__t = t;
   document.title = t(document.title);
