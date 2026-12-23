@@ -1,7 +1,7 @@
 // Paquete de oneshot del máster (premium): un solo .json con la aventura lista para jugar.
 // Lleva sinopsis, notas del máster, personajes pregenerados y PNJ, reglas de la mesa y botín inicial.
 // Al cargarlo se crean los personajes y, si quieres, un código de invitación para cada pregenerado.
-import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.46.0";
+import { esPremium, etiquetaPremium, bloqueoPremium } from "./premium.js?v=0.47.0";
 const FORMATO = "mesa-de-rol.oneshot", CFG = "rodeo.mesaderol.hojas/config", BOTIN = "rodeo.mesaderol.hojas/botin", LOCAL = "mr-oneshot";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let OBR = null, avisar = () => {}, modo = "armar", msg = "", cargado = null, codigos = [];

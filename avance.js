@@ -1,10 +1,12 @@
 // Inspiración heroica, experiencia (XP) e hitos.
 // El máster da inspiración (las veces que quiera), XP o un hito desde «Recompensas»; llega por
+// (Dar a todos de un toque es de pago desde la 0.47; uno por uno sigue gratis.)
 // mensaje a la hoja abierta del jugador, que la guarda en su personaje y confirma la entrega.
 // La mesa elige el avance en Reglas de la mesa: XP o hitos.
 const PREMIO = "rodeo.mesaderol.hojas/premio", OK = "rodeo.mesaderol.hojas/premio-ok";
 const XP_NIVEL = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000]; // SRD: XP para llegar al nivel 2 … 20
-import { CASA } from "./reglas-mesa.js?v=0.46.0";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.47.0";
+import { CASA } from "./reglas-mesa.js?v=0.47.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Recompensas de rol (0.42): el máster dice por qué la da y queda anotado en la hoja («Momentos de rol»).
 const MOTIVOS = ["Gran interpretación", "Idea brillante", "Momento épico", "Trabajo en equipo", "Hizo reír a la mesa", "Fiel a su personaje", "Se arriesgó por otro"];
@@ -75,10 +77,12 @@ async function pintar() {
       <button data-mr-dar="insp" data-para="${esc(j.id)}">+1 inspiración</button><button data-mr-dar="rol" data-para="${esc(j.id)}" title="Solo queda anotado en su hoja, sin efecto en las reglas">Reconocer</button>${((window.__mesa || {}).casa || {}).heroe ? `<button data-mr-dar="heroe" data-para="${esc(j.id)}">Punto de héroe</button>` : ""}
       ${xp ? `<input type="number" min="0" step="25" value="100" data-mr-xp-de="${esc(j.id)}" aria-label="XP para ${esc(j.name)}"><button data-mr-dar="xp" data-para="${esc(j.id)}">Dar XP</button>` : ""}</span></div>`).join("")
       : `<p class="mr-vacio">No hay jugadores conectados en la sala.</p>`}
-    <hr><div class="mr-fila"><b>A todos</b><span><button data-mr-dar="insp" data-para="todos">+1 a todos</button>
-      ${xp ? `<input type="number" min="0" step="25" value="300" data-mr-xp-de="todos" aria-label="XP para todos"><button data-mr-dar="xp" data-para="todos">XP a cada uno</button>` : `<button data-mr-dar="hito" data-para="todos">Hito: todos suben de nivel</button>`}</span></div></div>`;
+    <hr>${!maestroLibre("premiosTodos") ? `${bloqueoPremium("Dar recompensas a todos de un toque")}
+      <p class="mr-nota">${xp ? "Gratis: dalas jugador por jugador aquí arriba." : "Gratis: dalas jugador por jugador aquí arriba. Para un hito, cada jugador pulsa «Subir de nivel» en su hoja."}</p></div>` : `<div class="mr-fila"><b>A todos</b><span><button data-mr-dar="insp" data-para="todos">+1 a todos</button>
+      ${xp ? `<input type="number" min="0" step="25" value="300" data-mr-xp-de="todos" aria-label="XP para todos"><button data-mr-dar="xp" data-para="todos">XP a cada uno</button>` : `<button data-mr-dar="hito" data-para="todos">Hito: todos suben de nivel</button>`}</span></div></div>`}`;
 }
 function dar(tipo, para, n) {
+  if (para === "todos" && !maestroLibre("premiosTodos")) return pintar();
   const id = Math.random().toString(36).slice(2);
   const nombre = para === "todos" ? "todos" : jugadores.find((j) => j.id === para)?.name || "el jugador";
   pendientes[id] = { nombre, recibido: 0 };

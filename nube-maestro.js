@@ -1,8 +1,8 @@
 // Guiones y campañas del máster en su cuenta (0.45, solo Leyenda): se copian solos y aparecen en cualquier
 // dispositivo donde inicie sesión. Lo del navegador sigue siendo lo que se usa; la nube es la copia.
 // Ruta del servidor: /preparacion. La unión de cambios de dos dispositivos está en sincronia.js.
-import { api, sesion } from "./cuenta.js?v=0.46.0";
-import { unir, huellas, huella } from "./sincronia.js?v=0.46.0";
+import { api, sesion } from "./cuenta.js?v=0.47.0";
+import { unir, huellas, huella } from "./sincronia.js?v=0.47.0";
 const PARTES = { guion: "mr-guion", campanas: "mr-campanas" }, BASE = "mr-prep-base", MAX = 480_000;
 let avisar = () => {}, enCurso = false, otraVez = false, espera = null, falla = "";
 const leyenda = () => window.__cuentaNivel?.() === "leyenda" && sesion();
