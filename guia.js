@@ -1,8 +1,9 @@
 // Guía de primera vez (0.42): un recorrido corto que ilumina cada parte de la hoja y explica para qué sirve.
 // Sale sola la primera vez que alguien abre la extensión (una vez por navegador) y se repite desde
 // ☰ → Ajustes → «Guía de primera vez». Los pasos cuyo elemento no está en pantalla se saltan solos.
-import { alternarNovato, novatoActivo } from "./novato.js?v=0.47.0";
-import { textoOriginal } from "./idioma.js?v=0.47.0";
+import { alternarNovato, novatoActivo } from "./novato.js?v=0.48.0";
+import { estrenado } from "./estrenos.js?v=0.48.0";
+import { textoOriginal } from "./idioma.js?v=0.48.0";
 
 const CLAVE = "mr-guia";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -22,9 +23,9 @@ const JUGADOR = [
   ["#mr-estado", "Con qué se tiran", "Te dice si los dados van por Dice+ (dados 3D que ve toda la mesa) o por el dado interno."],
   ["#mr-guardado", "Dónde se guarda", "Tu hoja se guarda sola. Con una cuenta (☰ → Cuenta y nube) también queda una copia en la nube."],
 ];
-const MASTER = [
-  ["#mr-maestro-btn", "Tu pantalla de máster", "Bestiario, encuentro, la mesa, el mundo y las recompensas. Si es tu primera vez, abre Herramientas → «Mesa de prueba»: pone personajes y monstruos de ejemplo."],
-  ["#mr-sis", "El menú del máster", "En la sección Máster del menú están también la mesa de prueba, el resumen de la sesión para Discord y los PNJ en un clic."],
+const MASTER = () => [
+  ["#mr-maestro-btn", "Tu pantalla de máster", "Bestiario, encuentro, la mesa y las recompensas. Si es tu primera vez, abre Herramientas → «Mesa de prueba»: pone personajes y monstruos de ejemplo."],
+  ["#mr-sis", "El menú del máster", estrenado("discord") ? "En la sección Máster del menú están también la mesa de prueba, el resumen de la sesión para Discord y los PNJ en un clic." : "En la sección Máster del menú están también la mesa de prueba y los PNJ en un clic."],
 ];
 const FIN = [null, "¡Listo!", "Eso es todo. Si eres nuevo en el rol, el modo novato pone explicaciones cortas junto a cada parte de la hoja."];
 
@@ -99,7 +100,7 @@ function mostrar() {
 
 export function abrirGuia() {
   const gm = window.__rol === "GM";
-  pasos = [...JUGADOR, ...(gm ? MASTER : []), FIN];
+  pasos = [...JUGADOR, ...(gm ? MASTER() : []), FIN];
   i = 0;
   const m = document.getElementById("mr-menu"); if (m) m.hidden = true;
   capa().hidden = false; mostrar();

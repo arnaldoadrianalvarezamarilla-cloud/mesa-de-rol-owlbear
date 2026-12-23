@@ -1,10 +1,11 @@
 // Mundo (0.39), en la pantalla del máster: encuentros al azar por terreno, trampas y peligros,
 // y viajes con clima. Desde la 0.46 lo automático es de pago (premium.js); gratis quedan la lista de
 // trampas con sus CD y daños, quitar o mostrar las que ya estén en el mapa, y las duraciones. Textos propios; mecánicas inspiradas en el SRD 5.2.1 (CC-BY-4.0).
-import { todos, dificultadDe } from "./bestiario.js?v=0.47.0";
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.47.0";
-import { pedirTiradaDirecta } from "./mesa.js?v=0.47.0";
-import { guardarGrupo, datosGrupo } from "./grupo.js?v=0.47.0";
+import { todos, dificultadDe } from "./bestiario.js?v=0.48.0";
+import { estrenado } from "./estrenos.js?v=0.48.0";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.48.0";
+import { pedirTiradaDirecta } from "./mesa.js?v=0.48.0";
+import { guardarGrupo, datosGrupo } from "./grupo.js?v=0.48.0";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const azar = (xs) => xs[Math.floor(Math.random() * xs.length)];
@@ -180,6 +181,7 @@ async function hacerViaje() {
 
 export function mundoHtml() {
   const S = { Encuentros: ["Encuentro al azar ★", encuentros], Trampas: ["Trampas ★", trampas], Viaje: ["Viaje y clima ★", viajes], Duraciones: ["Duraciones y luz", () => window.__duracionesHtml?.() || ""] };
+  if (!estrenado("mundo")) return S.Duraciones[1]();
   return `<div class="mr-mae-sub">${Object.entries(S).map(([k, [n]]) => `<button data-mr-mun-sub="${k}" class="${k === sub ? "on" : ""}" aria-pressed="${k === sub}">${n}</button>`).join("")}</div>${S[sub][1]()}`;
 }
 

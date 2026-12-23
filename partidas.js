@@ -1,8 +1,9 @@
 // Buscar grupo (0.38, idea del LFG de Roll20): cartelera pública de partidas. Los másters publican
 // (con su cuenta de Patreon, también la gratis) y los jugadores se apuntan dejando su contacto.
 // La misma cartelera se ve en la página pública (index.html) como vitrina del proyecto.
-import { SERVIDOR } from "./config-servidor.js?v=0.47.0";
-import { sesion, api } from "./cuenta.js?v=0.47.0";
+import { SERVIDOR } from "./config-servidor.js?v=0.48.0";
+import { estrenado } from "./estrenos.js?v=0.48.0";
+import { sesion, api } from "./cuenta.js?v=0.48.0";
 // Sin internet o servidor caído, fetch da un error en inglés («Failed to fetch»): se muestra en español.
 const txtError = (e) => (e?.status ? e.message : "No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentar.");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -74,7 +75,7 @@ function pintar() {
 export function iniciarPartidas(o = {}) {
   avisar = o.avisar || avisar;
   window.__menuExtra = window.__menuExtra || [];
-  window.__menuExtra.push(() => `<button data-mr-partidas>Buscar grupo (cartelera)</button>`);
+  window.__menuExtra.push(() => (estrenado("comunidad") ? `<button data-mr-partidas>Buscar grupo (cartelera)</button>` : ""));
   document.addEventListener("click", async (ev) => {
     const t = ev.target;
     if (t.closest("[data-mr-partidas]")) { document.getElementById("mr-menu")?.setAttribute("hidden", ""); vista = "cartelera"; apuntando = null; msg = ""; return cargar(); }

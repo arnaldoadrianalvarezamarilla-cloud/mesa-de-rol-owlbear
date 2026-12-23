@@ -2,7 +2,8 @@
 // Sin cookies: la extensión inventa un secreto, abre Patreon con su huella (sha256) y espera
 // a que el servidor active la sesión. El secreto se guarda solo en este navegador.
 
-import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.47.0";
+import { estrenado } from "./estrenos.js?v=0.48.0";
+import { SERVIDOR, PATREON } from "./config-servidor.js?v=0.48.0";
 
 const CLAVE = "mr-sesion";
 const CLAVE_NUBE = "mr-nube-id";             // id en la nube del personaje cargado
@@ -179,7 +180,7 @@ function cajaHtml() {
 
 // «Invitá a un amigo» (0.39): tu código; si un amigo entra con él y apoya en Patreon, sumas días de Héroe.
 function amigosHtml() {
-  if (!amigos) return "";
+  if (!amigos || !estrenado("comunidad")) return "";
   const hasta = amigos.heroe_hasta && new Date(amigos.heroe_hasta) > new Date() ? new Date(amigos.heroe_hasta).toLocaleDateString("es") : "";
   return `<div class="mr-cta-amigos"><h3>Invitá a un amigo</h3>
     ${amigos.codigo ? `<p>Tu código: <b class="mr-cta-codigo">${esc(amigos.codigo)}</b> <button data-mr-cta-copiar-cod>Copiar invitación</button></p>` : ""}

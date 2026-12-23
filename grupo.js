@@ -1,6 +1,7 @@
 // Grupo (0.39): diario de misiones, contactos (PNJ conocidos), cofre común y herramientas de seguridad.
 // Todo vive en una sola clave de la sala (room metadata), pequeña: la sala tiene 16 kB para TODAS
 // las extensiones. La carta X va por mensaje (broadcast) y es anónima.
+import { estrenado } from "./estrenos.js?v=0.48.0";
 const CLAVE = "rodeo.mesaderol.hojas/grupo", CARTA_X = "rodeo.mesaderol.hojas/carta-x";
 const LIMITE = 5000;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -41,7 +42,7 @@ function cofre() {
     <h3>Objetos</h3><form class="mr-fila" data-mr-g-obj><input name="n" maxlength="50" placeholder="Raciones, cuerda, poción…" required style="flex:1"><input name="c" type="number" min="1" value="1" style="width:60px" aria-label="Cantidad"><button>Guardar en el cofre</button></form>
     ${co.o.length ? `<ul class="mr-grupo-l">${co.o.map((o) => `<li><div><b>${esc(o.c)} × ${esc(o.n)}</b><small>dejó ${esc(o.de || "?")}</small></div><div class="mr-fila"><button data-mr-g-osacar="${o.id}" title="Sacar uno">−1</button><button data-mr-g-omas="${o.id}" title="Uno más">+1</button><button class="ghost" data-mr-g-otodo="${o.id}">Sacar todo</button></div></li>`).join("")}</ul>` : `<p class="mr-vacio">El cofre está vacío.</p>`}
     ${co.h.length ? `<details><summary>Movimientos (${co.h.length})</summary><ul class="mr-g-hist">${co.h.slice().reverse().map((h) => `<li>${esc(h)}</li>`).join("")}</ul></details>` : ""}
-    <p class="mr-nota">El cofre es de todos: cualquiera pone o saca y queda anotado. Las raciones del cofre se gastan solas al viajar (pantalla del máster → Mundo).</p>`;
+    <p class="mr-nota">El cofre es de todos: cualquiera pone o saca y queda anotado.${estrenado("mundo") ? " Las raciones del cofre se gastan solas al viajar (pantalla del máster → Mundo)." : ""}</p>`;
 }
 function seguridad() {
   const fila = (k, xs, t) => `<h3>${t}</h3>${xs.length ? `<ul class="mr-chips">${xs.map((x, i) => `<li>${esc(x)}${gm() ? ` <button class="ghost" data-mr-g-squitar="${k}" data-v="${esc(x)}" aria-label="Quitar">✕</button>` : ""}</li>`).join("")}</ul>` : `<p class="mr-vacio">Nada anotado.</p>`}`;
