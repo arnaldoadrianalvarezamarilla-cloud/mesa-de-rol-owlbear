@@ -89,7 +89,9 @@ function mostrar() {
       if (d > 0) { scrollPadre(el).scrollBy({ top: d, behavior: "instant" }); r = el.getBoundingClientRect(); }
       if (r.bottom + m > tope && r.top - m > alto + 16) { caja.classList.replace("abajo", "arriba"); caja.style.bottom = ""; }
     }
-    Object.assign(hueco.style, { display: "block", left: `${r.left - m}px`, top: `${r.top - m}px`, width: `${r.width + m * 2}px`, height: `${r.height + m * 2}px` });
+    // Panel muy bajo: si aun así no entra entero, el recuadro termina donde empieza la caja.
+    const alt = caja.classList.contains("abajo") ? Math.min(r.height + m * 2, Math.max(44, tope + 8 - (r.top - m))) : r.height + m * 2;
+    Object.assign(hueco.style, { display: "block", left: `${r.left - m}px`, top: `${r.top - m}px`, width: `${r.width + m * 2}px`, height: `${alt}px` });
   } else {
     hueco.style.display = "none";
     caja.classList.add("centro");

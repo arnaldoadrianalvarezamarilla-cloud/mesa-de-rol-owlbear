@@ -27,7 +27,7 @@ function cargarRecursos() {
   const d = document.createElement("link"); d.id = "mr-diseno-css"; d.rel = "stylesheet"; d.href = new URL("./diseno.css" + q, import.meta.url).href;
   document.head.appendChild(d);
   const f = document.createElement("link"); f.rel = "stylesheet";
-  f.href = "https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,0..100,0..1&family=EB+Garamond:wght@400;600;700&display=swap";
+  f.href = "https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Grenze+Gotisch:wght@400..800&family=Grenze:ital,wght@0,400;0,600;0,700;1,400&family=Righteous&family=Nunito+Sans:wght@400;600;700&family=Creepster&family=EB+Garamond:wght@400;600;700&display=swap";
   document.head.appendChild(f);
 }
 

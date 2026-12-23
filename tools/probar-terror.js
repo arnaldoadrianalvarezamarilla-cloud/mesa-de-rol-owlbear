@@ -73,8 +73,17 @@ async function crear(b) {
   await p.evaluate(() => (location.hash = "imprimir-terror")); await p.waitForTimeout(500); assert.match(await p.textContent("#print"), /Rifle de caza/); if (FOTOS) await p.locator("#print").screenshot({ path: `${FOTOS}/t-imprimir.png` });
   assert.deepEqual(p.errores, []); await p.context().close();
 }
+async function sangre(b) {
+  const p = await abrir(b, 390), gotas = () => p.locator("#terror .te-sangre path").count(), n = [await gotas()];
+  await p.click(X("ver", '[data-k="peligro"]')); await p.selectOption('[data-sxf="$n"]', "4");
+  for (const a of ["herir", "herir", "curar", "curar"]) { await p.click(X(a)); n.push(await gotas()); }
+  assert.ok(n[0] === 0 && n[1] > 0 && n[2] > n[1] && n[3] === n[1] && n[4] === 0, `gotas: ${n}`);
+  await p.click(X("herir")); await p.click(X("ver", '[data-k="personaje"]')); await p.click(X("set", '[data-k="sangre"][data-v="no"]')); assert.equal(await gotas(), 0);
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector(".te section")).backgroundImage), "none");
+  assert.deepEqual(p.errores, []); await p.context().close();
+}
 async function medidas(b) { for (const ancho of [320, 390, 600, 1100]) { const p = await abrir(b, ancho);
   for (const k of ["jugar", "peligro", "pistas", "personaje", "ayuda"]) { await p.click(X("ver", `[data-k="${k}"]`)); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${k} se sale a ${ancho}px`); } await p.context().close(); } }
-(async () => { const b = await chromium.launch(), L = { reglas, jugar, crear, medidas }, n = Object.keys(L);
+(async () => { const b = await chromium.launch(), L = { reglas, jugar, crear, sangre, medidas }, n = Object.keys(L);
   const r = await Promise.allSettled(n.map((k) => L[k](b)));
   r.forEach((x, i) => console.log(n[i], x.status === "fulfilled" ? "bien " + (x.value || "") : x.reason.message)); await b.close(); process.exitCode = r.some((x) => x.status !== "fulfilled") ? 1 : 0; })();

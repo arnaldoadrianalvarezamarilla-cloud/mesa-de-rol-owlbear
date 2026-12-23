@@ -257,7 +257,7 @@ export const FATE = {
   imprimir(S) {
     const p = P(S), L_ = (t, key, n, pg, col) => ({ t, k: "lines", key, n, pg, col });
     const porNivel = [5, 4, 3, 2, 1].flatMap((v) => HAB.filter(([k]) => niv(p, k) === v).map(([, n]) => ({ l: n, sub: grado(v), v: sg(v) })));
-    return { fam: "Fate · 4 dados Fate", ac: "#24509c", hf: "'Fraunces',serif", bf: "'Source Sans 3',sans-serif", title: p.nombre || "Sin nombre", sub: p.asp[0] || "",
+    return { fam: "Fate · 4 dados Fate", ac: "#24509c", hf: "Righteous,sans-serif", bf: "'Nunito Sans',sans-serif", title: p.nombre || "Sin nombre", sub: p.asp[0] || "",
       meta: [["Recuperación", String(recup(p))], ["Puntos de destino", ""], ["Jugador", ""]],
       g: [
         { t: "Aspectos", k: "feats", pg: 1, col: 1, items: ASP.map(([n], i) => ({ n, d: p.asp[i] || "____________________" })) },

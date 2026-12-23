@@ -8,8 +8,10 @@
 // - Lo que usas con éxito se marca: la casilla está en la fila, como en papel. La tirada de mejora se hace al terminar
 //   la aventura, así que vive en «Personaje».
 // - Cada arma junta su habilidad, su daño y sus balas. Esquivar está al lado, con el −30 que se acumula en la ronda.
+// - La vida perdida se ve sin leer: cada punto suma gotas de sangre (sangre.js). Se puede apagar en «Personaje».
 // - Las pistas son la mitad de la partida: tienen pestaña propia y se tachan al resolverlas.
 import { esc, copia, btn, op, campo, seg, pestanas, selector, borrarHtml, accionLista, escribir, irAlResultado, activo as P } from "./hoja-base.js?v=0.48.0";
+import { sangre } from "./sangre.js?v=0.48.0";
 
 const up = Math.ceil;
 // clave, sigla, nombre, tirada ×5
@@ -152,6 +154,7 @@ function vPersonaje(S, p) {
     <h3>Otras</h3>${p.extra.map((x, i) => `<div class="ft-sit">${campo(`extra.${i}.n`, x.n, "Nombre de la habilidad", "Latín, piano, botánica…")}${sel(`extra.${i}.v`, +x.v || 0, 0, 120, 5)}${btn("exno", "✕", `data-i="${i}" aria-label="Quitar habilidad"`)}</div>`).join("")}${btn("exsi", "Agregar habilidad", "", "ft-ancho")}</section>
   <section><h2>Armas</h2>${p.armas.map((a, i) => `<div class="ft-pro">${campo(`armas.${i}.n`, a.n, "Nombre del arma")}<label><span>Habilidad</span><select data-sxf="armas.${i}.h">${op(HAB.filter((h) => h[3] === "Combate").map(([k, n]) => [k, n]), a.h)}</select></label><label><span>Daño</span>${campo(`armas.${i}.d`, a.d, "Daño", "1D6+1", 20)}</label>${btn("arno", "Quitar", `data-i="${i}"`)}</div>`).join("")}
     <label class="te-susto"><span>Agregar arma</span><select data-sxf="$arma">${op([["", "Elige una"], ...ARMAS.map((a, i) => [i, a[0]])], "")}</select></label></section>
+  <section><h2>Sangre en la hoja</h2><p class="ft-pista">Aparecen gotas cuando pierdes vida y se limpian al curarte.</p>${seg("sangre", [["si", "Mostrar"], ["no", "Ocultar"]], S.sangre || "si", "Sangre en la hoja")}</section>
   <section class="ft-pie"><button type="button" data-mr-imprimir="terror">Hoja imprimible (PDF)</button>${borrarHtml(S)}</section>`;
 }
 const vAyuda = () => `<section class="ft-ayuda"><h2>Terror en cinco pasos</h2><ol>
@@ -172,10 +175,11 @@ const medidor = (n, v, max, corte) => `<div class="te-med${v <= corte ? " bajo" 
 function dibujar(S) {
   const p = P(S), v = TABS.some(([k]) => k === S.ver) ? S.ver : "jugar";
   const cuerpo = { jugar: () => pTirada(S, p) + pHab(S, p) + pCordura(S, p) + pCarac(p), peligro: () => pTirada(S, p) + pArmas(p) + pDefensa(p) + pVida(S, p) + pPoder(p), pistas: () => vPistas(p), personaje: () => vPersonaje(S, p), ayuda: vAyuda }[v]();
-  return `<div class="ft te"><header><div class="ft-an">${selector(S)}<h1 class="ft-nom ft-oculto" data-no-traducir>${esc(p.nombre || "Sin nombre")}</h1>
+  const sg = S.sangre === "no" ? sangre("", 0) : sangre(S.cur, p.dano / pvMax(p));
+  return `<div class="ft te"${sg.estilo}><header>${sg.cab}<div class="ft-an">${selector(S)}<h1 class="ft-nom ft-oculto" data-no-traducir>${esc(p.nombre || "Sin nombre")}</h1>
     ${p.prof ? `<p class="ft-conc" data-no-traducir>${esc(p.prof)}</p>` : ""}
     <div class="te-meds">${medidor("Vida", pv(p), pvMax(p), up(pvMax(p) / 2))}${medidor("Cordura", p.cor, corIni(p), umbral(p))}</div></div></header>
-  ${pestanas(TABS, v)}<div class="ft-c">${cuerpo}</div></div>`;
+  ${pestanas(TABS, v)}<div class="ft-c">${sg.papel}${cuerpo}</div></div>`;
 }
 
 // ---------- Acciones ----------
@@ -235,7 +239,7 @@ function accion(a, d, S, r) {
 }
 function cambiar(S, ruta, valor) {
   const p = P(S);
-  if (ruta === "$dif") S.dif = valor;
+  if (ruta === "$dif" || ruta === "$sangre") S[ruta.slice(1)] = valor;
   else if (ruta === "$n" || ruta === "$susto") S[ruta.slice(1)] = +valor;
   else if (ruta === "$arma") { if (valor !== "") p.armas.push(arma(+valor)); }
   else if (ruta.startsWith("car.")) { const entera = p.cor === corIni(p); escribir(S, ruta, +valor); p.nuevo = 0; p.cor = entera ? corIni(p) : Math.min(p.cor, corIni(p)); }
@@ -254,7 +258,7 @@ export const TERROR = {
   imprimir(S) {
     const p = P(S), L_ = (t, key, n, pg, col) => ({ t, k: "lines", key, n, pg, col });
     const filas = (gs) => HAB.filter((h) => gs.includes(h[3])).map(([k, n]) => ({ l: n, v: String(val(p, k)) }));
-    return { fam: "Terror · dado de 100", ac: "#5f1d1a", hf: "'Special Elite',monospace", bf: "'Source Sans 3',sans-serif", title: p.nombre || "Sin nombre", sub: p.prof || "",
+    return { fam: "Terror · dado de 100", ac: "#a30d16", hf: "Creepster,'Special Elite',monospace", bf: "'Courier Prime',monospace", title: p.nombre || "Sin nombre", sub: p.prof || "",
       meta: [["Vida", `${pv(p)} / ${pvMax(p)}`], ["Cordura", `${p.cor} / ${corIni(p)}`], ["Jugador", ""]],
       g: [
         { t: "Características", k: "rows", pg: 1, col: 1, rows: CAR.map(([k, , n, t]) => ({ l: n, sub: t ? `${t} ${p.car[k] * 5}` : "", v: String(p.car[k]) })) },

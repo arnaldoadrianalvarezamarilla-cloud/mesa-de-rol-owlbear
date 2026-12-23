@@ -14,9 +14,9 @@
 /* =================== CUADERNO DE CAMPAÑA =================== */
 :root[data-tema=cuaderno] body[data-sys=d20]{color-scheme:light;--p:#f3eddd;--card:#fbf8ef;--ink:#1e2433;--g:#c8282f;--gold:#e0a91f;--line:#d3c9ae;--mut:#6d6656;
  --tinta:#1e2433;--neon:#c8282f;--resalte:rgba(255,206,64,.55);--boli:#23408e;
- --f-tit:"Fraunces",Georgia,serif;--f-maq:"Courier Prime","Courier New",monospace;--sombra:0 1px 0 rgba(30,36,51,.06),0 2px 6px -2px rgba(30,36,51,.18);
+ --f-tit:"Grenze Gotisch","Grenze",Georgia,serif;--f-maq:"Grenze",Georgia,serif;--sombra:0 1px 0 rgba(30,36,51,.06),0 2px 6px -2px rgba(30,36,51,.18);
  background:linear-gradient(90deg,transparent 22px,rgba(200,40,47,.28) 22px 24px,transparent 24px),repeating-linear-gradient(180deg,transparent 0 27px,rgba(66,108,170,.12) 27px 28px) #f1ebda;color:var(--tinta);
- font-family:var(--f-maq)}
+ font-family:var(--f-maq);font-size-adjust:.46;font-variant-numeric:lining-nums}
 :root[data-tema=cuaderno] body[data-sys=d20] #mr-barra{background:#14151c;border-bottom:2px solid var(--neon)}
 :root[data-tema=cuaderno] body[data-sys=d20] .dh{background:#14151c radial-gradient(120% 140% at 15% 0%,#262a3a 0,#14151c 60%);border-bottom:3px solid var(--neon);color:#f3eddd}
 :root[data-tema=cuaderno] body[data-sys=d20] .dh .nm input,:root[data-tema=cuaderno] body[data-sys=d20] .dh input,:root[data-tema=cuaderno] body[data-sys=d20] .dh .mr-cab-nombre,:root[data-tema=cuaderno] body[data-sys=d20] .dh h1,:root[data-tema=cuaderno] body[data-sys=d20] .dh h2{font-family:var(--f-tit)!important}

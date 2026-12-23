@@ -1102,7 +1102,7 @@ const ABBR={fue:'FUE',des:'DES',con:'CON',int:'INT',sab:'SAB',car:'CAR'};
 const L_=(t,key,n,pg,col,extra)=>({t,k:'lines',key,n,pg,col,...(extra||{})});
 function mD20(){const c=cl(),p=pb(),sv=new Set(c.saves),hp=pgMax(),dm=md(D.ab.des),sl=slots();
  const tag=a=>a.lv===0?'Truco':a.lv?`Nivel ${a.lv}`:a.rec?'1 por descanso':'';
- return {fam:'Heroica d20',ac:'#1f4d3a',hf:'Cinzel,serif',bf:`'Alegreya Sans',sans-serif`,title:D.nombre,sub:`${c.n} · nivel ${D.nivel}`,
+ return {fam:'Heroica d20',ac:'#1f4d3a',hf:`'Grenze Gotisch',Cinzel,serif`,bf:`Grenze,'Alegreya Sans',serif`,title:D.nombre,sub:`${c.n} · nivel ${D.nivel}`,
  meta:[['Especie',D.especie],['Clase y nivel',`${c.n} ${D.nivel}`],['Trasfondo',''],['Alineamiento',''],['Jugador',''],['Experiencia','']],
  g:[
   {t:'Características',k:'big',pg:1,col:1,items:AB.map(([k,n])=>({l:n,v:sg(md(D.ab[k])),s:D.ab[k]}))},
