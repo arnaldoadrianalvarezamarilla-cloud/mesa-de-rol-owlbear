@@ -4,10 +4,12 @@
 // - Encuentro: las fichas de monstruo que hay en la escena, con PG, iniciativa para todos y XP.
 // Las fichas llevan metadata propia y la de «Stat Bubbles for D&D» (barra de PG oculta a jugadores)
 // y la del «Initiative Tracker» oficial, así que funcionan con esas extensiones si el máster las usa.
-import { MONSTRUOS } from "./bestiario-datos.js?v=0.44.0";
-import { paquetes } from "./biblioteca.js?v=0.44.0";
-import { ataqueCompleto } from "./combate.js?v=0.44.0";
-import { aplicarDano, condDe, textoIconos, vidaDe, META_COND, META_PJ } from "./mapa.js?v=0.44.0";
+import { MONSTRUOS } from "./bestiario-datos.js?v=0.45.0";
+import { paquetes } from "./biblioteca.js?v=0.45.0";
+import { ataqueCompleto } from "./combate.js?v=0.45.0";
+import { aplicarDano, condDe, textoIconos, vidaDe, META_COND, META_PJ, CONDICIONES, defensasDe, salvacionDe, ajustarDano, ponerCondiciones } from "./mapa.js?v=0.45.0";
+import { estadoNube } from "./nube-maestro.js?v=0.45.0";
+import { VARIANTES, variante, partirId } from "./variantes.js?v=0.45.0";
 
 export const META_M = "rodeo.mesaderol.hojas/monstruo";
 const BURBUJAS = "com.owlbear-rodeo-bubbles-extension/metadata";
@@ -19,7 +21,7 @@ const nota = (base, n) => `${base}${n ? (n > 0 ? "+" : "") + n : ""}`;
 const VD_NUM = (v) => (String(v).includes("/") ? +v.split("/")[0] / +v.split("/")[1] : +v || 0);
 // Fichas con dibujo propio (img/fichas/[skin/]m/<id>.png, siluetas de Game-icons.net, CC BY 3.0); el resto usa el marco del tipo.
 const CON_DIBUJO = new Set(MONSTRUOS.map((m) => m.id));
-const imgFicha = (m, sk = "") => `./img/fichas/${sk ? sk + "/" : ""}${CON_DIBUJO.has(m.id) && !m.paquete ? "m/" + m.id : FICHA[m.tipo] || "otro"}.png`;
+const imgFicha = (m, sk = "") => `./img/fichas/${sk ? sk + "/" : ""}${CON_DIBUJO.has(m.base || m.id) && !m.paquete ? "m/" + (m.base || m.id) : FICHA[m.tipo] || "otro"}.png`;
 const FICHA = { "Humanoide": "humanoide", "No muerto": "no-muerto", "Bestia": "bestia", "Monstruosidad": "monstruosidad", "Gigante": "gigante", "Dragón": "dragon", "Infernal": "infernal", "Cieno": "cieno", "Elemental": "elemental", "Enjambre de bestias diminutas": "enjambre" };
 const XP_VD = { 0: 10, 0.125: 25, 0.25: 50, 0.5: 100, 1: 200, 2: 450, 3: 700, 4: 1100, 5: 1800, 6: 2300, 7: 2900, 8: 3900, 9: 5000, 10: 5900, 11: 7200, 12: 8400, 13: 10000, 14: 11500, 15: 13000 };
 
@@ -39,7 +41,7 @@ function deCompendios() {
   }));
 }
 export const todos = () => [...MONSTRUOS, ...deCompendios()];
-const buscar = (id) => todos().find((m) => m.id === id);
+const buscar = (id) => { const { base, v } = partirId(id), m = todos().find((x) => x.id === base); return m && v ? variante(m, v) : m; };
 
 // ---------- Bestiario ----------
 function lista() {
@@ -56,14 +58,21 @@ function lista() {
     ${ms.map((m) => `<tr data-mr-bes-ver="${esc(m.id)}" tabindex="0"><td><b>${esc(m.n)}</b><small>${esc(m.tipo)}${m.tam ? " · " + esc(m.tam) : ""}${m.paquete ? " · 📚 " + esc(m.paquete) : ""}</small></td><td>${esc(m.vd)}</td><td>${esc(m.ca)}</td><td>${esc(m.pg)}</td></tr>`).join("") || `<tr><td colspan="4">Nada coincide con la búsqueda.</td></tr>`}
     </tbody></table></div><p class="mr-nota">${MONSTRUOS.length} criaturas del SRD 5.1. Puedes sumar las tuyas con un compendio (☰ → Biblioteca de compendios).</p>`;
 }
-const danoTxt = (a) => a.dano.map(([d, t]) => `${esc(d)}${t ? " " + esc(t) : ""}`).join(" + ");
+function bloqueVariantes(m) {
+  if (!libre("variantes")) return candado("Variantes débil, élite y jefe");
+  const base = m.base || m.id, v = VARIANTES.find(([k]) => k === m.variante);
+  return `<div class="mr-bes-var"><div class="mr-mae-sub" role="group" aria-label="Variante">${[["", "Normal"], ...VARIANTES].map(([k, n]) => `<button data-mr-bes-var="${esc(base + (k ? "~" + k : ""))}" aria-pressed="${k === (m.variante || "")}" class="${k === (m.variante || "") ? "on" : ""}">${n}</button>`).join("")}</div>
+    ${v ? `<small>${esc(v[3])} Ajuste orientativo de Rolario, no del SRD.</small>` : ""}</div>`;
+}
+const danoTxt = (a) => a.dano.map(([d, t]) => `${esc(d)}${t ? ` <span>${esc(t)}</span>` : ""}`).join(" + ");
 function ficha(m) {
   const fila = (k, v) => (v ? `<p><b>${k}</b> ${esc(v)}</p>` : "");
-  const accion = (a) => `<div class="mr-bes-acc"><p><b>${esc(a.n)}.</b> ${a.at != null ? `<i>${a.cac === 0 ? "A distancia" : "Cuerpo a cuerpo"} ${sg(a.at)}${a.alc ? ", " + esc(a.alc) : ""}.</i> ` : ""}${a.dano?.length ? `Impacto: ${danoTxt(a)}. ` : ""}${esc(a.x || "")}</p>
+  const accion = (a) => `<div class="mr-bes-acc"><p><b>${esc(a.n)}.</b> ${a.at != null ? `<i><span>${a.cac === 0 ? "A distancia" : "Cuerpo a cuerpo"}</span> ${sg(a.at)}${a.alc ? `, <span>${esc(a.alc)}</span>` : ""}.</i> ` : ""}${a.dano?.length ? `<span>Impacto:</span> ${danoTxt(a)}. ` : ""}${esc(a.x || "")}</p>
     <div class="mr-bes-bot">${a.at != null ? `<button class="mr-golpe" data-mr-bes-golpe="${esc(m.id)}" data-a="${esc(a.n)}">Atacar</button>` : ""}${a.salv ? `<button data-mr-bes-tirar="${esc(a.salv[0])}" data-l="${esc(m.n + " · " + a.n)}">💥 ${esc(a.salv[0])} ${esc(a.salv[1])}</button>` : ""}</div></div>`;
   const acc = (m.acc || []).filter((a) => !a.reac), reac = (m.acc || []).filter((a) => a.reac);
   return `<div class="mr-bes-ficha"><button data-mr-bes-volver class="mr-bes-volver">← Volver a la lista</button>
     <div class="mr-bes-cab"><img src="${imgFicha(m)}" alt=""><div><h3>${esc(m.n)}</h3><small>${esc(m.tipo)}${m.tam ? " · " + esc(m.tam) : ""} · VD ${esc(m.vd)} (${esc(m.xp)} XP)${m.paquete ? " · 📚 " + esc(m.paquete) : ""}</small></div></div>
+    ${bloqueVariantes(m)}
     <div class="mr-bes-st"><span>CA <b>${esc(m.ca)}</b></span><span>PG <b>${esc(m.pg)}</b>${m.dg ? ` <button data-mr-bes-tirar="${esc(m.dg)}" data-l="${esc(m.n)} · PG" title="Tirar los PG">🎲 ${esc(m.dg)}</button>` : ""}</span><span>Vel. <b>${esc(m.vel || "—")}</b></span></div>
     <div class="mr-comp-ab">${m.ab.map((v, i) => `<button data-mr-bes-tirar="${nota("1d20", md(v))}" data-l="${esc(m.n + " · " + AB[i])}"><small>${AB[i]}</small><b>${sg(md(v))}</b><i>${v}</i></button>`).join("")}</div>
     ${fila("Salvaciones", m.salv)}${fila("Habilidades", m.hab)}${fila("Vulnerable a", m.vul)}${fila("Resistente a", m.resi)}${fila("Inmune a", m.inm)}${fila("Inmune a estados", m.inmc)}${fila("Sentidos", m.sen)}${fila("Idiomas", m.idi)}
@@ -85,7 +94,8 @@ function tirarLocal(n) { // dados del máster en secreto (PG al azar, iniciativa
 // Ficha de monstruo para el mapa (con el marco del estilo de fichas elegido por el máster).
 function fichaItem(s, m, nombre, pg, pos, oculto, dpi) {
   // Criaturas de compendios: sus defensas viajan en la ficha (las del SRD se buscan por id).
-  const def = m.paquete ? { vul: m.vul || "", resi: m.resi || "", inm: m.inm || "", salv: m.salv || "", ab: m.ab } : undefined;
+  // Las variantes tampoco están en la lista del SRD, así que llevan las suyas.
+  const def = m.paquete || m.variante ? { vul: m.vul || "", resi: m.resi || "", inm: m.inm || "", salv: m.salv || "", ab: m.ab } : undefined;
   const meta = { [META_M]: { id: m.id, n: m.n, pg, pgMax: pg, ca: m.ca, des: md(m.ab[1]), xp: m.xp || 0, ...(def ? { def } : {}) },
     [BURBUJAS]: { health: pg, "max health": pg, "temporary health": 0, "armor class": m.ca, hide: true } };
   if (!s) return { id: Math.random().toString(36).slice(2), name: nombre, layer: "CHARACTER", position: pos, visible: !oculto, metadata: meta }; // modo demo
@@ -100,7 +110,7 @@ async function poner(m, cant, azar, oculto) {
   const existentes = (await OBR.scene.items.getItems()).filter((i) => i.metadata?.[META_M]?.id === m.id).length;
   const paso = dpi * Math.max(1, m.celdas || 1), items = [];
   for (let k = 0; k < cant; k++) {
-    const pg = Math.max(1, azar && m.dg ? tirarLocal(m.dg) : m.pg), nombre = cant + existentes > 1 ? `${m.n} ${existentes + k + 1}` : m.n;
+    const pg = Math.max(1, azar && (m.dg || m.dgBase) ? Math.round(tirarLocal(m.dg || m.dgBase) * (m.pgPor || 1)) : m.pg), nombre = cant + existentes > 1 ? `${m.n} ${existentes + k + 1}` : m.n;
     const pos = { x: Math.round(c.x / dpi) * dpi + (k % 4) * paso, y: Math.round(c.y / dpi) * dpi + Math.floor(k / 4) * paso };
     items.push(fichaItem(s, m, nombre, pg, pos, oculto, dpi));
   }
@@ -117,7 +127,7 @@ let escena = [], grupoSel = new Set(), grupoModo = "cac", grupoObj = "", grupoRe
 const libre = (k) => (window.__maestroLibre ? window.__maestroLibre(k) : true);
 const candado = (que) => `<p class="mr-mae-candado">${que}: función para quienes apoyan el proyecto (Héroe o Leyenda).</p>`;
 const leerCamp = () => { try { const c = JSON.parse(localStorage.getItem(CAMP) || "null"); return c && Array.isArray(c.lista) ? c : { activa: "", lista: [] }; } catch { return { activa: "", lista: [] }; } };
-const guardarCamp = (c) => { try { localStorage.setItem(CAMP, JSON.stringify(c)); } catch {} };
+const guardarCamp = (c) => { try { localStorage.setItem(CAMP, JSON.stringify(c)); dispatchEvent(new Event("mr-prep-cambio")); } catch {} };
 
 async function leerEscena() {
   try {
@@ -177,14 +187,52 @@ function bloquePlan() {
     : `<small>En el Bestiario, «🧮 Al plan» suma criaturas aquí para ver la dificultad antes de ponerlas en el mapa.</small>`}</div>`;
 }
 function bloqueGrupo() {
-  if (!libre("grupo")) return candado("Ataque en grupo");
+  if (!libre("grupo")) return candado("Ataque y salvación en grupo");
   const objs = escena.filter((i) => !i.metadata?.[META_M] && vidaDe(i));
   return `<div class="mr-enc-bloque"><h4>Ataque en grupo ★</h4>
     <div class="mr-fila"><select data-mr-grupo-obj aria-label="Objetivo"><option value="">Objetivo…</option>${objs.map((i) => `<option value="${esc(i.id)}" ${grupoObj === i.id ? "selected" : ""}>${esc(i.name)} (CA ${esc(vidaDe(i).ca ?? "?")})</option>`).join("")}</select>
     <select data-mr-grupo-modo aria-label="Tipo de ataque"><option value="cac">Cuerpo a cuerpo</option><option value="dist" ${grupoModo === "dist" ? "selected" : ""}>A distancia</option></select>
     <button class="mr-prim" data-mr-grupo-atacar ${grupoSel.size && grupoObj ? "" : "disabled"}>Atacar con ${grupoSel.size}</button></div>
     ${objs.length ? "" : `<small>Para elegir objetivo, la ficha del jugador debe tener PG (unida a su hoja o con Stat Bubbles).</small>`}
-    ${grupoRes ? `<div class="mr-ultimo">${grupoRes}</div>` : ""}</div>`;
+    ${grupoRes ? `<div class="mr-ultimo">${grupoRes}</div>` : ""}</div>${bloqueSalvacion()}`;
+}
+// Salvación en grupo (0.45): los monstruos marcados tiran juntos; daño con sus defensas y condición a quien falle.
+const ABN = ["Fuerza", "Destreza", "Constitución", "Inteligencia", "Sabiduría", "Carisma"];
+const TIPOS_DANO = ["ácido", "contundente", "cortante", "frío", "fuego", "fuerza", "necrótico", "perforante", "psíquico", "radiante", "relámpago", "trueno", "veneno"];
+const salvG = { k: "des", cd: 13, dano: "", tipo: "", mitad: true, cond: "" };
+let salvRes = "";
+function bloqueSalvacion() {
+  const op = (xs, v) => xs.map(([k, n]) => `<option value="${esc(k)}" ${k === v ? "selected" : ""}>${esc(n)}</option>`).join("");
+  return `<form class="mr-enc-bloque" data-mr-salvg><h4>Salvación en grupo ★</h4>
+    <div class="mr-fila"><select name="k" aria-label="Característica">${op(ABK.map((k, i) => [k, ABN[i]]), salvG.k)}</select>
+      <label>CD <input name="cd" type="number" min="1" max="40" value="${esc(salvG.cd)}" style="width:56px"></label>
+      <label>Daño <input name="dano" value="${esc(salvG.dano)}" placeholder="8d6" maxlength="20" autocomplete="off" style="width:72px"></label>
+      <select name="tipo" aria-label="Tipo de daño"><option value="">Tipo de daño…</option>${op(TIPOS_DANO.map((x) => [x, x]), salvG.tipo)}</select></div>
+    <div class="mr-fila"><label><input type="checkbox" name="mitad" ${salvG.mitad ? "checked" : ""}> Mitad si la supera</label>
+      <select name="cond" aria-label="Condición si falla"><option value="">Sin condición si falla</option>${op(CONDICIONES.map(([k, n]) => [k, n]), salvG.cond)}</select>
+      <button class="mr-prim" ${grupoSel.size ? "" : "disabled"}>Tirar por ${grupoSel.size}</button></div>
+    <small>Marca en la lista de arriba a los monstruos afectados. Se tiene en cuenta si resisten o son inmunes a ese daño.</small>
+    ${salvRes ? `<div class="mr-ultimo" aria-live="polite">${salvRes}</div>` : ""}</form>`;
+}
+async function salvacionEnGrupo() {
+  const s = salvG, dano = s.dano.replace(/\s+/g, "");
+  if (dano && !/^(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/i.test(dano)) { salvRes = "Escribe el daño como 8d6, 2d8+3 o un número."; return; }
+  const total = dano ? Math.max(0, tirarLocal(dano)) : 0, lineas = [], fallan = []; let caen = 0;
+  for (const id of grupoSel) {
+    const it = enEscena.find((i) => i.id === id); if (!it || it.metadata[META_M].pg <= 0) continue;
+    const def = defensasDe(it), bon = salvacionDe(def, s.k) ?? 0, d20 = tirarLocal("1d20"), tot = d20 + bon, supera = tot >= s.cd;
+    const aj = ajustarDano(def, s.tipo, supera ? (s.mitad ? Math.floor(total / 2) : 0) : total);
+    const r = aj.n > 0 ? await aplicarDano(OBR, id, aj.n) : null, cae = r?.pg === 0;
+    if (cae) caen++; if (!supera && !cae) fallan.push(id);
+    lineas.push(`<span>${esc(it.name)}</span>: <span>${tot} → ${supera ? "supera" : "<b>falla</b>"}</span>${total ? `, <span>${aj.n} de daño</span>${aj.nota ? ` <span>(${esc(aj.nota)})</span>` : ""}` : ""}${cae ? " · cae a 0 PG" : r ? ` · ${r.pg}/${r.pgMax} PG` : ""}`);
+  }
+  const cond = CONDICIONES.find(([k]) => k === s.cond);
+  // Los iconos sobre la ficha pueden fallar sin que falle la condición: solo se avisa si no quedó guardada.
+  let sinCond = false;
+  if (cond && fallan.length) try { await ponerCondiciones(OBR, fallan, (c) => ({ ...c, l: [...new Set([...(c.l || []), cond[0]])] })); }
+    catch (e) { console.warn("Condición en grupo", e); sinCond = !(await OBR.scene.items.getItems(fallan)).every((i) => condDe(i).l?.includes(cond[0])); }
+  salvRes = `<b>Salvación de ${ABN[ABK.indexOf(s.k)]} CD ${s.cd}</b>${total ? ` · <span>${total} de daño</span>` : ""}${cond ? ` · <span>quien falla queda:</span> <span>${esc(cond[1])}</span>${sinCond ? " (no pude marcarlo: ponlo a mano)" : ""}` : ""}.<br>${lineas.join("<br>")}`;
+  avisar(`Salvación en grupo: ${lineas.length} tiradas${caen ? `, ${caen} a 0 PG` : ""}.`);
 }
 function bloqueCampanas() {
   if (!libre("campanas")) return candado("Campañas y encuentros guardados");
@@ -193,7 +241,8 @@ function bloqueCampanas() {
     <div class="mr-fila"><select data-mr-camp-sel aria-label="Campaña"><option value="">Elige una campaña…</option>${c.lista.map((x) => `<option value="${esc(x.id)}" ${x.id === c.activa ? "selected" : ""}>${esc(x.n)} (${x.enc.length})</option>`).join("")}</select>
       <input data-mr-camp-nueva placeholder="Nueva campaña" style="width:130px"><button data-mr-camp-crear>Crear</button></div>
     ${a ? `<div class="mr-fila"><input data-mr-camp-enc placeholder="Nombre del encuentro (La cripta…)" style="flex:1"><button data-mr-camp-guardar ${enEscena.length ? "" : "disabled"}>Guardar el del mapa</button></div>
-      ${a.enc.length ? `<ul class="mr-camp-l">${a.enc.map((e, k) => `<li><span><b>${esc(e.n)}</b><small>${e.m.length} monstruos · ${e.m.reduce((q, x) => q + (+x.xp || 0), 0)} XP · ${esc(e.f)}</small></span><span><button data-mr-camp-poner="${k}">Poner</button><button data-mr-camp-borrar="${k}" title="Borrar">✕</button></span></li>`).join("")}</ul>` : `<small>Esta campaña aún no tiene encuentros guardados.</small>`}` : `<small>Crea una campaña para guardar sus encuentros y ponerlos con un toque en cada sesión.</small>`}</div>`;
+      ${a.enc.length ? `<ul class="mr-camp-l">${a.enc.map((e, k) => `<li><span><b>${esc(e.n)}</b><small>${e.m.length} monstruos · ${e.m.reduce((q, x) => q + (+x.xp || 0), 0)} XP · ${esc(e.f)}</small></span><span><button data-mr-camp-poner="${k}">Poner</button><button data-mr-camp-borrar="${k}" title="Borrar">✕</button></span></li>`).join("")}</ul>` : `<small>Esta campaña aún no tiene encuentros guardados.</small>`}` : `<small>Crea una campaña para guardar sus encuentros y ponerlos con un toque en cada sesión.</small>`}
+    <small data-mr-prep-estado>${esc(estadoNube())}</small></div>`;
 }
 export function pantallaEncuentro() {
   const xp = enEscena.reduce((s, i) => s + (+i.metadata[META_M].xp || 0), 0), vivos = enEscena.filter((i) => i.metadata[META_M].pg > 0).length;
@@ -270,6 +319,7 @@ function revisarTurno(abrirFicha) {
 export function iniciarBestiario(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar; const repintar = o.repintar || (() => {});
   const pintarSalida = (l, t) => { salida = `<b>${esc(l)}</b>: ${esc(t)}`; const c = document.getElementById("mr-bes-salida"); if (c) c.innerHTML = salida; };
+  addEventListener("mr-prep-llego", () => repintar("Encuentro"));
   window.__encuentro = { leer: async () => { await leerEscena(); return enEscena; } };
   try { OBR.scene?.items?.onChange?.((its) => {
     const firma = (xs) => JSON.stringify(xs.filter((i) => i.metadata?.[META_M] || i.metadata?.[INICIATIVA]).map((i) => [i.id, i.name, i.visible, i.metadata?.[META_M], i.metadata?.[INICIATIVA], i.metadata?.[META_COND]]));
@@ -291,11 +341,22 @@ export function iniciarBestiario(obr, o = {}) {
     if (el.matches?.("[data-mr-turno-ficha]")) { try { localStorage.setItem("mr-turno-ficha", el.checked ? "1" : "0"); } catch {} }
     if (el.matches?.("[data-mr-camp-sel]")) { const c = leerCamp(); c.activa = el.value; guardarCamp(c); repintar("Encuentro"); }
   });
+  // Lo escrito en la salvación en grupo se conserva al redibujar.
+  const leerSalv = (f) => { const d = new FormData(f); Object.assign(salvG, { k: d.get("k"), cd: Math.max(1, Math.min(40, +d.get("cd") || 10)), dano: String(d.get("dano") || "").trim(), tipo: d.get("tipo"), mitad: d.has("mitad"), cond: d.get("cond") }); };
+  document.addEventListener("input", (ev) => { const f = ev.target.closest?.("[data-mr-salvg]"); if (f) leerSalv(f); });
+  document.addEventListener("submit", async (ev) => {
+    if (!ev.target.matches?.("[data-mr-salvg]")) return; ev.preventDefault();
+    if (!libre("grupo") || !grupoSel.size) return;
+    leerSalv(ev.target); ev.target.querySelector("button").disabled = true;
+    try { await leerEscena(); await salvacionEnGrupo(); } catch (e) { salvRes = esc(e.message || String(e)); }
+    await leerEscena(); repintar("Encuentro");
+  });
   const abrir = (id) => { abierto = id; fichaMapa = null; salida = ""; repintar("Bestiario"); document.querySelector(".mr-maestro")?.scrollTo?.(0, 0); };
   document.addEventListener("keydown", (ev) => { const r = ev.target.closest?.("[data-mr-bes-ver]"); if (r && ev.key === "Enter") abrir(r.dataset.mrBesVer); });
   document.addEventListener("click", async (ev) => {
     const t = ev.target;
     const v = t.closest("[data-mr-bes-ver]"); if (v) return abrir(v.dataset.mrBesVer);
+    const va = t.closest("[data-mr-bes-var]"); if (va) { if (!libre("variantes")) return; abierto = va.dataset.mrBesVar; fichaMapa = null; salida = ""; repintar("Bestiario"); document.querySelector(`[data-mr-bes-var="${CSS.escape(abierto)}"]`)?.focus(); return; }
     if (t.closest("[data-mr-bes-volver]")) { abierto = null; fichaMapa = null; return repintar("Bestiario"); }
     const r = t.closest("[data-mr-bes-tirar]");
     if (r) { const x = await window.__tirarNotacion(r.dataset.mrBesTirar, r.dataset.l); return pintarSalida(r.dataset.l, x.texto); }
@@ -326,7 +387,7 @@ export function iniciarBestiario(obr, o = {}) {
     if (t.closest("[data-mr-grupo-atacar]")) { if (!libre("grupo")) return; await leerEscena(); await atacarEnGrupo(); await leerEscena(); return repintar("Encuentro"); }
     if (t.closest("[data-mr-enc-botin]")) { // el generador muestra su propio aviso si no es premium
       const vd = Math.max(0, ...enEscena.map((i) => VD_NUM(buscar(i.metadata[META_M].id)?.vd || 0)));
-      const { abrirTesoro } = await import("./generadores.js?v=0.44.0"); o.cerrar?.(); return abrirTesoro(vd <= 4 ? 1 : vd <= 10 ? 2 : vd <= 16 ? 3 : 4); }
+      const { abrirTesoro } = await import("./generadores.js?v=0.45.0"); o.cerrar?.(); return abrirTesoro(vd <= 4 ? 1 : vd <= 10 ? 2 : vd <= 16 ? 3 : 4); }
     if (t.closest("[data-mr-camp-crear]")) { const n = document.querySelector("[data-mr-camp-nueva]")?.value.trim(); if (!n) return; const c = leerCamp(), id = Math.random().toString(36).slice(2, 8); c.lista.push({ id, n: n.slice(0, 50), enc: [] }); c.activa = id; guardarCamp(c); return repintar("Encuentro"); }
     if (t.closest("[data-mr-camp-guardar]")) { await leerEscena(); await guardarEncuentro(document.querySelector("[data-mr-camp-enc]")?.value.trim().slice(0, 60)); avisar("Encuentro guardado en la campaña."); return repintar("Encuentro"); }
     const cp = t.closest("[data-mr-camp-poner]"); if (cp) { const c = leerCamp(), e = c.lista.find((x) => x.id === c.activa)?.enc[+cp.dataset.mrCampPoner]; if (e) { await ponerEncuentro(e); await leerEscena(); repintar("Encuentro"); } return; }
@@ -334,5 +395,10 @@ export function iniciarBestiario(obr, o = {}) {
   });
 }
 export { leerEscena };
+// Guion de la sesión (guion.js): encuentros guardados en las campañas y ponerlos en el mapa.
+export const encuentrosGuardados = () => leerCamp().lista.flatMap((c) => c.enc.map((e) => ({ camp: c.id, campana: c.n, n: e.n, cuantos: e.m.length })));
+export async function ponerGuardado(camp, n) { const e = leerCamp().lista.find((c) => c.id === camp)?.enc.find((x) => x.n === n); if (!e) throw new Error("Ese encuentro ya no está en la campaña."); await ponerEncuentro(e); }
+// Cartas para imprimir (cartas.js): criaturas del plan y del mapa, sin repetir.
+export async function monstruosParaCartas() { await leerEscena(); return [...new Set([...enEscena.map((i) => i.metadata[META_M].id), ...leerPlan().map((x) => x.id)])].map(buscar).filter(Boolean); }
 // Mesa de prueba (prueba.js): pone monstruos del bestiario por id.
 export async function ponerMonstruo(id, cant = 1) { const m = buscar(id); if (!m || !OBR) return false; await poner(m, cant, false, false); return true; }

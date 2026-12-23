@@ -1,11 +1,11 @@
 // Pantalla del máster: pestañas con las hojas de los jugadores, bestiario (fichas al mapa), encuentro,
 // reglas rápidas del SRD (resumidas con palabras propias) y herramientas del máster.
-import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.44.0";
-import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.44.0";
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.44.0";
-import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.44.0";
-import { mesaHtml, notasSinLeer } from "./mesa.js?v=0.44.0";
-import { mundoHtml } from "./mundo.js?v=0.44.0";
+import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.45.0";
+import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.45.0";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.45.0";
+import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.45.0";
+import { mesaHtml, notasSinLeer } from "./mesa.js?v=0.45.0";
+import { mundoHtml } from "./mundo.js?v=0.45.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CONDICIONES = [
   ["Agarrado", "Velocidad 0. Desventaja al atacar a quien no sea su captor (reglas 2024). Termina si el captor queda incapacitado o lo alejan."],
@@ -82,6 +82,8 @@ const HERRAMIENTAS = [["data-mr-premios", "Recompensas", "Reparte XP, hitos e in
   ["data-mr-stats", "Estadísticas de dados", "Cómo ruedan los d20 de cada uno."],
   ["data-mr-prueba", "Mesa de prueba", "Cuatro personajes de nivel 3, goblins y un lobo en el mapa, y una misión: para enseñar la extensión."],
   ["data-mr-rmesa", "Resumen de la mesa", "Junta las tiradas, el daño, los críticos y el botín de todos para pegarlo en Discord."],
+  ["data-mr-guion", "Guion de la sesión ★", "Escenas en orden, texto para leer, notas secretas y su encuentro."],
+  ["data-mr-cartas=\"monstruos\"", "Cartas de monstruos ★", "Imprime las criaturas del plan y del mapa, cuatro por hoja."],
   ["data-mr-gen=\"pnj\"", "PNJ en un clic ★", "Nombre, rasgo, voz y secreto, y su hoja lista con un toque."]];
 const herramientas = () => `<h3>Tirada secreta</h3><form class="mr-fila" data-mr-maestro-secreta><input name="n" placeholder="1d20+5" autocomplete="off" aria-label="Tirada secreta" style="width:120px"><button type="submit">Tirar solo para mí</button></form>
   <div id="mr-mae-secreta" class="mr-ultimo" aria-live="polite"></div>
@@ -184,6 +186,7 @@ const CSS = `
 .mr-enc-act td{background:color-mix(in srgb,#e9b730 18%,transparent)}
 .mr-enc-bloque{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#ccc);border-radius:8px}.mr-enc-bloque h4{margin:0 0 6px;font-size:14px}
 .mr-enc-op{margin:8px 0;font-size:13px}
+.mr-bes-var{margin:8px 0}.mr-bes-var small{font-size:12px;opacity:.8}
 .mr-mae-candado{font-size:12.5px;opacity:.8;margin:8px 0}
 .mr-dif b{padding:0 6px;border-radius:999px}.mr-dif-fácil b,.mr-dif-baja b{background:#cfe8d3;color:#1f4d3a}.mr-dif-moderada b{background:#f6e3a9;color:#6b4a00}.mr-dif-alta b{background:#f6c7a9;color:#7a2d00}.mr-dif-mortal b{background:#c8282f;color:#fff}
 .mr-enc-dif{font-size:13px;margin:4px 0}.mr-enc-dif small{display:block;opacity:.7}

@@ -155,3 +155,121 @@ Atletismo contra Atletismo o Acrobacias: tumbar o alejar 1,5 m.	Athletics agains
 27 km al día	18 miles per day
 Velocidad en pies	Speed in feet
 pies	ft
+débil	weak
+élite	elite
+jefe	boss
+Débil	Weak
+Élite	Elite
+Jefe	Boss
+Variante	Variant
+Variantes débil, élite y jefe: función para quienes apoyan el proyecto (Héroe o Leyenda).	Weak, elite and boss variants: feature for project supporters (Hero or Legend).
+Ataque y salvación en grupo: función para quienes apoyan el proyecto (Héroe o Leyenda).	Group attacks and saves: feature for project supporters (Hero or Legend).
+La mitad de PG y un punto menos en todo: para oleadas o grupos chicos. Ajuste orientativo de Rolario, no del SRD.	Half the HP and one point less in everything: for waves or small parties. A rough Rolario adjustment, not from the SRD.
+Más PG, golpea mejor y más fuerte: el capitán de la patrulla. Ajuste orientativo de Rolario, no del SRD.	More HP, hits better and harder: the patrol captain. A rough Rolario adjustment, not from the SRD.
+Aguanta y pega como para enfrentarse solo a todo el grupo. Ajuste orientativo de Rolario, no del SRD.	Tough and strong enough to face the whole party alone. A rough Rolario adjustment, not from the SRD.
+Voluntad de jefe (2/día)	Boss's will (2/day)
+Si falla una salvación, puede decidir que la supera.	If it fails a saving throw, it can choose to succeed instead.
+Golpe de jefe	Boss strike
+Una vez por ronda, al terminar el turno de otra criatura, hace uno de sus ataques.	Once per round, at the end of another creature's turn, it makes one of its attacks.
+Salvación en grupo	Group saving throw
+Tipo de daño…	Damage type…
+Mitad si la supera	Half on a success
+Sin condición si falla	No condition on a failure
+Condición si falla	Condition on a failure
+Tirar por #	Roll for #
+Marca en la lista de arriba a los monstruos afectados. Se tiene en cuenta si resisten o son inmunes a ese daño.	Tick the affected monsters in the list above. Resistances and immunities to that damage are applied.
+Escribe el daño como 8d6, 2d8+3 o un número.	Write the damage as 8d6, 2d8+3 or a number.
+Salvación de Fuerza CD #	Strength save DC #
+Salvación de Destreza CD #	Dexterity save DC #
+Salvación de Constitución CD #	Constitution save DC #
+Salvación de Inteligencia CD #	Intelligence save DC #
+Salvación de Sabiduría CD #	Wisdom save DC #
+Salvación de Carisma CD #	Charisma save DC #
+Guion de la sesión	Session script
+Escenas en orden, texto para leer, notas secretas y su encuentro.	Scenes in order, read-aloud text, secret notes and their encounter.
+El guion de la sesión es una función para quienes apoyan el proyecto (Héroe o Leyenda).	The session script is a feature for project supporters (Hero or Legend).
+Lo que ya escribiste sigue aquí para leerlo.	What you already wrote is still here to read.
+Prepara las escenas con su texto para leer, tus notas secretas y el encuentro de cada una, y ve marcándolas mientras juegas.	Prepare your scenes with read-aloud text, secret notes and an encounter for each one, and tick them off as you play.
+Elige un guion…	Choose a script…
+Borrar guion	Delete script
+Crear guion	Create script
+Nombre del guion nuevo	Name of the new script
+Sesión 1: La posada	Session 1: The inn
+# de # escenas jugadas	# of # scenes played
+Este guion aún no tiene escenas.	This script has no scenes yet.
+Añadir escena	Add scene
+Guardar escena	Save scene
+Escena sin título	Untitled scene
+Escena jugada	Scene played
+Esta escena está vacía.	This scene is empty.
+La posada en llamas	The burning inn
+Para leer a los jugadores	To read to the players
+El humo se ve desde el camino…	Smoke is visible from the road…
+Notas del máster (secretas)	GM notes (secret)
+PNJ, pistas, CD, qué pasa si…	NPCs, clues, DCs, what happens if…
+Ninguno	None
+Guarda encuentros en Máster → Encuentro → Campañas y podrás elegirlos aquí.	Save encounters in GM → Encounter → Campaigns and you can pick them here.
+(ya no está en la campaña)	(no longer in the campaign)
+Mandar a la mesa	Send to the table
+Poner el encuentro	Place the encounter
+Subir escena	Move scene up
+Bajar escena	Move scene down
+¿Borrar? Pulsa otra vez	Delete? Press again
+Enviado a la mesa. También queda en sus handouts.	Sent to the table. It also stays in their handouts.
+Encuentro puesto en el mapa.	Encounter placed on the map.
+Ese encuentro ya no está en la campaña.	That encounter is no longer in the campaign.
+Solo lo ves tú. Se guarda en este navegador.	Only you can see it. It is saved in this browser.
+No queda espacio en este navegador para guardar el guion.	There is no space left in this browser to save the script.
+Cartas para imprimir	Printable cards
+Cartas de monstruos	Monster cards
+Imprime las criaturas del plan y del mapa, cuatro por hoja.	Print the creatures from the plan and the map, four per sheet.
+Imprimir cartas es una función para quienes apoyan el proyecto (Héroe o Leyenda).	Printing cards is a feature for project supporters (Hero or Legend).
+Tus conjuros en cartas del tamaño de un naipe, con la CD y el ataque de tu personaje ya puestos, listas para recortar.	Your spells on playing-card-sized cards, with your character's DC and attack already filled in, ready to cut out.
+Suma criaturas al plan del encuentro o ponlas en el mapa y aparecerán aquí.	Add creatures to the encounter plan or place them on the map and they will show up here.
+Este personaje no tiene conjuros para imprimir.	This character has no spells to print.
+Marcar todas	Select all
+Ninguna	None
+Plan y mapa	Plan and map
+# cartas · # hojas	# cards · # sheets
+Ver e imprimir	View and print
+Se abre en una pestaña nueva. Imprime al 100 % (sin «ajustar a la página») para que salgan del tamaño justo.	Opens in a new tab. Print at 100% (without “fit to page”) so they come out at the right size.
+Imprime al 100 %, sin «ajustar a la página», y recorta por la línea de puntos.	Print at 100%, without “fit to page”, and cut along the dotted line.
+El navegador bloqueó la pestaña nueva. Permite las ventanas emergentes y vuelve a intentar.	The browser blocked the new tab. Allow pop-ups and try again.
+No encontré cartas en esta dirección. Vuelve a abrirla desde ☰ → Cartas para imprimir.	No cards found at this address. Open it again from ☰ → Printable cards.
+Reglas y criaturas del SRD 5.1 y 5.2.1 (Wizards of the Coast, CC-BY-4.0), resumidas con palabras propias.	Rules and creatures from the SRD 5.1 and 5.2.1 (Wizards of the Coast, CC-BY-4.0), summarized in our own words.
+Monstruos de élite y jefes, y ataques y salvaciones en grupo	Elite and boss monsters, and group attacks and saves
+Guion de la sesión para el máster	Session script for the GM
+Cartas de conjuros y monstruos para imprimir	Printable spell and monster cards
+contundente	bludgeoning
+cortante	slashing
+perforante	piercing
+fuego	fire
+radiante	radiant
+trueno	thunder
+fuerza	force
+Monstruos	Monsters
+Cuerpo a cuerpo	Melee
+A distancia	Ranged
+# de daño	# damage
+quien falla queda:	whoever fails becomes:
+# → supera	# → succeeds
+falla	fails
+Tiempo	Time
+Alcance	Range
+Duración	Duration
+Impacto	Hit
+Imprimir cartas	Print cards
+veneno	poison
+mediano	medium
+grande	large
+cae a 0 PG	drops to 0 HP
+Ataque múltiple	Multiattack
+(inmune a #)	(immune to #)
+Solo lo ves tú.	Only you can see it.
+Se guarda en este navegador. Con Leyenda, también en tu cuenta.	Saved in this browser. With Legend, also in your account.
+Se guarda en este navegador y en tu cuenta.	Saved in this browser and in your account.
+Copiado en tu cuenta: #	Copied to your account: #
+La copia en tu cuenta quedó pendiente: se reintenta sola.	The copy to your account is pending: it retries on its own.
+Tus guiones y campañas ya no entran en la copia de la nube: borra alguno viejo.	Your scripts and campaigns no longer fit in the cloud copy: delete an old one.
+Cambiaste lo mismo en dos dispositivos: guardé las dos versiones.	You changed the same thing on two devices: both versions were kept.
+Guiones y campañas del máster en tu cuenta, en todos tus dispositivos	GM scripts and campaigns in your account, on all your devices

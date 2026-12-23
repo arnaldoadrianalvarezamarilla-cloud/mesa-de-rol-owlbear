@@ -19,6 +19,8 @@
 //   POST   /partidas                     → publicar una partida (con sesión, máx. 3 activas)
 //   GET    /partidas/mias                → mis partidas con la lista de apuntados
 //   DELETE /partidas/:id                 → cerrar una partida propia
+//   GET    /preparacion                  → guiones y campañas del máster
+//   PUT    /preparacion {version, datos}  → los guarda (solo Leyenda); 409 si otro dispositivo guardó antes
 //   GET    /amigos                       → mi código de invitación y cuántos amigos entraron
 //   POST   /amigos {codigo}              → entrar con el código de un amigo (cuentas nuevas)
 //
@@ -255,6 +257,37 @@ async function personajes(req: Request, u: Usuario, id: string | null): Promise<
   return error("Ruta no encontrada", 404);
 }
 
+// ---------- Guiones y campañas del máster (Leyenda) ----------
+const MAX_BYTES_PREPARACION = 500_000;
+async function preparacion(req: Request, u: Usuario): Promise<Response> {
+  if (req.method === "GET") {
+    // Leer no pide nivel: quien deja de apoyar puede recuperar lo suyo.
+    const { data, error: e } = await db.from("preparacion").select("datos, version").eq("usuario_id", u.id).maybeSingle();
+    if (e) { console.error(e); return error("No se pudo leer la copia", 500); }
+    return json({ cuenta: u.id, version: data?.version || 0, datos: data?.datos || null });
+  }
+  if (req.method === "PUT") {
+    if (u.nivel !== "leyenda") return error("Guardar guiones y campañas en la nube es para Leyenda.", 402);
+    const texto = await req.text();
+    if (new TextEncoder().encode(texto).length > MAX_BYTES_PREPARACION) return error("La copia es demasiado grande", 413);
+    let b: { version?: number; datos?: { guion?: unknown; campanas?: unknown } };
+    try { b = JSON.parse(texto); } catch { return error("JSON inválido", 400); }
+    if (!Array.isArray(b?.datos?.guion) || !Array.isArray(b?.datos?.campanas)) return error("Faltan datos", 400);
+    const version = Math.max(0, Math.trunc(Number(b.version) || 0));
+    const fila = { datos: { guion: b.datos.guion, campanas: b.datos.campanas }, version: version + 1, actualizado: new Date().toISOString() };
+    if (!version) {
+      const { error: e } = await db.from("preparacion").insert({ ...fila, usuario_id: u.id });
+      if (e?.code === "23505") return error("Otro dispositivo guardó antes", 409);
+      if (e) { console.error(e); return error("No se pudo guardar", 500); }
+      return json({ version: 1 });
+    }
+    const { data, error: e } = await db.from("preparacion").update(fila).eq("usuario_id", u.id).eq("version", version).select("version").maybeSingle();
+    if (e) { console.error(e); return error("No se pudo guardar", 500); }
+    return data ? json({ version: data.version }) : error("Otro dispositivo guardó antes", 409);
+  }
+  return error("Ruta no encontrada", 404);
+}
+
 // ---------- Permiso de sala premium ----------
 async function claveFirma(): Promise<{ privada: JsonWebKey; publica: JsonWebKey }> {
   const leer = async () => (await db.from("claves_firma").select("privada, publica").eq("id", 1).maybeSingle()).data;
@@ -349,6 +382,7 @@ Deno.serve(async (req) => {
     if (!u) return error("Sin sesión", 401);
     if (ruta === "partidas") return await partidasPropias(req, u, id);
     if (ruta === "amigos") return await amigos(req, u);
+    if (ruta === "preparacion") return await preparacion(req, u);
     if (req.method === "GET" && ruta === "yo") {
       const { count } = await db.from("personajes").select("id", { count: "exact", head: true }).eq("usuario_id", u.id);
       return json({ nombre: u.nombre, nivel: u.nivel, nivelNombre: NIVELES[u.nivel].nombre + (u.regalo ? " (regalo por invitar amigos)" : ""), limite: NIVELES[u.nivel].personajesNube, personajes: count || 0, heroe_hasta: u.heroe_hasta || null });

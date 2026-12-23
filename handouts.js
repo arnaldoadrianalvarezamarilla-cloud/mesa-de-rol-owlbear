@@ -54,6 +54,16 @@ async function sincronizarSala() {
   try { const m = await OBR.room.getMetadata(); for (const h of (m[SALA] || []).slice().reverse()) recibir(h, false); } catch {}
 }
 
+// Manda un handout a toda la mesa (o a un jugador) y guarda la copia del máster.
+export async function mandarHandout({ t, x = "", img = "", para = "" }) {
+  let de = "El máster"; try { de = await OBR.player.getName(); } catch {}
+  const h = { id: Math.random().toString(36).slice(2, 10), t: corta(t, 80).trim() || "Handout", x: corta(x, 1500), img: corta(img, 400), para: String(para || ""), de: corta(de, 40), h: Date.now() };
+  await OBR.broadcast.sendMessage(CANAL, h, { destination: "REMOTE" });
+  if (!h.para) try { const m = await OBR.room.getMetadata(); const l = [h, ...(m[SALA] || [])].slice(0, 4); if (new Blob([JSON.stringify(l)]).size < 5000) await OBR.room.setMetadata({ [SALA]: l }); } catch {}
+  const l = leer(); l.unshift(h); escribir(l); // copia del máster
+  return h;
+}
+
 export function iniciarHandouts(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
   window.__menuExtra = window.__menuExtra || [];
@@ -78,12 +88,8 @@ export function iniciarHandouts(obr, o = {}) {
     if (!ev.target.matches("[data-mr-ho-form]")) return; ev.preventDefault();
     const f = new FormData(ev.target), img = String(f.get("img") || "").trim();
     if (img && !imagenOk(img)) { msg = "La imagen tiene que ser un enlace que empiece con https://"; return pintarMaestro(); }
-    let de = "El máster"; try { de = await OBR.player.getName(); } catch {}
-    const h = { id: Math.random().toString(36).slice(2, 10), t: corta(f.get("t"), 80).trim() || "Handout", x: corta(f.get("x"), 1500), img: corta(img, 400), para: String(f.get("para") || ""), de: corta(de, 40), h: Date.now() };
     try {
-      await OBR.broadcast.sendMessage(CANAL, h, { destination: "REMOTE" });
-      if (!h.para) try { const m = await OBR.room.getMetadata(); const l = [h, ...(m[SALA] || [])].slice(0, 4); if (new Blob([JSON.stringify(l)]).size < 5000) await OBR.room.setMetadata({ [SALA]: l }); } catch {}
-      const l = leer(); l.unshift(h); escribir(l); // copia del máster
+      const h = await mandarHandout({ t: f.get("t"), x: f.get("x"), img, para: f.get("para") });
       const quien = h.para ? (jugadores.find((p) => p.id === h.para)?.name || "el jugador") : "toda la mesa";
       msg = `«${h.t}» enviado a ${quien}.`; avisar(msg);
     } catch (e) { msg = `No se pudo mandar: ${e.message || e}`; }
