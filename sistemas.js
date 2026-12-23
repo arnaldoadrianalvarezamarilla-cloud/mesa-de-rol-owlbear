@@ -11,8 +11,9 @@
 //   imprimir(S)               modelo de la hoja imprimible (mismo formato que mApoc en hojas.html)
 import { estrenado } from "./estrenos.js?v=0.48.0";
 import { FATE } from "./fate.js?v=0.48.0";
+import { TERROR } from "./terror.js?v=0.48.0";
 
-const TODOS = [FATE];
+const TODOS = [FATE, TERROR];
 
 // Mientras la tanda «sistemas» no se estrene, solo los ve el grupo de prueba.
 export const sistemasActivos = () => (estrenado("sistemas") ? Object.fromEntries(TODOS.map((s) => [s.id, s])) : {});

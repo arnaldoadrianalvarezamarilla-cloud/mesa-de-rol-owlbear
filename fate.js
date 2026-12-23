@@ -1,10 +1,6 @@
 // Hoja de Fate (reglas de Fate Condensed, CC BY 3.0). Textos propios en español, resumidos.
 // Los dados Fate se tiran con 4d6: 1–2 es −, 3–4 es 0 y 5–6 es +, la equivalencia habitual.
-import { limitePersonajes } from "./premium.js?v=0.48.0";
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const sg = (n) => (n >= 0 ? "+" : "−") + Math.abs(n);
-const copia = (o) => JSON.parse(JSON.stringify(o));
+import { esc, sg, copia, btn, op, campo, selector, borrarHtml, accionLista, escribir, irAlResultado, activo as P } from "./hoja-base.js?v=0.48.0";
 
 const ESCALA = { 8: "Legendario", 7: "Épico", 6: "Fantástico", 5: "Soberbio", 4: "Excelente", 3: "Bueno", 2: "Aceptable", 1: "Normal", 0: "Mediocre", "-1": "Malo", "-2": "Terrible", "-3": "Catastrófico", "-4": "Espantoso" };
 const grado = (n) => ESCALA[Math.max(-4, Math.min(8, n))];
@@ -60,7 +56,6 @@ const EJEMPLOS = [
     hab: { engano: 4, trato: 3, investigar: 3, contactos: 2, empatia: 2, alerta: 2, sigilo: 1, conducir: 1, voluntad: 1, recursos: 1 },
     pro: [{ n: "Una pregunta más", d: "+2 a Engaño para crear ventaja cuando entrevistas a alguien.", h: "engano" }, { n: "Oído entrenado", d: "+2 a Empatía para defenderte de una mentira.", h: "empatia" }, { n: "Carné de prensa", d: "Entras una vez por sesión a un lugar cerrado al público.", h: "" }] },
 ].map((x) => ({ ...vacio(), ...x }));
-const P = (S) => S.pj[S.cur] || (S.cur = 0, S.pj[0]);
 const niv = (p, k) => p.hab[k] || 0;
 // Tres proezas gratis; cada una de más baja en 1 la recuperación, que nunca queda por debajo de 1.
 const recup = (p) => Math.max(1, p.base - Math.max(0, p.pro.length - 3));
@@ -101,9 +96,6 @@ function aguantar(p, n, tipo) {
 }
 
 // ---------- Dibujo ----------
-const btn = (a, txt, d = "", cls = "") => `<button type="button" data-a="x-${a}" ${d} class="${cls}">${txt}</button>`;
-const op = (l, cur) => l.map(([v, t]) => `<option value="${v}"${String(v) === String(cur) ? " selected" : ""}>${t}</option>`).join("");
-const campo = (ruta, v, et, ph = "", max = 120) => `<input data-sxf="${ruta}" value="${esc(v)}" aria-label="${esc(et)}" placeholder="${esc(ph)}" maxlength="${max}">`;
 const dado = (n) => `<i class="fd ${n > 0 ? "mas" : n < 0 ? "men" : ""}" aria-label="${n > 0 ? "más" : n < 0 ? "menos" : "cero"}">${n > 0 ? "+" : n < 0 ? "−" : ""}</i>`;
 
 function aspectosDe(p) {
@@ -169,7 +161,7 @@ function vPersonaje(S, p) {
     ${recup(p) > 1 || p.pro.length < 3 ? btn("prosi", "Agregar proeza", "", "ft-ancho") : `<p class="ft-pista">No puedes sumar más: tu recuperación no baja de 1.</p>`}
     <label class="ft-lin"><span>Recuperación base <small>3 al empezar</small></span><select data-sxf="base">${op([1, 2, 3, 4, 5, 6].map((v) => [v, v]), p.base)}</select></label></section>
   <section><h2>Descripción y notas</h2><textarea data-sxf="desc" rows="2" maxlength="400" aria-label="Descripción" placeholder="Cómo se ve, de dónde viene">${esc(p.desc)}</textarea><textarea data-sxf="notas" rows="5" maxlength="4000" aria-label="Notas" placeholder="Notas de la partida">${esc(p.notas)}</textarea></section>
-  <section class="ft-pie"><button type="button" data-mr-imprimir="fate">Hoja imprimible (PDF)</button>${S.borrar ? `${btn("borrarsi", "Sí, borrar este personaje", "", "ft-rojo")}${btn("borrarno", "Cancelar")}` : btn("borrar", "Borrar personaje")}</section>`;
+  <section class="ft-pie"><button type="button" data-mr-imprimir="fate">Hoja imprimible (PDF)</button>${borrarHtml(S)}</section>`;
 }
 const vAyuda = () => `<section class="ft-ayuda"><h2>Fate en cinco pasos</h2><ol>
   <li><b>Di qué haces.</b> Después eliges la habilidad que mejor encaja.</li>
@@ -187,7 +179,7 @@ const vAyuda = () => `<section class="ft-ayuda"><h2>Fate en cinco pasos</h2><ol>
 function dibujar(S) {
   const p = P(S), v = S.ver || "jugar", tab = (k, n) => btn("ver", n, `role="tab" data-k="${k}" aria-selected="${v === k}"`);
   return `<div class="ft"><header>
-    <div class="ft-quien"><label><span>Personaje</span><select data-sxf="$cur">${S.pj.map((x, i) => `<option value="${i}"${i === S.cur ? " selected" : ""} data-no-traducir>${esc(x.nombre || "Sin nombre")}</option>`).join("")}</select></label>${btn("nuevo", "Nuevo")}</div>
+    ${selector(S)}
     ${v === "personaje" ? `<input class="ft-nom" data-sxf="nombre" value="${esc(p.nombre)}" maxlength="60" aria-label="Nombre del personaje" placeholder="Nombre">` : `<h1 class="ft-nom" data-no-traducir>${esc(p.nombre || "Sin nombre")}</h1>`}
     ${p.asp[0] && v === "jugar" ? `<p class="ft-conc" data-no-traducir>${esc(p.asp[0])}</p>` : ""}
     <div class="ft-pd"><div><b>${p.pd}</b><span>puntos de destino</span></div>${btn("pd", "−1", `data-d="-1"${p.pd ? "" : " disabled"} aria-label="Gastar un punto de destino"`)}${btn("pd", "+1", 'data-d="1" aria-label="Ganar un punto de destino"')}${btn("sesion", "Nueva sesión", `title="Empiezas con al menos ${recup(p)}"`)}</div>
@@ -210,7 +202,7 @@ function accion(a, d, S, r) {
   switch (a) {
     case "ver": S.ver = d.k; S.borrar = 0; break;
     case "verinv": S.verInv = !S.verInv; break;
-    case "tirar": p.last = { h: d.k, m: niv(p, d.k), d: tirar4(), b: 0, ac: S.ac, dif: S.dif ?? null, inv: [], pro: [] }; requestAnimationFrame(() => document.querySelector("#fate .ft-tir")?.scrollIntoView({ block: "start" })); break; // en el celular la habilidad queda lejos del resultado
+    case "tirar": p.last = { h: d.k, m: niv(p, d.k), d: tirar4(), b: 0, ac: S.ac, dif: S.dif ?? null, inv: [], pro: [] }; irAlResultado(); break;
     case "inv": if (!invocar(p, d.k)) return false; L.b += 2; p.aviso = 1; break;
     case "rep": if (!invocar(p, d.k)) return false; L.d = tirar4(); break;
     case "pro": { const i = +d.i, ya = L.pro.includes(i); L.pro = ya ? L.pro.filter((x) => x !== i) : [...L.pro, i]; L.b += ya ? -2 : 2; p.aviso = ya ? 0 : 1; break; }
@@ -224,28 +216,18 @@ function accion(a, d, S, r) {
     case "sit": { const x = p.sit[+d.i]; x.g = Math.max(0, x.g + +d.d); break; }
     case "prosi": p.pro.push({ n: "", d: "", h: "" }); break;
     case "prono": p.pro.splice(+d.i, 1); if (L) { L.b -= 2 * L.pro.length; L.pro = []; } break;
-    case "nuevo": {
-      const max = limitePersonajes();
-      if (S.pj.length >= max) { window.__avisar?.(`Tu plan guarda hasta ${max} personajes de Fate. Borra uno o mejora tu plan.`, "WARNING"); return false; }
-      S.pj.push(vacio()); S.cur = S.pj.length - 1; S.ver = "personaje"; S.borrar = 0; break;
-    }
-    case "borrar": S.borrar = 1; break;
-    case "borrarno": S.borrar = 0; break;
-    case "borrarsi": S.pj.splice(S.cur, 1); S.cur = 0; S.borrar = 0; if (!S.pj.length) S.pj.push(vacio()); break;
-    default: return false;
+    default: return accionLista(a, S, vacio, "Fate");
   }
 }
 function cambiar(S, ruta, valor) {
   const p = P(S);
-  if (ruta === "$cur") { S.cur = +valor; S.borrar = 0; return; }
   if (ruta === "$golpe") { p.golpe = +valor; return; }
   if (ruta === "$ac" || ruta === "$dif") {
     if (ruta === "$ac") S.ac = valor; else S.dif = valor === "" ? null : +valor;
     if (p.last) { p.last.ac = S.ac; p.last.dif = S.dif; } // cambia también el resultado que está a la vista
     return;
   }
-  const c = ruta.split("."), k = c.pop(); let o = p; for (const x of c) o = o[x];
-  o[k] = c[0] === "hab" || k === "base" ? +valor : valor;
+  escribir(S, ruta, ruta.startsWith("hab.") || ruta === "base" ? +valor : valor);
 }
 
 export const FATE = {

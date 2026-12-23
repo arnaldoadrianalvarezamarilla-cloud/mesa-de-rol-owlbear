@@ -15,6 +15,7 @@ export const DADOS_POR_DEFECTO = {
   apoc: "PbtA",
   editor: "Editor",
   fate: "Fate",
+  terror: "Terror",
 };
 
 const almacen = () => window.__almacen || localStorage;
@@ -86,7 +87,7 @@ export function iniciarDadosSistema({ probar, alCambiar } = {}) {
       <p class="mr-dados-ayuda">En Dice+ abre la bolsa de dados, crea o edita un dado de cada tipo (d20, d6…) y ponle
       el nombre del sistema. Al cambiar de sistema aquí, Dice+ tira con ese dado. Si no encuentra el nombre, usa tus dados de siempre.</p>
       <div class="mr-dados-lista">
-        ${Object.keys(a.nombres).filter((k) => k !== "fate" || window.__sistemas?.fate).map((k) => `
+        ${Object.keys(a.nombres).filter((k) => !["fate", "terror"].includes(k) || window.__sistemas?.[k]).map((k) => `
           <label ${k === cur ? 'class="cur"' : ""}><span>${esc(nombreSistema(k))}</span>
           <input data-sis="${esc(k)}" value="${esc(a.nombres[k])}" maxlength="30" ${a.activo ? "" : "disabled"}></label>`).join("")}
       </div>

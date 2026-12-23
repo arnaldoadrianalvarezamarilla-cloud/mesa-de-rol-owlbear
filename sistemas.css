@@ -47,3 +47,15 @@
 .ft-pro{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--ft-lin)}.ft-pro label{display:flex;gap:8px;align-items:center}
 .ft-pie{display:flex;flex-wrap:wrap;gap:8px}.ft .ft-rojo{background:var(--ft-rojo);color:#fff;border-color:var(--ft-rojo)}
 .ft-ayuda ol{padding-left:20px;display:grid;gap:9px;margin-bottom:22px}.ft-ayuda dt{font-weight:700}.ft-ayuda dd{margin-bottom:8px}
+/* Terror: el expediente de un caso, a máquina sobre papel gris. */
+.te{--ft-mesa:#b9bab2;--ft-papel:#f1f0e8;--ft-tinta:#191d1b;--ft-sua:#51564f;--ft-lin:#b3b6ab;--ft-verde:#2b3a35;--ft-rojo:#7a231e}
+.te header{background:#191d1b;border-bottom:4px solid var(--ft-rojo)}
+.te h1.ft-nom,.te input.ft-nom{font:400 26px/1.15 "Special Elite","Courier New",monospace}
+.te .ft-c h2{font:400 19px/1.2 "Special Elite","Courier New",monospace}.te h3{margin:16px 0 4px;font-size:15px}
+.te .ft-hab b,.te-d,.te-tres b,.te-car b{font:400 26px/1 "Special Elite","Courier New",monospace;color:var(--ft-tinta)}
+.te .te-d{font-size:46px}.te .ft-tir .ft-lin{margin:0 0 10px}
+.te-tres{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:6px}.te-tres>div+div{border-left:1px solid var(--ft-lin)}.te-tres b{font-size:34px;display:block}.te-tres span{font-weight:600}
+.te .te-mal{background:var(--ft-rojo);color:#fff}.te-susto{display:block;margin-top:14px}.te-susto select{width:100%}
+.te-arma{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ft-lin)}.te-arma>span{flex:1;min-width:0;overflow-wrap:anywhere}.te-arma small{display:block}
+.te-car{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}.te-car>*{display:grid!important;justify-items:center;gap:3px;padding:8px 2px!important;border:1px solid var(--ft-lin)!important;border-radius:4px;align-content:center}.te-car small{font-size:12px}.te-car span{font-size:13px}
+.te .ft-pro label input{flex:1}
