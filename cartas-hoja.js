@@ -1,5 +1,5 @@
 // Página de cartas para imprimir (cartas.html): lee las cartas de la dirección y las reparte en hojas.
-import { iniciarIdioma } from "./idioma.js?v=0.45.0";
+import { iniciarIdioma } from "./idioma.js?v=0.46.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n);
 const AB = ["FUE", "DES", "CON", "INT", "SAB", "CAR"];

@@ -2,7 +2,9 @@
 // (tiradas, críticos, pifias, daño hecho y recibido, curación, inspiración y XP de cada personaje),
 // el botín del grupo, el cofre, las misiones cumplidas y los momentos de rol premiados, y lo deja en un
 // texto listo para pegar en Discord (o mandarlo al canal si configuró el webhook).
+// De pago desde la 0.46 (premium.js); el resumen de la sesión de cada personaje (sesion.js) sigue gratis.
 // Cada hoja abierta responde con su propio resumen (sesion.js); al cerrar, también hace su copia en la nube.
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.46.0";
 const PIDE = "rodeo.mesaderol.hojas/resumen-pide", RESP = "rodeo.mesaderol.hojas/resumen-r";
 const BOTIN = "rodeo.mesaderol.hojas/botin", GRUPO = "rodeo.mesaderol.hojas/grupo";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -61,6 +63,12 @@ function capa() {
 }
 function pintar() {
   const c = capa(); if (c.hidden) return;
+  if (!maestroLibre("resumenMesa")) {
+    c.innerHTML = `<div class="mr-ventana mr-rmesa" role="dialog" aria-label="Resumen de la mesa"><div class="mr-pj-cab"><h2>Resumen de la mesa</h2><button type="button" data-mr-rmesa-x aria-label="Cerrar">✕</button></div>${bloqueoPremium("El resumen de toda la mesa")}
+      <p class="mr-nota">Junta las tiradas, el daño, los críticos y el botín de todos para pegarlo en Discord.</p>
+      <p>El resumen de cada personaje sigue siendo gratis: cada jugador lo copia en ☰ → Resumen de la sesión.</p></div>`;
+    return;
+  }
   const n = Object.keys(respuestas).length, dc = window.__discord?.activo?.();
   c.innerHTML = `<div class="mr-ventana mr-rmesa" role="dialog" aria-label="Resumen de la mesa"><div class="mr-pj-cab"><h2>Resumen de la mesa</h2><button type="button" data-mr-rmesa-x aria-label="Cerrar">✕</button></div>
     <p class="mr-nota">${esperando ? "Pidiendo el resumen a cada hoja abierta…" : `Respondieron ${n} hoja${n === 1 ? "" : "s"}. Quien no tenga la hoja abierta no aparece.`}</p>
@@ -69,6 +77,7 @@ function pintar() {
     <p class="mr-nota">Al pedir el resumen, cada hoja hace también su copia en la nube (si el jugador tiene cuenta).</p></div>`;
 }
 async function pedir() {
+  if (!maestroLibre("resumenMesa")) { capa().hidden = false; return pintar(); }
   respuestas = {}; texto = ""; esperando = true; pedido = Math.random().toString(36).slice(2);
   const yo = miResumen(); if (yo && (yo.s.tiradas || yo.momentos.length)) respuestas.yo = { ...yo, jugador: "máster" }; // la hoja del máster solo si jugó
   capa().hidden = false; pintar();
@@ -95,7 +104,7 @@ function limpiar(d) {
 export function iniciarResumenMesa(obr, o = {}) {
   OBR = obr; avisar = o.avisar || avisar;
   window.__resumenMesa = { pedir };
-  (window.__menuExtra ||= []).push(() => (window.__rol === "GM" ? `<button data-mr-rmesa>Resumen de la mesa (para Discord)</button>` : ""));
+  (window.__menuExtra ||= []).push(() => (window.__rol === "GM" ? `<button data-mr-rmesa>Resumen de la mesa (para Discord) ★</button>` : ""));
   OBR.onReady?.(() => {
     try {
       OBR.broadcast.onMessage(PIDE, async ({ data, connectionId }) => {

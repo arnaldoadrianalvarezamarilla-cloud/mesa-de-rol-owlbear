@@ -1,11 +1,11 @@
 // Pantalla del máster: pestañas con las hojas de los jugadores, bestiario (fichas al mapa), encuentro,
 // reglas rápidas del SRD (resumidas con palabras propias) y herramientas del máster.
-import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.45.0";
-import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.45.0";
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.45.0";
-import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.45.0";
-import { mesaHtml, notasSinLeer } from "./mesa.js?v=0.45.0";
-import { mundoHtml } from "./mundo.js?v=0.45.0";
+import { pedirParaMaestro, dejarMaestro, tarjeta } from "./compartir.js?v=0.46.0";
+import { pantallaBestiario, pantallaEncuentro, iniciarBestiario, leerEscena, turnoHtml } from "./bestiario.js?v=0.46.0";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.46.0";
+import { torreHtml, iniciarTorre, CSS_TORRE } from "./torre.js?v=0.46.0";
+import { mesaHtml, notasSinLeer } from "./mesa.js?v=0.46.0";
+import { mundoHtml } from "./mundo.js?v=0.46.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CONDICIONES = [
   ["Agarrado", "Velocidad 0. Desventaja al atacar a quien no sea su captor (reglas 2024). Termina si el captor queda incapacitado o lo alejan."],
@@ -81,7 +81,7 @@ const HERRAMIENTAS = [["data-mr-premios", "Recompensas", "Reparte XP, hitos e in
   ["data-mr-agenda", "Próxima sesión", "Propón fechas, la mesa vota y confirmas el día."], ["data-mr-discord", "Discord", "Manda tiradas y el resumen de la sesión a tu canal."],
   ["data-mr-stats", "Estadísticas de dados", "Cómo ruedan los d20 de cada uno."],
   ["data-mr-prueba", "Mesa de prueba", "Cuatro personajes de nivel 3, goblins y un lobo en el mapa, y una misión: para enseñar la extensión."],
-  ["data-mr-rmesa", "Resumen de la mesa", "Junta las tiradas, el daño, los críticos y el botín de todos para pegarlo en Discord."],
+  ["data-mr-rmesa", "Resumen de la mesa ★", "Junta las tiradas, el daño, los críticos y el botín de todos para pegarlo en Discord."],
   ["data-mr-guion", "Guion de la sesión ★", "Escenas en orden, texto para leer, notas secretas y su encuentro."],
   ["data-mr-cartas=\"monstruos\"", "Cartas de monstruos ★", "Imprime las criaturas del plan y del mapa, cuatro por hoja."],
   ["data-mr-gen=\"pnj\"", "PNJ en un clic ★", "Nombre, rasgo, voz y secreto, y su hoja lista con un toque."]];
