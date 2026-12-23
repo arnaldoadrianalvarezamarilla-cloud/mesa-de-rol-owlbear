@@ -31,7 +31,7 @@ async function jugar(b) {
   await fijo(p, 3); await p.waitForTimeout(100); await p.click(X("tirar", '[data-k="investigar"]')); await p.waitForTimeout(300);
   assert.match(await p.textContent(".ft-res"), /\+4.*Excelente.*Éxito\./s);
   await p.selectOption('[data-sxf="$dif"]', "6"); assert.match(await p.textContent(".ft-res"), /Fallo/);
-  await p.click(X("verinv")); await p.click(X("inv", '[data-k="a0"]')); await p.waitForTimeout(200);
+  await p.click(X("inv", '[data-k="a0"]')); await p.waitForTimeout(200);
   assert.match(await p.textContent(".ft-res"), /\+6.*Empate/s); assert.equal((await est(p)).pd, 2);
   assert.ok(await p.locator(X("inv", '[data-k="a0"]')).isDisabled(), "un aspecto, una vez por tirada");
   await fijo(p, 6); await p.click(X("rep", '[data-k="a1"]')); await p.waitForTimeout(300);
@@ -41,6 +41,10 @@ async function jugar(b) {
   await p.click(X("inv", '[data-k="s0"]')); await p.click(X("inv", '[data-k="s0"]')); // dos gratis en la misma tirada
   assert.deepEqual([(await est(p)).sit[0].g, (await est(p)).pd], [0, 1]);
   if (FOTOS) await p.screenshot({ path: `${FOTOS}/tirada.png` });
+  // defenderse y fallar ofrece aguantar el golpe ahí mismo
+  await p.click(X("set", '[data-v="defender"]')); await fijo(p, 3); await p.selectOption('[data-sxf="$dif"]', "4"); await p.click(X("tirar", '[data-k="atletismo"]')); await p.waitForTimeout(200);
+  assert.match(await p.textContent(".ft-res"), /recibes un golpe de 1/); await p.click(X("aguantar", '[data-t="f"]')); await p.click(X("marcar")); assert.equal((await est(p)).est.f, 1); await p.click(X("escena"));
+  if (FOTOS) await p.screenshot({ path: `${FOTOS}/conflicto.png`, fullPage: true });
   // golpes: Lía tiene Voluntad +1 (4 casillas mentales) y Físico +0 (3)
   const golpe = async (n, t) => { await p.selectOption('[data-sxf="$golpe"]', String(n)); await p.click(X("golpe", `[data-t="${t}"]`)); return p.textContent(".ft-consejo"); };
   assert.equal(await golpe(3, "f"), "Golpe de 3: marca 3 de estrés físico.");
@@ -50,7 +54,8 @@ async function jugar(b) {
   assert.equal(await golpe(12, "f"), "Golpe de 12: anota una consecuencia leve, anota una consecuencia moderada y anota una consecuencia grave.");
   await p.fill('[data-sxf="con.leve"]', "Tobillo torcido"); assert.match(await golpe(12, "f"), /fuera de combate/);
   await p.click(X("escena")); assert.equal((await est(p)).est.f, 0); assert.equal((await est(p)).con.leve, "Tobillo torcido");
-  await p.click(X("sesion")); assert.equal((await est(p)).pd, 3);
+  await p.click(X("ver", '[data-k="jugar"]')); assert.match(await p.textContent(".ft-herida"), /Tobillo torcido/); await p.click(X("usada", '[data-i="2"]')); assert.equal((await est(p)).pro[2].u, 1);
+  await p.click(X("sesion")); assert.equal((await est(p)).pro[2].u, 0); assert.equal((await est(p)).pd, 3);
   const reg = await p.evaluate(async () => { const r = await import("./registro.js" + new URL(document.querySelector('script[src*="puente"]').src).search); return r.registroHtml(); });
   assert.match(reg, /Investigar \(Superar\)/); assert.match(reg, /Lía Ventura/);
   // personaje
@@ -73,7 +78,7 @@ async function jugar(b) {
     assert.deepEqual(p.errores, []); await p.context().close();
   };
   const medidas = async () => { for (const ancho of [320, 390, 600, 1100]) { const p = await abrir(b, { ini: piloto, ancho });
-    for (const k of ["jugar", "personaje", "ayuda"]) { await p.click(X("ver", `[data-k="${k}"]`)); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${k} se sale a ${ancho}px`); }
+    for (const k of ["jugar", "conflicto", "notas", "personaje", "ayuda"]) { await p.click(X("ver", `[data-k="${k}"]`)); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${k} se sale a ${ancho}px`); }
     await p.context().close(); } };
   const L = { oculta: () => oculta(b), jugar: () => jugar(b), limites, medidas }, n = Object.keys(L);
   const r = await Promise.allSettled(n.map((k) => L[k]()));

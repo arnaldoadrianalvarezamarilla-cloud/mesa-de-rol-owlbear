@@ -1,11 +1,20 @@
 // Hoja de terror con dado de 100. Reglas de «Basic Roleplaying: Universal Game Engine» (licencia ORC),
 // resumidas con texto propio. No usa marcas ni ambientación de otros juegos de terror.
-import { esc, copia, btn, op, campo, selector, borrarHtml, accionLista, escribir, irAlResultado, activo as P } from "./hoja-base.js?v=0.48.0";
+// Colocación, regla por regla:
+// - Sacas igual o menos que tu número: el número de cada habilidad es lo más grande de su fila.
+// - El éxito especial (1/5) y el crítico (1/20) salen de ese número: van al lado, ya calculados y con la dificultad aplicada.
+// - La vida y la cordura deciden si puedes seguir: van en la cabecera, a la vista en todas las pestañas.
+// - Se investiga mucho más de lo que se pelea: «Jugar» abre con habilidades y sustos; armas y heridas van en «Peligro».
+// - Lo que usas con éxito se marca: la casilla está en la fila, como en papel. La tirada de mejora se hace al terminar
+//   la aventura, así que vive en «Personaje».
+// - Cada arma junta su habilidad, su daño y sus balas. Esquivar está al lado, con el −30 que se acumula en la ronda.
+// - Las pistas son la mitad de la partida: tienen pestaña propia y se tachan al resolverlas.
+import { esc, copia, btn, op, campo, seg, pestanas, selector, borrarHtml, accionLista, escribir, irAlResultado, activo as P } from "./hoja-base.js?v=0.48.0";
 
 const up = Math.ceil;
 // clave, sigla, nombre, tirada ×5
 const CAR = [["fue", "FUE", "Fuerza", "Esfuerzo"], ["con", "CON", "Constitución", "Aguante"], ["tam", "TAM", "Tamaño", ""], ["int", "INT", "Inteligencia", "Idea"],
-  ["pod", "POD", "Poder", "Suerte"], ["des", "DES", "Destreza", "Agilidad"], ["car", "CAR", "Carisma", "Encanto"], ["edu", "EDU", "Educación", "Conocimiento"]];
+  ["pod", "POD", "Poder", "Suerte"], ["des", "DES", "Destreza", "Agilidad"], ["car", "CAR", "Carisma", "Encanto"], ["edu", "EDU", "Educación", "Cultura"]];
 // clave, nombre, base (número o función de las características), grupo
 const HAB = [
   ["advertir", "Advertir", 25, "Investigar"], ["escuchar", "Escuchar", 25, "Investigar"], ["documentarse", "Documentarse", 25, "Investigar"], ["intuicion", "Intuición", 5, "Investigar"], ["percibir", "Olfato y tacto", 10, "Investigar"], ["rastrear", "Rastrear", 10, "Investigar"],
@@ -20,7 +29,7 @@ const NH = Object.fromEntries(HAB.map((h) => [h[0], h[1]])), GRUPOS = [...new Se
 const ARMAS = [["Puños", "pelea", "1D3", 0, 1, 0, 101], ["Garrote", "garrote", "1D6", 0, 1, 0, 101], ["Cuchillo", "daga", "1D3+1", 1, 1, 0, 101], ["Pistola", "pistola", "1D8", 1, 0, 12, 98], ["Revólver", "revolver", "1D8", 1, 0, 6, 100], ["Rifle de caza", "rifle", "2D6", 1, 0, 6, 100], ["Escopeta (de cerca)", "escopeta", "4D6", 1, 0, 2, 100]];
 const arma = (i) => { const [n, h, d, per, md, max, mal] = ARMAS[i]; return { n, h, d, per, md, max, mal, mun: max }; };
 const NIV = ["Pifia", "Fallo", "Éxito", "Éxito especial", "Éxito crítico"];
-const DIF = { facil: ["Fácil: el doble", (v) => v * 2], normal: ["Normal", (v) => v], dificil: ["Difícil: la mitad", (v) => up(v / 2)] };
+const DIF = { facil: ["Fácil: doble", (v) => v * 2], normal: ["Normal", (v) => v], dificil: ["Difícil: mitad", (v) => up(v / 2)] };
 // pérdida de cordura: si aciertas / si fallas
 const SUSTOS = [["0/1", "Un susto o algo grotesco"], ["0/1D3", "Encontrar un cadáver"], ["1/1D4", "Un cuerpo mutilado"], ["1/1D6", "Ver una muerte horrible"], ["0/1D8", "Una visión que no puede ser real"], ["1D3/1D6", "Sufrir tortura leve"], ["1D2/1D6", "Un monstruo espantoso"], ["1D6/2D10", "Transformarte en algo"], ["1D10/1D100", "Un dios monstruoso"]];
 
@@ -57,7 +66,7 @@ function tirarDados(expr, r, doble = 1) {
 }
 
 // ---------- Personajes ----------
-const vacio = () => ({ nombre: "", prof: "", desc: "", car: { fue: 10, con: 10, tam: 13, int: 13, pod: 10, des: 10, car: 10, edu: 13 }, hab: {}, extra: [], marcas: [], dano: 0, cor: 50, perd: 0, pp: 0, armas: [arma(0)], notas: "", nuevo: 1 });
+const vacio = () => ({ nombre: "", prof: "", desc: "", car: { fue: 10, con: 10, tam: 13, int: 13, pod: 10, des: 10, car: 10, edu: 13 }, hab: {}, extra: [], marcas: [], dano: 0, cor: 50, perd: 0, pp: 0, armas: [arma(0)], notas: "", pistas: [], nuevo: 1 });
 const EJEMPLOS = [
   { nombre: "Dra. Inés Robledo", prof: "Médica de pueblo", desc: "Firma los certificados de defunción. El último no la deja dormir.", car: { fue: 9, con: 12, tam: 11, int: 15, pod: 13, des: 12, car: 11, edu: 17 },
     hab: { medicina: 60, auxilios: 70, ciencia: 45, psicoterapia: 30, advertir: 55, persuadir: 45, documentarse: 50, conducir: 40, intuicion: 30, ocultismo: 25, historia: 35, escuchar: 50, posicion: 40 }, armas: [arma(0), arma(2)] },
@@ -74,48 +83,67 @@ export const presupuesto = (p) => ({ usados: puntos(p), total: 250 + p.car.int *
 const num = (n) => (n === 100 ? "00" : String(n).padStart(2, "0"));
 function pTirada(S, p) {
   const L = p.last;
-  const conf = `<label class="ft-lin"><span>Dificultad</span><select data-sxf="$dif">${op(Object.entries(DIF).map(([k, v]) => [k, v[0]]), S.dif)}</select></label>`;
+  const conf = `<h2 class="ft-oculto">Tirada</h2>${seg("dif", Object.entries(DIF).map(([k, v]) => [k, v[0]]), S.dif, "Dificultad")}`;
   if (!L) return `<section class="ft-tir">${conf}<p class="ft-pista">Toca una habilidad. Tiras el dado de 100 y tienes que sacar igual o menos que tu número.</p></section>`;
-  const cara = L.d != null ? `<b class="te-d">${num(L.d)}</b>` : `<b class="te-d">${L.n}</b>`;
   let sigue = "";
-  if (L.san) sigue = L.san === "0" ? "" : btn("perder", `Perder ${L.san} de cordura`, "", "ft-ancho");
-  if (L.arma != null && L.g >= 2 && p.armas[L.arma]) sigue = btn("danar", "Tirar el daño", "", "ft-ancho");
+  if (L.san) sigue = L.san === "0" ? "" : btn("perder", `Perder ${L.san} de cordura`, "", "ft-ancho ft-pri");
+  if (L.arma != null && L.g >= 2 && p.armas[L.arma]) sigue = btn("danar", "Tirar el daño", "", "ft-ancho ft-pri");
   return `<section class="ft-tir" aria-live="polite">${conf}
-    <div class="ft-res r${L.g == null ? "n" : L.g < 2 ? 0 : 2}">${cara}<div><strong data-no-traducir>${esc(L.t)}</strong>${L.v != null ? `<p>Tenías que sacar ${L.v} o menos</p>` : ""}</div>
-      <p class="ft-sal">${L.g == null ? "" : `<b>${NIV[L.g]}.</b> `}${L.y || ""}</p></div>${sigue}</section>`;
+    <div class="ft-res te-res r${L.g == null ? "n" : L.g < 2 ? 0 : 2}"><b class="te-d">${L.d != null ? num(L.d) : L.n}</b><div><strong data-no-traducir>${esc(L.t)}</strong>${L.v != null ? `<p>Tenías que sacar ${L.v} o menos</p>` : ""}</div>
+      ${L.g == null ? "" : `<b class="te-sello">${NIV[L.g]}<span class="ft-oculto">.</span></b>`}${L.y ? `<p class="ft-sal">${L.y}</p>` : ""}</div>${sigue}</section>`;
 }
-function pEstado(S, p) {
-  const h = pv(p), pm = p.car.pod - p.pp;
+function pCordura(S, p) {
   const [bien, mal] = SUSTOS[S.susto || 0][0].split("/");
-  return `<section class="te-est"><h2>Vida y cordura</h2>
-    <div class="te-tres"><div><b>${h}<small>/${pvMax(p)}</small></b><span>Vida</span></div><div><b>${p.cor}<small>/${corIni(p)}</small></b><span>Cordura</span></div><div><b>${pm}<small>/${p.car.pod}</small></b><span>Poder</span></div></div>
+  return `<section class="te-miedo"><h2>¿Viste algo horrible?</h2>
+    <select data-sxf="$susto" aria-label="Qué viste">${op(SUSTOS.map(([c, t], i) => [i, t]), S.susto || 0)}</select>
+    ${btn("cordura", "Tirar cordura", "", "ft-ancho")}<p class="ft-pista">Pierdes ${bien} si aciertas y ${mal} si fallas.</p></section>`;
+}
+function pVida(S, p) {
+  const h = pv(p), max = pvMax(p);
+  return `<section class="te-est"><h2>Heridas</h2>
     ${h <= 0 ? `<p class="ft-consejo te-mal">Sin vida: muere al final de la próxima ronda si nadie lo atiende.</p>` : h <= 2 ? `<p class="ft-consejo te-mal">Inconsciente: con 2 puntos o menos no puede actuar.</p>` : ""}
-    ${p.cor <= 0 ? `<p class="ft-consejo te-mal">Sin cordura: deja de ser personaje jugador.</p>` : ""}
-    <div class="ft-golpe"><label><span>Puntos</span><select data-sxf="$n">${op(Array.from({ length: 30 }, (_, i) => [i + 1, i + 1]), S.n || 1)}</select></label>${btn("herir", "Recibir daño")}${btn("curar", "Curar")}${btn("cura3", "Curar 1D3")}</div>
-    ${p.aviso ? `<p class="ft-consejo" role="status">${esc(p.aviso)}</p>` : ""}
-    <label class="te-susto"><span>¿Qué viste?</span><select data-sxf="$susto">${op(SUSTOS.map(([c, t], i) => [i, t]), S.susto || 0)}</select></label>
-    ${btn("cordura", "Tirar cordura", "", "ft-ancho")}<p class="ft-pista">Pierdes ${bien} si aciertas y ${mal} si fallas.</p>
-    <div class="ft-golpe">${btn("pp", "Gastar 1 de poder", 'data-d="1"' + (pm > 0 ? "" : " disabled"))}${btn("pp", "Recuperar 1", 'data-d="-1"' + (p.pp > 0 ? "" : " disabled"))}${btn("cor1", "Recuperar 1 de cordura", p.cor < corIni(p) ? "" : "disabled")}</div>
+    <div class="ft-golpe"><label><span>Puntos</span><select data-sxf="$n">${op(Array.from({ length: 30 }, (_, i) => [i + 1, i + 1]), S.n || 1)}</select></label>${btn("herir", "Recibir daño", "", "ft-pri")}${btn("curar", "Curar")}${btn("cura3", "Curar 1D3")}</div>
+    ${p.aviso ? `<p class="ft-consejo" role="status">${esc(p.aviso)}</p>` : `<p class="ft-pista">Un solo golpe de ${up(max / 2)} o más es una herida grave.</p>`}</section>`;
+}
+function pDefensa(p) {
+  const v = Math.max(0, val(p, "esquivar") - 30 * (p.esq || 0));
+  return `<section><h2>Cuando te atacan</h2><div class="te-arma"><span><b>Esquivar ${v}</b><small>${p.esq ? `Ya esquivaste en esta ronda: −${30 * p.esq}.` : "Cada vez que lo repites en la ronda baja 30."}</small></span>${btn("esquivar", "Esquivar", v ? "" : "disabled")}</div>
+    ${btn("ronda", "Nueva ronda", p.esq ? "" : "disabled", "ft-ancho")}<p class="ft-pista">Las balas no se esquivan: busca dónde cubrirte.</p></section>`;
+}
+function pPoder(p) {
+  const pm = p.car.pod - p.pp;
+  return `<section><h2>Cuando todo se calma</h2><div class="te-arma"><span><b>Poder ${pm} de ${p.car.pod}</b><small>Se gasta en lo sobrenatural. Vuelve al descansar.</small></span>${btn("pp", "−1", `data-d="1" aria-label="Gastar 1 de poder"${pm > 0 ? "" : " disabled"}`)}${btn("pp", "+1", `data-d="-1" aria-label="Recuperar 1 de poder"${p.pp > 0 ? "" : " disabled"}`)}</div>
+    <div class="te-arma"><span><b>Cordura ${p.cor} de ${corIni(p)}</b><small>Se recupera con terapia o cuando el máster lo diga.</small></span>${btn("cor1", "+1", `aria-label="Recuperar 1 de cordura"${p.cor < corIni(p) ? "" : " disabled"}`)}</div>
     ${btn("escena", "Terminó la escena", "", "ft-ancho")}</section>`;
 }
 function pArmas(p) {
-  return `<section><h2>Armas</h2>${p.armas.map((a, i) => `<div class="te-arma"><span><b data-no-traducir>${esc(a.n)}</b><small>${NH[a.h]} ${val(p, a.h)} · daño <span data-no-traducir>${esc(a.d)}${a.md ? modDano(p) : ""}</span></small></span>${a.max ? btn("recargar", `${a.mun}/${a.max}`, `data-i="${i}" aria-label="Recargar"`) : ""}${btn("atacar", "Atacar", `data-i="${i}"${a.max && !a.mun ? " disabled" : ""}`)}</div>`).join("")}
-    <p class="ft-pista">El número junto a un arma de fuego son las balas. Tócalo para recargar.</p></section>`;
+  return `<section><h2>Armas</h2>${p.armas.map((a, i) => `<div class="te-arma"><span><b data-no-traducir>${esc(a.n)}</b><small>${NH[a.h]} ${val(p, a.h)} · daño <span data-no-traducir>${esc(a.d)}${a.md ? modDano(p) : ""}</span></small>
+      ${a.max ? `<span class="te-balas"><i aria-hidden="true">${Array.from({ length: a.max }, (_, k) => `<u${k < a.mun ? "" : ' class="no"'}></u>`).join("")}</i>${btn("recargar", "Recargar", `data-i="${i}"${a.mun < a.max ? "" : " disabled"}`, "ft-enlace")}</span>` : ""}</span>${btn("atacar", "Atacar", `data-i="${i}"${a.max && !a.mun ? " disabled" : ""}`)}</div>`).join("")}</section>`;
 }
-function fila(p, k, n, v) { return `<li>${btn("tirar", `<span>${n}${p.marcas.includes(k) ? `<small>Para mejorar</small>` : ""}</span><b>${v}</b>`, `data-k="${k}"`)}</li>`; }
-function pHab(p) {
-  const buenas = HAB.filter(([k]) => val(p, k) >= 40).sort((a, b) => val(p, b[0]) - val(p, a[0]));
-  const extra = p.extra.map((x, i) => [`e${i}`, `<span data-no-traducir>${esc(x.n || "Sin nombre")}</span>`, +x.v || 0]);
-  return `<section><h2>Lo que mejor haces</h2><ul class="ft-hab">${buenas.map(([k, n]) => fila(p, k, n, val(p, k))).join("")}${extra.map((x) => fila(p, ...x)).join("")}</ul></section>
-  <section><h2>Todas las habilidades</h2>${GRUPOS.map((g) => `<details><summary>${g}</summary><ul class="ft-hab">${HAB.filter((h) => h[3] === g).map(([k, n]) => fila(p, k, n, val(p, k))).join("")}</ul></details>`).join("")}</section>
-  <section><h2>Características</h2><div class="te-car">${CAR.map(([k, s, n, t]) => (t ? btn("carac", `<small>${t}</small><b>${p.car[k] * 5}</b><span>${s} ${p.car[k]}</span>`, `data-k="${k}"`) : `<div title="${n}"><small>${n}</small><b>${p.car[k]}</b><span>${s}</span></div>`)).join("")}</div><p class="ft-pista">Para lo que ninguna habilidad cubre: tu característica por 5.</p></section>
-  ${p.marcas.length ? `<section><h2>Mejorar</h2><p class="ft-pista">Al terminar la aventura, tira por cada habilidad que usaste con éxito. Si sacas más que tu número, sube 1D6.</p>${p.marcas.map((k) => btn("mejorar", `Mejorar ${esc(nomHab(p, k))}`, `data-k="${k}"`, "ft-ancho")).join("")}</section>` : ""}`;
+function fila(S, p, k, n, v) {
+  const f = DIF[S.dif][1](v), si = p.marcas.includes(k);
+  return `<li>${btn("tirar", `<i class="te-cas${si ? " si" : ""}" aria-hidden="true"></i><span>${n}${si ? `<small class="ft-oculto">Para mejorar</small>` : ""}</span><b>${f}</b><em>${up(f / 5)}</em><em>${up(f / 20)}</em>`, `data-k="${k}"`)}</li>`;
+}
+function pHab(S, p) {
+  const g = GRUPOS.includes(S.grupo) ? S.grupo : "mejor", todas = [...HAB.map(([k, n, , gr]) => [k, n, val(p, k), gr]), ...p.extra.map((x, i) => [`e${i}`, `<span data-no-traducir>${esc(x.n || "Sin nombre")}</span>`, +x.v || 0, ""])];
+  const l = g === "mejor" ? todas.filter((x) => x[2] >= 40 || !x[3]).sort((a, b) => b[2] - a[2]) : todas.filter((x) => x[3] === g);
+  return `<section><h2>Habilidades</h2>${seg("grupo", [["mejor", "Lo mejor"], ...GRUPOS.map((x) => [x, x])], g, "Grupo de habilidades")}
+    <div class="te-cab" aria-hidden="true"><span></span><span>Normal</span><span>Especial</span><span>Crítico</span></div><ul class="te-hab">${l.map(([k, n, v]) => fila(S, p, k, n, v)).join("")}</ul></section>`;
+}
+function pCarac(p) {
+  return `<section><h2>Características</h2><p class="ft-pista">Para lo que ninguna habilidad cubre: tu característica por 5.</p><div class="te-car">${CAR.map(([k, s, n, t]) => (t ? btn("carac", `<small>${t}</small><b>${p.car[k] * 5}</b><span>${s} ${p.car[k]}</span>`, `data-k="${k}"`) : `<div title="${n}"><small>${n}</small><b>${p.car[k]}</b><span>${s}</span></div>`)).join("")}</div></section>`;
+}
+function vPistas(p) {
+  return `<section><h2>Pistas</h2><ul class="te-pistas">${(p.pistas || []).map((x, i) => `<li class="${x.ok ? "ok" : ""}">${btn("pistaok", "", `data-i="${i}" aria-pressed="${!!x.ok}" aria-label="Pista resuelta"`, `te-cas${x.ok ? " si" : ""}`)}${campo(`pistas.${i}.t`, x.t, "Pista", "El reloj se paró a las 3:12", 200)}${btn("pistano", "✕", `data-i="${i}" aria-label="Borrar pista"`)}</li>`).join("")}</ul>
+    ${btn("pistasi", "Anotar una pista", "", "ft-ancho")}</section>
+  <section><h2>Notas</h2><textarea data-sxf="notas" rows="10" maxlength="4000" aria-label="Notas" placeholder="Nombres, lugares, miedos">${esc(p.notas)}</textarea></section>`;
 }
 const nomHab = (p, k) => NH[k] || p.extra[+k.slice(1)]?.n || "Sin nombre";
 const valHab = (p, k) => (NH[k] ? val(p, k) : +p.extra[+k.slice(1)]?.v || 0);
 function vPersonaje(S, p) {
   const q = presupuesto(p), sel = (r, v, a, b, paso = 1) => `<select data-sxf="${r}">${op([...new Set([...Array.from({ length: Math.floor((b - a) / paso) + 1 }, (_, i) => a + i * paso), v])].sort((x, y) => x - y).map((x) => [x, x]), v)}</select>`;
-  return `<section><h2>Quién eres</h2><label class="ft-asp"><span>Oficio</span>${campo("prof", p.prof, "Oficio", "Bibliotecaria, taxista, cura…")}</label><label class="ft-asp"><span>Descripción</span><textarea data-sxf="desc" rows="2" maxlength="400" placeholder="Cómo se ve, de dónde viene">${esc(p.desc)}</textarea></label></section>
+  const mejora = p.marcas.length || p.mej ? `<section><h2>Mejorar</h2>${p.mej ? `<p class="ft-consejo" role="status">${esc(p.mej)}</p>` : ""}<p class="ft-pista">Al terminar la aventura, tira por cada habilidad que usaste con éxito. Si sacas más que tu número, sube 1D6.</p>${p.marcas.map((k) => btn("mejorar", `Mejorar ${esc(nomHab(p, k))}`, `data-k="${k}"`, "ft-ancho")).join("")}</section>` : "";
+  return `${mejora}<section><h2>Quién eres</h2><label class="ft-asp"><span>Nombre</span><input data-sxf="nombre" value="${esc(p.nombre)}" maxlength="60" aria-label="Nombre del personaje" placeholder="Nombre"></label><label class="ft-asp"><span>Oficio</span>${campo("prof", p.prof, "Oficio", "Bibliotecaria, taxista, cura…")}</label><label class="ft-asp"><span>Descripción</span><textarea data-sxf="desc" rows="2" maxlength="400" placeholder="Cómo se ve, de dónde viene">${esc(p.desc)}</textarea></label></section>
   <section><h2>Características</h2>${p.nuevo ? `<p class="ft-pista">Tíralas al azar o elígelas a mano.</p>${btn("azar", "Tirar las ocho características", "", "ft-ancho")}` : ""}<div class="ft-rep">${CAR.map(([k, s, n]) => `<label><span>${n}</span>${sel("car." + k, p.car[k], 3, 21)}</label>`).join("")}</div>
     <p class="ft-consejo">Vida ${pvMax(p)} · Cordura ${corIni(p)} · Daño cuerpo a cuerpo ${modDano(p) || "sin cambio"}</p>
     <label class="ft-lin"><span>Locura temporal al perder de golpe</span><select data-sxf="umbral">${op([["mitad", "La mitad de la cordura"], ["pod", "Tu Poder (más duro)"]], p.umbral || "mitad")}</select></label></section>
@@ -124,7 +152,6 @@ function vPersonaje(S, p) {
     <h3>Otras</h3>${p.extra.map((x, i) => `<div class="ft-sit">${campo(`extra.${i}.n`, x.n, "Nombre de la habilidad", "Latín, piano, botánica…")}${sel(`extra.${i}.v`, +x.v || 0, 0, 120, 5)}${btn("exno", "✕", `data-i="${i}" aria-label="Quitar habilidad"`)}</div>`).join("")}${btn("exsi", "Agregar habilidad", "", "ft-ancho")}</section>
   <section><h2>Armas</h2>${p.armas.map((a, i) => `<div class="ft-pro">${campo(`armas.${i}.n`, a.n, "Nombre del arma")}<label><span>Habilidad</span><select data-sxf="armas.${i}.h">${op(HAB.filter((h) => h[3] === "Combate").map(([k, n]) => [k, n]), a.h)}</select></label><label><span>Daño</span>${campo(`armas.${i}.d`, a.d, "Daño", "1D6+1", 20)}</label>${btn("arno", "Quitar", `data-i="${i}"`)}</div>`).join("")}
     <label class="te-susto"><span>Agregar arma</span><select data-sxf="$arma">${op([["", "Elige una"], ...ARMAS.map((a, i) => [i, a[0]])], "")}</select></label></section>
-  <section><h2>Notas</h2><textarea data-sxf="notas" rows="6" maxlength="4000" aria-label="Notas" placeholder="Pistas, contactos, miedos">${esc(p.notas)}</textarea></section>
   <section class="ft-pie"><button type="button" data-mr-imprimir="terror">Hoja imprimible (PDF)</button>${borrarHtml(S)}</section>`;
 }
 const vAyuda = () => `<section class="ft-ayuda"><h2>Terror en cinco pasos</h2><ol>
@@ -140,13 +167,15 @@ const vAyuda = () => `<section class="ft-ayuda"><h2>Terror en cinco pasos</h2><o
   <dt>Locura temporal</dt><dd>Llega al perder mucha cordura de golpe. Entre todos deciden cómo se juega, con respeto.</dd>
   <dt>Pifia</dt><dd>El peor resultado: pasa algo malo además de fallar.</dd></dl></section>`;
 
+const TABS = [["jugar", "Jugar"], ["peligro", "Peligro"], ["pistas", "Pistas"], ["personaje", "Personaje"], ["ayuda", "Ayuda"]];
+const medidor = (n, v, max, corte) => `<div class="te-med${v <= corte ? " bajo" : ""}"><span>${n}</span><b>${v}<small>/${max}</small></b><i aria-hidden="true"><u style="width:${Math.max(0, Math.min(100, (v / max) * 100))}%"></u></i></div>`;
 function dibujar(S) {
-  const p = P(S), v = S.ver || "jugar", tab = (k, n) => btn("ver", n, `role="tab" data-k="${k}" aria-selected="${v === k}"`);
-  return `<div class="ft te"><header>${selector(S)}
-    ${v === "personaje" ? `<input class="ft-nom" data-sxf="nombre" value="${esc(p.nombre)}" maxlength="60" aria-label="Nombre del personaje" placeholder="Nombre">` : `<h1 class="ft-nom" data-no-traducir>${esc(p.nombre || "Sin nombre")}</h1>`}
-    ${p.prof && v === "jugar" ? `<p class="ft-conc" data-no-traducir>${esc(p.prof)}</p>` : ""}</header>
-  <nav class="ft-tabs" role="tablist">${tab("jugar", "Jugar")}${tab("personaje", "Personaje")}${tab("ayuda", "Cómo se juega")}</nav>
-  <div class="ft-c">${v === "personaje" ? vPersonaje(S, p) : v === "ayuda" ? vAyuda() : pTirada(S, p) + pEstado(S, p) + pArmas(p) + pHab(p)}</div></div>`;
+  const p = P(S), v = TABS.some(([k]) => k === S.ver) ? S.ver : "jugar";
+  const cuerpo = { jugar: () => pTirada(S, p) + pHab(S, p) + pCordura(S, p) + pCarac(p), peligro: () => pTirada(S, p) + pArmas(p) + pDefensa(p) + pVida(S, p) + pPoder(p), pistas: () => vPistas(p), personaje: () => vPersonaje(S, p), ayuda: vAyuda }[v]();
+  return `<div class="ft te"><header><div class="ft-an">${selector(S)}<h1 class="ft-nom ft-oculto" data-no-traducir>${esc(p.nombre || "Sin nombre")}</h1>
+    ${p.prof ? `<p class="ft-conc" data-no-traducir>${esc(p.prof)}</p>` : ""}
+    <div class="te-meds">${medidor("Vida", pv(p), pvMax(p), up(pvMax(p) / 2))}${medidor("Cordura", p.cor, corIni(p), umbral(p))}</div></div></header>
+  ${pestanas(TABS, v)}<div class="ft-c">${cuerpo}</div></div>`;
 }
 
 // ---------- Acciones ----------
@@ -164,9 +193,16 @@ function prueba(S, p, r, t, v, extra = {}, minimo = true) {
 function accion(a, d, S, r) {
   const p = P(S), L = p.last, i = +d.i;
   switch (a) {
-    case "ver": S.ver = d.k; S.borrar = 0; break;
+    case "ver": S.ver = d.k; S.borrar = 0; p.mej = ""; break;
     case "tirar": { const v = valHab(p, d.k), x = prueba(S, p, r, nomHab(p, d.k), v, {}, NH[d.k] ? base(p, d.k) >= 5 : false);
       if (x.g >= 2 && S.dif !== "facil" && !p.marcas.includes(d.k)) { p.marcas.push(d.k); x.y = "Queda marcada para mejorar."; } break; }
+    case "set": if (d.k === "grupo") S.grupo = d.v; else cambiar(S, "$" + d.k, d.v); break;
+    case "esquivar": { const v = Math.max(0, val(p, "esquivar") - 30 * (p.esq || 0)), x = prueba(S, p, r, "Esquivar", v); p.esq = (p.esq || 0) + 1;
+      if (x.g >= 2 && S.dif !== "facil" && !p.marcas.includes("esquivar")) p.marcas.push("esquivar"); break; }
+    case "ronda": p.esq = 0; break;
+    case "pistasi": (p.pistas ||= []).push({ t: "", ok: 0 }); break;
+    case "pistaok": p.pistas[i].ok = p.pistas[i].ok ? 0 : 1; break;
+    case "pistano": p.pistas.splice(i, 1); break;
     case "carac": prueba(S, p, r, CAR.find((c) => c[0] === d.k)[3], p.car[d.k] * 5); break;
     case "atacar": { const w = p.armas[i]; if (w.max) { if (!w.mun) return false; w.mun--; }
       const x = prueba(S, p, r, w.n, val(p, w.h), { arma: i });
@@ -186,10 +222,10 @@ function accion(a, d, S, r) {
     case "curar": p.dano = Math.max(0, p.dano - (S.n || 1)); p.aviso = ""; break;
     case "cura3": { const t = tirarDados("1D3", r).t; p.dano = Math.max(0, p.dano - t); p.aviso = ""; p.last = { t: "Curación", n: t, y: `Recuperas ${t} de vida.` }; break; }
     case "pp": p.pp = Math.max(0, Math.min(p.car.pod, p.pp + +d.d)); break;
-    case "escena": p.perd = 0; p.last = null; p.aviso = ""; break;
+    case "escena": p.perd = 0; p.last = null; p.aviso = ""; p.esq = 0; break;
     case "mejorar": { const v = valHab(p, d.k), x = r(100), y = r(6), t = x + up(p.car.int / 2), ok = t > Math.min(100, v);
       if (ok) { if (NH[d.k]) p.hab[d.k] = v + y; else p.extra[+d.k.slice(1)].v = v + y; }
-      p.marcas = p.marcas.filter((k) => k !== d.k); p.last = { t: nomHab(p, d.k), n: t, y: ok ? `Mejora: sube ${y} y queda en ${v + y}.` : `No mejora: había que pasar ${Math.min(100, v)}.` }; irAlResultado(); break; }
+      p.marcas = p.marcas.filter((k) => k !== d.k); p.last = { t: nomHab(p, d.k), n: t, y: ok ? `Mejora: sube ${y} y queda en ${v + y}.` : `No mejora: había que pasar ${Math.min(100, v)}.` }; p.mej = `${p.last.t}: ${p.last.y}`; break; }
     case "azar": for (const k of ["fue", "con", "pod", "des", "car"]) p.car[k] = r(6) + r(6) + r(6); for (const k of ["tam", "int", "edu"]) p.car[k] = r(6) + r(6) + 6; p.cor = corIni(p); p.nuevo = 0; break;
     case "exsi": p.extra.push({ n: "", v: 5 }); break;
     case "exno": p.extra.splice(i, 1); p.marcas = p.marcas.filter((k) => NH[k]); break;

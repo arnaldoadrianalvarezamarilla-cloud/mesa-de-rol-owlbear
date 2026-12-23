@@ -9,8 +9,13 @@ export const btn = (a, txt, d = "", cls = "") => `<button type="button" data-a="
 export const op = (l, cur) => l.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(cur) ? " selected" : ""}>${t}</option>`).join("");
 export const campo = (ruta, v, et, ph = "", max = 120) => `<input data-sxf="${ruta}" value="${esc(v)}" aria-label="${esc(et)}" placeholder="${esc(ph)}" maxlength="${max}">`;
 
+// Opciones que se eligen con un toque (en vez de abrir una lista). La hoja recibe la acción «set».
+export const seg = (k, l, cur, et) => `<div class="ft-seg" role="group" aria-label="${esc(et)}">${l.map(([v, t]) => btn("set", t, `data-k="${k}" data-v="${v}" aria-pressed="${String(v) === String(cur)}"`)).join("")}</div>`;
+export const pestanas = (l, v) => `<nav class="ft-tabs" role="tablist">${l.map(([k, n]) => btn("ver", n, `role="tab" data-k="${k}" aria-selected="${v === k}"`)).join("")}</nav>`;
+
 export const activo = (S) => S.pj[S.cur] || (S.cur = 0, S.pj[0]);
-export const selector = (S) => `<div class="ft-quien"><label><span>Personaje</span><select data-sxf="$cur">${S.pj.map((x, i) => `<option value="${i}"${i === S.cur ? " selected" : ""} data-no-traducir>${esc(x.nombre || "Sin nombre")}</option>`).join("")}</select></label>${btn("nuevo", "Nuevo")}</div>`;
+// El nombre es también la lista de personajes: una sola línea en vez de dos.
+export const selector = (S) => `<div class="ft-quien"><label><span class="ft-oculto">Personaje</span><select data-sxf="$cur" class="ft-elige">${S.pj.map((x, i) => `<option value="${i}"${i === S.cur ? " selected" : ""} data-no-traducir>${esc(x.nombre || "Sin nombre")}</option>`).join("")}</select></label>${btn("nuevo", "Nuevo")}</div>`;
 export const borrarHtml = (S) => (S.borrar ? `${btn("borrarsi", "Sí, borrar este personaje", "", "ft-rojo")}${btn("borrarno", "Cancelar")}` : btn("borrar", "Borrar personaje"));
 
 // Nuevo y borrar. Devuelve false si el botón no era de la lista (la hoja no se redibuja).

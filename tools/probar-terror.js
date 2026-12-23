@@ -33,27 +33,32 @@ async function jugar(b) {
   const p = await abrir(b); if (FOTOS) await p.screenshot({ path: `${FOTOS}/t-jugar.png`, fullPage: true });
   // Inés: vida 12 (12+11)/2, cordura 65, umbral 33
   await saca(p, 30); await p.click(X("tirar", '[data-k="medicina"]') + " >> nth=0"); assert.match(await res(p), /30.*Medicina.*60 o menos.*Éxito\./s); assert.deepEqual((await st(p)).marcas, ["medicina"]);
-  await p.selectOption('[data-sxf="$dif"]', "dificil"); await saca(p, 31); await p.click(X("tirar", '[data-k="medicina"]') + " >> nth=0"); assert.match(await res(p), /Fallo/);
-  await p.selectOption('[data-sxf="$dif"]', "normal"); await saca(p, 100); await p.click(X("carac", '[data-k="pod"]')); assert.match(await res(p), /00.*Suerte.*Pifia/s);
+  await p.click(X("set", '[data-v="dificil"]')); assert.match(await p.textContent(X("tirar", '[data-k="medicina"]')), /30\s*6\s*2/, "la fila ya muestra la mitad, el especial y el crítico"); await saca(p, 31); await p.click(X("tirar", '[data-k="medicina"]') + " >> nth=0"); assert.match(await res(p), /Fallo/);
+  await p.click(X("set", '[data-v="normal"]')); await saca(p, 100); await p.click(X("carac", '[data-k="pod"]')); assert.match(await res(p), /00.*Suerte.*Pifia/s);
+  await p.click(X("ver", '[data-k="peligro"]'));
+  await saca(p, 90); await p.click(X("esquivar")); assert.equal((await st(p)).esq, 1); assert.ok(await p.locator(X("esquivar")).isDisabled(), "24 menos 30"); await p.click(X("ronda")); assert.equal((await st(p)).esq, 0);
   // cuchillo 25: 5 = especial → perfora: 2D3+2; daño cuerpo a cuerpo 9+11=20 sin cambio
   await saca(p, 5); await p.click(X("atacar", '[data-i="1"]')); assert.match(await res(p), /Éxito especial.*Perfora/s); if (FOTOS) await p.screenshot({ path: `${FOTOS}/t-ataque.png` });
   await saca(p, 3); await p.click(X("danar")); assert.match(await res(p), /Hace 8 de daño/);
   await saca(p, 1); await p.click(X("atacar", '[data-i="1"]')); await p.click(X("danar")); assert.match(await res(p), /Hace 4 de daño/, "crítico: máximo del arma");
   // cordura: 80 falla → 1D8; pérdida grande dos veces → locura temporal
-  await p.selectOption('[data-sxf="$susto"]', "8"); await saca(p, 80); await p.click(X("cordura")); assert.match(await res(p), /Fallo.*1D100/s);
+  await p.click(X("ver", '[data-k="jugar"]')); await p.selectOption('[data-sxf="$susto"]', "8"); await saca(p, 80); await p.click(X("cordura")); assert.match(await res(p), /Fallo.*1D100/s);
   await saca(p, 33); await p.click(X("perder")); assert.match(await res(p), /Pierdes 33.*Te quedan 32.*locura temporal/s); assert.equal((await st(p)).cor, 32);
   // vida
+  await p.click(X("ver", '[data-k="peligro"]'));
   const herir = async (n) => { await p.selectOption('[data-sxf="$n"]', String(n)); await p.click(X("herir")); return p.textContent(".te-est"); };
   assert.match(await herir(3), /Recibes 3 de daño\./); assert.match(await herir(3), /Ya perdiste la mitad/); assert.match(await herir(4), /Inconsciente/); assert.match(await herir(2), /Sin vida/);
   await p.selectOption('[data-sxf="$n"]', "12"); await p.click(X("curar")); assert.match(await herir(6), /Herida grave: 6 de daño.*en pie 6 rondas/s);
   if (FOTOS) await p.screenshot({ path: `${FOTOS}/t-vida.png` });
   // mejora: 58 + 8 (INT 15) > 60 → +1D6
-  await saca(p, 58, 4); await p.click(X("mejorar", '[data-k="medicina"]')); assert.match(await res(p), /sube 4 y queda en 64/); assert.equal((await st(p)).hab.medicina, 64);
+  await p.click(X("ver", '[data-k="pistas"]')); await p.click(X("pistasi")); await p.fill('[data-sxf="pistas.0.t"]', "<b>Reloj</b>"); await p.click(X("pistaok")); assert.deepEqual((await st(p)).pistas, [{ t: "<b>Reloj</b>", ok: 1 }]);
+  await p.click(X("ver", '[data-k="personaje"]'));
+  await saca(p, 58, 4); await p.click(X("mejorar", '[data-k="medicina"]')); assert.match(await p.textContent("#terror .ft-consejo"), /sube 4 y queda en 64/); assert.equal((await st(p)).hab.medicina, 64);
   // Tomás: revólver con 6 balas
-  await p.selectOption('[data-sxf="$cur"]', "1"); await saca(p, 90); for (let i = 0; i < 6; i++) await p.click(X("atacar", '[data-i="1"]'));
+  await p.selectOption('[data-sxf="$cur"]', "1"); await p.click(X("ver", '[data-k="peligro"]')); await saca(p, 90); for (let i = 0; i < 6; i++) await p.click(X("atacar", '[data-i="1"]'));
   assert.ok(await p.locator(X("atacar", '[data-i="1"]')).isDisabled(), "sin balas"); await p.click(X("recargar")); assert.equal((await st(p)).armas[1].mun, 6);
   await p.waitForTimeout(3000); // sin Dice+ la tirada se anota al vencer la espera
-  await saca(p, 30); await p.click(X("tirar", `[data-k="labia"]`) + " >> nth=0"); await p.waitForTimeout(3000);
+  await p.click(X("ver", '[data-k="jugar"]')); await saca(p, 30); await p.click(X("tirar", `[data-k="labia"]`) + " >> nth=0"); await p.waitForTimeout(3000);
   const reg = await p.evaluate(async () => (await import("./registro.js" + new URL(document.querySelector('script[src*="puente"]').src).search)).registroHtml());
   assert.match(reg, /Labia.*30 contra 60: Éxito/s); assert.deepEqual(p.errores, []); await p.context().close();
 }
@@ -69,7 +74,7 @@ async function crear(b) {
   assert.deepEqual(p.errores, []); await p.context().close();
 }
 async function medidas(b) { for (const ancho of [320, 390, 600, 1100]) { const p = await abrir(b, ancho);
-  for (const k of ["jugar", "personaje", "ayuda"]) { await p.click(X("ver", `[data-k="${k}"]`)); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${k} se sale a ${ancho}px`); } await p.context().close(); } }
+  for (const k of ["jugar", "peligro", "pistas", "personaje", "ayuda"]) { await p.click(X("ver", `[data-k="${k}"]`)); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${k} se sale a ${ancho}px`); } await p.context().close(); } }
 (async () => { const b = await chromium.launch(), L = { reglas, jugar, crear, medidas }, n = Object.keys(L);
   const r = await Promise.allSettled(n.map((k) => L[k](b)));
   r.forEach((x, i) => console.log(n[i], x.status === "fulfilled" ? "bien " + (x.value || "") : x.reason.message)); await b.close(); process.exitCode = r.some((x) => x.status !== "fulfilled") ? 1 : 0; })();

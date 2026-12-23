@@ -1,6 +1,14 @@
 // Hoja de Fate (reglas de Fate Condensed, CC BY 3.0). Textos propios en español, resumidos.
+// Colocación, regla por regla:
+// - Los aspectos se invocan DESPUÉS de tirar: van pegados al resultado, siempre a la vista, y se tocan ahí.
+// - Un punto de destino se gasta en un aspecto o se gana con él: los puntos van arriba y «Me complicó» va en la complicación.
+// - Primero dices qué haces y después eliges habilidad: la acción se elige antes, con un toque.
+// - Las habilidades forman una pirámide (1 de +4, 2 de +3, 3 de +2, 4 de +1): se dibujan así.
+// - Las proezas van junto a las habilidades, y la que sirve para una tirada aparece en su resultado.
+// - El estrés solo importa en un conflicto y se borra al terminar la escena: tiene su pestaña.
+// - Una consecuencia aguanta daño y además es un aspecto: se escribe en Conflicto y sale también entre los aspectos.
 // Los dados Fate se tiran con 4d6: 1–2 es −, 3–4 es 0 y 5–6 es +, la equivalencia habitual.
-import { esc, sg, copia, btn, op, campo, selector, borrarHtml, accionLista, escribir, irAlResultado, activo as P } from "./hoja-base.js?v=0.48.0";
+import { esc, sg, copia, btn, op, campo, seg, pestanas, selector, borrarHtml, accionLista, escribir, irAlResultado, activo as P } from "./hoja-base.js?v=0.48.0";
 
 const ESCALA = { 8: "Legendario", 7: "Épico", 6: "Fantástico", 5: "Soberbio", 4: "Excelente", 3: "Bueno", 2: "Aceptable", 1: "Normal", 0: "Mediocre", "-1": "Malo", "-2": "Terrible", "-3": "Catastrófico", "-4": "Espantoso" };
 const grado = (n) => ESCALA[Math.max(-4, Math.min(8, n))];
@@ -88,62 +96,68 @@ function aguantar(p, n, tipo) {
     if (est > libres) continue;
     if (!mejor || abs < mejor.abs || (abs === mejor.abs && peor < mejor.peor)) mejor = { c, abs, est, peor }; // a igualdad, evita la grave
   }
-  if (!mejor) return `Golpe de ${n}: no te alcanza. Quedas fuera de combate y quien te golpeó decide qué pasa.`;
+  if (!mejor) return { txt: `Golpe de ${n}: no te alcanza. Quedas fuera de combate y quien te golpeó decide qué pasa.`, est: 0, con: [], tipo };
   const partes = [];
   if (mejor.est) partes.push(`marca ${mejor.est} de estrés ${tipo === "f" ? "físico" : "mental"}`);
   for (const x of mejor.c) partes.push(`anota una consecuencia ${x[1].toLowerCase()}`);
-  return `Golpe de ${n}: ${partes.join(", ").replace(/, ([^,]*)$/, " y $1")}.`;
+  return { txt: `Golpe de ${n}: ${partes.join(", ").replace(/, ([^,]*)$/, " y $1")}.`, est: mejor.est, con: mejor.c.map((x) => x[0]), tipo };
 }
 
 // ---------- Dibujo ----------
 const dado = (n) => `<i class="fd ${n > 0 ? "mas" : n < 0 ? "men" : ""}" aria-label="${n > 0 ? "más" : n < 0 ? "menos" : "cero"}">${n > 0 ? "+" : n < 0 ? "−" : ""}</i>`;
 
-function aspectosDe(p) {
-  return [
-    ...p.asp.map((t, i) => ({ k: "a" + i, t, et: ASP[i][0] })),
-    ...CON.map(([k, n]) => ({ k: "c" + k, t: p.con[k], et: "Consecuencia " + n.toLowerCase() })),
-    ...p.sit.map((x, i) => ({ k: "s" + i, t: x.n, et: "Escena", libres: x.g })),
-  ].filter((x) => (x.t || "").trim());
+// Invocar: solo con una tirada a la vista. Las gratis van primero y se pueden acumular; pagando, una vez por aspecto.
+function invocarHtml(p, k, libres = 0) {
+  const L = p.last; if (!L) return "";
+  const ya = L.inv.includes(k), d = `data-k="${k}"${libres > 0 || (p.pd > 0 && !ya) ? "" : " disabled"}`;
+  return `<div class="ft-usar">${btn("inv", "+2", d)}${btn("rep", "Repetir", d)}</div>`;
+}
+const carta = (k, et, t, p, cls = "", extra = "") => `<li class="ft-carta ${cls}"><small>${et}</small><p data-no-traducir>${esc(t)}</p>${extra}${invocarHtml(p, k)}</li>`;
+function pAspectos(p) {
+  const L = p.last, con = CON.filter(([k]) => (p.con[k] || "").trim());
+  const propios = p.asp.map((t, i) => (t.trim() ? carta("a" + i, ASP[i][0], t, p, i === 0 ? "ft-principal" : i === 1 ? "ft-lio" : "", i === 1 ? btn("pd", "Me complicó: +1", 'data-d="1"', "ft-enlace") : "") : "")).join("");
+  return `<section class="ft-mesa"><h2>Aspectos</h2><p class="ft-pista">${L ? `Toca +2 o Repetir en el que venga al caso. Cuesta 1 punto y te ${p.pd === 1 ? "queda" : "quedan"} ${p.pd}.` : "Tira primero. Después, aquí mismo, gastas puntos para mejorar la tirada."}</p>
+    ${propios ? "" : `<p class="ft-pista">Todavía no escribiste ninguno. Ve a «Personaje».</p>`}
+    <ul class="ft-cartas">${propios}${con.map(([k, n]) => carta("c" + k, "Consecuencia " + n.toLowerCase(), p.con[k], p, "ft-herida")).join("")}
+    ${p.sit.map((x, i) => `<li class="ft-carta ft-escena"><small>De la escena</small>${campo(`sit.${i}.n`, x.n, "Aspecto de la escena", "Todo a oscuras")}${btn("sitno", "✕", `data-i="${i}" aria-label="Borrar aspecto"`, "ft-x")}
+      <div class="ft-libres"><span>Gratis</span>${btn("sit", "−", `data-i="${i}" data-d="-1" aria-label="Quitar invocación gratis"`)}<b>${x.g}</b>${btn("sit", "+", `data-i="${i}" data-d="1" aria-label="Sumar invocación gratis"`)}</div>${x.n.trim() || x.g ? invocarHtml(p, "s" + i, x.g) : ""}</li>`).join("")}
+    <li class="ft-nueva">${btn("sitsi", "+ Aspecto de la escena")}</li></ul></section>`;
 }
 function pTirada(S, p) {
   const L = p.last;
-  const conf = `<div class="ft-conf"><label><span>Qué haces</span><select data-sxf="$ac">${op(Object.entries(ACC).map(([k, v]) => [k, v[0]]), S.ac)}</select></label>
-    <label><span>Dificultad o tirada rival</span><select data-sxf="$dif">${op([["", "Sin decir"], ...Array.from({ length: 13 }, (_, i) => [i - 4, `${sg(i - 4)} ${grado(i - 4)}`])], S.dif ?? "")}</select></label></div>`;
+  const conf = `<h2 class="ft-oculto">Tirada</h2>${seg("ac", Object.entries(ACC).map(([k, v]) => [k, v[0]]), S.ac, "Qué haces")}
+    <label class="ft-lin ft-dif"><span>${S.ac === "atacar" || S.ac === "defender" ? "Tirada del rival" : "Dificultad"}</span><select data-sxf="$dif">${op([["", "Sin decir"], ...Array.from({ length: 13 }, (_, i) => [i - 4, `${sg(i - 4)} ${grado(i - 4)}`])], S.dif ?? "")}</select></label>`;
   if (!L) return `<section class="ft-tir">${conf}<p class="ft-pista">${ACC[S.ac][1]} Toca una habilidad para tirar los 4 dados.</p></section>`;
-  const o = salida(L), usados = new Set(L.inv);
-  const inv = aspectosDe(p).map((x) => {
-    const gratis = x.libres > 0, puede = gratis || (p.pd > 0 && !usados.has(x.k));
-    const d = `data-k="${x.k}"${puede ? "" : " disabled"}`;
-    return `<li><span><small>${x.et}${gratis ? ` · <b>${x.libres} gratis</b>` : ""}</small><span data-no-traducir>${esc(x.t)}</span></span>${btn("inv", "+2", d)}${btn("rep", "Repetir", d)}</li>`;
-  }).join("");
+  const o = salida(L), golpe = o && L.ac === "defender" && o.i === 0 ? -o.s : 0;
   const pros = p.pro.map((x, i) => ({ ...x, i })).filter((x) => x.h && x.h === L.h);
   return `<section class="ft-tir" aria-live="polite">${conf}
     <div class="ft-res r${o ? o.i : "n"}"><div class="ft-dados">${L.d.map(dado).join("")}</div>
-      <div><b class="ft-tot">${sg(esfuerzo(L))}</b> <strong>${grado(esfuerzo(L))}</strong><p>${NH[L.h]} ${sg(L.m)}${L.b ? ` · extras ${sg(L.b)}` : ""}</p></div>
+      <div><b class="ft-tot">${sg(esfuerzo(L))}</b> <strong>${grado(esfuerzo(L))}</strong><p><span>${NH[L.h]}</span> ${sg(L.m)}${L.b ? ` · extras ${sg(L.b)}` : ""}</p></div>
       ${o ? `<p class="ft-sal"><b>${RES[o.i]}.</b> ${o.t}</p>` : `<p class="ft-sal">Elige la dificultad para ver el resultado.</p>`}</div>
-    ${pros.map((x) => btn("pro", `${L.pro?.includes(x.i) ? "Quitar" : "Usar"} proeza +2: <span data-no-traducir>${esc(x.n)}</span>`, `data-i="${x.i}" aria-pressed="${!!L.pro?.includes(x.i)}"`, "ft-ancho")).join("")}
-    ${inv ? `<details class="ft-inv" ${S.verInv ? "open" : ""}><summary data-a="x-verinv">Invocar un aspecto · puntos de destino: ${p.pd}</summary><ul>${inv}</ul></details>` : ""}</section>`;
+    ${golpe ? `<div class="ft-golpe"><span>Aguantar el golpe</span>${btn("aguantar", "Físico", `data-t="f" data-n="${golpe}"`)}${btn("aguantar", "Mental", `data-t="m" data-n="${golpe}"`)}</div>` : ""}
+    ${pros.map((x) => btn("pro", `${L.pro?.includes(x.i) ? "Quitar" : "Usar"} proeza +2: <span data-no-traducir>${esc(x.n)}</span>`, `data-i="${x.i}" aria-pressed="${!!L.pro?.includes(x.i)}"`, "ft-ancho")).join("")}</section>`;
 }
 function pHab(p) {
-  const l = HAB.map((h, i) => [...h, niv(p, h[0]), i]).sort((a, b) => b[3] - a[3] || a[4] - b[4]);
-  const fila = ([k, n, d, v]) => `<li>${btn("tirar", `<span>${n}<small>${d}</small></span><b>${sg(v)}</b>`, `data-k="${k}"`)}</li>`;
-  const con = l.filter((x) => x[3] > 0), sin = l.filter((x) => x[3] <= 0);
-  return `<section><h2>Habilidades</h2>${con.length ? `<ul class="ft-hab">${con.map(fila).join("")}</ul>` : `<p class="ft-pista">Todavía no repartiste habilidades. Ve a «Personaje».</p>`}
-    <details><summary>Las demás, todas en +0</summary><ul class="ft-hab">${sin.map(fila).join("")}</ul></details></section>`;
+  const de = (v) => HAB.filter(([k]) => niv(p, k) === v), b = ([k, n, d]) => btn("tirar", n, `data-k="${k}" title="${d}"`);
+  const pisos = [5, 4, 3, 2, 1].map((v) => [v, de(v)]).filter(([, l]) => l.length);
+  const sin = HAB.filter(([k]) => niv(p, k) <= 0);
+  return `<section><h2>Habilidades</h2>${pisos.length ? `<div class="ft-pir">${pisos.map(([v, l]) => `<div class="ft-piso"><span><b>${sg(v)}</b><small>${grado(v)}</small></span><div>${l.map(b).join("")}</div></div>`).join("")}</div>` : `<p class="ft-pista">Todavía no repartiste habilidades. Ve a «Personaje».</p>`}
+    <details><summary>Las demás, todas en +0</summary><div class="ft-resto">${sin.map(b).join("")}</div></details></section>`;
 }
-function pEstado(p) {
-  const pista = (t, k, nom) => { const n = casillas(niv(p, k)), v = p.est[t] || 0; return `<div class="ft-pista-e"><span>${nom}</span><div>${Array.from({ length: n }, (_, i) => btn("est", "", `data-t="${t}" data-v="${i + 1}" aria-pressed="${i < v}" aria-label="${nom} ${i + 1}"`, i < v ? "on" : "")).join("")}</div></div>`; };
-  const extra = niv(p, "fisico") >= 5 || niv(p, "voluntad") >= 5;
-  return `<section><h2>Estrés y consecuencias</h2>${pista("f", "fisico", "Físico")}${pista("m", "voluntad", "Mental")}
-    <div class="ft-golpe"><label><span>Recibí un golpe de</span><select data-sxf="$golpe">${op(Array.from({ length: 12 }, (_, i) => [i + 1, i + 1]), p.golpe || 1)}</select></label>${btn("golpe", "Físico", 'data-t="f"')}${btn("golpe", "Mental", 'data-t="m"')}</div>
-    ${p.consejo ? `<p class="ft-consejo" role="status">${esc(p.consejo)}</p>` : ""}
-    <div class="ft-cons">${CON.filter(([k]) => k !== "leve2" || extra || p.con.leve2).map(([k, n, v, d]) => `<label><span>${n} <small>aguanta ${v}</small></span>${campo("con." + k, p.con[k], n, d)}</label>`).join("")}</div>
+function pProezas(p) {
+  if (!p.pro.length) return "";
+  return `<section><h2>Proezas</h2><ul class="ft-proezas">${p.pro.map((x, i) => `<li><div><b data-no-traducir>${esc(x.n || "Sin nombre")}</b><p data-no-traducir>${esc(x.d)}</p></div>${x.h ? `<small>Sale al tirar <span>${NH[x.h]}</span></small>` : btn("usada", x.u ? "Usada" : "Usar", `data-i="${i}" aria-pressed="${!!x.u}"`)}</li>`).join("")}</ul></section>`;
+}
+function pConflicto(p) {
+  const pista = (t, k, nom) => { const n = casillas(niv(p, k)), v = p.est[t] || 0; return `<div class="ft-pista-e"><span>${nom}<small>por ${NH[k]}</small></span><div>${Array.from({ length: n }, (_, i) => btn("est", "", `data-t="${t}" data-v="${i + 1}" aria-pressed="${i < v}" aria-label="${nom} ${i + 1}"`, i < v ? "on" : "")).join("")}</div></div>`; };
+  const extra = niv(p, "fisico") >= 5 || niv(p, "voluntad") >= 5, sug = p.sug;
+  return `<section><h2>En tu turno</h2><dl class="ft-turno"><dt>Una acción</dt><dd>Superar, crear ventaja o atacar.</dd><dt>Y además</dt><dd>Moverte a una zona vecina, si nada te frena.</dd><dt>Cuando te atacan</dt><dd>Te defiendes siempre, aunque no sea tu turno.</dd></dl></section>
+  <section><h2>Recibí un golpe</h2><div class="ft-golpe"><label><span>De cuánto</span><select data-sxf="$golpe">${op(Array.from({ length: 12 }, (_, i) => [i + 1, i + 1]), p.golpe || 1)}</select></label>${btn("golpe", "Físico", 'data-t="f"')}${btn("golpe", "Mental", 'data-t="m"')}</div>
+    ${p.consejo ? `<p class="ft-consejo" role="status">${esc(p.consejo)}</p>${sug?.est ? btn("marcar", "Marcar el estrés", "", "ft-ancho ft-pri") : ""}` : ""}
+    <h3>Estrés</h3>${pista("f", "fisico", "Físico")}${pista("m", "voluntad", "Mental")}
+    <h3>Consecuencias</h3><div class="ft-cons">${CON.filter(([k]) => k !== "leve2" || extra || p.con.leve2).map(([k, n, v, d]) => `<label class="${sug?.con.includes(k) && !(p.con[k] || "").trim() ? "ft-falta" : ""}"><b aria-label="aguanta ${v}">${v}</b><span>${n}</span>${campo("con." + k, p.con[k], n, d)}</label>`).join("")}</div></section>
+  <section><h2>Para terminar</h2><p class="ft-pista">Puedes rendirte antes de que el rival tire. Pierdes, pero tú cuentas cómo sales. Ganas 1 punto de destino, y 1 más por cada consecuencia de este conflicto.</p>
     ${btn("escena", "Terminó la escena: borrar el estrés", "", "ft-ancho")}</section>`;
-}
-function pEscena(p) {
-  return `<section><h2>Aspectos de la escena</h2><p class="ft-pista">Lo que es verdad ahora mismo: «Todo a oscuras», «Piso resbaloso». El número son invocaciones gratis.</p>
-    ${p.sit.map((x, i) => `<div class="ft-sit">${campo(`sit.${i}.n`, x.n, "Aspecto de la escena", "Todo a oscuras")}<span>${btn("sit", "−", `data-i="${i}" data-d="-1" aria-label="Quitar invocación gratis"`)}<b>${x.g}</b>${btn("sit", "+", `data-i="${i}" data-d="1" aria-label="Sumar invocación gratis"`)}</span>${btn("sitno", "✕", `data-i="${i}" aria-label="Borrar aspecto"`)}</div>`).join("")}
-    ${btn("sitsi", "Agregar aspecto", "", "ft-ancho")}</section>`;
 }
 function piramide(p) {
   const n = [0, 0, 0, 0, 0, 0]; for (const [k] of HAB) n[Math.max(0, Math.min(5, niv(p, k)))]++;
@@ -153,16 +167,18 @@ function piramide(p) {
   return falta.length ? `Te falta poner: ${falta.join(", ")}.` : "Habilidades completas.";
 }
 function vPersonaje(S, p) {
-  return `<section><h2>Aspectos</h2>${ASP.map(([n, d, ej], i) => `<label class="ft-asp"><span>${n} <small>${d}</small></span>${campo("asp." + i, p.asp[i], n, ej)}</label>`).join("")}</section>
+  return `<section><h2>Nombre</h2><input class="ft-nom" data-sxf="nombre" value="${esc(p.nombre)}" maxlength="60" aria-label="Nombre del personaje" placeholder="Nombre"></section>
+  <section><h2>Aspectos</h2>${ASP.map(([n, d, ej], i) => `<label class="ft-asp"><span>${n} <small>${d}</small></span>${campo("asp." + i, p.asp[i], n, ej)}</label>`).join("")}</section>
   <section><h2>Habilidades</h2><p class="ft-pista">Al empezar: 1 en +4, 2 en +3, 3 en +2 y 4 en +1.</p><p class="ft-consejo">${piramide(p)}</p>
     <div class="ft-rep">${HAB.map(([k, n, d]) => `<label title="${d}"><span>${n}</span><select data-sxf="hab.${k}">${op([0, 1, 2, 3, 4, 5].map((v) => [v, sg(v)]), niv(p, k))}</select></label>`).join("")}</div></section>
   <section><h2>Proezas</h2><p class="ft-pista">Lo que solo tú haces. Tres son gratis; cada una de más baja en 1 tu recuperación.</p>
     ${p.pro.map((x, i) => `<div class="ft-pro">${campo(`pro.${i}.n`, x.n, "Nombre de la proeza", "Nombre")}<textarea data-sxf="pro.${i}.d" rows="2" maxlength="300" aria-label="Qué hace" placeholder="Porque soy…, tengo +2 a… cuando…">${esc(x.d)}</textarea><label><span>Da +2 a</span><select data-sxf="pro.${i}.h">${op([["", "Otra cosa"], ...HAB.map(([k, n]) => [k, n])], x.h)}</select></label>${btn("prono", "Quitar", `data-i="${i}"`)}</div>`).join("")}
     ${recup(p) > 1 || p.pro.length < 3 ? btn("prosi", "Agregar proeza", "", "ft-ancho") : `<p class="ft-pista">No puedes sumar más: tu recuperación no baja de 1.</p>`}
     <label class="ft-lin"><span>Recuperación base <small>3 al empezar</small></span><select data-sxf="base">${op([1, 2, 3, 4, 5, 6].map((v) => [v, v]), p.base)}</select></label></section>
-  <section><h2>Descripción y notas</h2><textarea data-sxf="desc" rows="2" maxlength="400" aria-label="Descripción" placeholder="Cómo se ve, de dónde viene">${esc(p.desc)}</textarea><textarea data-sxf="notas" rows="5" maxlength="4000" aria-label="Notas" placeholder="Notas de la partida">${esc(p.notas)}</textarea></section>
   <section class="ft-pie"><button type="button" data-mr-imprimir="fate">Hoja imprimible (PDF)</button>${borrarHtml(S)}</section>`;
 }
+const vNotas = (p) => `<section><h2>Descripción</h2><textarea data-sxf="desc" rows="3" maxlength="400" aria-label="Descripción" placeholder="Cómo se ve, de dónde viene">${esc(p.desc)}</textarea></section>
+  <section><h2>Notas</h2><textarea data-sxf="notas" rows="14" maxlength="4000" aria-label="Notas" placeholder="Notas de la partida">${esc(p.notas)}</textarea></section>`;
 const vAyuda = () => `<section class="ft-ayuda"><h2>Fate en cinco pasos</h2><ol>
   <li><b>Di qué haces.</b> Después eliges la habilidad que mejor encaja.</li>
   <li><b>Tira 4 dados.</b> Cada uno suma 1, resta 1 o no cambia nada. Súmalos a tu habilidad.</li>
@@ -174,18 +190,17 @@ const vAyuda = () => `<section class="ft-ayuda"><h2>Fate en cinco pasos</h2><ol>
   <dt>Invocar</dt><dd>Usar un aspecto a tu favor. Cada aspecto se paga una sola vez por tirada.</dd>
   <dt>Impulso</dt><dd>Un aspecto que se usa gratis una vez y desaparece.</dd>
   <dt>Proeza</dt><dd>Un truco propio de tu personaje, casi siempre +2 en un caso concreto.</dd>
-  <dt>Consecuencia</dt><dd>Una herida o un trauma. También es un aspecto y pueden usarlo en tu contra.</dd></dl></section>`;
+  <dt>Consecuencia</dt><dd>Una herida o un trauma. También es un aspecto y pueden usarlo en tu contra.</dd></dl>
+  <h2>Para qué sirve cada habilidad</h2><dl class="ft-dos">${HAB.map(([, n, d]) => `<div><dt>${n}</dt><dd>${d}</dd></div>`).join("")}</dl></section>`;
 
+const TABS = [["jugar", "Jugar"], ["conflicto", "Conflicto"], ["notas", "Notas"], ["personaje", "Personaje"], ["ayuda", "Ayuda"]];
 function dibujar(S) {
-  const p = P(S), v = S.ver || "jugar", tab = (k, n) => btn("ver", n, `role="tab" data-k="${k}" aria-selected="${v === k}"`);
-  return `<div class="ft"><header>
-    ${selector(S)}
-    ${v === "personaje" ? `<input class="ft-nom" data-sxf="nombre" value="${esc(p.nombre)}" maxlength="60" aria-label="Nombre del personaje" placeholder="Nombre">` : `<h1 class="ft-nom" data-no-traducir>${esc(p.nombre || "Sin nombre")}</h1>`}
-    ${p.asp[0] && v === "jugar" ? `<p class="ft-conc" data-no-traducir>${esc(p.asp[0])}</p>` : ""}
-    <div class="ft-pd"><div><b>${p.pd}</b><span>puntos de destino</span></div>${btn("pd", "−1", `data-d="-1"${p.pd ? "" : " disabled"} aria-label="Gastar un punto de destino"`)}${btn("pd", "+1", 'data-d="1" aria-label="Ganar un punto de destino"')}${btn("sesion", "Nueva sesión", `title="Empiezas con al menos ${recup(p)}"`)}</div>
-  </header>
-  <nav class="ft-tabs" role="tablist">${tab("jugar", "Jugar")}${tab("personaje", "Personaje")}${tab("ayuda", "Cómo se juega")}</nav>
-  <div class="ft-c">${v === "personaje" ? vPersonaje(S, p) : v === "ayuda" ? vAyuda() : pTirada(S, p) + pHab(p) + pEstado(p) + pEscena(p)}</div></div>`;
+  const p = P(S), v = TABS.some(([k]) => k === S.ver) ? S.ver : "jugar";
+  const cuerpo = { jugar: () => pTirada(S, p) + pAspectos(p) + pHab(p) + pProezas(p), conflicto: () => pConflicto(p), notas: () => vNotas(p), personaje: () => vPersonaje(S, p), ayuda: vAyuda }[v]();
+  return `<div class="ft fa"><header><div class="ft-an">
+    ${selector(S)}<h1 class="ft-nom ft-oculto" data-no-traducir>${esc(p.nombre || "Sin nombre")}</h1>
+    <div class="ft-pd"><div><b>${p.pd}</b><span>puntos de destino</span><i class="ft-fichas" aria-hidden="true">${"<u></u>".repeat(Math.min(6, p.pd))}</i></div>${btn("pd", "−1", `data-d="-1"${p.pd ? "" : " disabled"} aria-label="Gastar un punto de destino"`)}${btn("pd", "+1", 'data-d="1" aria-label="Ganar un punto de destino"')}${btn("sesion", "Nueva sesión", `title="Empiezas con al menos ${recup(p)}"`)}</div>
+  </div></header>${pestanas(TABS, v)}<div class="ft-c">${cuerpo}</div></div>`;
 }
 
 // ---------- Acciones ----------
@@ -201,16 +216,19 @@ function accion(a, d, S, r) {
   p.aviso = 0;
   switch (a) {
     case "ver": S.ver = d.k; S.borrar = 0; break;
-    case "verinv": S.verInv = !S.verInv; break;
+    case "set": cambiar(S, "$" + d.k, d.v); break;
     case "tirar": p.last = { h: d.k, m: niv(p, d.k), d: tirar4(), b: 0, ac: S.ac, dif: S.dif ?? null, inv: [], pro: [] }; irAlResultado(); break;
     case "inv": if (!invocar(p, d.k)) return false; L.b += 2; p.aviso = 1; break;
     case "rep": if (!invocar(p, d.k)) return false; L.d = tirar4(); break;
     case "pro": { const i = +d.i, ya = L.pro.includes(i); L.pro = ya ? L.pro.filter((x) => x !== i) : [...L.pro, i]; L.b += ya ? -2 : 2; p.aviso = ya ? 0 : 1; break; }
     case "pd": p.pd = Math.max(0, p.pd + +d.d); break;
-    case "sesion": p.pd = Math.max(p.pd, recup(p)); p.last = null; break;
+    case "sesion": p.pd = Math.max(p.pd, recup(p)); p.last = null; for (const x of p.pro) x.u = 0; break;
+    case "usada": { const x = p.pro[+d.i]; x.u = x.u ? 0 : 1; break; }
     case "est": { const v = +d.v; p.est[d.t] = p.est[d.t] === v ? v - 1 : v; break; }
-    case "golpe": p.consejo = aguantar(p, p.golpe || 1, d.t); break;
-    case "escena": p.est = { f: 0, m: 0 }; p.consejo = ""; break;
+    case "golpe": p.sug = aguantar(p, p.golpe || 1, d.t); p.consejo = p.sug.txt; break;
+    case "aguantar": p.golpe = Math.min(12, +d.n); p.sug = aguantar(p, +d.n, d.t); p.consejo = p.sug.txt; S.ver = "conflicto"; requestAnimationFrame(() => scrollTo(0, 0)); break;
+    case "marcar": p.est[p.sug.tipo] = (p.est[p.sug.tipo] || 0) + p.sug.est; p.sug.est = 0; break;
+    case "escena": p.est = { f: 0, m: 0 }; p.consejo = ""; p.sug = null; break;
     case "sitsi": p.sit.push({ n: "", g: 1 }); break;
     case "sitno": p.sit.splice(+d.i, 1); if (L) L.inv = L.inv.filter((k) => k[0] !== "s"); break;
     case "sit": { const x = p.sit[+d.i]; x.g = Math.max(0, x.g + +d.d); break; }
