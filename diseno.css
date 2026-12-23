@@ -130,7 +130,7 @@
 #mr-menu .mr-m-cab{padding:6px 14px 10px 42px!important;border-bottom:1px solid var(--m-line)!important}
 #mr-menu .mr-m-cab[aria-current="true"]{background:none!important;cursor:default}
 #mr-menu .mr-m-cab:not([aria-current="true"]):hover{background:var(--m-hover)!important}
-#mr-menu .mr-m-cab:not([aria-current="true"]) span::after{content:" · volver";font:12px var(--m-font);color:var(--m-acc)}
+#mr-menu .mr-m-cab:not([aria-current="true"],.mr-m-cambio) span::after{content:" · volver";font:12px var(--m-font);color:var(--m-acc)}
 #mr-menu .mr-m-otros [aria-current="true"]{background:var(--m-hover)!important;color:var(--m-fg)!important;font-weight:700!important}
 
 /* ---------- Cuaderno: creador de personaje y «Editar personaje» a pantalla completa ----------

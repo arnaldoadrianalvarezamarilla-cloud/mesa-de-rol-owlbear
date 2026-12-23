@@ -484,6 +484,7 @@ const redibujarExtra = () => { $(".mr-extra")?.remove(); aplicar(); };
 // ---------- Menú de sistemas ----------
 // Foco actual: 5.ª edición (SRD). El resto de sistemas sigue disponible en un apartado plegado.
 const PRINCIPALES = ["d20"];
+const principales = () => [...PRINCIPALES, ...Object.keys(window.__sistemas || {})];
 window.__menuNovato = () => { $("#mr-menu").hidden = true; menu(); };
 function menu() {
   const nav = [...document.querySelectorAll("#nav [data-go]")];
@@ -493,12 +494,12 @@ function menu() {
   if ($("#mr-sis-nombre").textContent !== nombre) $("#mr-sis-nombre").textContent = nombre;
   if ($("#mr-sis").title !== titulo) $("#mr-sis").title = titulo;
   const item = (b) => `<button data-go="${esc(b.dataset.go)}" ${b === cur ? 'aria-current="true"' : ""}>${esc(b.dataset.go === "d20" ? "5.ª edición · SRD (hoja D20 Heroico)" : b.textContent)}</button>`;
-  const otros = nav.filter((b) => !PRINCIPALES.includes(b.dataset.go));
-  const abierto = cur && !PRINCIPALES.includes(cur.dataset.go);
-  const menuHtml = nav.filter((b) => PRINCIPALES.includes(b.dataset.go)).map(item).join("")
-    + `<button data-mr-crear>Crear personaje</button>${document.body.dataset.sys === "d20" ? `<button data-mr-subir>Subir de nivel</button><button data-mr-quitar-nivel>Quitar último nivel</button>` : ""}`
+  const otros = nav.filter((b) => !principales().includes(b.dataset.go)), otro = !!window.__sistemas?.[document.body.dataset.sys];
+  const abierto = cur && !principales().includes(cur.dataset.go);
+  const menuHtml = nav.filter((b) => principales().includes(b.dataset.go)).map(item).join("")
+    + `${otro ? "" : `<button data-mr-crear>Crear personaje</button>`}${document.body.dataset.sys === "d20" ? `<button data-mr-subir>Subir de nivel</button><button data-mr-quitar-nivel>Quitar último nivel</button>` : ""}`
     + (document.body.dataset.sys === "d20" ? `<button data-mr-imprimir>Hoja imprimible (PDF)</button><button data-mr-novato>Modo novato: ${novatoActivo() ? "activado" : "desactivado"}</button><button data-mr-tema>Estilo de la hoja</button>` : "")
-    + `<button data-mr-pj>Mis personajes y PNJ</button><button data-mr-mesa>Hojas de la mesa (compartir)</button><button data-mr-botin>Botín del grupo</button>${document.body.dataset.sys === "d20" ? `<button data-mr-sesion>Resumen de la sesión</button><button data-mr-logros>Logros</button><button data-mr-plantillas>Plantillas de área ★</button>` : ""}${window.__rol === "GM" ? `<button data-mr-maestro>Pantalla del máster</button><button data-mr-oneshot>Paquete de oneshot ★</button><button data-mr-premios>Recompensas (máster)</button><button data-mr-reglas>Reglas de la mesa (máster)</button>` : ""}${(window.__menuExtra || []).map((f) => { try { return f() || ""; } catch { return ""; } }).join("")}<button data-mr-biblioteca>Biblioteca de compendios</button><button data-mr-cuenta>Cuenta y personajes en la nube</button><button data-mr-idioma data-no-traducir>${window.__idioma === "en" ? "Language: English · Cambiar a español" : "Idioma: Español · Switch to English"}</button><button data-mr-unidad data-no-traducir>${window.__idioma === "en" ? (window.__unidad === "pies" ? "Units: feet · Switch to meters" : "Units: meters · Switch to feet") : (window.__unidad === "pies" ? "Medidas: pies · Cambiar a metros" : "Medidas: metros · Cambiar a pies")}</button><hr><button data-mr-sug>Errores y sugerencias</button><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./simples.html?v=0.48.0">Mis hojas simples</a></details>`;
+    + `${otro ? "" : `<button data-mr-pj>Mis personajes y PNJ</button><button data-mr-mesa>Hojas de la mesa (compartir)</button>`}<button data-mr-botin>Botín del grupo</button>${document.body.dataset.sys === "d20" ? `<button data-mr-sesion>Resumen de la sesión</button><button data-mr-logros>Logros</button><button data-mr-plantillas>Plantillas de área ★</button>` : ""}${window.__rol === "GM" ? `<button data-mr-maestro>Pantalla del máster</button><button data-mr-oneshot>Paquete de oneshot ★</button><button data-mr-premios>Recompensas (máster)</button><button data-mr-reglas>Reglas de la mesa (máster)</button>` : ""}${(window.__menuExtra || []).map((f) => { try { return f() || ""; } catch { return ""; } }).join("")}<button data-mr-biblioteca>Biblioteca de compendios</button><button data-mr-cuenta>Cuenta y personajes en la nube</button><button data-mr-idioma data-no-traducir>${window.__idioma === "en" ? "Language: English · Cambiar a español" : "Idioma: Español · Switch to English"}</button><button data-mr-unidad data-no-traducir>${window.__idioma === "en" ? (window.__unidad === "pies" ? "Units: feet · Switch to meters" : "Units: meters · Switch to feet") : (window.__unidad === "pies" ? "Medidas: pies · Cambiar a metros" : "Medidas: metros · Cambiar a pies")}</button><hr><button data-mr-sug>Errores y sugerencias</button><button data-mr-creditos>ⓘ Créditos y licencia · versión ${esc(VERSION)}</button><details ${abierto ? "open" : ""}><summary>Otros sistemas (en desarrollo)</summary>${otros.map(item).join("")}<button data-go="inicio">Catálogo de sistemas</button><a href="./simples.html?v=0.48.0">Mis hojas simples</a></details>`;
   const mn = $("#mr-menu");
   if (mn.dataset.html !== menuHtml) { mn.innerHTML = agruparMenu(menuHtml); mn.dataset.html = menuHtml; }
 }
@@ -507,7 +508,7 @@ export function iniciarPestanas() {
   iniciarNotas({ redibujar: () => redibujarExtra() });
   if (!location.hash || location.hash === "#inicio") {
     let ultimo = null; try { ultimo = window.__almacen.getItem("mr-ultimo"); } catch {}
-    location.hash = ultimo || "d20";
+    location.hash = ultimo && $(`#nav [data-go="${CSS.escape(ultimo)}"]`) ? ultimo : "d20";
   }
   let pendiente = false;
   const programar = () => { if (pendiente) return; pendiente = true; requestAnimationFrame(() => { pendiente = false; aplicar(); menu(); }); };

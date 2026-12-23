@@ -72,6 +72,7 @@ import { iniciarSinConexion } from "./sinconexion.js?v=0.48.0";
 import { iniciarGuion } from "./guion.js?v=0.48.0";
 import { iniciarNubeMaestro } from "./nube-maestro.js?v=0.48.0";
 import { iniciarEstrenos } from "./estrenos.js?v=0.48.0";
+import { sistemasActivos } from "./sistemas.js?v=0.48.0";
 import { iniciarCartas } from "./cartas.js?v=0.48.0";
 import { iniciarIdioma, traducirAvisos, IDIOMA, UNIDAD } from "./idioma.js?v=0.48.0";
 
@@ -192,6 +193,7 @@ OBR.onReady(async () => {
   const playerKey = await OBR.player.getId();
   await prepararAlmacen(playerKey);
   window.__clasesExtra = { ...CL_EXTRA, ...clasesParaHoja() }; // clases SRD + clases de los compendios activos
+  window.__sistemas = sistemasActivos(); // Fate y los que sigan (sistemas.js)
   arrancarHojas();
   await iniciarRegistro(OBR);
   const destino = () => $("#mr-target")?.value || "everyone";
@@ -255,8 +257,15 @@ OBR.onReady(async () => {
   iniciarEstiloImpresion({ premium: () => (PARA_IMPRIMIR ? window.__almacen?.getItem("mr-pr-premium") === "1" : premiumActivo()) });
   // Hoja imprimible: se abre en una pestaña nueva del navegador (dentro de Owlbear no siempre se puede imprimir).
   document.addEventListener("click", async (ev) => {
-    if (!ev.target.closest("[data-mr-imprimir]")) return;
+    const bi = ev.target.closest("[data-mr-imprimir]"); if (!bi) return;
     $("#mr-menu").hidden = true;
+    const otro = window.__sistemas[bi.dataset.mrImprimir] ? bi.dataset.mrImprimir : "";
+    if (otro) {
+      const hoja = { [`hoja-${otro}`]: window.__almacen.getItem(`hoja-${otro}`) };
+      const u = new URL(`hojas.html?demo&lang=${IDIOMA}&p=${encodeURIComponent(await gz(JSON.stringify(hoja)))}#imprimir-${otro}`, location.href).href;
+      if (!window.open(u, "_blank")) location.hash = `imprimir-${otro}`;
+      return;
+    }
     const datos = { "hoja-d20": JSON.stringify(window.__hojas.getD()) };
     try { const inv = JSON.parse(window.__almacen.getItem("mr-extra") || "{}").d20?.inventario; if (inv) datos["mr-extra"] = JSON.stringify({ d20: { inventario: inv } }); } catch {} // la CA sale del equipo
     // Retrato: el subido en la vista para imprimir si es chico; si no, el retrato a color de la ficha (192 px).
@@ -349,7 +358,8 @@ OBR.onReady(async () => {
     if (!pedidos.length) {
       // No era una tirada. Si la hoja dejó una nota (sin espacios, descanso…), se muestra como aviso.
       const u = window.__hojas.ultimo(document.body.dataset.sys);
-      if (u && JSON.stringify(u) !== u0) OBR.notification.show(`${u.t}: ${u.x}`.slice(0, 200), "INFO");
+      if (u && u.publicar && JSON.stringify(u) !== u0) anotar(); // cambió una tirada ya hecha (p. ej. invocar un aspecto en Fate)
+      else if (u && !window.__sistemas[document.body.dataset.sys] && JSON.stringify(u) !== u0) OBR.notification.show(`${u.t}: ${u.x}`.slice(0, 200), "INFO");
       window.__trasAccion?.(); // p. ej. salvación de concentración tras recibir daño
       window.__trasUsar?.(b); // Bendición, Inspiración bárdica: elegir a quién
       return;

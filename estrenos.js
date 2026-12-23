@@ -8,6 +8,7 @@ export const ESTRENOS = {
   mundo: false,      // 3: encuentros al azar, trampas, viaje y clima (mundo.js)
   discord: false,    // 4: envíos a Discord y resumen de la mesa (discord.js, resumen-mesa.js)
   comunidad: false,  // 5: cartelera «Buscar grupo» e invitar amigos (partidas.js, cuenta.js)
+  sistemas: false,   // aparte: otros sistemas de juego además de la 5.ª edición (sistemas.js)
 };
 const CODIGO = "MESA-PILOTO", CLAVE = "mr-pruebas";
 let enMemoria = false; // si el navegador no deja guardar, vale hasta cerrar la hoja

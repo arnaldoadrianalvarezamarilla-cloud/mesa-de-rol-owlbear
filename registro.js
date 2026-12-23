@@ -1,6 +1,7 @@
 // Registro de tiradas compartido por la sala.
 // Las tiradas para "Toda la mesa" se guardan en los datos de la sala (las ven todos los que
 // tienen la extensión); las privadas solo quedan en el registro de quien tiró.
+import { creditosSistemas } from "./sistemas.js?v=0.48.0";
 import { pruebasHtml } from "./estrenos.js?v=0.48.0";
 const CLAVE = "rodeo.mesaderol.hojas/registro";
 const MAX = 24; // los datos de la sala tienen un límite de 16 kB entre todo
@@ -99,6 +100,7 @@ export function creditosHtml() {
     <p>Cambios: las reglas de 2024 y de 2014 (especies y razas, clases, trasfondos y rasgos hasta nivel 3) están resumidas y adaptadas con texto propio; no es el texto completo del SRD. Esta extensión no está afiliada ni respaldada por Wizards of the Coast.</p>
     <p>Dibujos de las fichas del bestiario: siluetas de <a href="https://game-icons.net" target="_blank" rel="noopener">Game-icons.net</a> (Lorc, Delapouite y colaboradores), bajo licencia <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Creative Commons Reconocimiento 3.0</a>. Cambios: color y marco redondo propios.</p>
     <p>Las tiradas en 3D usan la extensión Dice+ de Owlbear Rodeo, si está activa en la sala.</p>
+    ${creditosSistemas()}
     ${pruebasHtml()}
   </div>`;
 }
