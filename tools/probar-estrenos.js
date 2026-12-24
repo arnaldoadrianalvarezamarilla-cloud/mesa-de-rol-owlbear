@@ -25,6 +25,13 @@ async function recorrer(b, modo) {
     await p.waitForSelector("[data-mr-pruebas-no]");
     if (FOTOS) { await p.locator("[data-mr-pruebas]").scrollIntoViewIfNeeded(); await p.screenshot({ path: `${FOTOS}/creditos.png` }); }
     await p.click("[data-mr-cerrar-cred]"); await p.reload(); await p.waitForSelector("#mr-sis"); await p.waitForTimeout(1500); // se recuerda
+    // Fate y Terror: en la lista «Otros sistemas» y con botón propio en Créditos
+    for (const k of ["fate", "terror"]) {
+      assert.equal(await p.locator(`#mr-menu details [data-go="${k}"]`).count(), 1, k); await p.evaluate(() => (document.getElementById("mr-menu").hidden = true));
+      await p.click("#mr-sis"); await p.click("#mr-menu [data-mr-creditos]"); await p.click(`[data-mr-abrir-sis="${k}"]`); await p.waitForTimeout(2000); assert.ok(await p.locator(`#${k} .ft`).isVisible(), k);
+    }
+    await p.evaluate(() => (location.hash = "d20")); await p.waitForTimeout(500);
+    const q = await abrir(b, "hojas.html?demo&sin-guia&lang=es&pruebas=mesa-piloto#terror"); await q.waitForSelector("#terror .te"); assert.deepEqual(q.errores, []); await q.close(); // enlace directo
   }
   const si = modo === "pruebas";
   await p.click("#mr-sis"); await p.waitForTimeout(300);
