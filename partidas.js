@@ -1,9 +1,9 @@
 // Buscar grupo (0.38, idea del LFG de Roll20): cartelera pública de partidas. Los másters publican
 // (con su cuenta de Patreon, también la gratis) y los jugadores se apuntan dejando su contacto.
 // La misma cartelera se ve en la página pública (index.html) como vitrina del proyecto.
-import { SERVIDOR } from "./config-servidor.js?v=0.48.0";
-import { estrenado } from "./estrenos.js?v=0.48.0";
-import { sesion, api } from "./cuenta.js?v=0.48.0";
+import { SERVIDOR } from "./config-servidor.js?v=0.48.1";
+import { estrenado } from "./estrenos.js?v=0.48.1";
+import { sesion, api } from "./cuenta.js?v=0.48.1";
 // Sin internet o servidor caído, fetch da un error en inglés («Failed to fetch»): se muestra en español.
 const txtError = (e) => (e?.status ? e.message : "No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentar.");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

@@ -3,8 +3,8 @@
 // Mandar solo es de pago desde la 0.47 (premium.js); copiar el resumen y pegarlo a mano es gratis.
 // El enlace queda SOLO en el navegador del máster (un webhook permite escribir en el canal: no se comparte
 // por la sala) y solo su hoja publica, así no se repiten los mensajes.
-import { estrenado } from "./estrenos.js?v=0.48.0";
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.48.0";
+import { estrenado } from "./estrenos.js?v=0.48.1";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.48.1";
 const REG = "rodeo.mesaderol.hojas/registro";
 const LOCAL = "mr-discord", TALLY = "mr-discord-tally";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

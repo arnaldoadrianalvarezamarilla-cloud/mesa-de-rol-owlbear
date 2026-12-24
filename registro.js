@@ -1,8 +1,8 @@
 // Registro de tiradas compartido por la sala.
 // Las tiradas para "Toda la mesa" se guardan en los datos de la sala (las ven todos los que
 // tienen la extensión); las privadas solo quedan en el registro de quien tiró.
-import { creditosSistemas } from "./sistemas.js?v=0.48.0";
-import { pruebasHtml } from "./estrenos.js?v=0.48.0";
+import { creditosSistemas } from "./sistemas.js?v=0.48.1";
+import { pruebasHtml } from "./estrenos.js?v=0.48.1";
 const CLAVE = "rodeo.mesaderol.hojas/registro";
 const MAX = 24; // los datos de la sala tienen un límite de 16 kB entre todo
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

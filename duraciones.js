@@ -4,7 +4,7 @@
 // vuelve al primero; fuera de combate, el máster adelanta el tiempo (+1 min, +10 min, +1 h, +8 h).
 // Esa cuenta sola es de pago desde la 0.47 (premium.js); anotar, quitar y pasar el tiempo a mano es gratis.
 // Solo el cliente del máster descuenta, para que no se reste dos veces.
-import { maestroLibre } from "./premium.js?v=0.48.0";
+import { maestroLibre } from "./premium.js?v=0.48.1";
 const CLAVE = "rodeo.mesaderol.hojas/duraciones", FIN = "rodeo.mesaderol.hojas/duracion-fin";
 const INI = "rodeo.owlbear.initiative-tracker/metadata";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

@@ -22,9 +22,12 @@ export function activarPruebas(codigo) {
 }
 export function apagarPruebas() { enMemoria = false; try { localStorage.removeItem(CLAVE); } catch {} }
 
+// Enlace directo para el grupo de prueba: hojas.html?pruebas=mesa-piloto#terror
+try { const q = new URLSearchParams(location.search).get("pruebas"); if (q) activarPruebas(q); } catch {}
+
 // Bloque de ☰ → Créditos para el grupo de prueba.
 export const pruebasHtml = (error = "") => `<div data-mr-pruebas><h3>Grupo de prueba</h3>${modoPruebas()
-  ? `<p>Modo de pruebas activado: ves también las funciones que todavía no se estrenaron.</p><button type="button" data-mr-pruebas-no>Apagar modo de pruebas</button>`
+  ? `<p>Modo de pruebas activado: ves también las funciones que todavía no se estrenaron.</p><p class="mr-fila"><button type="button" data-mr-abrir-sis="fate">Abrir Fate</button><button type="button" data-mr-abrir-sis="terror">Abrir Terror</button></p><button type="button" data-mr-pruebas-no>Apagar modo de pruebas</button>`
   : `<form class="mr-fila" data-mr-pruebas-si><input name="c" maxlength="20" autocomplete="off" placeholder="Código de prueba" aria-label="Código de prueba"><button>Activar</button></form>${error ? `<p role="status">${error}</p>` : ""}`}</div>`;
 export function iniciarEstrenos() {
   const cambiar = (error) => { const c = document.querySelector("[data-mr-pruebas]"); if (c) c.outerHTML = pruebasHtml(error); };
@@ -32,5 +35,9 @@ export function iniciarEstrenos() {
     if (!ev.target.matches?.("[data-mr-pruebas-si]")) return;
     ev.preventDefault(); cambiar(activarPruebas(ev.target.c.value) ? "" : "Ese código no es correcto.");
   });
-  document.addEventListener("click", (ev) => { if (ev.target.closest("[data-mr-pruebas-no]")) { apagarPruebas(); cambiar(); } });
+  document.addEventListener("click", (ev) => {
+    // Las hojas de otros sistemas se preparan al cargar la página: por eso se abre recargando.
+    const s = ev.target.closest("[data-mr-abrir-sis]"); if (s) { location.hash = s.dataset.mrAbrirSis; setTimeout(() => location.reload(), 60); return; }
+    if (ev.target.closest("[data-mr-pruebas-no]")) { apagarPruebas(); cambiar(); }
+  });
 }

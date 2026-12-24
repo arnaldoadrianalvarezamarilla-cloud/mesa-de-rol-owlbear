@@ -12,7 +12,7 @@ export const leerCal = () => { try { return JSON.parse(localStorage.getItem(CAL)
 export const ponerCal = (c) => { try { localStorage.setItem(CAL, JSON.stringify(c)); } catch {} };
 export const MODOS = [["fichas", "Tamaño de las fichas (recomendado)"], ["rejilla", "Cuadrícula de Owlbear"], ["mapa", "Cuadrícula del mapa (mapa reescalado)"], ["manual", "Medida a mano"]];
 
-import { leerEnMetros } from "./unidades.js?v=0.48.0";
+import { leerEnMetros } from "./unidades.js?v=0.48.1";
 const mediana = (l) => { const s = l.slice().sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
 // Tamaño dibujado de una ficha en la escena (px).
 export function tamPx(it, dpi) {

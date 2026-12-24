@@ -8,7 +8,7 @@
 // - El estrés solo importa en un conflicto y se borra al terminar la escena: tiene su pestaña.
 // - Una consecuencia aguanta daño y además es un aspecto: se escribe en Conflicto y sale también entre los aspectos.
 // Los dados Fate se tiran con 4d6: 1–2 es −, 3–4 es 0 y 5–6 es +, la equivalencia habitual.
-import { esc, sg, copia, btn, op, campo, seg, pestanas, selector, borrarHtml, accionLista, escribir, irAlResultado, activo as P } from "./hoja-base.js?v=0.48.0";
+import { esc, sg, copia, btn, op, campo, seg, pestanas, selector, borrarHtml, accionLista, escribir, irAlResultado, activo as P } from "./hoja-base.js?v=0.48.1";
 
 const ESCALA = { 8: "Legendario", 7: "Épico", 6: "Fantástico", 5: "Soberbio", 4: "Excelente", 3: "Bueno", 2: "Aceptable", 1: "Normal", 0: "Mediocre", "-1": "Malo", "-2": "Terrible", "-3": "Catastrófico", "-4": "Espantoso" };
 const grado = (n) => ESCALA[Math.max(-4, Math.min(8, n))];

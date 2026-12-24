@@ -1,7 +1,7 @@
 // Grupo (0.39): diario de misiones, contactos (PNJ conocidos), cofre común y herramientas de seguridad.
 // Todo vive en una sola clave de la sala (room metadata), pequeña: la sala tiene 16 kB para TODAS
 // las extensiones. La carta X va por mensaje (broadcast) y es anónima.
-import { estrenado } from "./estrenos.js?v=0.48.0";
+import { estrenado } from "./estrenos.js?v=0.48.1";
 const CLAVE = "rodeo.mesaderol.hojas/grupo", CARTA_X = "rodeo.mesaderol.hojas/carta-x";
 const LIMITE = 5000;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
