@@ -61,6 +61,15 @@ async function pagina(b) {
   for (const x of ["Ataques en grupo", "Campañas del máster", "Abrir la hoja en el celular"]) assert.ok(txt.includes(x), x);
   assert.deepEqual(p.errores, []); if (FOTOS) await p.locator("#planes").screenshot({ path: `${FOTOS}/planes.png` }); await p.close();
 }
+// Prototipos retirados: no salen en el menú; con un personaje renombrado, esa hoja sigue estando.
+async function retirados(b) {
+  const MENU_OK = ["d20", "editor"], ver = (p) => p.evaluate(() => [...document.querySelectorAll("#mr-menu [data-go]")].map((e) => e.dataset.go));
+  const p = await abrir(b, "hojas.html?demo&sin-guia&lang=es#pf"); await p.waitForTimeout(1500);
+  assert.equal(await p.evaluate(() => location.hash + document.body.dataset.sys), "#d20d20"); await p.click("#mr-sis"); assert.deepEqual(await ver(p), MENU_OK); assert.deepEqual(p.errores, []); await p.close();
+  const q = await abrir(b, "hojas.html?demo&sin-guia&lang=es#pf", () => { const v = JSON.stringify({ nombre: "Mi héroe" }); try { localStorage.setItem("hoja-tactica", v); } catch {} }); await q.waitForTimeout(1500);
+  assert.equal(await q.evaluate(() => document.body.dataset.sys), "pf"); assert.match(await q.evaluate(() => document.querySelector("#pf").innerHTML), /Mi héroe/); await q.click("#mr-sis"); assert.deepEqual(await ver(q), ["d20", "pf", "editor"]);
+  await q.evaluate(() => (location.hash = "d20")); await q.waitForTimeout(400); assert.match(await q.evaluate(() => localStorage.getItem("hoja-tactica")), /Mi héroe/); assert.deepEqual(q.errores, []); await q.close();
+}
 (async () => { const b = await chromium.launch();
-  const r = await Promise.allSettled([recorrer(b, "publico"), recorrer(b, "pruebas"), pagina(b)]);
-  r.forEach((x, i) => console.log(["público", "pruebas", "página"][i], x.status === "fulfilled" ? "bien" : x.reason.message)); await b.close(); process.exitCode = r.some((x) => x.status !== "fulfilled") ? 1 : 0; })();
+  const r = await Promise.allSettled([recorrer(b, "publico"), recorrer(b, "pruebas"), pagina(b), retirados(b)]);
+  r.forEach((x, i) => console.log(["público", "pruebas", "página", "retirados"][i], x.status === "fulfilled" ? "bien" : x.reason.message)); await b.close(); process.exitCode = r.some((x) => x.status !== "fulfilled") ? 1 : 0; })();

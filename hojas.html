@@ -1301,6 +1301,12 @@ const SIS=window.__sistemas||{},SX={};
 for(const k in SIS){SX[k]=load('hoja-'+k,SIS[k].inicial());PLAY.push([k,SIS[k].nombre]);PRSYS.push([k,SIS[k].corto]);PRM[k]=()=>SIS[k].imprimir(SX[k]);
  const e=document.createElement('section');e.id=k;e.hidden=true;e.setAttribute('aria-label',SIS[k].nombre);$('#editor').before(e)}
 
+/* Prototipos retirados (0.48.1): táctico, sangre, luna y PbtA, más el catálogo. No se borra nada de lo guardado.
+   Si alguien le puso nombre propio a un personaje de ahí, esa hoja le sigue apareciendo. */
+const RETIRO=new Set(['inicio',...[['pf',P,P0],['vamp',GS.vamp,GV.vamp.init],['lobo',GS.lobo,GV.lobo.init],['apoc',A,A0]].filter(([,v,ini])=>v.nombre===ini.nombre).map(x=>x[0])]);
+for(const l of [PLAY,PRSYS])for(let i=l.length;i--;)if(RETIRO.has(l[i][0]))l.splice(i,1);
+window.__retiradas=RETIRO;
+
 /* ===================== CONTROL ===================== */
 const VIEWS={inicio:rI,d20:rD,pf:rP,vamp:rG,lobo:rG,apoc:rA,editor:rE,print:rPr};
 const SEC={inicio:'inicio',d20:'d20',pf:'pf',vamp:'got',lobo:'got',apoc:'apoc',editor:'editor',print:'print'};
@@ -1312,7 +1318,7 @@ $('#nav').innerHTML=PLAY.map(([k,n])=>`<button data-go="${k}">${n}</button>`).jo
 function show(s){
  if(s==='got')s='vamp';
  if(s.startsWith('imprimir-')){const k=s.slice(9);prSys=PRSYS.some(x=>x[0]===k)?k:'d20';s='print'}
- if(!VIEWS[s])s='inicio';
+ if(!VIEWS[s]||RETIRO.has(s)){if(s&&location.hash.slice(1)===s)history.replaceState(null,'','#d20');s='d20'}
  cur=s;document.body.dataset.sys=s;
  for(const id of new Set(Object.values(SEC)))$('#'+id).hidden=SEC[s]!==id;
  document.querySelectorAll('#nav [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===s));
