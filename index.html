@@ -171,7 +171,7 @@ footer a{color:#ff8a85}
   </div>
 </footer>
 <script type="module">
-  import { iniciarIdioma, ponerIdioma, IDIOMA } from "./idioma.js?v=0.48.1";
+  import { iniciarIdioma, ponerIdioma, IDIOMA } from "./idioma.js?v=0.48.2";
   const bi = document.getElementById("idioma");
   if (IDIOMA === "en") { bi.textContent = "Español"; bi.lang = "es"; }
   bi.addEventListener("click", (e) => { e.preventDefault(); ponerIdioma(IDIOMA === "en" ? "es" : "en"); });
@@ -179,12 +179,12 @@ footer a{color:#ff8a85}
 </script>
 <script type="module">
   // Lo que todavía no se estrenó (estrenos.js) no se anuncia en la página.
-  import { ESTRENOS } from "./estrenos.js?v=0.48.1";
+  import { ESTRENOS } from "./estrenos.js?v=0.48.2";
   document.querySelectorAll("[data-estreno]").forEach((e) => (e.hidden = !ESTRENOS[e.dataset.estreno]));
   document.querySelectorAll("[data-antes]").forEach((e) => (e.hidden = !!ESTRENOS[e.dataset.antes]));
 </script>
 <script type="module">
-  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.48.1";
+  import { cargarCartelera, partidaHtml } from "./partidas.js?v=0.48.2";
   const caja = document.getElementById("lfg-lista");
   if (!document.getElementById("buscar-grupo").hidden) cargarCartelera().then((l) => { caja.innerHTML = l.length ? l.slice(0, 12).map((p) => partidaHtml(p, { botones: false })).join("") : `<p class="nota">No hay partidas publicadas ahora mismo. ¡Sé el primer máster en publicar la suya!</p>`; })
     .catch(() => { caja.innerHTML = `<p class="nota">La cartelera abre pronto.</p>`; });

@@ -10,8 +10,8 @@
 // - Cada arma junta su habilidad, su daño y sus balas. Esquivar está al lado, con el −30 que se acumula en la ronda.
 // - La vida perdida se ve sin leer: cada punto suma gotas de sangre (sangre.js). Se puede apagar en «Personaje».
 // - Las pistas son la mitad de la partida: tienen pestaña propia y se tachan al resolverlas.
-import { esc, copia, btn, op, campo, seg, pestanas, selector, borrarHtml, accionLista, escribir, irAlResultado, activo as P } from "./hoja-base.js?v=0.48.1";
-import { sangre } from "./sangre.js?v=0.48.1";
+import { esc, copia, btn, op, campo, seg, pestanas, selector, borrarHtml, accionLista, escribir, irAlResultado, activo as P } from "./hoja-base.js?v=0.48.2";
+import { sangre } from "./sangre.js?v=0.48.2";
 
 const up = Math.ceil;
 // clave, sigla, nombre, tirada ×5
