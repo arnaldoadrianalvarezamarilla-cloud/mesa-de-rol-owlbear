@@ -322,3 +322,270 @@ quedan 1 ronda	1 round left
 quedan # min	# min left
 quedan # h	# h left
 quedan # h # min	# h # min left
+Grupo de prueba	Test group
+Modo de pruebas activado: ves también las funciones que todavía no se estrenaron.	Test mode is on: you also see the features that have not been released yet.
+Apagar modo de pruebas	Turn off test mode
+Código de prueba	Test code
+Ese código no es correcto.	That code is not right.
+Ataque en grupo: función para quienes apoyan el proyecto (Héroe o Leyenda).	Group attack: a feature for project supporters (Hero or Legend).
+Bestiario, encuentro, la mesa y las recompensas. Si es tu primera vez, abre Herramientas → «Mesa de prueba»: pone personajes y monstruos de ejemplo.	Bestiary, encounter, the table and rewards. If it is your first time, open Tools → "Test table": it adds sample characters and monsters.
+En la sección Máster del menú están también la mesa de prueba y los PNJ en un clic.	The GM section of the menu also has the test table and one-click NPCs.
+Ataques en grupo para los monstruos	Group attacks for monsters
+Encuentros al azar, trampas en el mapa y viajes con clima	Random encounters, traps on the map and travel with weather
+Avisos automáticos a Discord y resumen de toda la mesa	Automatic Discord notices and whole-table summary
+Duraciones que bajan solas y recompensas a todos de un toque	Durations that tick down on their own and one-tap rewards for everyone
+Campañas del máster en tu cuenta, en todos tus dispositivos	GM campaigns in your account, on all your devices
+Duraciones	Durations
+El cofre es de todos: cualquiera pone o saca y queda anotado.	The chest belongs to everyone: anyone can add or take items, and it is logged.
+puntos de destino	fate points
+Nueva sesión	New session
+Cómo se juega	How to play
+Qué haces	What you do
+Superar	Overcome
+Crear ventaja	Create an advantage
+Defender	Defend
+Dificultad o tirada rival	Difficulty or opposing roll
+Sin decir	Not set
+−4 Espantoso	−4 Horrifying
+−3 Catastrófico	−3 Catastrophic
+−2 Terrible	−2 Terrible
+−1 Malo	−1 Poor
++0 Mediocre	+0 Mediocre
++1 Normal	+1 Average
++2 Aceptable	+2 Fair
++3 Bueno	+3 Good
++4 Excelente	+4 Great
++5 Soberbio	+5 Superb
++6 Fantástico	+6 Fantastic
++7 Épico	+7 Epic
++8 Legendario	+8 Legendary
+Espantoso	Horrifying
+Catastrófico	Catastrophic
+Malo	Poor
+Aceptable	Fair
+Bueno	Good
+Excelente	Great
+Soberbio	Superb
+Fantástico	Fantastic
+Épico	Epic
+Pasar un obstáculo. Toca una habilidad para tirar los # dados.	Get past an obstacle. Tap a skill to roll the # dice.
+Poner un aspecto nuevo en la escena. Toca una habilidad para tirar los # dados.	Put a new aspect in the scene. Tap a skill to roll the # dice.
+Hacer daño a alguien. Toca una habilidad para tirar los # dados.	Harm someone. Tap a skill to roll the # dice.
+Evitar un ataque o una ventaja rival. Toca una habilidad para tirar los # dados.	Avoid an attack or an enemy's advantage. Tap a skill to roll the # dice.
+Investigar	Investigate
+Buscar con calma y unir pistas.	Search patiently and connect clues.
+Correr, saltar, trepar y esquivar cualquier ataque físico.	Run, jump, climb and dodge any physical attack.
+Lo raro: magia, leyendas, lo sobrenatural.	The weird stuff: magic, legends, the supernatural.
+Academia	Academics
+Lo que se aprende estudiando: historia, ciencia, medicina.	What you learn by studying: history, science, medicine.
+Robo	Burglary
+Cerraduras, alarmas, bolsillos ajenos.	Locks, alarms, other people's pockets.
+Darte cuenta de algo en el momento.	Spotting something in the moment.
+Oficios	Crafts
+Construir, arreglar y romper aparatos.	Build, fix and break devices.
+Trato	Rapport
+Caer bien y ganar confianza de verdad.	Be liked and earn real trust.
+Que no te vean ni te oigan.	Not being seen or heard.
+Resistir ataques mentales. Da más casillas de estrés mental.	Resist mental attacks. Gives more mental stress boxes.
+Las demás, todas en #	The rest, all at #
+Todavía no repartiste habilidades. Ve a «Personaje».	You have not set any skills yet. Go to "Character".
+Conocer a la persona indicada.	Knowing the right person.
+Mentir y que te crean.	Lie and be believed.
+Manejar cualquier vehículo en apuros.	Handle any vehicle in a tight spot.
+Empatía	Empathy
+Leer el ánimo y las intenciones de alguien.	Read someone's mood and intentions.
+Combate cuerpo a cuerpo: atacar y defenderse.	Close combat: attack and defend.
+Físico	Physical
+Fuerza y aguante. Da más casillas de estrés físico.	Strength and toughness. Gives more physical stress boxes.
+Provocar	Provoke
+Asustar o hacer enojar. Es el ataque mental.	Scare or anger people. It is the mental attack.
+Recursos	Resources
+Dinero y cosas que puedes conseguir.	Money and things you can get.
+Puntería	Shoot
+Atacar a distancia: armas de fuego, arcos, cuchillos.	Ranged attacks: guns, bows, knives.
+Estrés y consecuencias	Stress and consequences
+Mental	Mental
+Recibí un golpe de	I took a hit of
+Leve	Mild
+Grave	Severe
+Leve adicional	Extra mild
+aguanta #	absorbs #
+Terminó la escena: borrar el estrés	Scene over: clear stress
+Aspectos de la escena	Situation aspects
+Lo que es verdad ahora mismo: «Todo a oscuras», «Piso resbaloso». El número son invocaciones gratis.	What is true right now: "Pitch dark", "Slippery floor". The number is free invokes.
+Agregar aspecto	Add aspect
+Gastar un punto de destino	Spend a fate point
+Ganar un punto de destino	Gain a fate point
+Empiezas con al menos #	You start with at least #
+Se va al final de una escena, ya tratada.	Gone after one scene, once treated.
+Dura una sesión más, ya tratada.	Lasts one more session, once treated.
+Dura hasta un hito importante.	Lasts until a major milestone.
+Por Físico o Voluntad en #.	From Physique or Will at #.
+Empate.	Tie.
+Éxito.	Success.
+Éxito con estilo.	Success with style.
+Fallo.	Failure.
+Lo logras.	You do it.
+Lo logras con un costo menor.	You do it at a minor cost.
+Lo logras y ganas un impulso.	You do it and gain a boost.
+No lo logras, o lo logras a un costo grave.	You fail, or succeed at a major cost.
+Creas el aspecto con # invocación gratis.	You create the aspect with # free invoke.
+Creas el aspecto con # invocaciones gratis.	You create the aspect with # free invokes.
+No creas el aspecto, pero ganas un impulso.	You don't create the aspect, but you gain a boost.
+No creas el aspecto, o lo creas y la invocación gratis es del rival.	You don't create the aspect, or you do and the enemy gets the free invoke.
+No le das.	You miss.
+No le haces daño, pero ganas un impulso.	You deal no harm, but you gain a boost.
+Golpe de #.	Hit of #.
+Golpe de #. Puedes bajarlo en # para ganar un impulso.	Hit of #. You can reduce it by # to gain a boost.
+Lo evitas.	You avoid it.
+Lo evitas y ganas un impulso.	You avoid it and gain a boost.
+Si era un ataque, recibes un golpe de #.	If it was an attack, you take a hit of #.
+Empate: vale el resultado de empate de quien te ataca.	Tie: use the attacker's tie result.
+Usar proeza #:	Use stunt #:
+Quitar proeza #:	Remove stunt #:
+Invocar un aspecto · puntos de destino: #	Invoke an aspect · fate points: #
+Concepto principal	High concept
+Repetir	Reroll
+Complicación	Trouble
+Aspecto libre	Free aspect
+Consecuencia leve	Mild consequence
+Consecuencia moderada	Moderate consequence
+Consecuencia grave	Severe consequence
+cero	zero
+menos	minus
+más	plus
+Todo a oscuras	Pitch dark
+Aspecto de la escena	Situation aspect
+Quitar invocación gratis	Remove free invoke
+Sumar invocación gratis	Add free invoke
+Borrar aspecto	Delete aspect
+Elige la dificultad para ver el resultado.	Set the difficulty to see the outcome.
+Aspectos	Aspects
+Quién eres en una frase	Who you are in one phrase
+Lo que te mete en líos	What gets you into trouble
+Tu lazo con otro personaje	Your bond with another character
+Lo que quieras	Whatever you like
+Al empezar: # en #, # en #, # en # y # en #.	To start: # at #, # at #, # at # and # at #.
+Habilidades completas.	Skills complete.
+Te falta poner: # en #.	Still to set: # at #.
+Te falta poner: # en #, # en #.	Still to set: # at #, # at #.
+Te falta poner: # en #, # en #, # en #.	Still to set: # at #, # at #, # at #.
+Te falta poner: # en #, # en #, # en #, # en #.	Still to set: # at #, # at #, # at #, # at #.
+Tienes más que al empezar. Está bien si ya subiste habilidades jugando.	You have more than a new character. That is fine if you already improved skills in play.
+Proezas	Stunts
+Lo que solo tú haces. Tres son gratis; cada una de más baja en # tu recuperación.	What only you can do. Three are free; each extra one lowers your refresh by #.
+Da # a	Gives # to
+Otra cosa	Something else
+Agregar proeza	Add stunt
+No puedes sumar más: tu recuperación no baja de #.	You can't add more: your refresh can't go below #.
+Recuperación base	Base refresh
+3 al empezar	3 to start
+Descripción y notas	Description and notes
+Borrar personaje	Delete character
+Cazadora de tormentas retirada	Retired storm hunter
+Le debo dinero a gente peligrosa	I owe money to dangerous people
+Bruno me salvó y no me deja olvidarlo	Bruno saved me and won't let me forget it
+Nombre de la proeza	Stunt name
+Porque soy…, tengo # a… cuando…	Because I am…, I get # to… when…
+Cómo se ve, de dónde viene	What they look like, where they come from
+Notas de la partida	Game notes
+Fate en cinco pasos	Fate in five steps
+Di qué haces.	Say what you do.
+Después eliges la habilidad que mejor encaja.	Then choose the skill that fits best.
+Tira # dados.	Roll # dice.
+Cada uno suma #, resta # o no cambia nada. Súmalos a tu habilidad.	Each one adds #, subtracts # or changes nothing. Add them to your skill.
+Compara.	Compare.
+Menos que la dificultad es fallo; igual es empate; más es éxito; # o más por encima es éxito con estilo.	Below the difficulty is a failure; equal is a tie; above is a success; # or more above is a success with style.
+¿No alcanzó?	Not enough?
+Gasta un punto de destino e invoca un aspecto que venga al caso: # o repites los dados.	Spend a fate point and invoke a fitting aspect: # or reroll the dice.
+Gana puntos.	Earn points.
+Cuando un aspecto tuyo te complica la vida y lo aceptas, el máster te da # punto de destino.	When one of your aspects makes your life harder and you accept it, the GM gives you # fate point.
+Palabras del juego	Game terms
+Una frase que es verdad sobre ti o sobre la escena.	A phrase that is true about you or the scene.
+Usar un aspecto a tu favor. Cada aspecto se paga una sola vez por tirada.	Use an aspect in your favor. Each aspect can be paid for only once per roll.
+Impulso	Boost
+Un aspecto que se usa gratis una vez y desaparece.	An aspect you use once for free and then it is gone.
+Un truco propio de tu personaje, casi siempre # en un caso concreto.	A trick only your character has, usually # in a specific case.
+Consecuencia	Consequence
+Una herida o un trauma. También es un aspecto y pueden usarlo en tu contra.	A wound or trauma. It is also an aspect and can be used against you.
+Sí, borrar este personaje	Yes, delete this character
+Cambiar a	Switch to
+Cambios: reglas resumidas y traducidas con texto propio; los personajes de ejemplo son originales. Rolario no está afiliado ni respaldado por Evil Hat Productions.	Changes: rules summarized and translated in our own words; the sample characters are original. Rolario is not affiliated with or endorsed by Evil Hat Productions.
+Tu plan guarda hasta # personajes de Fate. Borra uno o mejora tu plan.	Your plan keeps up to # Fate characters. Delete one or upgrade your plan.
+Golpe de #: anota una consecuencia leve.	Hit of #: write down a mild consequence.
+Golpe de #: anota una consecuencia moderada.	Hit of #: write down a moderate consequence.
+Golpe de #: anota una consecuencia grave.	Hit of #: write down a severe consequence.
+Golpe de #: anota una consecuencia leve adicional.	Hit of #: write down an extra mild consequence.
+Golpe de #: anota una consecuencia leve y anota una consecuencia moderada.	Hit of #: write down a mild consequence and write down a moderate consequence.
+Golpe de #: anota una consecuencia leve y anota una consecuencia grave.	Hit of #: write down a mild consequence and write down a severe consequence.
+Golpe de #: anota una consecuencia leve y anota una consecuencia leve adicional.	Hit of #: write down a mild consequence and write down an extra mild consequence.
+Golpe de #: anota una consecuencia moderada y anota una consecuencia grave.	Hit of #: write down a moderate consequence and write down a severe consequence.
+Golpe de #: anota una consecuencia moderada y anota una consecuencia leve adicional.	Hit of #: write down a moderate consequence and write down an extra mild consequence.
+Golpe de #: anota una consecuencia grave y anota una consecuencia leve adicional.	Hit of #: write down a severe consequence and write down an extra mild consequence.
+Golpe de #: anota una consecuencia leve, anota una consecuencia moderada y anota una consecuencia grave.	Hit of #: write down a mild consequence, write down a moderate consequence and write down a severe consequence.
+Golpe de #: anota una consecuencia leve, anota una consecuencia moderada y anota una consecuencia leve adicional.	Hit of #: write down a mild consequence, write down a moderate consequence and write down an extra mild consequence.
+Golpe de #: anota una consecuencia leve, anota una consecuencia grave y anota una consecuencia leve adicional.	Hit of #: write down a mild consequence, write down a severe consequence and write down an extra mild consequence.
+Golpe de #: anota una consecuencia moderada, anota una consecuencia grave y anota una consecuencia leve adicional.	Hit of #: write down a moderate consequence, write down a severe consequence and write down an extra mild consequence.
+Golpe de #: anota una consecuencia leve, anota una consecuencia moderada, anota una consecuencia grave y anota una consecuencia leve adicional.	Hit of #: write down a mild consequence, write down a moderate consequence, write down a severe consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés físico.	Hit of #: mark # physical stress.
+Golpe de #: marca # de estrés físico y anota una consecuencia leve.	Hit of #: mark # physical stress and write down a mild consequence.
+Golpe de #: marca # de estrés físico y anota una consecuencia moderada.	Hit of #: mark # physical stress and write down a moderate consequence.
+Golpe de #: marca # de estrés físico y anota una consecuencia grave.	Hit of #: mark # physical stress and write down a severe consequence.
+Golpe de #: marca # de estrés físico y anota una consecuencia leve adicional.	Hit of #: mark # physical stress and write down an extra mild consequence.
+Golpe de #: marca # de estrés físico, anota una consecuencia leve y anota una consecuencia moderada.	Hit of #: mark # physical stress, write down a mild consequence and write down a moderate consequence.
+Golpe de #: marca # de estrés físico, anota una consecuencia leve y anota una consecuencia grave.	Hit of #: mark # physical stress, write down a mild consequence and write down a severe consequence.
+Golpe de #: marca # de estrés físico, anota una consecuencia leve y anota una consecuencia leve adicional.	Hit of #: mark # physical stress, write down a mild consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés físico, anota una consecuencia moderada y anota una consecuencia grave.	Hit of #: mark # physical stress, write down a moderate consequence and write down a severe consequence.
+Golpe de #: marca # de estrés físico, anota una consecuencia moderada y anota una consecuencia leve adicional.	Hit of #: mark # physical stress, write down a moderate consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés físico, anota una consecuencia grave y anota una consecuencia leve adicional.	Hit of #: mark # physical stress, write down a severe consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés físico, anota una consecuencia leve, anota una consecuencia moderada y anota una consecuencia grave.	Hit of #: mark # physical stress, write down a mild consequence, write down a moderate consequence and write down a severe consequence.
+Golpe de #: marca # de estrés físico, anota una consecuencia leve, anota una consecuencia moderada y anota una consecuencia leve adicional.	Hit of #: mark # physical stress, write down a mild consequence, write down a moderate consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés físico, anota una consecuencia leve, anota una consecuencia grave y anota una consecuencia leve adicional.	Hit of #: mark # physical stress, write down a mild consequence, write down a severe consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés físico, anota una consecuencia moderada, anota una consecuencia grave y anota una consecuencia leve adicional.	Hit of #: mark # physical stress, write down a moderate consequence, write down a severe consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés físico, anota una consecuencia leve, anota una consecuencia moderada, anota una consecuencia grave y anota una consecuencia leve adicional.	Hit of #: mark # physical stress, write down a mild consequence, write down a moderate consequence, write down a severe consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés mental.	Hit of #: mark # mental stress.
+Golpe de #: marca # de estrés mental y anota una consecuencia leve.	Hit of #: mark # mental stress and write down a mild consequence.
+Golpe de #: marca # de estrés mental y anota una consecuencia moderada.	Hit of #: mark # mental stress and write down a moderate consequence.
+Golpe de #: marca # de estrés mental y anota una consecuencia grave.	Hit of #: mark # mental stress and write down a severe consequence.
+Golpe de #: marca # de estrés mental y anota una consecuencia leve adicional.	Hit of #: mark # mental stress and write down an extra mild consequence.
+Golpe de #: marca # de estrés mental, anota una consecuencia leve y anota una consecuencia moderada.	Hit of #: mark # mental stress, write down a mild consequence and write down a moderate consequence.
+Golpe de #: marca # de estrés mental, anota una consecuencia leve y anota una consecuencia grave.	Hit of #: mark # mental stress, write down a mild consequence and write down a severe consequence.
+Golpe de #: marca # de estrés mental, anota una consecuencia leve y anota una consecuencia leve adicional.	Hit of #: mark # mental stress, write down a mild consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés mental, anota una consecuencia moderada y anota una consecuencia grave.	Hit of #: mark # mental stress, write down a moderate consequence and write down a severe consequence.
+Golpe de #: marca # de estrés mental, anota una consecuencia moderada y anota una consecuencia leve adicional.	Hit of #: mark # mental stress, write down a moderate consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés mental, anota una consecuencia grave y anota una consecuencia leve adicional.	Hit of #: mark # mental stress, write down a severe consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés mental, anota una consecuencia leve, anota una consecuencia moderada y anota una consecuencia grave.	Hit of #: mark # mental stress, write down a mild consequence, write down a moderate consequence and write down a severe consequence.
+Golpe de #: marca # de estrés mental, anota una consecuencia leve, anota una consecuencia moderada y anota una consecuencia leve adicional.	Hit of #: mark # mental stress, write down a mild consequence, write down a moderate consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés mental, anota una consecuencia leve, anota una consecuencia grave y anota una consecuencia leve adicional.	Hit of #: mark # mental stress, write down a mild consequence, write down a severe consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés mental, anota una consecuencia moderada, anota una consecuencia grave y anota una consecuencia leve adicional.	Hit of #: mark # mental stress, write down a moderate consequence, write down a severe consequence and write down an extra mild consequence.
+Golpe de #: marca # de estrés mental, anota una consecuencia leve, anota una consecuencia moderada, anota una consecuencia grave y anota una consecuencia leve adicional.	Hit of #: mark # mental stress, write down a mild consequence, write down a moderate consequence, write down a severe consequence and write down an extra mild consequence.
+Golpe de #: no te alcanza. Quedas fuera de combate y quien te golpeó decide qué pasa.	Hit of #: you can't absorb it. You are taken out and whoever hit you decides what happens.
+Nuevo	New
++ Aspecto de la escena	+ Situation aspect
+De la escena	Situation
+Aguantar el golpe	Absorb the hit
+Cuando te atacan	When you are attacked
+De cuánto	How big
+En tu turno	On your turn
+Estrés	Stress
+Marcar el estrés	Mark the stress
+Me complicó: #	It got me in trouble: #
+Moverte a una zona vecina, si nada te frena.	Move to a neighboring zone, if nothing is in your way.
+Para qué sirve cada habilidad	What each skill is for
+Puedes rendirte antes de que el rival tire. Pierdes, pero tú cuentas cómo sales. Ganas # punto de destino, y # más por cada consecuencia de este conflicto.	You can concede before your opponent rolls. You lose, but you say how you get out. You gain # fate point, plus # for each consequence taken in this conflict.
+Recibí un golpe	I took a hit
+Sale al tirar	Shows up when you roll
+Te defiendes siempre, aunque no sea tu turno.	You always get to defend, even when it is not your turn.
+Tira primero. Después, aquí mismo, gastas puntos para mejorar la tirada.	Roll first. Then spend points right here to improve the roll.
+Tirada del rival	Opposing roll
+Toca # o Repetir en el que venga al caso. Cuesta # punto y te quedan #.	Tap # or Reroll on the one that fits. It costs # point and you have # left.
+Toca # o Repetir en el que venga al caso. Cuesta # punto y te queda #.	Tap # or Reroll on the one that fits. It costs # point and you have # left.
+Una acción	One action
+Superar, crear ventaja o atacar.	Overcome, create an advantage or attack.
+Y además	And also
+Usada	Used
+por Físico	from Physique
+por Voluntad	from Will
+Para terminar	Wrapping up
+Conflicto	Conflict
+Consecuencias	Consequences

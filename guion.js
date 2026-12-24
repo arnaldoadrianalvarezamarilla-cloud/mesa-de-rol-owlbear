@@ -2,10 +2,11 @@
 // notas secretas y un encuentro guardado, y durante la partida las va marcando. «Mandar a la mesa» usa
 // los handouts y «Poner el encuentro» las campañas del bestiario. Se guarda en este navegador
 // y, con Leyenda, también en la cuenta (nube-maestro.js).
-import { etiquetaPremium, bloqueoPremium, maestroLibre } from "./premium.js?v=0.47.0";
-import { encuentrosGuardados, ponerGuardado } from "./bestiario.js?v=0.47.0";
-import { estadoNube } from "./nube-maestro.js?v=0.47.0";
-import { mandarHandout } from "./handouts.js?v=0.47.0";
+import { estrenado } from "./estrenos.js?v=0.48.0";
+import { etiquetaPremium, bloqueoPremium, maestroLibre } from "./premium.js?v=0.48.0";
+import { encuentrosGuardados, ponerGuardado } from "./bestiario.js?v=0.48.0";
+import { estadoNube } from "./nube-maestro.js?v=0.48.0";
+import { mandarHandout } from "./handouts.js?v=0.48.0";
 const CLAVE = "mr-guion", MAX = 40;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nuevoId = () => Math.random().toString(36).slice(2, 9);
@@ -66,7 +67,7 @@ export function iniciarGuion() {
   window.__guionEditando = () => editando && !capa().hidden;
   addEventListener("mr-prep-llego", pintar);
   const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s);
-  (window.__menuExtra ||= []).push(() => (window.__rol === "GM" ? `<button data-mr-guion>Guion de la sesión ★</button>` : ""));
+  (window.__menuExtra ||= []).push(() => (window.__rol === "GM" && estrenado("guion") ? `<button data-mr-guion>Guion de la sesión ★</button>` : ""));
   const deId = (id) => { const g = leer(); return g.lista.find((x) => x.id === g.activa)?.esc.find((e) => e.id === id); };
   document.addEventListener("click", async (ev) => {
     const t = ev.target;

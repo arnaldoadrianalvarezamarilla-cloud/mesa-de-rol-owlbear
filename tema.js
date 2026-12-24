@@ -1,8 +1,8 @@
 // Estilo visual de la hoja (solo cambia el aspecto; nada de datos).
 // Gratis: «Cuaderno de campaña» (por defecto) y «Clásico». De pago (Héroe y Leyenda): las 25 skins
 // artísticas de skins.js, cada una con una prueba gratis de 24 h. Se guarda en este navegador.
-import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.47.0";
-import { SKINS, GRUPOS, skinDe, arteDe, aplicarSkin, enPrueba, pruebaUsada, horasPrueba, empezarPrueba } from "./skins.js?v=0.47.0";
+import { personal, REGLAS, bloqueoPremium } from "./premium.js?v=0.48.0";
+import { SKINS, GRUPOS, skinDe, arteDe, aplicarSkin, enPrueba, pruebaUsada, horasPrueba, empezarPrueba } from "./skins.js?v=0.48.0";
 const BASE = [
   { id: "cuaderno", n: "Cuaderno de campaña", d: "Papel rayado, máquina de escribir y rojo de neón. Un cuaderno de los 80 con un acabado limpio.", c: ["#f1ebda", "#1e2433", "#c8282f", "#e9b730"] },
   { id: "clasico", n: "Clásico", d: "El aspecto original: verde bosque y dorado, sin texturas.", c: ["#fbfaf6", "#1f4d3a", "#a8740a", "#ffffff"] },
@@ -27,7 +27,7 @@ function cargarRecursos() {
   const d = document.createElement("link"); d.id = "mr-diseno-css"; d.rel = "stylesheet"; d.href = new URL("./diseno.css" + q, import.meta.url).href;
   document.head.appendChild(d);
   const f = document.createElement("link"); f.rel = "stylesheet";
-  f.href = "https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,0..100,0..1&family=EB+Garamond:wght@400;600;700&display=swap";
+  f.href = "https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Grenze+Gotisch:wght@400..800&family=Grenze:ital,wght@0,400;0,600;0,700;1,400&family=Righteous&family=Nunito+Sans:wght@400;600;700&family=Creepster&family=EB+Garamond:wght@400;600;700&display=swap";
   document.head.appendChild(f);
 }
 

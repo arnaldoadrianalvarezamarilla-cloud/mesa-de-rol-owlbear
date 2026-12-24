@@ -3,7 +3,8 @@
 // Mandar solo es de pago desde la 0.47 (premium.js); copiar el resumen y pegarlo a mano es gratis.
 // El enlace queda SOLO en el navegador del máster (un webhook permite escribir en el canal: no se comparte
 // por la sala) y solo su hoja publica, así no se repiten los mensajes.
-import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.47.0";
+import { estrenado } from "./estrenos.js?v=0.48.0";
+import { maestroLibre, bloqueoPremium } from "./premium.js?v=0.48.0";
 const REG = "rodeo.mesaderol.hojas/registro";
 const LOCAL = "mr-discord", TALLY = "mr-discord-tally";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -14,7 +15,7 @@ const guardarCfg = (c) => { try { localStorage.setItem(LOCAL, JSON.stringify(c))
 const urlOk = (u) => /^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(u || "");
 const tally = () => { try { return { desde: Date.now(), j: {}, ...JSON.parse(localStorage.getItem(TALLY) || "{}") }; } catch { return { desde: Date.now(), j: {} }; } };
 const guardarTally = (t) => { try { localStorage.setItem(TALLY, JSON.stringify(t)); } catch {} };
-const libre = () => maestroLibre("discord");
+const libre = () => estrenado("discord") && maestroLibre("discord");
 const esCrit = (e) => /20 natural|crítico/i.test(`${e.t} ${e.x}`);
 const esPifia = (e) => /(^|[^0-9])1 natural|pifia/i.test(`${e.t} ${e.x}`);
 

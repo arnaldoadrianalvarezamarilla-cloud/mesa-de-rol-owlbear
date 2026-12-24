@@ -3,10 +3,10 @@
 // se ve quién quedó dentro: los monstruos tiran su salvación y reciben el daño con sus defensas, y a cada
 // jugador alcanzado su propia hoja le pide la salvación (la tira él, con sus dados) y se resta sola.
 // También sirve para conjuros de un objetivo con salvación contra otro jugador («Pedir su salvación»).
-import { colocarArea, quienDentro, borrarPlantilla } from "./plantillas.js?v=0.47.0";
-import { leerEnMetros } from "./unidades.js?v=0.47.0";
-import { esPremium } from "./premium.js?v=0.47.0";
-import { META_PJ, META_M, BURBUJAS, vidaDe, defensasDe, salvacionDe, ajustarDano, aplicarDano, tipoDano } from "./mapa.js?v=0.47.0";
+import { colocarArea, quienDentro, borrarPlantilla } from "./plantillas.js?v=0.48.0";
+import { leerEnMetros } from "./unidades.js?v=0.48.0";
+import { esPremium } from "./premium.js?v=0.48.0";
+import { META_PJ, META_M, BURBUJAS, vidaDe, defensasDe, salvacionDe, ajustarDano, aplicarDano, tipoDano } from "./mapa.js?v=0.48.0";
 const CANAL = "rodeo.mesaderol.hojas/salvacion";
 const CANAL_R = "rodeo.mesaderol.hojas/salvacion-r";
 const ABN = { fue: "Fuerza", des: "Destreza", con: "Constitución", int: "Inteligencia", sab: "Sabiduría", car: "Carisma" };

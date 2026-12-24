@@ -104,11 +104,11 @@ function limpiar(b) {
 export function agruparMenu(html) {
   const t = document.createElement("template"); t.innerHTML = html;
   const f = t.content, grupos = Object.fromEntries(GRUPOS.map(([g]) => [g, []])), pie = [];
-  let cabeza = null;
+  const cabezas = [];
   for (const el of [...f.children]) {
     if (el.tagName === "HR") { el.remove(); continue; }
     if (el.tagName === "DETAILS") continue;
-    if (el.matches("[data-go]")) { cabeza = el; el.remove(); continue; }
+    if (el.matches("[data-go]")) { cabezas.push(el); el.remove(); continue; }
     const attr = [...el.attributes].map((a) => a.name.replace(/^data-/, "")).find((a) => MAPA[a] || a.startsWith("mr-"));
     let [g, ic] = MAPA[attr] || ["mas", "punto"];
     if (attr === "mr-gen") ic = ICONO_GEN[el.dataset.mrGen] || ic;
@@ -126,12 +126,12 @@ export function agruparMenu(html) {
   }
   const det = f.querySelector("details");
   const out = document.createElement("div");
-  if (cabeza) {
+  for (const cabeza of cabezas) {
     // Sigue siendo un botón con data-go: desde otro sistema, tocarlo vuelve a la hoja de 5.ª edición.
-    const c = document.createElement("button"); c.type = "button"; c.className = "mr-m-cab"; c.dataset.go = cabeza.dataset.go;
+    const c = document.createElement("button"); c.type = "button"; c.className = cabezas.length > 1 ? "mr-m-cab mr-m-cambio" : "mr-m-cab"; c.dataset.go = cabeza.dataset.go;
     if (cabeza.getAttribute("aria-current")) c.setAttribute("aria-current", cabeza.getAttribute("aria-current"));
     const s1 = document.createElement("small"), s2 = document.createElement("span");
-    s1.textContent = "Sistema"; s2.textContent = cabeza.textContent.replace(/\s*\(hoja[^)]*\)/, "");
+    s1.textContent = cabeza.getAttribute("aria-current") || cabezas.length === 1 ? "Sistema" : "Cambiar a"; s2.textContent = cabeza.textContent.replace(/\s*\(hoja[^)]*\)/, "");
     c.append(s1, s2);
     out.append(c);
   }
