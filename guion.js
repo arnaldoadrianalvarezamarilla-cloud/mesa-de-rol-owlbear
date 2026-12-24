@@ -2,11 +2,11 @@
 // notas secretas y un encuentro guardado, y durante la partida las va marcando. «Mandar a la mesa» usa
 // los handouts y «Poner el encuentro» las campañas del bestiario. Se guarda en este navegador
 // y, con Leyenda, también en la cuenta (nube-maestro.js).
-import { estrenado } from "./estrenos.js?v=0.48.1";
-import { etiquetaPremium, bloqueoPremium, maestroLibre } from "./premium.js?v=0.48.1";
-import { encuentrosGuardados, ponerGuardado } from "./bestiario.js?v=0.48.1";
-import { estadoNube } from "./nube-maestro.js?v=0.48.1";
-import { mandarHandout } from "./handouts.js?v=0.48.1";
+import { estrenado } from "./estrenos.js?v=0.48.2";
+import { etiquetaPremium, bloqueoPremium, maestroLibre } from "./premium.js?v=0.48.2";
+import { encuentrosGuardados, ponerGuardado } from "./bestiario.js?v=0.48.2";
+import { estadoNube } from "./nube-maestro.js?v=0.48.2";
+import { mandarHandout } from "./handouts.js?v=0.48.2";
 const CLAVE = "mr-guion", MAX = 40;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nuevoId = () => Math.random().toString(36).slice(2, 9);

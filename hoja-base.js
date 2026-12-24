@@ -1,6 +1,6 @@
 // Piezas comunes de las hojas de otros sistemas (sistemas.js): botones, campos y lista de personajes.
 // Cada hoja guarda { cur, ver, pj: [personaje…] } y usa las clases .ft de sistemas.css.
-import { limitePersonajes } from "./premium.js?v=0.48.1";
+import { limitePersonajes } from "./premium.js?v=0.48.2";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const sg = (n) => (n >= 0 ? "+" : "−") + Math.abs(n);
