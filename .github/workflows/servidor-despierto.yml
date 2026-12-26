@@ -1,0 +1,26 @@
+# Consulta el servidor de Rolario varias veces al día.
+# Supabase pausa los proyectos gratuitos con poca actividad durante 7 días:
+# https://supabase.com/docs/guides/platform/free-project-pausing
+# Si el servidor no responde, esta tarea falla y GitHub avisa por correo.
+name: Servidor despierto
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/servidor-despierto.yml"]
+
+permissions: {}
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Leer la cartelera (consulta la base de datos)
+        run: |
+          curl --fail --silent --show-error --max-time 30 --retry 4 --retry-delay 20 --retry-all-errors \
+            --output respuesta.json --write-out 'Respuesta del servidor: %{http_code}\n' \
+            https://svbylcsvyosfirxunoys.supabase.co/functions/v1/api/partidas
+          jq -e 'type == "array" or type == "object"' respuesta.json > /dev/null
