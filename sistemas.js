@@ -9,9 +9,9 @@
 //   cambiar(S, ruta, valor)   campos data-sxf="ruta"
 //   ultimo(S)                 última tirada {pj, t, x, n, publicar}; publicar = va al registro aunque no tire dados
 //   imprimir(S)               modelo de la hoja imprimible (mismo formato que mApoc en hojas.html)
-import { estrenado } from "./estrenos.js?v=0.48.2";
-import { FATE } from "./fate.js?v=0.48.2";
-import { TERROR } from "./terror.js?v=0.48.2";
+import { estrenado } from "./estrenos.js?v=0.48.3";
+import { FATE } from "./fate.js?v=0.48.3";
+import { TERROR } from "./terror.js?v=0.48.3";
 
 const TODOS = [FATE, TERROR];
 
