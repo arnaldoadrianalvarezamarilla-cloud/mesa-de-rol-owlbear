@@ -3,29 +3,32 @@
 // mapa, y deja una misión, un contacto y algo en el cofre del grupo. Nada se borra: los personajes quedan
 // en «Mis personajes» (se reparten con un código de invitación) y las fichas se borran como cualquier otra.
 // Fuera de Owlbear, hojas.html?demo&prueba la arma sola para probar sin instalar nada.
-import { ponerMonstruo } from "./bestiario.js?v=0.48.2";
+import { ponerMonstruo } from "./bestiario.js?v=0.48.3";
 const FORMATO = "mesa-de-rol.personaje", GRUPO = "rodeo.mesaderol.hojas/grupo", META_M = "rodeo.mesaderol.hojas/monstruo";
 const HECHO = "mr-prueba-hecha";
 const uid = () => Math.random().toString(36).slice(2, 8);
 const obj = (nombre, equipado = true, cant = 1) => ({ id: uid(), nombre, cant, nota: "", equipado });
 
 // Personajes pregenerados (reglas SRD 5.2.1). Puntuaciones con la serie estándar + bonus de trasfondo.
+// prep: 3 trucos y los 6 conjuros que preparan a nivel 3 (nombres de conjuros.js). La lista queda abierta para cambiarla.
 export const PREGENERADOS = [
   { hoja: { nombre: "Brisa Escarcha", especie: "Humana", clase: "guerrero", nivel: 3, edicion: "2024", ab: { fue: 17, des: 13, con: 15, int: 8, sab: 12, car: 10 }, sk: ["atle", "inti", "perc", "supe"] },
     tf: { apariencia: "Alta, trenza rubia, cota de mallas abollada.", personalidad: "Habla poco y siempre se pone delante.", ideales: "Nadie se queda atrás.", vinculos: "Su hermano pequeño, que la espera en el pueblo.", defectos: "No sabe retirarse de una pelea." },
     eq: [obj("Cota de malla"), obj("Escudo"), obj("Espada larga"), obj("Jabalina", true, 4), obj("Raciones", false, 5)] },
   { hoja: { nombre: "Teo Pergamino", especie: "Elfo", clase: "mago", nivel: 3, edicion: "2024", ab: { fue: 8, des: 14, con: 13, int: 17, sab: 12, car: 10 }, sk: ["arca", "hist", "inve", "perc"] },
     tf: { apariencia: "Túnica azul llena de manchas de tinta.", personalidad: "Lo apunta todo en un cuaderno.", ideales: "El saber tiene que ser de todos.", vinculos: "Su libro de conjuros, herencia de su maestra.", defectos: "Curiosa hasta la imprudencia." },
+    prep: ["Descarga de fuego", "Rayo de escarcha", "Mano de mago", "Proyectil mágico", "Escudo", "Armadura de mago", "Manos ardientes", "Rayo abrasador", "Paso brumoso"],
     eq: [obj("Bastón"), obj("Daga"), obj("Libro de conjuros", false), obj("Raciones", false, 5)] },
   { hoja: { nombre: "Dorna Yunque", especie: "Enana", clase: "clerigo", nivel: 3, edicion: "2024", ab: { fue: 14, des: 10, con: 15, int: 8, sab: 17, car: 12 }, sk: ["medi", "reli", "insi", "pers"] },
     tf: { apariencia: "Barba trenzada con anillos de cobre y un martillo sagrado.", personalidad: "Cuenta historias de su clan en cada descanso.", ideales: "Proteger a los que no pueden hacerlo solos.", vinculos: "El templo de la forja de su montaña.", defectos: "Desconfía de los magos." },
+    prep: ["Llama sagrada", "Guía", "Luz", "Curar heridas", "Palabra curativa", "Escudo de fe", "Rayo guía", "Arma espiritual", "Ayuda"],
     eq: [obj("Cota de escamas"), obj("Escudo"), obj("Maza"), obj("Símbolo sagrado", false), obj("Raciones", false, 5)] },
   { hoja: { nombre: "Pip Zarzamora", especie: "Mediano", clase: "picaro", nivel: 3, edicion: "2024", ab: { fue: 8, des: 17, con: 14, int: 12, sab: 10, car: 13 }, sk: ["acro", "enga", "mano", "sigi", "perc", "inve"] },
     tf: { apariencia: "Pequeño, sonriente, con los bolsillos siempre llenos.", personalidad: "Hace chistes en el peor momento.", ideales: "La libertad vale más que el oro.", vinculos: "Le debe la vida a la guerrera del grupo.", defectos: "No resiste una cerradura cerrada." },
     eq: [obj("Armadura de cuero"), obj("Espada corta"), obj("Arco corto"), obj("Herramientas de ladrón", false), obj("Raciones", false, 5)] },
 ];
 const comoJson = (p) => ({ formato: FORMATO, version: 1, sistema: "5e-srd", edicion: "2024", tipo: "pj",
-  hoja: { dano: 0, usados: [0, 0, 0], rec: [], log: [], ...p.hoja }, extra: { trasfondo: p.tf, inventario: { equipo: p.eq.map((o) => ({ ...o, id: uid() })), otras: "" }, armas: [], grupos: [] } });
+  hoja: { dano: 0, usados: [0, 0, 0], rec: [], log: [], ...p.hoja }, extra: { ...(p.prep ? { prep: [...p.prep], prepNivel: p.hoja.nivel, prepAbierto: true, soloPrep: true } : {}), trasfondo: p.tf, inventario: { equipo: p.eq.map((o) => ({ ...o, id: uid() })), otras: "" }, armas: [], grupos: [] } });
 
 let OBR = null, avisar = () => {};
 const gm = () => window.__rol === "GM";
